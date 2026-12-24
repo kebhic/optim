@@ -1,0 +1,1523 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="fr" xml:lang="fr"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.11.10">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+<meta name="description" content="Gestion des stocks, chapitre 4.">
+
+<title>Le point de commande – OPTIM</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+/* CSS for citations */
+div.csl-bib-body { }
+div.csl-entry {
+  clear: both;
+  margin-bottom: 0em;
+}
+.hanging-indent div.csl-entry {
+  margin-left:2em;
+  text-indent:-2em;
+}
+div.csl-left-margin {
+  min-width:2em;
+  float:left;
+}
+div.csl-right-inline {
+  margin-left:2em;
+  padding-left:1em;
+}
+div.csl-indent {
+  margin-left: 2em;
+}</style>
+
+
+<script src="../../site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="../../site_libs/quarto-nav/headroom.min.js"></script>
+<script src="../../site_libs/clipboard/clipboard.min.js"></script>
+<script src="../../site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="../../site_libs/quarto-search/fuse.min.js"></script>
+<script src="../../site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="../../">
+<script src="../../site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="../../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="../../site_libs/quarto-html/scrollable-regions/scrollable-regions.js" type="module"></script>
+<script src="../../site_libs/quarto-html/popper.min.js"></script>
+<script src="../../site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="../../site_libs/quarto-html/anchor.min.js"></script>
+<link href="../../site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="../../site_libs/quarto-html/quarto-syntax-highlighting-f464d875ff700da5945df5f7ee5c383a.css" rel="stylesheet" class="quarto-color-scheme" id="quarto-text-highlighting-styles">
+<link href="../../site_libs/quarto-html/quarto-syntax-highlighting-dark-415d9d4835c8cb3f7f86b86795a7156b.css" rel="stylesheet" class="quarto-color-scheme quarto-color-alternate" id="quarto-text-highlighting-styles">
+<link href="../../site_libs/quarto-html/quarto-syntax-highlighting-f464d875ff700da5945df5f7ee5c383a.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
+<script src="../../site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="../../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="../../site_libs/bootstrap/bootstrap-3a33d8d969700d01769455d857638825.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="../../site_libs/bootstrap/bootstrap-dark-b1ff1ba9860619438314f42559710dbe.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<link href="../../site_libs/bootstrap/bootstrap-3a33d8d969700d01769455d857638825.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "navbar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "end",
+  "type": "overlay",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "language": {
+    "search-no-results-text": "Pas de résultats",
+    "search-matching-documents-text": "documents trouvés",
+    "search-copy-link-title": "Copier le lien vers la recherche",
+    "search-hide-matches-text": "Cacher les correspondances additionnelles",
+    "search-more-match-text": "correspondance de plus dans ce document",
+    "search-more-matches-text": "correspondances de plus dans ce document",
+    "search-clear-button-title": "Effacer",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Annuler",
+    "search-submit-button-title": "Envoyer",
+    "search-label": "Recherche"
+  }
+}</script>
+
+
+<link rel="stylesheet" href="../../_commun/jetons.css">
+<link rel="stylesheet" href="../../_commun/site.css">
+<link rel="canonical" href="https://kebhic.github.io/optim/lire/stk/04-point-de-commande.html">
+</head>
+
+<body class="nav-fixed chapitre lecture quarto-light"><a id="quarto-skip-link" class="visually-hidden-focusable" href="#quarto-document-content">Aller au contenu principal</a><script id="quarto-html-before-body" type="application/javascript">
+    const toggleBodyColorMode = (bsSheetEl) => {
+      const mode = bsSheetEl.getAttribute("data-mode");
+      const bodyEl = window.document.querySelector("body");
+      if (mode === "dark") {
+        bodyEl.classList.add("quarto-dark");
+        bodyEl.classList.remove("quarto-light");
+      } else {
+        bodyEl.classList.add("quarto-light");
+        bodyEl.classList.remove("quarto-dark");
+      }
+    }
+    const toggleBodyColorPrimary = () => {
+      const bsSheetEl = window.document.querySelector("link#quarto-bootstrap:not([rel=disabled-stylesheet])");
+      if (bsSheetEl) {
+        toggleBodyColorMode(bsSheetEl);
+      }
+    }
+    const setColorSchemeToggle = (alternate) => {
+      const toggles = window.document.querySelectorAll('.quarto-color-scheme-toggle');
+      for (let i=0; i < toggles.length; i++) {
+        const toggle = toggles[i];
+        if (toggle) {
+          toggle.setAttribute("aria-checked", alternate ? "true" : "false");
+          if (alternate) {
+            toggle.classList.add("alternate");
+          } else {
+            toggle.classList.remove("alternate");
+          }
+        }
+      }
+    };
+    const toggleColorMode = (alternate) => {
+      // Switch the stylesheets
+      const primaryStylesheets = window.document.querySelectorAll('link.quarto-color-scheme:not(.quarto-color-alternate)');
+      const alternateStylesheets = window.document.querySelectorAll('link.quarto-color-scheme.quarto-color-alternate');
+      manageTransitions('#quarto-margin-sidebar .nav-link', false);
+      if (alternate) {
+        // note: dark is layered on light, we don't disable primary!
+        enableStylesheet(alternateStylesheets);
+        for (const sheetNode of alternateStylesheets) {
+          if (sheetNode.id === "quarto-bootstrap") {
+            toggleBodyColorMode(sheetNode);
+          }
+        }
+      } else {
+        disableStylesheet(alternateStylesheets);
+        enableStylesheet(primaryStylesheets)
+        toggleBodyColorPrimary();
+      }
+      manageTransitions('#quarto-margin-sidebar .nav-link', true);
+      // Switch the toggles
+      setColorSchemeToggle(alternate)
+    }
+    // Hack to workaround the fact that safari doesn't
+    // properly recolor the scrollbar when toggling (#1455).
+    // Not run on load: stylesheets are set before first paint there, and
+    // scrolling would undo the scroll to a URL fragment (#14973).
+    // The one pixel nudge keeps the reader where they were.
+    const refreshSafariScrollbar = () => {
+      if (navigator.userAgent.indexOf('Safari') > 0 && navigator.userAgent.indexOf('Chrome') == -1) {
+        manageTransitions("body", false);
+        const scrollY = window.scrollY;
+        window.scrollTo(0, scrollY > 0 ? scrollY - 1 : 1);
+        setTimeout(() => {
+          window.scrollTo(0, scrollY);
+          manageTransitions("body", true);
+        }, 40);
+      }
+    }
+    const disableStylesheet = (stylesheets) => {
+      for (let i=0; i < stylesheets.length; i++) {
+        const stylesheet = stylesheets[i];
+        stylesheet.rel = 'disabled-stylesheet';
+      }
+    }
+    const enableStylesheet = (stylesheets) => {
+      for (let i=0; i < stylesheets.length; i++) {
+        const stylesheet = stylesheets[i];
+        if(stylesheet.rel !== 'stylesheet') { // for Chrome, which will still FOUC without this check
+          stylesheet.rel = 'stylesheet';
+        }
+      }
+    }
+    const manageTransitions = (selector, allowTransitions) => {
+      const els = window.document.querySelectorAll(selector);
+      for (let i=0; i < els.length; i++) {
+        const el = els[i];
+        if (allowTransitions) {
+          el.classList.remove('notransition');
+        } else {
+          el.classList.add('notransition');
+        }
+      }
+    }
+    const isFileUrl = () => {
+      return window.location.protocol === 'file:';
+    }
+    const hasAlternateSentinel = () => {
+      let styleSentinel = getColorSchemeSentinel();
+      if (styleSentinel !== null) {
+        return styleSentinel === "alternate";
+      } else {
+        return false;
+      }
+    }
+    const setStyleSentinel = (alternate) => {
+      const value = alternate ? "alternate" : "default";
+      if (!isFileUrl()) {
+        window.localStorage.setItem("quarto-color-scheme", value);
+      } else {
+        localAlternateSentinel = value;
+      }
+    }
+    const getColorSchemeSentinel = () => {
+      if (!isFileUrl()) {
+        const storageValue = window.localStorage.getItem("quarto-color-scheme");
+        return storageValue != null ? storageValue : localAlternateSentinel;
+      } else {
+        return localAlternateSentinel;
+      }
+    }
+    const toggleGiscusIfUsed = (isAlternate, darkModeDefault) => {
+      const baseTheme = document.querySelector('#giscus-base-theme')?.value ?? 'light';
+      const alternateTheme = document.querySelector('#giscus-alt-theme')?.value ?? 'dark';
+      let newTheme = '';
+      if(authorPrefersDark) {
+        newTheme = isAlternate ? baseTheme : alternateTheme;
+      } else {
+        newTheme = isAlternate ? alternateTheme : baseTheme;
+      }
+      const changeGiscusTheme = () => {
+        // From: https://github.com/giscus/giscus/issues/336
+        const sendMessage = (message) => {
+          const iframe = document.querySelector('iframe.giscus-frame');
+          if (!iframe) return;
+          iframe.contentWindow.postMessage({ giscus: message }, 'https://giscus.app');
+        }
+        sendMessage({
+          setConfig: {
+            theme: newTheme
+          }
+        });
+      }
+      const isGiscussLoaded = window.document.querySelector('iframe.giscus-frame') !== null;
+      if (isGiscussLoaded) {
+        changeGiscusTheme();
+      }
+    };
+    const authorPrefersDark = false;
+    const queryPrefersDark = window.matchMedia('(prefers-color-scheme: dark)');
+    const darkModeDefault = queryPrefersDark.matches;
+      document.querySelector('link#quarto-text-highlighting-styles.quarto-color-scheme-extra').rel = 'disabled-stylesheet';
+      document.querySelector('link#quarto-bootstrap.quarto-color-scheme-extra').rel = 'disabled-stylesheet';
+    let localAlternateSentinel = darkModeDefault ? 'alternate' : 'default';
+    // Dark / light mode switch
+    window.quartoToggleColorScheme = () => {
+      // Read the current dark / light value
+      let toAlternate = !hasAlternateSentinel();
+      toggleColorMode(toAlternate);
+      refreshSafariScrollbar();
+      setStyleSentinel(toAlternate);
+      toggleGiscusIfUsed(toAlternate, darkModeDefault);
+      window.dispatchEvent(new Event('resize'));
+    };
+    queryPrefersDark.addEventListener("change", e => {
+      if(window.localStorage.getItem("quarto-color-scheme") !== null)
+        return;
+      const alternate = e.matches
+      toggleColorMode(alternate);
+      refreshSafariScrollbar();
+      localAlternateSentinel = e.matches ? 'alternate' : 'default'; // this is used alongside local storage!
+      toggleGiscusIfUsed(alternate, darkModeDefault);
+    });
+    // Switch to dark mode if need be
+    if (hasAlternateSentinel()) {
+      toggleColorMode(true);
+    } else {
+      toggleColorMode(false);
+    }
+  </script>
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+    <nav class="navbar navbar-expand-lg " data-bs-theme="dark" aria-label="Site web">
+      <div class="navbar-container container-fluid">
+      <div class="navbar-brand-container mx-auto">
+    <a class="navbar-brand" href="../../index.html">
+    <span class="navbar-title">OPTIM</span>
+    </a>
+  </div>
+          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" aria-expanded="false" aria-label="Basculer la navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+  <span class="navbar-toggler-icon"></span>
+</button>
+          <div class="collapse navbar-collapse" id="navbarCollapse">
+            <ul class="navbar-nav navbar-nav-scroll me-auto">
+  <li class="nav-item">
+    <a class="nav-link" href="../../collections/index.html"> 
+<span class="menu-text">Collections</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../parcours.html"> 
+<span class="menu-text">Parcours</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../applications.html"> 
+<span class="menu-text">Applications</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../logiciels.html"> 
+<span class="menu-text">Logiciels</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../documents.html"> 
+<span class="menu-text">Documents</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../projet/index.html"> 
+<span class="menu-text">Le projet</span></a>
+  </li>  
+</ul>
+          </div> <!-- /navcollapse -->
+            <div class="quarto-navbar-tools">
+  <button type="button" role="switch" aria-checked="false" class="quarto-color-scheme-toggle quarto-navigation-tool  px-1" onclick="window.quartoToggleColorScheme(); return false;" title="Basculer le mode sombre" aria-label="Basculer le mode sombre"><i class="bi"></i></button>
+</div>
+            <div id="quarto-search" class="" title="Recherche"></div>
+      </div> <!-- /container-fluid -->
+    </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article page-navbar">
+<!-- sidebar -->
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" aria-labelledby="toc-title" class="toc-active">
+    <h2 id="toc-title">Dans ce chapitre</h2>
+   
+  <ul class="collapse">
+  <li><a href="#probleme" id="toc-probleme" class="nav-link active" data-scroll-target="#probleme">Un camion trop tard, un camion trop tôt</a></li>
+  <li><a href="#position" id="toc-position" class="nav-link" data-scroll-target="#position">La position de stock</a>
+  <ul class="collapse">
+  <li><a href="#compter-aussi-les-camions-en-route" id="toc-compter-aussi-les-camions-en-route" class="nav-link" data-scroll-target="#compter-aussi-les-camions-en-route">Compter aussi les camions en route</a></li>
+  <li><a href="#le-stock-que-lon-aura" id="toc-le-stock-que-lon-aura" class="nav-link" data-scroll-target="#le-stock-que-lon-aura">Le stock que l’on aura</a></li>
+  </ul></li>
+  <li><a href="#theoreme" id="toc-theoreme" class="nav-link" data-scroll-target="#theoreme">Le théorème</a>
+  <ul class="collapse">
+  <li><a href="#une-règle-pour-tous-les-délais" id="toc-une-règle-pour-tous-les-délais" class="nav-link" data-scroll-target="#une-règle-pour-tous-les-délais">Une règle pour tous les délais</a></li>
+  <li><a href="#combien-de-camions-sur-la-route" id="toc-combien-de-camions-sur-la-route" class="nav-link" data-scroll-target="#combien-de-camions-sur-la-route">Combien de camions sur la route&nbsp;?</a></li>
+  <li><a href="#deux-pièges" id="toc-deux-pièges" class="nav-link" data-scroll-target="#deux-pièges">Deux pièges</a></li>
+  <li><a href="#le-délai-coûte-t-il-quelque-chose" id="toc-le-délai-coûte-t-il-quelque-chose" class="nav-link" data-scroll-target="#le-délai-coûte-t-il-quelque-chose">Le délai coûte-t-il quelque chose&nbsp;?</a></li>
+  </ul></li>
+  <li><a href="#saison" id="toc-saison" class="nav-link" data-scroll-target="#saison">Des ventes qui changent</a>
+  <ul class="collapse">
+  <li><a href="#un-point-de-commande-qui-bouge" id="toc-un-point-de-commande-qui-bouge" class="nav-link" data-scroll-target="#un-point-de-commande-qui-bouge">Un point de commande qui bouge</a></li>
+  </ul></li>
+  <li><a href="#irregulier" id="toc-irregulier" class="nav-link" data-scroll-target="#irregulier">Un délai irrégulier</a>
+  <ul class="collapse">
+  <li><a href="#se-protéger-du-pire" id="toc-se-protéger-du-pire" class="nav-link" data-scroll-target="#se-protéger-du-pire">Se protéger du pire</a></li>
+  </ul></li>
+  <li><a href="#controle" id="toc-controle" class="nav-link" data-scroll-target="#controle">Un contrôle de temps en temps</a></li>
+  <li><a href="#calcul" id="toc-calcul" class="nav-link" data-scroll-target="#calcul">Vérifier par le calcul</a>
+  <ul class="collapse">
+  <li><a href="#avec-r" id="toc-avec-r" class="nav-link" data-scroll-target="#avec-r">Avec R</a></li>
+  <li><a href="#avec-python" id="toc-avec-python" class="nav-link" data-scroll-target="#avec-python">Avec Python</a></li>
+  </ul></li>
+  <li><a href="#synthese" id="toc-synthese" class="nav-link" data-scroll-target="#synthese">Synthèse</a></li>
+  <li><a href="#exercices" id="toc-exercices" class="nav-link" data-scroll-target="#exercices">Questions et exercices</a>
+  <ul class="collapse">
+  <li><a href="#questions-de-compréhension" id="toc-questions-de-compréhension" class="nav-link" data-scroll-target="#questions-de-compréhension">Questions de compréhension</a></li>
+  <li><a href="#exercices-1" id="toc-exercices-1" class="nav-link" data-scroll-target="#exercices-1">Exercices</a></li>
+  </ul></li>
+  <li><a href="#références" id="toc-références" class="nav-link" data-scroll-target="#références">Références</a></li>
+  </ul>
+</nav>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content" tabindex="-1">
+
+
+<header id="title-block-header" class="quarto-title-block default">
+<div class="quarto-title">
+<h1 class="title">Le point de commande</h1>
+</div>
+
+<div>
+  <div class="description">
+    Gestion des stocks, chapitre 4.
+  </div>
+</div>
+
+
+<div class="quarto-title-meta">
+
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<nav class="langues" aria-label="Langue"><ul><li><span aria-current="true" lang="fr">FR</span></li><li><a href="../../en/index.html" lang="en" hreflang="en" title="English">EN</a></li></ul></nav><nav class="fil" aria-label="Fil d’Ariane"><ol><li><a href="../../volumes/stk.html">Gestion des stocks</a></li><li aria-current="page">Le point de commande</li></ol></nav><script defer="" src="../../_commun/site.js"></script>
+<div class="autour"><a class="bt bt-1" href="../../telechargements/STK-04-NOT.pdf">Télécharger le PDF</a><a href="../../documents/stk-04-bea.html">Beamer</a><a href="../../documents/stk-04-ani.html">Animation</a><a href="../../documents/stk-04-exe.html">Exercices</a><a href="../../documents/stk-04-cor.html">Corrigés</a><a href="../../documents/stk-04-cod.html">Code</a></div>
+<div class="objectifs enonce">
+<p>Objectifs</p>
+<p>Après ce chapitre, vous saurez&nbsp;:</p>
+<ul>
+<li>calculer à quel moment commander, quel que soit le délai de livraison&nbsp;;</li>
+<li>distinguer le stock au dépôt et la position de stock&nbsp;;</li>
+<li>adapter le point de commande à des ventes qui changent&nbsp;;</li>
+<li>choisir une marge quand le délai varie ou quand le stock n’est contrôlé que de temps en temps.</li>
+</ul>
+<p>Il suffit de connaître les chapitres 1 et 2.</p>
+</div>
+<section id="probleme" class="level1">
+<h1>Un camion trop tard, un camion trop tôt</h1>
+<p>Le magasin vend 4 sacs de ciment par jour, 300 jours par an. Il commande 200 sacs à la fois&nbsp;: c’est la quantité économique du chapitre 2. Une commande couvre donc <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>200</mn><mi>/</mi><mn>4</mn><mo>=</mo><mn>50</mn></mrow><annotation encoding="application/x-tex">200/4=50</annotation></semantics></math> jours de vente. Garder un sac un an coûte 300 dinars, soit un dinar par jour ouvrable.</p>
+<p>Le gérant sait <strong>combien</strong> commander. Il lui reste à décider <strong>quand</strong>.</p>
+<ul>
+<li><strong>S’il commande trop tard</strong>, le dépôt est vide avant l’arrivée du camion. Pour 5 jours de retard, 20 sacs manquent.</li>
+<li><strong>S’il commande trop tôt</strong>, le camion arrive alors qu’il reste des sacs. Avec 5 jours d’avance à chaque commande, 20 sacs dorment en permanence au dépôt. Ils coûtent <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>20</mn><mo>×</mo><mn>300</mn><mo>=</mo><mn>6</mn><mspace width="0.167em"></mspace><mn>000</mn></mrow><annotation encoding="application/x-tex">20\times300=6\,000</annotation></semantics></math> dinars par an, et ne servent jamais.</li>
+</ul>
+<figure id="dessin-avance" class="figure"><svg xmlns="http://www.w3.org/2000/svg" class="fig" viewbox="0 0 760 305" role="img" aria-label="Cinq jours de retard font manquer 20 sacs. Cinq jours d'avance laissent 20 sacs inutiles"><polyline points="62.0,40.0 62.0,262.0" fill="none" stroke="var(--texte)" stroke-width="1.5" stroke-linejoin="round"></polyline><polyline points="62.0,205.0 359.0,205.0" fill="none" stroke="var(--texte)" stroke-width="1.5" stroke-linejoin="round"></polyline><text x="205.0" y="24.0" text-anchor="middle" style="font:600 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">Commander trop tard</text><text x="205.0" y="290.0" text-anchor="middle" style="font:400 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">des clients repartent</text><polyline points="196.8,212.0 216.0,212.0" fill="none" stroke="var(--erreur)" stroke-width="8" stroke-linejoin="round"></polyline><text x="221.2" y="231.0" text-anchor="start" style="font:400 14px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">20 sacs manquent</text><polyline points="62.0,61.0 199.5,205.0 213.2,205.0 213.2,61.0 350.8,205.0" fill="none" stroke="var(--domaine)" stroke-width="3.5" stroke-linejoin="round"></polyline><text x="54.0" y="66.0" text-anchor="end" style="font:400 14px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">200</text><text x="54.0" y="210.0" text-anchor="end" style="font:400 14px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">0</text><text x="213.2" y="259.0" text-anchor="middle" style="font:400 14px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">jour 55</text><polyline points="442.0,40.0 442.0,262.0" fill="none" stroke="var(--texte)" stroke-width="1.5" stroke-linejoin="round"></polyline><polyline points="442.0,205.0 739.0,205.0" fill="none" stroke="var(--texte)" stroke-width="1.5" stroke-linejoin="round"></polyline><text x="585.0" y="24.0" text-anchor="middle" style="font:600 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">Commander trop tôt</text><text x="585.0" y="290.0" text-anchor="middle" style="font:400 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">des sacs dorment</text><polygon points="442.0,205.0 442.0,190.6 703.2,190.6 703.2,205.0" fill="var(--erreur)" fill-opacity="0.28"></polygon><text x="575.8" y="229.0" text-anchor="start" style="font:400 14px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">20 sacs de trop</text><polyline points="442.0,61.0 565.8,190.6 565.8,46.6 703.2,190.6" fill="none" stroke="var(--domaine)" stroke-width="3.5" stroke-linejoin="round"></polyline><text x="434.0" y="66.0" text-anchor="end" style="font:400 14px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">200</text><text x="434.0" y="210.0" text-anchor="end" style="font:400 14px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">0</text><text x="565.8" y="259.0" text-anchor="middle" style="font:400 14px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">jour 45</text></svg><figcaption>
+<strong>Figure&nbsp;4.1.</strong> À gauche, le camion arrive cinq jours trop tard. À droite, cinq jours trop tôt.
+</figcaption></figure>
+<p>Le chapitre 2 a donné la règle la plus simple&nbsp;: commander quand il reste juste assez de sacs pour tenir pendant le délai. Mais que faire si le délai dépasse 50 jours&nbsp;? Si les ventes montent au printemps&nbsp;? Si le camion est irrégulier&nbsp;? Ce chapitre répond avec une seule idée&nbsp;: regarder non pas le dépôt, mais ce qu’il contiendra <strong>à l’arrivée du camion</strong>.</p>
+<p>Tous les nombres de ce chapitre sont fictifs. La demande est connue&nbsp;; le hasard attendra le chapitre 6.</p>
+</section>
+<section id="position" class="level1">
+<h1>La position de stock</h1>
+<section id="compter-aussi-les-camions-en-route" class="level2">
+<h2 class="anchored" data-anchor-id="compter-aussi-les-camions-en-route">Compter aussi les camions en route</h2>
+<div id="defi-position" class="definition enonce">
+<p>Définition 4.1 <em>Position de stock</em></p>
+<p>À l’instant <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>t</mi><annotation encoding="application/x-tex">t</annotation></semantics></math>, on note <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>S</mi><mo stretchy="false" form="prefix">(</mo><mi>t</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">S(t)</annotation></semantics></math> le stock au dépôt, compté négativement si des unités sont promises et non livrées. On note <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mo stretchy="false" form="prefix">(</mo><mi>t</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">O(t)</annotation></semantics></math> la quantité commandée et pas encore reçue. La <strong>position de stock</strong> est <math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mo stretchy="false" form="prefix">(</mo><mi>t</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mi>S</mi><mo stretchy="false" form="prefix">(</mo><mi>t</mi><mo stretchy="false" form="postfix">)</mo><mo>+</mo><mi>O</mi><mo stretchy="false" form="prefix">(</mo><mi>t</mi><mo stretchy="false" form="postfix">)</mo><mi>.</mi></mrow><annotation encoding="application/x-tex">P(t)=S(t)+O(t).</annotation></semantics></math></p>
+</div>
+<p>Le stock au dépôt augmente quand un camion <strong>arrive</strong>. La position augmente quand une commande <strong>part</strong>. Les deux diminuent avec les ventes.</p>
+<div id="ex-position" class="exemple enonce">
+<p>Exemple 4.2 <em>Lire une position</em></p>
+<p>Il reste 80 sacs au dépôt. Une commande de 200 sacs est en route. La position est <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>80</mn><mo>+</mo><mn>200</mn><mo>=</mo><mn>280</mn></mrow><annotation encoding="application/x-tex">80+200=280</annotation></semantics></math> sacs. Le gérant commande 200 sacs de plus&nbsp;: le dépôt en contient toujours 80, mais la position passe à 480.</p>
+</div>
+</section>
+<section id="le-stock-que-lon-aura" class="level2">
+<h2 class="anchored" data-anchor-id="le-stock-que-lon-aura">Le stock que l’on aura</h2>
+<p>On note <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>L</mi><annotation encoding="application/x-tex">L</annotation></semantics></math> le délai de livraison, supposé constant, et <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>V</mi><mo stretchy="false" form="prefix">(</mo><mi>t</mi><mo>,</mo><mi>t</mi><mo>+</mo><mi>L</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">V(t,t+L)</annotation></semantics></math> les ventes entre <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>t</mi><annotation encoding="application/x-tex">t</annotation></semantics></math> et <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>t</mi><mo>+</mo><mi>L</mi></mrow><annotation encoding="application/x-tex">t+L</annotation></semantics></math>.</p>
+<div id="prop-projection" class="proposition enonce">
+<p>Proposition 4.3 <em>Le stock à l'arrivée</em></p>
+<p>Pour tout instant <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>t</mi><annotation encoding="application/x-tex">t</annotation></semantics></math>, <math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>S</mi><mo stretchy="false" form="prefix">(</mo><mi>t</mi><mo>+</mo><mi>L</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mi>P</mi><mo stretchy="false" form="prefix">(</mo><mi>t</mi><mo stretchy="false" form="postfix">)</mo><mo>−</mo><mi>V</mi><mo stretchy="false" form="prefix">(</mo><mi>t</mi><mo>,</mo><mi>t</mi><mo>+</mo><mi>L</mi><mo stretchy="false" form="postfix">)</mo><mi>.</mi></mrow><annotation encoding="application/x-tex">S(t+L)=P(t)-V(t,t+L).</annotation></semantics></math></p>
+</div>
+<div class="preuve enonce">
+<p>Démonstration</p>
+<p>Entre <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>t</mi><annotation encoding="application/x-tex">t</annotation></semantics></math> et <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>t</mi><mo>+</mo><mi>L</mi></mrow><annotation encoding="application/x-tex">t+L</annotation></semantics></math>, deux choses modifient le dépôt. <em>Les livraisons</em>&nbsp;: tout ce qui était en route à l’instant <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>t</mi><annotation encoding="application/x-tex">t</annotation></semantics></math> arrive avant <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>t</mi><mo>+</mo><mi>L</mi></mrow><annotation encoding="application/x-tex">t+L</annotation></semantics></math>, puisque le délai est <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>L</mi><annotation encoding="application/x-tex">L</annotation></semantics></math>. Ce qui est commandé après <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>t</mi><annotation encoding="application/x-tex">t</annotation></semantics></math> arrive après <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>t</mi><mo>+</mo><mi>L</mi></mrow><annotation encoding="application/x-tex">t+L</annotation></semantics></math>. Les livraisons totalisent donc exactement <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mo stretchy="false" form="prefix">(</mo><mi>t</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">O(t)</annotation></semantics></math>. <em>Les ventes</em>&nbsp;: elles valent <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>V</mi><mo stretchy="false" form="prefix">(</mo><mi>t</mi><mo>,</mo><mi>t</mi><mo>+</mo><mi>L</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">V(t,t+L)</annotation></semantics></math>. L’équation de conservation du chapitre 1 donne <math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>S</mi><mo stretchy="false" form="prefix">(</mo><mi>t</mi><mo>+</mo><mi>L</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mi>S</mi><mo stretchy="false" form="prefix">(</mo><mi>t</mi><mo stretchy="false" form="postfix">)</mo><mo>+</mo><mi>O</mi><mo stretchy="false" form="prefix">(</mo><mi>t</mi><mo stretchy="false" form="postfix">)</mo><mo>−</mo><mi>V</mi><mo stretchy="false" form="prefix">(</mo><mi>t</mi><mo>,</mo><mi>t</mi><mo>+</mo><mi>L</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mi>P</mi><mo stretchy="false" form="prefix">(</mo><mi>t</mi><mo stretchy="false" form="postfix">)</mo><mo>−</mo><mi>V</mi><mo stretchy="false" form="prefix">(</mo><mi>t</mi><mo>,</mo><mi>t</mi><mo>+</mo><mi>L</mi><mo stretchy="false" form="postfix">)</mo><mi>.</mi></mrow><annotation encoding="application/x-tex">S(t+L)=S(t)+O(t)-V(t,t+L)=P(t)-V(t,t+L).</annotation></semantics></math></p>
+</div>
+<p>Cette égalité est la clé du chapitre. Elle dit que la décision prise aujourd’hui agit dans <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>L</mi><annotation encoding="application/x-tex">L</annotation></semantics></math> jours, et que <strong>toutes</strong> les commandes déjà passées comptent. Le stock au dépôt ne suffit pas pour prévoir&nbsp;; la position suffit.</p>
+</section>
+</section>
+<section id="theoreme" class="level1">
+<h1>Le théorème</h1>
+<section id="une-règle-pour-tous-les-délais" class="level2">
+<h2 class="anchored" data-anchor-id="une-règle-pour-tous-les-délais">Une règle pour tous les délais</h2>
+<p>La règle du gérant est la suivante&nbsp;: dès que la position atteint un niveau <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>r</mi><annotation encoding="application/x-tex">r</annotation></semantics></math>, il commande <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>Q</mi><annotation encoding="application/x-tex">Q</annotation></semantics></math> sacs. Ce niveau est le <strong>point de commande</strong>. Les ventes sont régulières, au rythme de <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>d</mi><annotation encoding="application/x-tex">d</annotation></semantics></math> unités par jour. On observe le dépôt une fois passé le premier délai.</p>
+<div id="th-point" class="theoreme enonce">
+<p>Théorème 4.4 <em>Point de commande</em></p>
+<p>Avec un délai constant <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>L</mi><annotation encoding="application/x-tex">L</annotation></semantics></math> et des ventes régulières de <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>d</mi><annotation encoding="application/x-tex">d</annotation></semantics></math> par jour&nbsp;:</p>
+<ol type="1">
+<li>juste avant chaque livraison, le stock au dépôt vaut <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>r</mi><mo>−</mo><mi>d</mi><mspace width="0.167em"></mspace><mi>L</mi></mrow><annotation encoding="application/x-tex">r-d\,L</annotation></semantics></math>&nbsp;;</li>
+<li>il n’y a aucune rupture si et seulement si <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>r</mi><mo>≥</mo><mi>d</mi><mspace width="0.167em"></mspace><mi>L</mi></mrow><annotation encoding="application/x-tex">r\ge d\,L</annotation></semantics></math>&nbsp;;</li>
+<li>le plus petit stock moyen sans rupture est <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>Q</mi><mi>/</mi><mn>2</mn></mrow><annotation encoding="application/x-tex">Q/2</annotation></semantics></math>, obtenu pour <math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>r</mi><mo>*</mo></msup><mo>=</mo><mi>d</mi><mspace width="0.167em"></mspace><mi>L</mi><mi>.</mi></mrow><annotation encoding="application/x-tex">r^{*}=d\,L .</annotation></semantics></math></li>
+</ol>
+</div>
+<div class="preuve enonce">
+<p>Démonstration</p>
+<p><em>Point 1.</em> Une livraison qui arrive à l’instant <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>t</mi><mo>+</mo><mi>L</mi></mrow><annotation encoding="application/x-tex">t+L</annotation></semantics></math> a été commandée à l’instant <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>t</mi><annotation encoding="application/x-tex">t</annotation></semantics></math>. Juste avant cette commande, la position valait <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>r</mi><annotation encoding="application/x-tex">r</annotation></semantics></math>. La <a href="#prop-projection">proposition&nbsp;4.3</a>, lue juste avant l’instant <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>t</mi><annotation encoding="application/x-tex">t</annotation></semantics></math>, donne le stock juste avant la livraison&nbsp;: <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>r</mi><mo>−</mo><mi>d</mi><mspace width="0.167em"></mspace><mi>L</mi></mrow><annotation encoding="application/x-tex">r-d\,L</annotation></semantics></math>.</p>
+<p><em>Point 2.</em> Entre deux livraisons, le stock ne fait que descendre. Sa plus petite valeur est donc celle qui précède une livraison. Elle est positive ou nulle si et seulement si <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>r</mi><mo>≥</mo><mi>d</mi><mspace width="0.167em"></mspace><mi>L</mi></mrow><annotation encoding="application/x-tex">r\ge d\,L</annotation></semantics></math>.</p>
+<p><em>Point 3.</em> Après une livraison, le stock vaut <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>r</mi><mo>−</mo><mi>d</mi><mspace width="0.167em"></mspace><mi>L</mi><mo>+</mo><mi>Q</mi></mrow><annotation encoding="application/x-tex">r-d\,L+Q</annotation></semantics></math>, puis il descend en ligne droite jusqu’à <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>r</mi><mo>−</mo><mi>d</mi><mspace width="0.167em"></mspace><mi>L</mi></mrow><annotation encoding="application/x-tex">r-d\,L</annotation></semantics></math>. Sa moyenne est <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mstyle displaystyle="true"><mfrac><mi>Q</mi><mn>2</mn></mfrac></mstyle><mo>+</mo><mo stretchy="false" form="prefix">(</mo><mi>r</mi><mo>−</mo><mi>d</mi><mspace width="0.167em"></mspace><mi>L</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\dfrac Q2+(r-d\,L)</annotation></semantics></math>. Sans rupture, elle est minimale quand <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>r</mi><mo>=</mo><mi>d</mi><mspace width="0.167em"></mspace><mi>L</mi></mrow><annotation encoding="application/x-tex">r=d\,L</annotation></semantics></math>.</p>
+</div>
+<p>L’énoncé ne dit nulle part que <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>L</mi><annotation encoding="application/x-tex">L</annotation></semantics></math> est plus court qu’un cycle. La règle est la même pour un délai de quinze jours ou de six mois.</p>
+<div id="coro-ecart" class="corollaire enonce">
+<p>Corollaire 4.5 <em>Ce que coûte un mauvais point de commande</em></p>
+<p>Si <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>r</mi><mo>=</mo><mi>d</mi><mspace width="0.167em"></mspace><mi>L</mi><mo>+</mo><mi>x</mi></mrow><annotation encoding="application/x-tex">r=d\,L+x</annotation></semantics></math> avec <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi><mo>&gt;</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">x&gt;0</annotation></semantics></math>, le coût de garde augmente de <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>h</mi><mspace width="0.167em"></mspace><mi>x</mi></mrow><annotation encoding="application/x-tex">h\,x</annotation></semantics></math> par an. Si <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>r</mi><mo>=</mo><mi>d</mi><mspace width="0.167em"></mspace><mi>L</mi><mo>−</mo><mi>x</mi></mrow><annotation encoding="application/x-tex">r=d\,L-x</annotation></semantics></math> avec <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi><mo>&gt;</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">x&gt;0</annotation></semantics></math>, il manque <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>x</mi><annotation encoding="application/x-tex">x</annotation></semantics></math> unités à chaque cycle.</p>
+</div>
+<div class="preuve enonce">
+<p>Démonstration</p>
+<p>C’est la lecture des points 1 et 3 du théorème.</p>
+</div>
+</section>
+<section id="combien-de-camions-sur-la-route" class="level2">
+<h2 class="anchored" data-anchor-id="combien-de-camions-sur-la-route">Combien de camions sur la route&nbsp;?</h2>
+<div id="prop-route" class="proposition enonce">
+<p>Proposition 4.6 <em>Commandes en route</em></p>
+<p>Soit <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>T</mi><mo>=</mo><mi>Q</mi><mi>/</mi><mi>d</mi></mrow><annotation encoding="application/x-tex">T=Q/d</annotation></semantics></math> la durée d’un cycle. Quand la position atteint <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>r</mi><mo>*</mo></msup><mo>=</mo><mi>d</mi><mspace width="0.167em"></mspace><mi>L</mi></mrow><annotation encoding="application/x-tex">r^{*}=d\,L</annotation></semantics></math>, le nombre de commandes déjà en route est <math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>m</mi><mo>=</mo><mrow><mo stretchy="true" form="prefix">⌈</mo><mfrac><mi>L</mi><mi>T</mi></mfrac><mo stretchy="true" form="postfix">⌉</mo></mrow><mo>−</mo><mn>1</mn><mo>,</mo></mrow><annotation encoding="application/x-tex">m=\left\lceil\frac LT\right\rceil-1 ,</annotation></semantics></math> où <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">⌈</mo><mi>x</mi><mo stretchy="false" form="postfix">⌉</mo></mrow><annotation encoding="application/x-tex">\lceil x\rceil</annotation></semantics></math> est le plus petit entier supérieur ou égal à <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>x</mi><annotation encoding="application/x-tex">x</annotation></semantics></math>. Le stock au dépôt vaut alors <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>d</mi><mspace width="0.167em"></mspace><mi>L</mi><mo>−</mo><mi>m</mi><mspace width="0.167em"></mspace><mi>Q</mi></mrow><annotation encoding="application/x-tex">d\,L-m\,Q</annotation></semantics></math>, un nombre compris entre <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>0</mn><annotation encoding="application/x-tex">0</annotation></semantics></math> exclu et <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>Q</mi><annotation encoding="application/x-tex">Q</annotation></semantics></math> inclus.</p>
+</div>
+<div class="preuve enonce">
+<p>Démonstration</p>
+<p>Les commandes se suivent à <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>T</mi><annotation encoding="application/x-tex">T</annotation></semantics></math> jours d’intervalle. Celle qui a été passée il y a <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>k</mi><mspace width="0.167em"></mspace><mi>T</mi></mrow><annotation encoding="application/x-tex">k\,T</annotation></semantics></math> jours est encore en route si <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>k</mi><mspace width="0.167em"></mspace><mi>T</mi><mo>&lt;</mo><mi>L</mi></mrow><annotation encoding="application/x-tex">k\,T&lt;L</annotation></semantics></math>. On compte donc les entiers <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>k</mi><mo>≥</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">k\ge1</annotation></semantics></math> tels que <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>k</mi><mo>&lt;</mo><mi>L</mi><mi>/</mi><mi>T</mi></mrow><annotation encoding="application/x-tex">k&lt;L/T</annotation></semantics></math>&nbsp;: il y en a <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">⌈</mo><mi>L</mi><mi>/</mi><mi>T</mi><mo stretchy="false" form="postfix">⌉</mo><mo>−</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">\lceil L/T\rceil-1</annotation></semantics></math>.</p>
+<p>La position vaut <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>d</mi><mspace width="0.167em"></mspace><mi>L</mi></mrow><annotation encoding="application/x-tex">d\,L</annotation></semantics></math> et la quantité en route <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>m</mi><mspace width="0.167em"></mspace><mi>Q</mi></mrow><annotation encoding="application/x-tex">m\,Q</annotation></semantics></math>. Le dépôt contient la différence, <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>d</mi><mspace width="0.167em"></mspace><mi>L</mi><mo>−</mo><mi>m</mi><mspace width="0.167em"></mspace><mi>Q</mi><mo>=</mo><mi>Q</mi><mrow><mo stretchy="true" form="prefix">(</mo><mstyle displaystyle="true"><mfrac><mi>L</mi><mi>T</mi></mfrac></mstyle><mo>−</mo><mi>m</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">d\,L-m\,Q=Q\left(\dfrac LT-m\right)</annotation></semantics></math>. Comme <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>m</mi><mo>&lt;</mo><mstyle displaystyle="true"><mfrac><mi>L</mi><mi>T</mi></mfrac></mstyle><mo>≤</mo><mi>m</mi><mo>+</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">m&lt;\dfrac LT\le m+1</annotation></semantics></math>, elle est comprise entre <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>0</mn><annotation encoding="application/x-tex">0</annotation></semantics></math> exclu et <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>Q</mi><annotation encoding="application/x-tex">Q</annotation></semantics></math> inclus.</p>
+</div>
+<div id="ex-delais" class="exemple enonce">
+<p>Exemple 4.7 <em>Trois fournisseurs</em></p>
+<p>Dans le magasin, <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>d</mi><mo>=</mo><mn>4</mn></mrow><annotation encoding="application/x-tex">d=4</annotation></semantics></math>, <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>Q</mi><mo>=</mo><mn>200</mn></mrow><annotation encoding="application/x-tex">Q=200</annotation></semantics></math> et <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>T</mi><mo>=</mo><mn>50</mn></mrow><annotation encoding="application/x-tex">T=50</annotation></semantics></math> jours.</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th style="text-align: right;">Délai <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>L</mi><annotation encoding="application/x-tex">L</annotation></semantics></math></th>
+<th style="text-align: right;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>r</mi><mo>*</mo></msup><mo>=</mo><mn>4</mn><mi>L</mi></mrow><annotation encoding="application/x-tex">r^{*}=4L</annotation></semantics></math></th>
+<th style="text-align: right;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>L</mi><mi>/</mi><mi>T</mi></mrow><annotation encoding="application/x-tex">L/T</annotation></semantics></math></th>
+<th style="text-align: right;">Commandes en route</th>
+<th style="text-align: right;">Sacs au dépôt</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: right;">15 jours</td>
+<td style="text-align: right;"><span class="optimum">60</span></td>
+<td style="text-align: right;">0,3</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">60</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">70 jours</td>
+<td style="text-align: right;"><span class="optimum">280</span></td>
+<td style="text-align: right;">1,4</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">80</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">120 jours</td>
+<td style="text-align: right;"><span class="optimum">480</span></td>
+<td style="text-align: right;">2,4</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">80</td>
+</tr>
+</tbody>
+</table>
+<p>Avec 70 jours de délai, le gérant commande quand il voit 80 sacs au dépôt <strong>et</strong> un camion en route. Le nouveau camion arrivera dans 70 jours. D’ici là, les 280 sacs auront été vendus&nbsp;: le premier camion, attendu dans 20 jours, arrivera lui aussi à dépôt vide.</p>
+</div>
+<figure id="dessin-position" class="figure"><svg xmlns="http://www.w3.org/2000/svg" class="fig" viewbox="0 0 760 402" role="img" aria-label="La position descend à 280 sacs et remonte à 480 à chaque commande. Le dépôt varie de 0 à 200 et reçoit chaque commande 70 jours plus tard"><polygon points="80.0,330.0 80.0,282.0 135.0,330.0 135.0,210.0 272.5,330.0 272.5,210.0 410.0,330.0 410.0,210.0 547.5,330.0 547.5,210.0 630.0,282.0 630.0,330.0" fill="var(--domaine)" fill-opacity="0.2"></polygon><polyline points="80.0,25.0 80.0,330.0 646.5,330.0" fill="none" stroke="var(--texte)" stroke-width="1.5" stroke-linejoin="round"></polyline><polyline points="80.0,162.0 630.0,162.0" fill="none" stroke="var(--texte)" stroke-width="1.4" stroke-dasharray="6 5" stroke-linejoin="round"></polyline><polyline points="80.0,162.0 80.0,42.0 217.5,162.0 217.5,42.0 355.0,162.0 355.0,42.0 492.5,162.0 492.5,42.0 630.0,162.0" fill="none" stroke="var(--texte2)" stroke-width="2.5" stroke-linejoin="round"></polyline><polyline points="80.0,282.0 135.0,330.0 135.0,210.0 272.5,330.0 272.5,210.0 410.0,330.0 410.0,210.0 547.5,330.0 547.5,210.0 630.0,282.0" fill="none" stroke="var(--domaine)" stroke-width="3.5" stroke-linejoin="round"></polyline><text x="70.0" y="335.0" text-anchor="end" style="font:400 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">0</text><text x="70.0" y="215.0" text-anchor="end" style="font:400 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">200</text><text x="70.0" y="167.0" text-anchor="end" style="font:400 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">280</text><text x="70.0" y="47.0" text-anchor="end" style="font:400 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">480</text><text x="217.5" y="350.0" text-anchor="middle" style="font:400 14px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">50</text><text x="355.0" y="350.0" text-anchor="middle" style="font:400 14px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">100</text><text x="492.5" y="350.0" text-anchor="middle" style="font:400 14px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">150</text><text x="630.0" y="350.0" text-anchor="middle" style="font:400 14px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">200</text><circle cx="217.5" cy="162.0" r="5.5" fill="var(--texte)"></circle><circle cx="410.0" cy="330.0" r="5.5" fill="var(--domaine)"></circle><polyline points="217.5,358.0 217.5,372.0 410.0,372.0 410.0,336.0" fill="none" stroke="var(--texte)" stroke-width="1.5" stroke-linejoin="round"></polyline><text x="313.8" y="390.0" text-anchor="middle" style="font:400 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">délai : 70 jours</text><text x="638.0" y="99.0" text-anchor="start" style="font:400 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">position</text><text x="638.0" y="270.0" text-anchor="start" style="font:400 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">dépôt</text><text x="638.0" y="167.0" text-anchor="start" style="font:400 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">r = 280</text><text x="646.5" y="370.0" text-anchor="end" style="font:400 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">jours</text><text x="88.0" y="32.0" text-anchor="start" style="font:400 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">sacs</text></svg><figcaption>
+<strong>Figure&nbsp;4.2.</strong> Un délai de 70 jours. La position déclenche les commandes&nbsp;; le dépôt reçoit les camions 70 jours plus tard.
+</figcaption></figure>
+<div class="essai" id="essai"><p class="essai-t">Essayez : changez le délai de livraison</p><label for="es-q">Délai : <output id="es-v">70</output> jours<input type="range" id="es-q" min="5" max="150" step="5" value="70"></label><svg id="es-svg" role="img" aria-label="Position de stock et stock au dépôt pour le délai choisi"></svg><p id="es-lu" aria-live="polite"></p></div>
+<script src="../../_commun/essai-position.js"></script>
+</section>
+<section id="deux-pièges" class="level2">
+<h2 class="anchored" data-anchor-id="deux-pièges">Deux pièges</h2>
+<p>Avec un long délai, regarder seulement le dépôt conduit à deux erreurs opposées.</p>
+<p><strong>Oublier les camions en route.</strong> Le gérant sait qu’il lui faut 280 sacs. Son dépôt n’en contient jamais plus de 200. Il se croit donc toujours en retard, et commande chaque jour. Soixante-dix jours plus tard, les camions arrivent tous à la fois.</p>
+<p><strong>Attendre le camion avant de recommander.</strong> C’est une habitude répandue, et elle paraît prudente.</p>
+<div id="prop-seule" class="proposition enonce">
+<p>Proposition 4.8 <em>Une seule commande à la fois</em></p>
+<p>Si l’on ne commande jamais tant qu’une livraison est attendue, on reçoit au plus <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>Q</mi><annotation encoding="application/x-tex">Q</annotation></semantics></math> unités toutes les <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>L</mi><annotation encoding="application/x-tex">L</annotation></semantics></math> journées. Si <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>d</mi><mspace width="0.167em"></mspace><mi>L</mi><mo>&gt;</mo><mi>Q</mi></mrow><annotation encoding="application/x-tex">d\,L&gt;Q</annotation></semantics></math>, la demande ne peut pas être servie, quel que soit le point de commande.</p>
+</div>
+<div class="preuve enonce">
+<p>Démonstration</p>
+<p>Une commande passée à l’instant <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>t</mi><annotation encoding="application/x-tex">t</annotation></semantics></math> arrive en <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>t</mi><mo>+</mo><mi>L</mi></mrow><annotation encoding="application/x-tex">t+L</annotation></semantics></math>, et la suivante ne peut pas partir avant. Deux commandes sont donc séparées par au moins <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>L</mi><annotation encoding="application/x-tex">L</annotation></semantics></math> jours. Le débit des livraisons ne dépasse pas <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>Q</mi><mi>/</mi><mi>L</mi></mrow><annotation encoding="application/x-tex">Q/L</annotation></semantics></math>. Si <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>d</mi><mspace width="0.167em"></mspace><mi>L</mi><mo>&gt;</mo><mi>Q</mi></mrow><annotation encoding="application/x-tex">d\,L&gt;Q</annotation></semantics></math>, il est plus petit que le débit des ventes, <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>d</mi><annotation encoding="application/x-tex">d</annotation></semantics></math>.</p>
+</div>
+<p>Avec 70 jours de délai, le magasin recevrait au plus 200 sacs quand ses clients en demandent 280. Près de 29&nbsp;% de la demande resterait sans réponse. Il faut alors accepter d’avoir plusieurs commandes en route, ou commander plus à la fois.</p>
+</section>
+<section id="le-délai-coûte-t-il-quelque-chose" class="level2">
+<h2 class="anchored" data-anchor-id="le-délai-coûte-t-il-quelque-chose">Le délai coûte-t-il quelque chose&nbsp;?</h2>
+<p>Le théorème réserve une surprise&nbsp;: le stock moyen au dépôt est <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>Q</mi><mi>/</mi><mn>2</mn></mrow><annotation encoding="application/x-tex">Q/2</annotation></semantics></math>, quel que soit <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>L</mi><annotation encoding="application/x-tex">L</annotation></semantics></math>. Un long délai ne remplit pas le dépôt. Mais d’après la loi de Little (chapitre 1), il y a en moyenne <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>d</mi><mspace width="0.167em"></mspace><mi>L</mi></mrow><annotation encoding="application/x-tex">d\,L</annotation></semantics></math> unités sur la route. Si le magasin paie au départ du camion, il finance ces unités.</p>
+<div id="ex-transit" class="exemple enonce">
+<p>Exemple 4.9 <em>Payer au départ ou à l'arrivée</em></p>
+<p>Un sac coûte 1&nbsp;500 dinars et l’argent rapporterait 12&nbsp;% ailleurs, soit 180 dinars par sac et par an. Avec 15 jours de délai, il y a 60 sacs en route&nbsp;: <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>60</mn><mo>×</mo><mn>180</mn><mo>=</mo><mn>10</mn><mspace width="0.167em"></mspace><mn>800</mn></mrow><annotation encoding="application/x-tex">60\times180=10\,800</annotation></semantics></math> dinars par an. Avec 70 jours, il y en a 280&nbsp;: <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>280</mn><mo>×</mo><mn>180</mn><mo>=</mo><mn>50</mn><mspace width="0.167em"></mspace><mn>400</mn></mrow><annotation encoding="application/x-tex">280\times180=50\,400</annotation></semantics></math> dinars. Si le magasin paie à l’arrivée, ce coût est nul pour lui.</p>
+</div>
+</section>
+</section>
+<section id="saison" class="level1">
+<h1>Des ventes qui changent</h1>
+<section id="un-point-de-commande-qui-bouge" class="level2">
+<h2 class="anchored" data-anchor-id="un-point-de-commande-qui-bouge">Un point de commande qui bouge</h2>
+<p>Au printemps, les chantiers reprennent. Le gérant connaît ses ventes prévues, semaine par semaine. Une semaine compte 5 jours ouvrables, et le délai est de 3 semaines.</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th style="text-align: left;">Semaine</th>
+<th style="text-align: right;">1</th>
+<th style="text-align: right;">2</th>
+<th style="text-align: right;">3</th>
+<th style="text-align: right;">4</th>
+<th style="text-align: right;">5</th>
+<th style="text-align: right;">6</th>
+<th style="text-align: right;">7</th>
+<th style="text-align: right;">8</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Ventes prévues</td>
+<td style="text-align: right;">20</td>
+<td style="text-align: right;">24</td>
+<td style="text-align: right;">30</td>
+<td style="text-align: right;">36</td>
+<td style="text-align: right;">30</td>
+<td style="text-align: right;">24</td>
+<td style="text-align: right;">20</td>
+<td style="text-align: right;">20</td>
+</tr>
+</tbody>
+</table>
+<p>En temps normal, il vend 20 sacs par semaine et commande à 60. Ce point est-il encore bon&nbsp;? La <a href="#prop-projection">proposition&nbsp;4.3</a> donne la réponse sans nouveau calcul.</p>
+<div id="th-variable" class="theoreme enonce">
+<p>Théorème 4.10 <em>Point de commande avec des ventes prévues</em></p>
+<p>Le camion arrive exactement à dépôt vide si l’on commande quand la position est égale à <math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>r</mi><mo stretchy="false" form="prefix">(</mo><mi>t</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mi>V</mi><mo stretchy="false" form="prefix">(</mo><mi>t</mi><mo>,</mo><mi>t</mi><mo>+</mo><mi>L</mi><mo stretchy="false" form="postfix">)</mo><mo>,</mo></mrow><annotation encoding="application/x-tex">r(t)=V(t,t+L),</annotation></semantics></math> c’est-à-dire aux ventes prévues pendant le délai. De plus, la différence <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mo stretchy="false" form="prefix">(</mo><mi>t</mi><mo stretchy="false" form="postfix">)</mo><mo>−</mo><mi>r</mi><mo stretchy="false" form="prefix">(</mo><mi>t</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">P(t)-r(t)</annotation></semantics></math> ne peut que diminuer entre deux commandes&nbsp;: une fois le point atteint, il n’y a plus de raison d’attendre.</p>
+</div>
+<div class="preuve enonce">
+<p>Démonstration</p>
+<p>D’après la <a href="#prop-projection">proposition&nbsp;4.3</a>, <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mo stretchy="false" form="prefix">(</mo><mi>t</mi><mo stretchy="false" form="postfix">)</mo><mo>−</mo><mi>r</mi><mo stretchy="false" form="prefix">(</mo><mi>t</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mi>P</mi><mo stretchy="false" form="prefix">(</mo><mi>t</mi><mo stretchy="false" form="postfix">)</mo><mo>−</mo><mi>V</mi><mo stretchy="false" form="prefix">(</mo><mi>t</mi><mo>,</mo><mi>t</mi><mo>+</mo><mi>L</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">P(t)-r(t)=P(t)-V(t,t+L)</annotation></semantics></math> est le stock au dépôt à l’instant <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>t</mi><mo>+</mo><mi>L</mi></mrow><annotation encoding="application/x-tex">t+L</annotation></semantics></math>, si rien n’est commandé d’ici là. Il est nul quand <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mo stretchy="false" form="prefix">(</mo><mi>t</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mi>r</mi><mo stretchy="false" form="prefix">(</mo><mi>t</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">P(t)=r(t)</annotation></semantics></math>. C’est la première affirmation.</p>
+<p>Sans commande, <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mo stretchy="false" form="prefix">(</mo><mi>t</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">P(t)</annotation></semantics></math> baisse des ventes passées. Prenons <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>t</mi><mo>&lt;</mo><msup><mi>t</mi><mo>′</mo></msup></mrow><annotation encoding="application/x-tex">t&lt;t'</annotation></semantics></math>. Alors <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mo stretchy="false" form="prefix">(</mo><msup><mi>t</mi><mo>′</mo></msup><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mi>P</mi><mo stretchy="false" form="prefix">(</mo><mi>t</mi><mo stretchy="false" form="postfix">)</mo><mo>−</mo><mi>V</mi><mo stretchy="false" form="prefix">(</mo><mi>t</mi><mo>,</mo><msup><mi>t</mi><mo>′</mo></msup><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">P(t')=P(t)-V(t,t')</annotation></semantics></math>, et <math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mo stretchy="false" form="prefix">(</mo><msup><mi>t</mi><mo>′</mo></msup><mo stretchy="false" form="postfix">)</mo><mo>−</mo><mi>r</mi><mo stretchy="false" form="prefix">(</mo><msup><mi>t</mi><mo>′</mo></msup><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mi>P</mi><mo stretchy="false" form="prefix">(</mo><mi>t</mi><mo stretchy="false" form="postfix">)</mo><mo>−</mo><mi>V</mi><mo stretchy="false" form="prefix">(</mo><mi>t</mi><mo>,</mo><msup><mi>t</mi><mo>′</mo></msup><mo stretchy="false" form="postfix">)</mo><mo>−</mo><mi>V</mi><mo stretchy="false" form="prefix">(</mo><msup><mi>t</mi><mo>′</mo></msup><mo>,</mo><msup><mi>t</mi><mo>′</mo></msup><mo>+</mo><mi>L</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mi>P</mi><mo stretchy="false" form="prefix">(</mo><mi>t</mi><mo stretchy="false" form="postfix">)</mo><mo>−</mo><mi>V</mi><mo stretchy="false" form="prefix">(</mo><mi>t</mi><mo>,</mo><msup><mi>t</mi><mo>′</mo></msup><mo>+</mo><mi>L</mi><mo stretchy="false" form="postfix">)</mo><mi>.</mi></mrow><annotation encoding="application/x-tex">P(t')-r(t')=P(t)-V(t,t')-V(t',t'+L)=P(t)-V(t,t'+L).</annotation></semantics></math></p>
+<p>Or <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>V</mi><mo stretchy="false" form="prefix">(</mo><mi>t</mi><mo>,</mo><msup><mi>t</mi><mo>′</mo></msup><mo>+</mo><mi>L</mi><mo stretchy="false" form="postfix">)</mo><mo>≥</mo><mi>V</mi><mo stretchy="false" form="prefix">(</mo><mi>t</mi><mo>,</mo><mi>t</mi><mo>+</mo><mi>L</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">V(t,t'+L)\ge V(t,t+L)</annotation></semantics></math>. Donc <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mo stretchy="false" form="prefix">(</mo><msup><mi>t</mi><mo>′</mo></msup><mo stretchy="false" form="postfix">)</mo><mo>−</mo><mi>r</mi><mo stretchy="false" form="prefix">(</mo><msup><mi>t</mi><mo>′</mo></msup><mo stretchy="false" form="postfix">)</mo><mo>≤</mo><mi>P</mi><mo stretchy="false" form="prefix">(</mo><mi>t</mi><mo stretchy="false" form="postfix">)</mo><mo>−</mo><mi>r</mi><mo stretchy="false" form="prefix">(</mo><mi>t</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">P(t')-r(t')\le P(t)-r(t)</annotation></semantics></math>.</p>
+</div>
+<div id="ex-saison" class="exemple enonce">
+<p>Exemple 4.11 <em>Le printemps du magasin</em></p>
+<p>Au début de la semaine 1, il faut <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>r</mi><mo>=</mo><mn>20</mn><mo>+</mo><mn>24</mn><mo>+</mo><mn>30</mn><mo>=</mo><mn>74</mn></mrow><annotation encoding="application/x-tex">r=20+24+30=74</annotation></semantics></math> sacs. Au début des semaines suivantes, on trouve&nbsp;:</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th style="text-align: left;">Début de la semaine</th>
+<th style="text-align: right;">1</th>
+<th style="text-align: right;">2</th>
+<th style="text-align: right;">3</th>
+<th style="text-align: right;">4</th>
+<th style="text-align: right;">5</th>
+<th style="text-align: right;">6</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Point de commande <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>r</mi><mo stretchy="false" form="prefix">(</mo><mi>t</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">r(t)</annotation></semantics></math></td>
+<td style="text-align: right;">74</td>
+<td style="text-align: right;">90</td>
+<td style="text-align: right;">96</td>
+<td style="text-align: right;">90</td>
+<td style="text-align: right;">74</td>
+<td style="text-align: right;">64</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Position, si elle vaut 152 au départ</td>
+<td style="text-align: right;">152</td>
+<td style="text-align: right;">132</td>
+<td style="text-align: right;">108</td>
+<td style="text-align: right;">78</td>
+<td style="text-align: right;"></td>
+<td style="text-align: right;"></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Différence</td>
+<td style="text-align: right;">78</td>
+<td style="text-align: right;">42</td>
+<td style="text-align: right;">12</td>
+<td style="text-align: right;">−12</td>
+<td style="text-align: right;"></td>
+<td style="text-align: right;"></td>
+</tr>
+</tbody>
+</table>
+<p>La différence change de signe pendant la semaine 3. Au milieu de cette semaine, 15 sacs ont été vendus&nbsp;: la position vaut <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>108</mn><mo>−</mo><mn>15</mn><mo>=</mo><mn>93</mn></mrow><annotation encoding="application/x-tex">108-15=93</annotation></semantics></math>. Le point de commande vaut <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>15</mn><mo>+</mo><mn>36</mn><mo>+</mo><mn>30</mn><mo>+</mo><mn>12</mn><mo>=</mo><mn>93</mn></mrow><annotation encoding="application/x-tex">15+36+30+12=93</annotation></semantics></math>. C’est le moment de commander.</p>
+<p>Le gérant qui attendrait son point habituel, 60 sacs, commanderait au milieu de la semaine 4. Il vendrait ensuite <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>18</mn><mo>+</mo><mn>30</mn><mo>+</mo><mn>24</mn><mo>+</mo><mn>10</mn><mo>=</mo><mn>82</mn></mrow><annotation encoding="application/x-tex">18+30+24+10=82</annotation></semantics></math> sacs avant l’arrivée du camion. Il en manquerait 22.</p>
+</div>
+<figure id="dessin-saison" class="figure"><svg xmlns="http://www.w3.org/2000/svg" class="fig" viewbox="0 0 760 345" role="img" aria-label="Le point de commande monte jusqu'à 96 sacs avant le printemps. La position le rencontre au milieu de la semaine 3"><polyline points="80.0,25.0 80.0,285.0 687.5,285.0" fill="none" stroke="var(--texte)" stroke-width="1.5" stroke-linejoin="round"></polyline><polyline points="80.0,192.0 667.5,192.0" fill="none" stroke="var(--erreur)" stroke-width="2" stroke-dasharray="7 5" stroke-linejoin="round"></polyline><polyline points="80.0,170.3 91.8,167.8 103.5,165.3 115.2,162.9 127.0,160.4 138.8,157.9 150.5,155.4 162.2,152.9 174.0,150.5 185.8,148.0 197.5,145.5 209.2,144.6 221.0,143.6 232.8,142.7 244.5,141.8 256.2,140.8 268.0,139.9 279.8,139.0 291.5,138.1 303.2,137.1 315.0,136.2 326.8,137.1 338.5,138.1 350.2,139.0 362.0,139.9 373.8,140.8 385.5,141.8 397.2,142.7 409.0,143.6 420.8,144.6 432.5,145.5 444.2,148.0 456.0,150.5 467.8,152.9 479.5,155.4 491.2,157.9 503.0,160.4 514.8,162.9 526.5,165.3 538.2,167.8 550.0,170.3 561.8,171.8 573.5,173.4 585.2,174.9 597.0,176.5 608.8,178.1 620.5,179.6 632.2,181.1 644.0,182.7 655.8,184.2 667.5,185.8" fill="none" stroke="var(--domaine)" stroke-width="4" stroke-linejoin="round"></polyline><polyline points="80.0,49.4 91.8,52.5 103.5,55.6 115.2,58.7 127.0,61.8 138.8,64.9 150.5,68.0 162.2,71.1 174.0,74.2 185.8,77.3 197.5,80.4 209.2,84.1 221.0,87.8 232.8,91.6 244.5,95.3 256.2,99.0 268.0,102.7 279.8,106.4 291.5,110.2 303.2,113.9 315.0,117.6 326.8,122.2 338.5,126.9 350.2,131.5 362.0,136.2 373.8,140.8 385.5,145.5 397.2,150.2 409.0,154.8 420.8,159.4 432.5,164.1 444.2,169.7 456.0,175.3 467.8,180.8 479.5,186.4 491.2,192.0" fill="none" stroke="var(--texte)" stroke-width="2.5" stroke-linejoin="round"></polyline><text x="70.0" y="290.0" text-anchor="end" style="font:400 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">0</text><text x="70.0" y="197.0" text-anchor="end" style="font:400 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">60</text><text x="70.0" y="135.0" text-anchor="end" style="font:400 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">100</text><text x="70.0" y="57.5" text-anchor="end" style="font:400 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">150</text><text x="138.8" y="306.0" text-anchor="middle" style="font:400 14px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">sem. 1</text><text x="256.2" y="306.0" text-anchor="middle" style="font:400 14px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">sem. 2</text><text x="373.8" y="306.0" text-anchor="middle" style="font:400 14px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">sem. 3</text><text x="491.2" y="306.0" text-anchor="middle" style="font:400 14px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">sem. 4</text><text x="608.8" y="306.0" text-anchor="middle" style="font:400 14px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">sem. 5</text><polyline points="197.5,285.0 197.5,292.0" fill="none" stroke="var(--texte)" stroke-width="1.5" stroke-linejoin="round"></polyline><polyline points="315.0,285.0 315.0,292.0" fill="none" stroke="var(--texte)" stroke-width="1.5" stroke-linejoin="round"></polyline><polyline points="432.5,285.0 432.5,292.0" fill="none" stroke="var(--texte)" stroke-width="1.5" stroke-linejoin="round"></polyline><polyline points="550.0,285.0 550.0,292.0" fill="none" stroke="var(--texte)" stroke-width="1.5" stroke-linejoin="round"></polyline><polyline points="667.5,285.0 667.5,292.0" fill="none" stroke="var(--texte)" stroke-width="1.5" stroke-linejoin="round"></polyline><text x="131.7" y="53.8" text-anchor="start" style="font:400 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">position</text><text x="531.2" y="148.6" text-anchor="start" style="font:400 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">point de commande r(t)</text><rect x="344.9" y="88.8" width="177.7" height="28" fill="var(--optimum)"></rect><text x="433.8" y="107.8" text-anchor="middle" style="font:600 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--suropt)">commander à 93 sacs</text><circle cx="373.8" cy="140.8" r="7.5" fill="var(--optimum)" stroke="var(--suropt)" stroke-width="2"></circle><circle cx="491.2" cy="192.0" r="5.5" fill="var(--erreur)"></circle><text x="495.2" y="216.0" text-anchor="start" style="font:400 14px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">trop tard : il manquera 22 sacs</text><text x="88.0" y="32.0" text-anchor="start" style="font:400 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">sacs</text></svg><figcaption>
+<strong>Figure&nbsp;4.3.</strong> Le point de commande suit les ventes à venir. Le point habituel, 60 sacs, ne suffit plus.
+</figcaption></figure>
+<p>Le point de commande monte <strong>avant</strong> les ventes, et redescend avant elles. En semaine 4, les ventes sont au plus haut, mais le point de commande baisse déjà. C’est normal&nbsp;: le camion commandé aujourd’hui servira des semaines plus calmes.</p>
+</section>
+</section>
+<section id="irregulier" class="level1">
+<h1>Un délai irrégulier</h1>
+<section id="se-protéger-du-pire" class="level2">
+<h2 class="anchored" data-anchor-id="se-protéger-du-pire">Se protéger du pire</h2>
+<p>Le transporteur annonce&nbsp;: «&nbsp;entre 12 et 18 jours, 15 en moyenne&nbsp;». Le gérant ne sait pas d’avance quel délai il aura. Il ne veut aucune rupture.</p>
+<div id="th-bornes" class="theoreme enonce">
+<p>Théorème 4.12 <em>Délai entre deux bornes</em></p>
+<p>Le délai de chaque commande est compris entre <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>a</mi><annotation encoding="application/x-tex">a</annotation></semantics></math> et <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>b</mi><annotation encoding="application/x-tex">b</annotation></semantics></math> jours, et chacune de ces durées est possible. Le plus petit point de commande qui garantit l’absence de rupture est <math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>r</mi><mo>=</mo><mi>d</mi><mspace width="0.167em"></mspace><mi>b</mi><mi>.</mi></mrow><annotation encoding="application/x-tex">r=d\,b .</annotation></semantics></math></p>
+</div>
+<div class="preuve enonce">
+<p>Démonstration</p>
+<p><em>Il suffit.</em> Plaçons-nous à un instant <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>τ</mi><annotation encoding="application/x-tex">\tau</annotation></semantics></math>. Tout ce qui était commandé <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>b</mi><annotation encoding="application/x-tex">b</annotation></semantics></math> jours plus tôt est arrivé. Le dépôt contient donc au moins la position de cet instant, moins les ventes de <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>b</mi><annotation encoding="application/x-tex">b</annotation></semantics></math> jours&nbsp;: <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>S</mi><mo stretchy="false" form="prefix">(</mo><mi>τ</mi><mo stretchy="false" form="postfix">)</mo><mo>≥</mo><mi>P</mi><mo stretchy="false" form="prefix">(</mo><mi>τ</mi><mo>−</mo><mi>b</mi><mo stretchy="false" form="postfix">)</mo><mo>−</mo><mi>d</mi><mspace width="0.167em"></mspace><mi>b</mi></mrow><annotation encoding="application/x-tex">S(\tau)\ge P(\tau-b)-d\,b</annotation></semantics></math>. Après chaque décision, la position dépasse <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>r</mi><annotation encoding="application/x-tex">r</annotation></semantics></math>. Donc <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>S</mi><mo stretchy="false" form="prefix">(</mo><mi>τ</mi><mo stretchy="false" form="postfix">)</mo><mo>≥</mo><mi>r</mi><mo>−</mo><mi>d</mi><mspace width="0.167em"></mspace><mi>b</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">S(\tau)\ge r-d\,b=0</annotation></semantics></math>.</p>
+<p><em>Il est nécessaire.</em> Il est possible que toutes les commandes mettent <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>b</mi><annotation encoding="application/x-tex">b</annotation></semantics></math> jours. Le délai est alors constant, et le <a href="#th-point">théorème&nbsp;4.4</a> dit qu’il faut <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>r</mi><mo>≥</mo><mi>d</mi><mspace width="0.167em"></mspace><mi>b</mi></mrow><annotation encoding="application/x-tex">r\ge d\,b</annotation></semantics></math>.</p>
+</div>
+<div id="prop-marge" class="proposition enonce">
+<p>Proposition 4.13 <em>Prix de la protection</em></p>
+<p>Soit <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mover><mi>L</mi><mo accent="true">‾</mo></mover><annotation encoding="application/x-tex">\bar L</annotation></semantics></math> le délai moyen. Avec le point de commande <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>r</mi><annotation encoding="application/x-tex">r</annotation></semantics></math> et sans rupture, le stock moyen au dépôt est <math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mover><mi>S</mi><mo accent="true">‾</mo></mover><mo>=</mo><mfrac><mi>Q</mi><mn>2</mn></mfrac><mo>+</mo><mi>r</mi><mo>−</mo><mi>d</mi><mspace width="0.167em"></mspace><mover><mi>L</mi><mo accent="true">‾</mo></mover><mi>.</mi></mrow><annotation encoding="application/x-tex">\bar S=\frac Q2+r-d\,\bar L .</annotation></semantics></math> Avec <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>r</mi><mo>=</mo><mi>d</mi><mspace width="0.167em"></mspace><mi>b</mi></mrow><annotation encoding="application/x-tex">r=d\,b</annotation></semantics></math>, la protection coûte donc <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>h</mi><mspace width="0.167em"></mspace><mi>d</mi><mspace width="0.167em"></mspace><mo stretchy="false" form="prefix">(</mo><mi>b</mi><mo>−</mo><mover><mi>L</mi><mo accent="true">‾</mo></mover><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">h\,d\,(b-\bar L)</annotation></semantics></math> par an.</p>
+</div>
+<div class="preuve enonce">
+<p>Démonstration</p>
+<p>La position descend régulièrement de <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>r</mi><mo>+</mo><mi>Q</mi></mrow><annotation encoding="application/x-tex">r+Q</annotation></semantics></math> à <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>r</mi><annotation encoding="application/x-tex">r</annotation></semantics></math>, puis recommence. Sa moyenne est <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>r</mi><mo>+</mo><mstyle displaystyle="true"><mfrac><mi>Q</mi><mn>2</mn></mfrac></mstyle></mrow><annotation encoding="application/x-tex">r+\dfrac Q2</annotation></semantics></math>. Elle est la somme du stock au dépôt et de la quantité en route. D’après la loi de Little, il y a en moyenne <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>d</mi><mspace width="0.167em"></mspace><mover><mi>L</mi><mo accent="true">‾</mo></mover></mrow><annotation encoding="application/x-tex">d\,\bar L</annotation></semantics></math> unités en route. On obtient <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mover><mi>S</mi><mo accent="true">‾</mo></mover><annotation encoding="application/x-tex">\bar S</annotation></semantics></math> par différence. Le stock moyen le plus bas possible est <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>Q</mi><mi>/</mi><mn>2</mn></mrow><annotation encoding="application/x-tex">Q/2</annotation></semantics></math>&nbsp;; avec <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>r</mi><mo>=</mo><mi>d</mi><mspace width="0.167em"></mspace><mi>b</mi></mrow><annotation encoding="application/x-tex">r=d\,b</annotation></semantics></math>, le supplément est <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>d</mi><mspace width="0.167em"></mspace><mo stretchy="false" form="prefix">(</mo><mi>b</mi><mo>−</mo><mover><mi>L</mi><mo accent="true">‾</mo></mover><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">d\,(b-\bar L)</annotation></semantics></math>.</p>
+</div>
+<figure id="dessin-bornes" class="figure"><svg xmlns="http://www.w3.org/2000/svg" class="fig" viewbox="0 0 760 330" role="img" aria-label="On commande à 72 sacs. Au bout de 12 jours il en reste 24, au bout de 18 jours il n'en reste aucun"><rect x="468.0" y="40" width="126.0" height="225" fill="var(--domaine)" fill-opacity=".14"></rect><polyline points="90.0,25.0 90.0,265.0 720.0,265.0" fill="none" stroke="var(--texte)" stroke-width="1.5" stroke-linejoin="round"></polyline><polyline points="90.0,167.1 594.0,265.0" fill="none" stroke="var(--domaine)" stroke-width="3.5" stroke-linejoin="round"></polyline><polyline points="468.0,240.5 468.0,36.5" fill="none" stroke="var(--domaine)" stroke-width="2" stroke-dasharray="5 4" stroke-linejoin="round"></polyline><polyline points="468.0,36.5 699.0,81.4" fill="none" stroke="var(--domaine)" stroke-width="2" stroke-linejoin="round"></polyline><circle cx="468.0" cy="240.5" r="5.5" fill="var(--domaine)"></circle><polyline points="594.0,265.0 594.0,61.0" fill="none" stroke="var(--domaine)" stroke-width="2" stroke-dasharray="5 4" stroke-linejoin="round"></polyline><polyline points="594.0,61.0 699.0,81.4" fill="none" stroke="var(--domaine)" stroke-width="2" stroke-linejoin="round"></polyline><circle cx="594.0" cy="265.0" r="5.5" fill="var(--domaine)"></circle><circle cx="216.0" cy="191.6" r="5.5" fill="var(--texte)"></circle><polyline points="90.0,191.6 216.0,191.6" fill="none" stroke="var(--texte)" stroke-width="1.3" stroke-dasharray="3 4" stroke-linejoin="round"></polyline><polyline points="216.0,191.6 216.0,265.0" fill="none" stroke="var(--texte)" stroke-width="1.3" stroke-dasharray="3 4" stroke-linejoin="round"></polyline><text x="80.0" y="196.6" text-anchor="end" style="font:400 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">r = 72</text><text x="224.0" y="181.6" text-anchor="start" style="font:400 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">commande</text><text x="460.0" y="258.5" text-anchor="end" style="font:400 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">24</text><text x="602.0" y="257.0" text-anchor="start" style="font:400 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">0</text><text x="216.0" y="286.0" text-anchor="middle" style="font:400 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">0</text><text x="468.0" y="286.0" text-anchor="middle" style="font:400 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">12</text><text x="594.0" y="286.0" text-anchor="middle" style="font:400 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">18</text><text x="531.0" y="142.6" text-anchor="middle" style="font:400 14px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">arrivée possible</text><text x="720.0" y="311.0" text-anchor="end" style="font:400 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">jours après la commande</text><text x="98.0" y="32.0" text-anchor="start" style="font:400 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">sacs au dépôt</text></svg><figcaption>
+<strong>Figure&nbsp;4.4.</strong> Le point de commande est fixé pour le délai le plus long. Si le camion arrive plus tôt, il reste des sacs.
+</figcaption></figure>
+<div id="ex-bornes" class="exemple enonce">
+<p>Exemple 4.14 <em>Entre 12 et 18 jours</em></p>
+<p>Le gérant commande à <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>4</mn><mo>×</mo><mn>18</mn><mo>=</mo><mn>72</mn></mrow><annotation encoding="application/x-tex">4\times18=72</annotation></semantics></math> sacs, au lieu de 60. Quand le camion arrive, il reste entre <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>72</mn><mo>−</mo><mn>4</mn><mo>×</mo><mn>18</mn><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">72-4\times18=0</annotation></semantics></math> et <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>72</mn><mo>−</mo><mn>4</mn><mo>×</mo><mn>12</mn><mo>=</mo><mn>24</mn></mrow><annotation encoding="application/x-tex">72-4\times12=24</annotation></semantics></math> sacs. Le supplément moyen est de <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>4</mn><mo>×</mo><mo stretchy="false" form="prefix">(</mo><mn>18</mn><mo>−</mo><mn>15</mn><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mn>12</mn></mrow><annotation encoding="application/x-tex">4\times(18-15)=12</annotation></semantics></math> sacs, soit <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>12</mn><mo>×</mo><mn>300</mn><mo>=</mo><mn>3</mn><mspace width="0.167em"></mspace><mn>600</mn></mrow><annotation encoding="application/x-tex">12\times300=3\,600</annotation></semantics></math> dinars par an.</p>
+</div>
+<p>Ces 12 sacs sont le premier <strong>stock de sécurité</strong> de ce livre. Ils ne dépendent que de l’écart entre le délai le plus long et le délai moyen. Si le transporteur garde la même moyenne mais promet 16 jours au plus, la protection tombe à 1&nbsp;200 dinars. Un fournisseur régulier vaut donc parfois mieux qu’un fournisseur rapide.</p>
+<div class="attention enonce">
+<p>Attention <em>Se protéger de tout coûte cher</em></p>
+<p>Cette règle se protège du pire cas, même s’il arrive une fois en dix ans. Quand le pire est rare, on peut préférer un petit risque de rupture. Il faut alors des probabilités&nbsp;; c’est l’objet du chapitre 6.</p>
+</div>
+</section>
+</section>
+<section id="controle" class="level1">
+<h1>Un contrôle de temps en temps</h1>
+<p>Jusqu’ici, le gérant connaît son stock à tout moment. Beaucoup de magasins ne comptent leurs sacs qu’une fois par semaine. Entre deux contrôles, la position peut passer sous le point de commande sans que personne ne le voie.</p>
+<div id="th-controle" class="theoreme enonce">
+<p>Théorème 4.15 <em>Contrôle périodique</em></p>
+<p>On contrôle la position tous les <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>R</mi><annotation encoding="application/x-tex">R</annotation></semantics></math> jours, et l’on commande si elle est inférieure ou égale à <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>r</mi><annotation encoding="application/x-tex">r</annotation></semantics></math>. Le délai <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>L</mi><annotation encoding="application/x-tex">L</annotation></semantics></math> est constant, et on vend au plus <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>Q</mi><annotation encoding="application/x-tex">Q</annotation></semantics></math> unités entre deux contrôles&nbsp;: <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>d</mi><mspace width="0.167em"></mspace><mi>R</mi><mo>≤</mo><mi>Q</mi></mrow><annotation encoding="application/x-tex">d\,R\le Q</annotation></semantics></math>. Le plus petit point de commande qui évite toute rupture, quelle que soit la position de départ au-dessus de <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>r</mi><annotation encoding="application/x-tex">r</annotation></semantics></math>, est <math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>r</mi><mo>=</mo><mi>d</mi><mspace width="0.167em"></mspace><mo stretchy="false" form="prefix">(</mo><mi>L</mi><mo>+</mo><mi>R</mi><mo stretchy="false" form="postfix">)</mo><mi>.</mi></mrow><annotation encoding="application/x-tex">r=d\,(L+R).</annotation></semantics></math></p>
+</div>
+<div class="preuve enonce">
+<p>Démonstration</p>
+<p><em>Il suffit.</em> Au contrôle qui déclenche une commande, la position vaut <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo>≤</mo><mi>r</mi></mrow><annotation encoding="application/x-tex">p\le r</annotation></semantics></math>. Au contrôle précédent, une fois la décision prise, elle dépassait <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>r</mi><annotation encoding="application/x-tex">r</annotation></semantics></math>. En <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>R</mi><annotation encoding="application/x-tex">R</annotation></semantics></math> jours, elle a baissé de <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>d</mi><mspace width="0.167em"></mspace><mi>R</mi></mrow><annotation encoding="application/x-tex">d\,R</annotation></semantics></math>. Donc <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo>&gt;</mo><mi>r</mi><mo>−</mo><mi>d</mi><mspace width="0.167em"></mspace><mi>R</mi><mo>=</mo><mi>d</mi><mspace width="0.167em"></mspace><mi>L</mi></mrow><annotation encoding="application/x-tex">p&gt;r-d\,R=d\,L</annotation></semantics></math>. Après la commande, elle vaut <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo>+</mo><mi>Q</mi><mo>&gt;</mo><mi>r</mi><mo>−</mo><mi>d</mi><mspace width="0.167em"></mspace><mi>R</mi><mo>+</mo><mi>Q</mi><mo>≥</mo><mi>r</mi></mrow><annotation encoding="application/x-tex">p+Q&gt;r-d\,R+Q\ge r</annotation></semantics></math>&nbsp;: elle dépasse de nouveau <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>r</mi><annotation encoding="application/x-tex">r</annotation></semantics></math>, et le raisonnement recommence. D’après la <a href="#prop-projection">proposition&nbsp;4.3</a>, le stock juste avant la livraison vaut <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo>−</mo><mi>d</mi><mspace width="0.167em"></mspace><mi>L</mi><mo>&gt;</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">p-d\,L&gt;0</annotation></semantics></math>.</p>
+<p><em>Il est nécessaire.</em> Supposons <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>r</mi><mo>&lt;</mo><mi>d</mi><mspace width="0.167em"></mspace><mo stretchy="false" form="prefix">(</mo><mi>L</mi><mo>+</mo><mi>R</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">r&lt;d\,(L+R)</annotation></semantics></math>. Prenons une première position <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>p</mi><mn>0</mn></msub><annotation encoding="application/x-tex">p_0</annotation></semantics></math> comprise strictement entre <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>r</mi><annotation encoding="application/x-tex">r</annotation></semantics></math> et <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>d</mi><mspace width="0.167em"></mspace><mo stretchy="false" form="prefix">(</mo><mi>L</mi><mo>+</mo><mi>R</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">d\,(L+R)</annotation></semantics></math>. On ne commande pas. Au contrôle suivant, la position est <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>p</mi><mn>0</mn></msub><mo>−</mo><mi>d</mi><mspace width="0.167em"></mspace><mi>R</mi></mrow><annotation encoding="application/x-tex">p_0-d\,R</annotation></semantics></math>. Même si l’on commande aussitôt, le stock juste avant la livraison vaut <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>p</mi><mn>0</mn></msub><mo>−</mo><mi>d</mi><mspace width="0.167em"></mspace><mi>R</mi><mo>−</mo><mi>d</mi><mspace width="0.167em"></mspace><mi>L</mi><mo>&lt;</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">p_0-d\,R-d\,L&lt;0</annotation></semantics></math>.</p>
+</div>
+<p>Il faut donc couvrir le délai <strong>et</strong> l’intervalle entre deux contrôles. Avec un contrôle tous les 5 jours et 15 jours de délai, le point de commande passe de 60 à <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>4</mn><mo>×</mo><mo stretchy="false" form="prefix">(</mo><mn>15</mn><mo>+</mo><mn>5</mn><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mn>80</mn></mrow><annotation encoding="application/x-tex">4\times(15+5)=80</annotation></semantics></math> sacs. Il reste entre 0 et 20 sacs à l’arrivée du camion. C’est le prix d’un contrôle moins fréquent. Le chapitre 8 comparera les deux méthodes.</p>
+<div class="methode enonce">
+<p>Méthode <em>Trouver le point de commande</em></p>
+<ol type="1">
+<li>Calculer la position&nbsp;: dépôt, plus commandes en route, moins unités promises.</li>
+<li>Choisir la durée à couvrir&nbsp;: le délai le plus long, plus l’intervalle entre deux contrôles.</li>
+<li>Additionner les ventes prévues pendant cette durée&nbsp;: c’est <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>r</mi><annotation encoding="application/x-tex">r</annotation></semantics></math>.</li>
+<li>Commander <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>Q</mi><annotation encoding="application/x-tex">Q</annotation></semantics></math> dès que la position est inférieure ou égale à <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>r</mi><annotation encoding="application/x-tex">r</annotation></semantics></math>.</li>
+</ol>
+</div>
+<div class="reperes enonce">
+<p>Repères <em>Pour aller plus loin</em></p>
+<p>La règle «&nbsp;commander <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>Q</mi><annotation encoding="application/x-tex">Q</annotation></semantics></math> quand la position atteint <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>r</mi><annotation encoding="application/x-tex">r</annotation></semantics></math>&nbsp;» s’appelle la politique <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mi>r</mi><mo>,</mo><mi>Q</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(r,Q)</annotation></semantics></math>. Elle est étudiée en détail, avec une demande aléatoire, par Hadley et Whitin <span class="citation" data-cites="hadley1963">(<a href="#ref-hadley1963" role="doc-biblioref">1963</a>)</span> et par Zipkin <span class="citation" data-cites="zipkin2000">(<a href="#ref-zipkin2000" role="doc-biblioref">2000</a>)</span>.</p>
+</div>
+</section>
+<section id="calcul" class="level1">
+<h1>Vérifier par le calcul</h1>
+<p>Le raisonnement est terminé. L’ordinateur sert maintenant à le contrôler. On simule le magasin jour après jour, et on cherche le plus petit point de commande sans rupture, sans utiliser la formule.</p>
+<section id="avec-r" class="level2">
+<h2 class="anchored" data-anchor-id="avec-r">Avec R</h2>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a>simuler <span class="ot">&lt;-</span> <span class="cf">function</span>(L, r, <span class="at">Q =</span> <span class="dv">200</span>, <span class="at">d =</span> <span class="dv">4</span>, <span class="at">J =</span> <span class="dv">2000</span>) {</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>  stock <span class="ot">&lt;-</span> d <span class="sc">*</span> L <span class="sc">+</span> Q                 <span class="co"># assez pour commencer</span></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>  arrive <span class="ot">&lt;-</span> <span class="fu">numeric</span>(J <span class="sc">+</span> L <span class="sc">+</span> <span class="dv">1</span>); route <span class="ot">&lt;-</span> <span class="dv">0</span>; mini <span class="ot">&lt;-</span> stock</span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>  <span class="cf">for</span> (j <span class="cf">in</span> <span class="dv">1</span><span class="sc">:</span>J) {</span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>    stock <span class="ot">&lt;-</span> stock <span class="sc">+</span> arrive[j]; route <span class="ot">&lt;-</span> route <span class="sc">-</span> arrive[j]</span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> (stock <span class="sc">+</span> route <span class="sc">&lt;=</span> r) {        <span class="co"># la position decide</span></span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>      arrive[j <span class="sc">+</span> L] <span class="ot">&lt;-</span> Q; route <span class="ot">&lt;-</span> route <span class="sc">+</span> Q</span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>    }</span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a>    stock <span class="ot">&lt;-</span> stock <span class="sc">-</span> d; mini <span class="ot">&lt;-</span> <span class="fu">min</span>(mini, stock)</span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a>  }</span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a>  mini</span>
+<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a>plus_petit <span class="ot">&lt;-</span> <span class="cf">function</span>(L) {</span>
+<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a>  r <span class="ot">&lt;-</span> <span class="dv">0</span></span>
+<span id="cb1-15"><a href="#cb1-15" aria-hidden="true" tabindex="-1"></a>  <span class="cf">while</span> (<span class="fu">simuler</span>(L, r) <span class="sc">&lt;</span> <span class="dv">0</span>) r <span class="ot">&lt;-</span> r <span class="sc">+</span> <span class="dv">1</span></span>
+<span id="cb1-16"><a href="#cb1-16" aria-hidden="true" tabindex="-1"></a>  r</span>
+<span id="cb1-17"><a href="#cb1-17" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb1-18"><a href="#cb1-18" aria-hidden="true" tabindex="-1"></a><span class="fu">sapply</span>(<span class="fu">c</span>(<span class="st">"15"</span> <span class="ot">=</span> <span class="dv">15</span>, <span class="st">"70"</span> <span class="ot">=</span> <span class="dv">70</span>, <span class="st">"120"</span> <span class="ot">=</span> <span class="dv">120</span>), plus_petit)</span></code></pre></div><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></div>
+<pre class="sortie"> 15  70 120 
+ 60 280 480 </pre>
+</section>
+<section id="avec-python" class="level2">
+<h2 class="anchored" data-anchor-id="avec-python">Avec Python</h2>
+<p>Les ventes changent maintenant chaque semaine. On retrouve le moment de la commande, puis ce qui manque avec le point habituel.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>ventes <span class="op">=</span> [<span class="dv">20</span>, <span class="dv">24</span>, <span class="dv">30</span>, <span class="dv">36</span>, <span class="dv">30</span>, <span class="dv">24</span>, <span class="dv">20</span>, <span class="dv">20</span>]</span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>jour <span class="op">=</span> [v <span class="op">/</span> <span class="dv">5</span> <span class="cf">for</span> v <span class="kw">in</span> ventes <span class="cf">for</span> _ <span class="kw">in</span> <span class="bu">range</span>(<span class="dv">5</span>)]</span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> cumul(t):                     <span class="co"># ventes du debut a t jours</span></span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a>    n <span class="op">=</span> <span class="bu">int</span>(t)</span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="bu">sum</span>(jour[:n]) <span class="op">+</span> (t <span class="op">-</span> n) <span class="op">*</span> jour[<span class="bu">min</span>(n, <span class="dv">39</span>)]</span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a>L, depart <span class="op">=</span> <span class="dv">15</span>, <span class="dv">152</span></span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a>position <span class="op">=</span> <span class="kw">lambda</span> t: depart <span class="op">-</span> cumul(t)</span>
+<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a>point <span class="op">=</span> <span class="kw">lambda</span> t: cumul(t <span class="op">+</span> L) <span class="op">-</span> cumul(t)</span>
+<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a>dates <span class="op">=</span> [k <span class="op">/</span> <span class="dv">10</span> <span class="cf">for</span> k <span class="kw">in</span> <span class="bu">range</span>(<span class="dv">0</span>, <span class="dv">250</span>)]</span>
+<span id="cb2-10"><a href="#cb2-10" aria-hidden="true" tabindex="-1"></a>t1 <span class="op">=</span> <span class="bu">next</span>(t <span class="cf">for</span> t <span class="kw">in</span> dates <span class="cf">if</span> position(t) <span class="op">&lt;=</span> point(t) <span class="op">+</span> <span class="fl">1e-9</span>)</span>
+<span id="cb2-11"><a href="#cb2-11" aria-hidden="true" tabindex="-1"></a>t2 <span class="op">=</span> <span class="bu">next</span>(t <span class="cf">for</span> t <span class="kw">in</span> dates <span class="cf">if</span> position(t) <span class="op">&lt;=</span> <span class="dv">60</span> <span class="op">+</span> <span class="fl">1e-9</span>)</span>
+<span id="cb2-12"><a href="#cb2-12" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> t <span class="kw">in</span> (t1, t2):</span>
+<span id="cb2-13"><a href="#cb2-13" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(t, <span class="bu">round</span>(position(t)), <span class="bu">round</span>(position(t) <span class="op">-</span> point(t)))</span></code></pre></div><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></div>
+<pre class="sortie">12.5 93 0
+17.5 60 -22</pre>
+<p>On commande après 12 jours et demi, au milieu de la semaine 3. Avec le point habituel, on commande cinq jours plus tard, et 22 sacs manquent.</p>
+</section>
+</section>
+<section id="synthese" class="level1">
+<h1>Synthèse</h1>
+<div class="retenir enonce">
+<p>À retenir</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th style="text-align: left;">Situation</th>
+<th style="text-align: center;">Point de commande</th>
+<th style="text-align: right;">Magasin</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Délai constant</td>
+<td style="text-align: center;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>d</mi><mspace width="0.167em"></mspace><mi>L</mi></mrow><annotation encoding="application/x-tex">d\,L</annotation></semantics></math></td>
+<td style="text-align: right;">60 sacs</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Délai de 70 jours</td>
+<td style="text-align: center;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>d</mi><mspace width="0.167em"></mspace><mi>L</mi></mrow><annotation encoding="application/x-tex">d\,L</annotation></semantics></math>, en position</td>
+<td style="text-align: right;">280 sacs</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Ventes prévues</td>
+<td style="text-align: center;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>V</mi><mo stretchy="false" form="prefix">(</mo><mi>t</mi><mo>,</mo><mi>t</mi><mo>+</mo><mi>L</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">V(t,t+L)</annotation></semantics></math></td>
+<td style="text-align: right;">de 64 à 96</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Délai entre <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>a</mi><annotation encoding="application/x-tex">a</annotation></semantics></math> et <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>b</mi><annotation encoding="application/x-tex">b</annotation></semantics></math></td>
+<td style="text-align: center;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>d</mi><mspace width="0.167em"></mspace><mi>b</mi></mrow><annotation encoding="application/x-tex">d\,b</annotation></semantics></math></td>
+<td style="text-align: right;">72 sacs</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Contrôle tous les <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>R</mi><annotation encoding="application/x-tex">R</annotation></semantics></math> jours</td>
+<td style="text-align: center;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>d</mi><mspace width="0.167em"></mspace><mo stretchy="false" form="prefix">(</mo><mi>L</mi><mo>+</mo><mi>R</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">d\,(L+R)</annotation></semantics></math></td>
+<td style="text-align: right;">80 sacs</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>Le magasin ne vend pas que du ciment. Il a des centaines d’articles, et le gérant ne peut pas les suivre tous avec le même soin. Le chapitre 5 apprend à les classer.</p>
+</section>
+<section id="exercices" class="level1">
+<h1>Questions et exercices</h1>
+<section id="questions-de-compréhension" class="level2">
+<h2 class="anchored" data-anchor-id="questions-de-compréhension">Questions de compréhension</h2>
+<ol type="1">
+<li>Quel événement fait monter le stock au dépôt&nbsp;? Et la position de stock&nbsp;?</li>
+<li>Pourquoi le délai ne change-t-il pas la quantité économique <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>Q</mi><mo>*</mo></msup><annotation encoding="application/x-tex">Q^{*}</annotation></semantics></math>&nbsp;?</li>
+<li>Un gérant dit&nbsp;: «&nbsp;mon délai a doublé, mon dépôt va être deux fois plus plein&nbsp;». Que lui répondez-vous&nbsp;?</li>
+<li>Pourquoi le point de commande baisse-t-il alors que les ventes sont encore fortes&nbsp;?</li>
+<li>Deux fournisseurs ont le même délai moyen. Lequel préférer, et pourquoi&nbsp;?</li>
+</ol>
+</section>
+<section id="exercices-1" class="level2">
+<h2 class="anchored" data-anchor-id="exercices-1">Exercices</h2>
+<div id="exo-pharmacie" class="exercice enonce">
+<p>Exercice 4.1 <em>Facile</em></p>
+<p>Une pharmacie vend 12 boîtes d’un médicament par jour et en commande 240 à la fois. Le délai est de 8 jours. Calculez la durée d’un cycle, le point de commande et le nombre de commandes en route au moment de commander.</p>
+</div>
+<div class="exercice enonce">
+<p>Exercice 4.2 <em>Facile</em></p>
+<p>La pharmacie de l’<a href="#exo-pharmacie">exercice&nbsp;4.1</a> change de fournisseur. Le délai passe à 50 jours. Calculez le nouveau point de commande, le nombre de commandes en route et le stock en rayon au moment de commander.</p>
+</div>
+<div class="exercice enonce">
+<p>Exercice 4.3 <em>Facile</em></p>
+<p>Avec le délai de 50 jours, la pharmacie a 90 boîtes en rayon, deux commandes de 240 en route et 30 boîtes promises à des clients. Quelle est la position de stock&nbsp;? Faut-il commander&nbsp;? Que devient la position ensuite&nbsp;?</p>
+</div>
+<div class="exercice enonce">
+<p>Exercice 4.4 <em>Facile</em></p>
+<p>Dans le magasin du chapitre, avec 15 jours de délai, que se passe-t-il si le gérant commande toujours à 80 sacs&nbsp;? Et à 50 sacs&nbsp;? Donnez le coût ou la quantité manquante par an.</p>
+</div>
+<div class="exercice enonce">
+<p>Exercice 4.5 <em>Moyen</em></p>
+<p>Le magasin peut acheter à un fournisseur lointain. Le prix est de 1&nbsp;480 dinars au lieu de 1&nbsp;500, mais le délai est de 70 jours au lieu de 15. Les sacs sont payés au départ. L’argent immobilisé est compté à 12&nbsp;% par an. On néglige la variation du coût de garde au dépôt. Quel fournisseur choisir&nbsp;? Et si les sacs sont payés à l’arrivée&nbsp;?</p>
+</div>
+<div class="exercice enonce">
+<p>Exercice 4.6 <em>Moyen</em></p>
+<p>Les ventes prévues sont de 40, 50, 70, 90, 60, 50, 40 et 30 unités pour les huit prochaines semaines. Le délai est de 2 semaines. Calculez le point de commande au début des semaines 1 à 7. La position vaut 300 au début de la semaine 1. À quel moment faut-il commander, si une semaine compte 6 jours et si les ventes sont régulières dans la semaine&nbsp;?</p>
+</div>
+<div class="exercice enonce">
+<p>Exercice 4.7 <em>Moyen</em></p>
+<p>Une boutique vend 12 unités par jour. Le délai varie entre 5 et 9 jours, avec une moyenne de 6 jours. Garder une unité un an coûte 50 dinars. Quel point de commande évite toute rupture&nbsp;? Combien coûte la protection&nbsp;? Que devient ce coût si le fournisseur promet 7 jours au plus, avec la même moyenne&nbsp;?</p>
+</div>
+<div class="exercice enonce">
+<p>Exercice 4.8 <em>Moyen</em></p>
+<p>La pharmacie de l’<a href="#exo-pharmacie">exercice&nbsp;4.1</a>, avec 8 jours de délai, ne contrôle son stock que tous les 6 jours. Quel point de commande faut-il choisir&nbsp;? Si elle garde le point de l’<a href="#exo-pharmacie">exercice&nbsp;4.1</a>, combien de boîtes peuvent manquer, au pire&nbsp;?</p>
+</div>
+<div id="exo-nombre" class="exercice enonce">
+<p>Exercice 4.9 <em>Avancé</em></p>
+<p>Les commandes partent tous les <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>T</mi><annotation encoding="application/x-tex">T</annotation></semantics></math> jours et mettent <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>L</mi><annotation encoding="application/x-tex">L</annotation></semantics></math> jours. On écrit <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>L</mi><mo>=</mo><mi>k</mi><mspace width="0.167em"></mspace><mi>T</mi><mo>+</mo><mi>u</mi></mrow><annotation encoding="application/x-tex">L=k\,T+u</annotation></semantics></math>, avec <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>k</mi><annotation encoding="application/x-tex">k</annotation></semantics></math> entier et <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0</mn><mo>≤</mo><mi>u</mi><mo>&lt;</mo><mi>T</mi></mrow><annotation encoding="application/x-tex">0\le u&lt;T</annotation></semantics></math>.</p>
+<ol type="1">
+<li>Montrez qu’à un instant quelconque, il y a <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>k</mi><annotation encoding="application/x-tex">k</annotation></semantics></math> ou <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>k</mi><mo>+</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">k+1</annotation></semantics></math> commandes en route.</li>
+<li>Montrez qu’il y en a <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>k</mi><mo>+</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">k+1</annotation></semantics></math> pendant une part <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>u</mi><mi>/</mi><mi>T</mi></mrow><annotation encoding="application/x-tex">u/T</annotation></semantics></math> du temps, puis que le nombre moyen est <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>L</mi><mi>/</mi><mi>T</mi></mrow><annotation encoding="application/x-tex">L/T</annotation></semantics></math>.</li>
+<li>Vérifiez ce résultat avec la loi de Little. Application au magasin, avec <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>L</mi><mo>=</mo><mn>70</mn></mrow><annotation encoding="application/x-tex">L=70</annotation></semantics></math> jours.</li>
+</ol>
+</div>
+<div id="exo-negatif" class="exercice enonce">
+<p>Exercice 4.10 <em>Avancé</em></p>
+<p>Les clients acceptent d’attendre, comme au chapitre 3. Le magasin commande <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>Q</mi><annotation encoding="application/x-tex">Q</annotation></semantics></math> sacs à la fois, et <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>S</mi><annotation encoding="application/x-tex">S</annotation></semantics></math> sacs restent au dépôt après avoir servi les clients en attente.</p>
+<ol type="1">
+<li>Montrez que le point de commande est <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>r</mi><mo>=</mo><mi>d</mi><mspace width="0.167em"></mspace><mi>L</mi><mo>−</mo><mo stretchy="false" form="prefix">(</mo><mi>Q</mi><mo>−</mo><mi>S</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">r=d\,L-(Q-S)</annotation></semantics></math>.</li>
+<li>Au chapitre 3, on avait <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>Q</mi><mo>=</mo><mn>300</mn></mrow><annotation encoding="application/x-tex">Q=300</annotation></semantics></math> et <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>S</mi><mo>≈</mo><mn>133</mn></mrow><annotation encoding="application/x-tex">S\approx133</annotation></semantics></math>. Calculez <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>r</mi><annotation encoding="application/x-tex">r</annotation></semantics></math> pour <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>L</mi><mo>=</mo><mn>15</mn></mrow><annotation encoding="application/x-tex">L=15</annotation></semantics></math> jours, puis interprétez son signe.</li>
+<li>Pour quel délai commande-t-on exactement quand le dépôt se vide&nbsp;?</li>
+</ol>
+</div>
+<div id="exo-double-borne" class="exercice enonce">
+<p>Exercice 4.11 <em>Avancé</em></p>
+<p>Les ventes quotidiennes sont comprises entre <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>d</mi><mn>1</mn></msub><annotation encoding="application/x-tex">d_1</annotation></semantics></math> et <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>d</mi><mn>2</mn></msub><annotation encoding="application/x-tex">d_2</annotation></semantics></math>, et le délai entre <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>a</mi><annotation encoding="application/x-tex">a</annotation></semantics></math> et <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>b</mi><annotation encoding="application/x-tex">b</annotation></semantics></math> jours. Toutes les combinaisons sont possibles.</p>
+<ol type="1">
+<li>Montrez que le plus petit point de commande qui garantit l’absence de rupture est <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>r</mi><mo>=</mo><msub><mi>d</mi><mn>2</mn></msub><mspace width="0.167em"></mspace><mi>b</mi></mrow><annotation encoding="application/x-tex">r=d_2\,b</annotation></semantics></math>.</li>
+<li>On suppose que les commandes arrivent dans l’ordre où elles sont parties. Montrez que le stock juste avant une livraison ne dépasse pas <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>d</mi><mn>2</mn></msub><mspace width="0.167em"></mspace><mi>b</mi><mo>−</mo><msub><mi>d</mi><mn>1</mn></msub><mspace width="0.167em"></mspace><mi>a</mi></mrow><annotation encoding="application/x-tex">d_2\,b-d_1\,a</annotation></semantics></math>.</li>
+<li>Application&nbsp;: entre 3 et 5 sacs par jour, entre 12 et 18 jours. Comparez avec le point de 72 sacs du chapitre.</li>
+</ol>
+</div>
+<div id="exo-croise" class="exercice enonce">
+<p>Exercice 4.12 <em>Avancé</em></p>
+<p>Les ventes sont de <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>d</mi><annotation encoding="application/x-tex">d</annotation></semantics></math> par jour, une commande de <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>Q</mi><annotation encoding="application/x-tex">Q</annotation></semantics></math> unités part tous les <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>T</mi><mo>=</mo><mi>Q</mi><mi>/</mi><mi>d</mi></mrow><annotation encoding="application/x-tex">T=Q/d</annotation></semantics></math> jours, et les délais sont compris entre <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>a</mi><annotation encoding="application/x-tex">a</annotation></semantics></math> et <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>b</mi><annotation encoding="application/x-tex">b</annotation></semantics></math>.</p>
+<ol type="1">
+<li>Montrez que si <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>b</mi><mo>−</mo><mi>a</mi><mo>&lt;</mo><mi>T</mi></mrow><annotation encoding="application/x-tex">b-a&lt;T</annotation></semantics></math>, les commandes arrivent toujours dans l’ordre où elles sont parties.</li>
+<li>Donnez un exemple où une commande en dépasse une autre, avec <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>T</mi><mo>=</mo><mn>5</mn></mrow><annotation encoding="application/x-tex">T=5</annotation></semantics></math> jours, <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>a</mi><mo>=</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">a=2</annotation></semantics></math> et <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>b</mi><mo>=</mo><mn>10</mn></mrow><annotation encoding="application/x-tex">b=10</annotation></semantics></math>.</li>
+<li>La démonstration du chapitre pour <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>r</mi><mo>=</mo><mi>d</mi><mspace width="0.167em"></mspace><mi>b</mi></mrow><annotation encoding="application/x-tex">r=d\,b</annotation></semantics></math> utilise-t-elle l’ordre des arrivées&nbsp;? Le point de commande est-il encore bon dans l’exemple de la question 2&nbsp;?</li>
+</ol>
+</div>
+<p>Les solutions détaillées sont dans <a href="../../documents/stk-04-cor.html">un document séparé</a>.</p>
+</section>
+</section>
+<section id="références" class="level1">
+<h1>Références</h1>
+<div id="refs" class="references csl-bib-body hanging-indent" data-entry-spacing="0" data-line-spacing="2" role="list">
+<div id="ref-hadley1963" class="csl-entry" role="listitem">
+Hadley, G., et Whitin, T. M. (1963). <em>Analysis of Inventory Systems</em>. Prentice-Hall.
+</div>
+<div id="ref-zipkin2000" class="csl-entry" role="listitem">
+Zipkin, P. H. (2000). <em>Foundations of Inventory Management</em>. McGraw-Hill.
+</div>
+</div>
+<nav class="suite" aria-label="Chapitres voisins"><div><span>Chapitre précédent</span><a href="03-remises-ruptures-livraison.html">Remises, ruptures, livraison progressive</a></div><div><span>Chapitre suivant</span>Classer les articles : ABC et XYZ, prévu</div></nav>
+
+
+</section>
+
+</main> <!-- /main -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    // Ensure there is a toggle, if there isn't float one in the top right
+    if (window.document.querySelector('.quarto-color-scheme-toggle') === null) {
+      const toggle = window.document.createElement('button');
+      toggle.type = "button";
+      toggle.setAttribute("role", "switch");
+      toggle.setAttribute("aria-checked", "false");
+      toggle.classList.add('top-right');
+      toggle.classList.add('quarto-color-scheme-toggle');
+      toggle.setAttribute("aria-label", "Basculer le mode sombre");
+      toggle.onclick = function() { try { window.quartoToggleColorScheme(); } catch {} return false; };
+      const i = window.document.createElement("i");
+      i.classList.add('bi');
+      toggle.appendChild(i);
+      // Put the toggle in a landmark of its own, so that landmark navigation
+      // can reach it.
+      //
+      // The container is always a fresh direct child of body, and the toggle is
+      // never moved into page furniture that the theme or the author controls.
+      // The toggle is positioned against the page, so any ancestor that
+      // establishes a containing block captures it: a positioned element or a
+      // grid for position: absolute, and transform, filter, will-change or
+      // contain for position: fixed. A direct child of body has none of these
+      // to inherit, and the shift when one appears is silent and visual.
+      //
+      // ARIA says a document should have at most one banner, and axe reports a
+      // duplicate whether or not the banners carry distinct labels. So use a
+      // header when the page has no banner yet, and a named region otherwise.
+      //
+      // A header is a banner wherever it sits, unless it is inside sectioning
+      // content, so this cannot just look at the children of body: a custom
+      // page layout wraps the title block header in a plain div. An explicit
+      // role="banner" always counts.
+      const sectioning = 'article, aside, main, nav, section, [role="article"], [role="complementary"], [role="main"], [role="navigation"], [role="region"]';
+      const hasBanner = Array.from(
+        window.document.querySelectorAll('header:not([role]), [role="banner"]')
+      ).some(function(el) {
+        return el.hasAttribute("role") || el.closest(sectioning) === null;
+      });
+      const container = window.document.createElement(hasBanner ? "div" : "header");
+      if (hasBanner) {
+        container.setAttribute("role", "region");
+        container.setAttribute("aria-label", "Basculer le mode sombre");
+      }
+      container.classList.add('quarto-color-scheme-toggle-container');
+      container.appendChild(toggle);
+      window.document.body.appendChild(container);
+    }
+    setColorSchemeToggle(hasAlternateSentinel())
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copié");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copié");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp("https:\/\/kebhic\.github\.io\/optim\/");
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+      window.quartoDecorateExternalLinks = function (root) {
+     var links = (root || window.document).querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+          if (!link.classList.contains('no-external-icon')) {
+          }
+        }
+      }
+      };
+      window.quartoDecorateExternalLinks(window.document);
+    // Esc closes the popup (WCAG 1.4.13) and focus leaving both trigger and
+    // popup closes it (WCAG 2.4.11); tippy handles neither for interactive popups.
+    const hideOnEscAndFocusOut = {
+      name: 'hideOnEscAndFocusOut',
+      defaultValue: true,
+      fn(instance) {
+        const dismiss = () => {
+          // A show scheduled by the trigger delay would otherwise reopen it
+          instance.clearDelayTimeouts();
+          instance.hide();
+        };
+        const onKeyDown = (event) => {
+          if (event.key !== 'Escape') {
+            return;
+          }
+          // Keep Esc from also reaching page handlers (e.g. reveal.js overview),
+          // except an open reveal.js slide menu, which Esc should close too.
+          // The menu handles keys only when its keyboard option is on.
+          const menuHandlesEsc = window.Reveal?.getPlugin?.('menu')?.isOpen() &&
+            window.Reveal.getConfig().menu?.keyboard !== false;
+          if (!menuHandlesEsc) {
+            event.stopPropagation();
+          }
+          if (instance.popper.contains(window.document.activeElement)) {
+            // Disabled while refocusing so the focus trigger does not reopen it
+            instance.disable();
+            instance.reference.focus();
+            instance.enable();
+          }
+          dismiss();
+        };
+        const onFocusOut = (event) => {
+          const target = event.relatedTarget;
+          if (target && !instance.reference.contains(target) &&
+              !instance.popper.contains(target)) {
+            dismiss();
+          }
+        };
+        // On the trigger too: a click trigger (code-annotations: select) has no
+        // blur handling. Attached for the instance's lifetime so leaving the
+        // trigger also cancels a show still pending on the trigger delay.
+        instance.reference.addEventListener('focusout', onFocusOut);
+        return {
+          onShow() {
+            window.document.addEventListener('keydown', onKeyDown, true);
+            instance.popper.addEventListener('focusout', onFocusOut);
+          },
+          onHide() {
+            window.document.removeEventListener('keydown', onKeyDown, true);
+            instance.popper.removeEventListener('focusout', onFocusOut);
+          },
+          onDestroy() {
+            instance.reference.removeEventListener('focusout', onFocusOut);
+          },
+        };
+      },
+    };
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+        plugins: [hideOnEscAndFocusOut],
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          // Each band is positioned against its own containing block, which is
+          // not the offsetParent of the lines, so place it from client rects.
+          const placeBand = (band, firstEl, lastEl, codeBlock) => {
+            const container = band.offsetParent;
+            if (container === null) {
+              return;
+            }
+            const containerRect = container.getBoundingClientRect();
+            // Reveal.js scales slides with a transform, so convert client
+            // pixels back to the CSS pixels of the container.
+            const scale = containerRect.height / container.offsetHeight || 1;
+            const firstRect = firstEl.getBoundingClientRect();
+            const lastRect = lastEl.getBoundingClientRect();
+            const top = (firstRect.top - containerRect.top) / scale - container.clientTop + container.scrollTop;
+            const height = (lastRect.bottom - firstRect.top) / scale;
+            band.style.top = top - 2 + "px";
+            band.style.height = height + 4 + "px";
+            if (codeBlock) {
+              // Without the copy button wrapper, the containing block is wider
+              // than the code block, so span the code block explicitly.
+              const blockRect = codeBlock.getBoundingClientRect();
+              band.style.left = (blockRect.left - containerRect.left) / scale - container.clientLeft + container.scrollLeft + "px";
+              band.style.width = blockRect.width / scale + "px";
+            }
+          };
+          if (lineIds.length > 0) {
+            const el = window.document.getElementById(lineIds[0]);
+            const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+            const parent = el.parentElement.parentElement;
+            // cook up a div (if necessary) and position it
+            let div = window.document.getElementById("code-annotation-line-highlight");
+            if (div === null) {
+              div = window.document.createElement("div");
+              div.setAttribute("id", "code-annotation-line-highlight");
+              div.style.position = 'absolute';
+              parent.appendChild(div);
+            }
+            placeBand(div, el, lastEl, parent.closest("div.sourceCode") || parent);
+            let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+            if (gutterDiv === null) {
+              gutterDiv = window.document.createElement("div");
+              gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+              gutterDiv.style.position = 'absolute';
+              const codeCell = window.document.getElementById(targetCell);
+              const gutter = codeCell.querySelector('.code-annotation-gutter');
+              gutter.appendChild(gutterDiv);
+            }
+            placeBand(gutterDiv, el, lastEl);
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+  <script type="application/javascript">
+  window.quartoScrollableRegionsLabels = {"code":"Code défilable","output":"Sortie défilable"};
+  </script>
+</div> <!-- /content -->
+<footer class="footer">
+  <div class="nav-footer">
+    <div class="nav-footer-left">
+      &nbsp;
+    </div>   
+    <div class="nav-footer-center">
+<div class="pied">
+<div>
+<p>
+<strong>OPTIM</strong>
+</p>
+<p>
+Hicham Kebieche, Université Abderrahmane Mira de Béjaïa
+</p>
+<p>
+Textes&nbsp;: <a class="ligne" href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.fr">CC BY-NC-SA 4.0</a>. Programmes&nbsp;: MIT.
+</p>
+</div>
+<div>
+<a href="../../projet/index.html">Le projet</a><a href="../../projet/avancement.html">Avancement</a><a href="https://github.com/kebhic/optim">Sources du site</a>
+</div>
+<div>
+<a href="https://kebhic.github.io/mathematics/">Mathématiques</a><a href="https://kebhic.github.io/micro/">Microéconomie</a><a href="https://kebhic.github.io/macro/">Macroéconomie</a><a href="https://kebhic.github.io/stat_proba/">Statistique et probabilités</a><a href="https://kebhic.github.io/econometrics/">Econometrics</a>
+</div>
+</div>
+</div>
+    <div class="nav-footer-right">
+      &nbsp;
+    </div>
+  </div>
+</footer>
+
+
+
+
+</body></html>
