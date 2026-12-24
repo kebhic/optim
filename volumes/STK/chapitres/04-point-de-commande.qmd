@@ -1,0 +1,368 @@
+---
+title: "Le point de commande"
+chapitre: 4
+metadata-files: [../../../commun/latex/pdf.yml]
+include-before-body:
+  text: '\ouverture{Gestion des stocks, chapitre 4}{Le point de commande}{Licence 3}{Gestion des stocks, chapitre 4}'
+---
+
+::: {.objectifs}
+Après ce chapitre, vous saurez :
+
+- calculer à quel moment commander, quel que soit le délai de livraison ;
+- distinguer le stock au dépôt et la position de stock ;
+- adapter le point de commande à des ventes qui changent ;
+- choisir une marge quand le délai varie ou quand le stock n'est contrôlé que de temps en temps.
+
+Il suffit de connaître les chapitres 1 et 2.
+:::
+
+# Un camion trop tard, un camion trop tôt {#probleme}
+
+Le magasin vend 4 sacs de ciment par jour, 300 jours par an. Il commande 200 sacs à la fois : c'est la quantité économique du chapitre 2. Une commande couvre donc $200/4=50$ jours de vente. Garder un sac un an coûte 300 dinars, soit un dinar par jour ouvrable.
+
+Le gérant sait **combien** commander. Il lui reste à décider **quand**.
+
+- **S'il commande trop tard**, le dépôt est vide avant l'arrivée du camion. Pour 5 jours de retard, 20 sacs manquent.
+- **S'il commande trop tôt**, le camion arrive alors qu'il reste des sacs. Avec 5 jours d'avance à chaque commande, 20 sacs dorment en permanence au dépôt. Ils coûtent $20\times300=6\,000$ dinars par an, et ne servent jamais.
+
+![À gauche, le camion arrive cinq jours trop tard. À droite, cinq jours trop tôt.](../figures/avance.svg){#dessin-avance}
+
+Le chapitre 2 a donné la règle la plus simple : commander quand il reste juste assez de sacs pour tenir pendant le délai. Mais que faire si le délai dépasse 50 jours ? Si les ventes montent au printemps ? Si le camion est irrégulier ? Ce chapitre répond avec une seule idée : regarder non pas le dépôt, mais ce qu'il contiendra **à l'arrivée du camion**.
+
+Tous les nombres de ce chapitre sont fictifs. La demande est connue ; le hasard attendra le chapitre 6.
+
+# La position de stock {#position}
+
+## Compter aussi les camions en route
+
+::: {#defi-position .definition titre="Position de stock"}
+À l'instant $t$, on note $S(t)$ le stock au dépôt, compté négativement si des unités sont promises et non livrées. On note $O(t)$ la quantité commandée et pas encore reçue. La **position de stock** est
+$$P(t)=S(t)+O(t).$$
+:::
+
+Le stock au dépôt augmente quand un camion **arrive**. La position augmente quand une commande **part**. Les deux diminuent avec les ventes.
+
+::: {#ex-position .exemple titre="Lire une position"}
+Il reste 80 sacs au dépôt. Une commande de 200 sacs est en route. La position est $80+200=280$ sacs. Le gérant commande 200 sacs de plus : le dépôt en contient toujours 80, mais la position passe à 480.
+:::
+
+## Le stock que l'on aura
+
+On note $L$ le délai de livraison, supposé constant, et $V(t,t+L)$ les ventes entre $t$ et $t+L$.
+
+::: {#prop-projection .proposition titre="Le stock à l'arrivée"}
+Pour tout instant $t$,
+$$S(t+L)=P(t)-V(t,t+L).$$
+:::
+
+::: {.preuve}
+Entre $t$ et $t+L$, deux choses modifient le dépôt. *Les livraisons* : tout ce qui était en route à l'instant $t$ arrive avant $t+L$, puisque le délai est $L$. Ce qui est commandé après $t$ arrive après $t+L$. Les livraisons totalisent donc exactement $O(t)$. *Les ventes* : elles valent $V(t,t+L)$. L'équation de conservation du chapitre 1 donne
+$$S(t+L)=S(t)+O(t)-V(t,t+L)=P(t)-V(t,t+L).$$
+:::
+
+Cette égalité est la clé du chapitre. Elle dit que la décision prise aujourd'hui agit dans $L$ jours, et que **toutes** les commandes déjà passées comptent. Le stock au dépôt ne suffit pas pour prévoir ; la position suffit.
+
+# Le théorème {#theoreme}
+
+## Une règle pour tous les délais
+
+La règle du gérant est la suivante : dès que la position atteint un niveau $r$, il commande $Q$ sacs. Ce niveau est le **point de commande**. Les ventes sont régulières, au rythme de $d$ unités par jour. On observe le dépôt une fois passé le premier délai.
+
+::: {#th-point .theoreme titre="Point de commande"}
+Avec un délai constant $L$ et des ventes régulières de $d$ par jour :
+
+1. juste avant chaque livraison, le stock au dépôt vaut $r-d\,L$ ;
+2. il n'y a aucune rupture si et seulement si $r\ge d\,L$ ;
+3. le plus petit stock moyen sans rupture est $Q/2$, obtenu pour
+$$r^{*}=d\,L .$$
+:::
+
+::: {.preuve}
+*Point 1.* Une livraison qui arrive à l'instant $t+L$ a été commandée à l'instant $t$. Juste avant cette commande, la position valait $r$. La [](#prop-projection), lue juste avant l'instant $t$, donne le stock juste avant la livraison : $r-d\,L$.
+
+*Point 2.* Entre deux livraisons, le stock ne fait que descendre. Sa plus petite valeur est donc celle qui précède une livraison. Elle est positive ou nulle si et seulement si $r\ge d\,L$.
+
+*Point 3.* Après une livraison, le stock vaut $r-d\,L+Q$, puis il descend en ligne droite jusqu'à $r-d\,L$. Sa moyenne est $\dfrac Q2+(r-d\,L)$. Sans rupture, elle est minimale quand $r=d\,L$.
+:::
+
+L'énoncé ne dit nulle part que $L$ est plus court qu'un cycle. La règle est la même pour un délai de quinze jours ou de six mois.
+
+::: {#coro-ecart .corollaire titre="Ce que coûte un mauvais point de commande"}
+Si $r=d\,L+x$ avec $x>0$, le coût de garde augmente de $h\,x$ par an. Si $r=d\,L-x$ avec $x>0$, il manque $x$ unités à chaque cycle.
+:::
+
+::: {.preuve}
+C'est la lecture des points 1 et 3 du théorème.
+:::
+
+## Combien de camions sur la route ?
+
+::: {#prop-route .proposition titre="Commandes en route"}
+Soit $T=Q/d$ la durée d'un cycle. Quand la position atteint $r^{*}=d\,L$, le nombre de commandes déjà en route est
+$$m=\left\lceil\frac LT\right\rceil-1 ,$$
+où $\lceil x\rceil$ est le plus petit entier supérieur ou égal à $x$. Le stock au dépôt vaut alors $d\,L-m\,Q$, un nombre compris entre $0$ exclu et $Q$ inclus.
+:::
+
+::: {.preuve}
+Les commandes se suivent à $T$ jours d'intervalle. Celle qui a été passée il y a $k\,T$ jours est encore en route si $k\,T<L$. On compte donc les entiers $k\ge1$ tels que $k<L/T$ : il y en a $\lceil L/T\rceil-1$.
+
+La position vaut $d\,L$ et la quantité en route $m\,Q$. Le dépôt contient la différence, $d\,L-m\,Q=Q\left(\dfrac LT-m\right)$. Comme $m<\dfrac LT\le m+1$, elle est comprise entre $0$ exclu et $Q$ inclus.
+:::
+
+::: {#ex-delais .exemple titre="Trois fournisseurs"}
+Dans le magasin, $d=4$, $Q=200$ et $T=50$ jours.
+
+| Délai $L$ | $r^{*}=4L$ | $L/T$ | Commandes en route | Sacs au dépôt |
+|--:|--:|--:|--:|--:|
+| 15 jours | [60]{.optimum} | 0,3 | 0 | 60 |
+| 70 jours | [280]{.optimum} | 1,4 | 1 | 80 |
+| 120 jours | [480]{.optimum} | 2,4 | 2 | 80 |
+
+Avec 70 jours de délai, le gérant commande quand il voit 80 sacs au dépôt **et** un camion en route. Le nouveau camion arrivera dans 70 jours. D'ici là, les 280 sacs auront été vendus : le premier camion, attendu dans 20 jours, arrivera lui aussi à dépôt vide.
+:::
+
+![Un délai de 70 jours. La position déclenche les commandes ; le dépôt reçoit les camions 70 jours plus tard.](../figures/position.svg){#dessin-position}
+
+::: {.content-visible when-format="html"}
+```{=html}
+<div class="essai" id="essai"><p class="essai-t">Essayez : changez le délai de livraison</p><label for="es-q">Délai : <output id="es-v">70</output> jours<input type="range" id="es-q" min="5" max="150" step="5" value="70"></label><svg id="es-svg" role="img" aria-label="Position de stock et stock au dépôt pour le délai choisi"></svg><p id="es-lu" aria-live="polite"></p></div>
+<script src="../../_commun/essai-position.js"></script>
+```
+:::
+
+## Deux pièges
+
+Avec un long délai, regarder seulement le dépôt conduit à deux erreurs opposées.
+
+**Oublier les camions en route.** Le gérant sait qu'il lui faut 280 sacs. Son dépôt n'en contient jamais plus de 200. Il se croit donc toujours en retard, et commande chaque jour. Soixante-dix jours plus tard, les camions arrivent tous à la fois.
+
+**Attendre le camion avant de recommander.** C'est une habitude répandue, et elle paraît prudente.
+
+::: {#prop-seule .proposition titre="Une seule commande à la fois"}
+Si l'on ne commande jamais tant qu'une livraison est attendue, on reçoit au plus $Q$ unités toutes les $L$ journées. Si $d\,L>Q$, la demande ne peut pas être servie, quel que soit le point de commande.
+:::
+
+::: {.preuve}
+Une commande passée à l'instant $t$ arrive en $t+L$, et la suivante ne peut pas partir avant. Deux commandes sont donc séparées par au moins $L$ jours. Le débit des livraisons ne dépasse pas $Q/L$. Si $d\,L>Q$, il est plus petit que le débit des ventes, $d$.
+:::
+
+Avec 70 jours de délai, le magasin recevrait au plus 200 sacs quand ses clients en demandent 280. Près de 29 % de la demande resterait sans réponse. Il faut alors accepter d'avoir plusieurs commandes en route, ou commander plus à la fois.
+
+## Le délai coûte-t-il quelque chose ?
+
+Le théorème réserve une surprise : le stock moyen au dépôt est $Q/2$, quel que soit $L$. Un long délai ne remplit pas le dépôt. Mais d'après la loi de Little (chapitre 1), il y a en moyenne $d\,L$ unités sur la route. Si le magasin paie au départ du camion, il finance ces unités.
+
+::: {#ex-transit .exemple titre="Payer au départ ou à l'arrivée"}
+Un sac coûte 1 500 dinars et l'argent rapporterait 12 % ailleurs, soit 180 dinars par sac et par an. Avec 15 jours de délai, il y a 60 sacs en route : $60\times180=10\,800$ dinars par an. Avec 70 jours, il y en a 280 : $280\times180=50\,400$ dinars. Si le magasin paie à l'arrivée, ce coût est nul pour lui.
+:::
+
+# Des ventes qui changent {#saison}
+
+## Un point de commande qui bouge
+
+Au printemps, les chantiers reprennent. Le gérant connaît ses ventes prévues, semaine par semaine. Une semaine compte 5 jours ouvrables, et le délai est de 3 semaines.
+
+| Semaine | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 |
+|:--------------|--:|--:|--:|--:|--:|--:|--:|--:|
+| Ventes prévues | 20 | 24 | 30 | 36 | 30 | 24 | 20 | 20 |
+
+En temps normal, il vend 20 sacs par semaine et commande à 60. Ce point est-il encore bon ? La [](#prop-projection) donne la réponse sans nouveau calcul.
+
+::: {#th-variable .theoreme titre="Point de commande avec des ventes prévues"}
+Le camion arrive exactement à dépôt vide si l'on commande quand la position est égale à
+$$r(t)=V(t,t+L),$$
+c'est-à-dire aux ventes prévues pendant le délai. De plus, la différence $P(t)-r(t)$ ne peut que diminuer entre deux commandes : une fois le point atteint, il n'y a plus de raison d'attendre.
+:::
+
+::: {.preuve}
+D'après la [](#prop-projection), $P(t)-r(t)=P(t)-V(t,t+L)$ est le stock au dépôt à l'instant $t+L$, si rien n'est commandé d'ici là. Il est nul quand $P(t)=r(t)$. C'est la première affirmation.
+
+Sans commande, $P(t)$ baisse des ventes passées. Prenons $t<t'$. Alors $P(t')=P(t)-V(t,t')$, et
+$$P(t')-r(t')=P(t)-V(t,t')-V(t',t'+L)=P(t)-V(t,t'+L).$$
+
+Or $V(t,t'+L)\ge V(t,t+L)$. Donc $P(t')-r(t')\le P(t)-r(t)$.
+:::
+
+::: {#ex-saison .exemple titre="Le printemps du magasin"}
+Au début de la semaine 1, il faut $r=20+24+30=74$ sacs. Au début des semaines suivantes, on trouve :
+
+| Début de la semaine | 1 | 2 | 3 | 4 | 5 | 6 |
+|:----------------------|--:|--:|--:|--:|--:|--:|
+| Point de commande $r(t)$ | 74 | 90 | 96 | 90 | 74 | 64 |
+| Position, si elle vaut 152 au départ | 152 | 132 | 108 | 78 | | |
+| Différence | 78 | 42 | 12 | −12 | | |
+
+La différence change de signe pendant la semaine 3. Au milieu de cette semaine, 15 sacs ont été vendus : la position vaut $108-15=93$. Le point de commande vaut $15+36+30+12=93$. C'est le moment de commander.
+
+Le gérant qui attendrait son point habituel, 60 sacs, commanderait au milieu de la semaine 4. Il vendrait ensuite $18+30+24+10=82$ sacs avant l'arrivée du camion. Il en manquerait 22.
+:::
+
+![Le point de commande suit les ventes à venir. Le point habituel, 60 sacs, ne suffit plus.](../figures/saison.svg){#dessin-saison}
+
+Le point de commande monte **avant** les ventes, et redescend avant elles. En semaine 4, les ventes sont au plus haut, mais le point de commande baisse déjà. C'est normal : le camion commandé aujourd'hui servira des semaines plus calmes.
+
+# Un délai irrégulier {#irregulier}
+
+## Se protéger du pire
+
+Le transporteur annonce : « entre 12 et 18 jours, 15 en moyenne ». Le gérant ne sait pas d'avance quel délai il aura. Il ne veut aucune rupture.
+
+::: {#th-bornes .theoreme titre="Délai entre deux bornes"}
+Le délai de chaque commande est compris entre $a$ et $b$ jours, et chacune de ces durées est possible. Le plus petit point de commande qui garantit l'absence de rupture est
+$$r=d\,b .$$
+:::
+
+::: {.preuve}
+*Il suffit.* Plaçons-nous à un instant $\tau$. Tout ce qui était commandé $b$ jours plus tôt est arrivé. Le dépôt contient donc au moins la position de cet instant, moins les ventes de $b$ jours : $S(\tau)\ge P(\tau-b)-d\,b$. Après chaque décision, la position dépasse $r$. Donc $S(\tau)\ge r-d\,b=0$.
+
+*Il est nécessaire.* Il est possible que toutes les commandes mettent $b$ jours. Le délai est alors constant, et le [](#th-point) dit qu'il faut $r\ge d\,b$.
+:::
+
+::: {#prop-marge .proposition titre="Prix de la protection"}
+Soit $\bar L$ le délai moyen. Avec le point de commande $r$ et sans rupture, le stock moyen au dépôt est
+$$\bar S=\frac Q2+r-d\,\bar L .$$
+Avec $r=d\,b$, la protection coûte donc $h\,d\,(b-\bar L)$ par an.
+:::
+
+::: {.preuve}
+La position descend régulièrement de $r+Q$ à $r$, puis recommence. Sa moyenne est $r+\dfrac Q2$. Elle est la somme du stock au dépôt et de la quantité en route. D'après la loi de Little, il y a en moyenne $d\,\bar L$ unités en route. On obtient $\bar S$ par différence. Le stock moyen le plus bas possible est $Q/2$ ; avec $r=d\,b$, le supplément est $d\,(b-\bar L)$.
+:::
+
+![Le point de commande est fixé pour le délai le plus long. Si le camion arrive plus tôt, il reste des sacs.](../figures/bornes.svg){#dessin-bornes}
+
+::: {#ex-bornes .exemple titre="Entre 12 et 18 jours"}
+Le gérant commande à $4\times18=72$ sacs, au lieu de 60. Quand le camion arrive, il reste entre $72-4\times18=0$ et $72-4\times12=24$ sacs. Le supplément moyen est de $4\times(18-15)=12$ sacs, soit $12\times300=3\,600$ dinars par an.
+:::
+
+Ces 12 sacs sont le premier **stock de sécurité** de ce livre. Ils ne dépendent que de l'écart entre le délai le plus long et le délai moyen. Si le transporteur garde la même moyenne mais promet 16 jours au plus, la protection tombe à 1 200 dinars. Un fournisseur régulier vaut donc parfois mieux qu'un fournisseur rapide.
+
+::: {.attention titre="Se protéger de tout coûte cher"}
+Cette règle se protège du pire cas, même s'il arrive une fois en dix ans. Quand le pire est rare, on peut préférer un petit risque de rupture. Il faut alors des probabilités ; c'est l'objet du chapitre 6.
+:::
+
+# Un contrôle de temps en temps {#controle}
+
+Jusqu'ici, le gérant connaît son stock à tout moment. Beaucoup de magasins ne comptent leurs sacs qu'une fois par semaine. Entre deux contrôles, la position peut passer sous le point de commande sans que personne ne le voie.
+
+::: {#th-controle .theoreme titre="Contrôle périodique"}
+On contrôle la position tous les $R$ jours, et l'on commande si elle est inférieure ou égale à $r$. Le délai $L$ est constant, et on vend au plus $Q$ unités entre deux contrôles : $d\,R\le Q$. Le plus petit point de commande qui évite toute rupture, quelle que soit la position de départ au-dessus de $r$, est
+$$r=d\,(L+R).$$
+:::
+
+::: {.preuve}
+*Il suffit.* Au contrôle qui déclenche une commande, la position vaut $p\le r$. Au contrôle précédent, une fois la décision prise, elle dépassait $r$. En $R$ jours, elle a baissé de $d\,R$. Donc $p>r-d\,R=d\,L$. Après la commande, elle vaut $p+Q>r-d\,R+Q\ge r$ : elle dépasse de nouveau $r$, et le raisonnement recommence. D'après la [](#prop-projection), le stock juste avant la livraison vaut $p-d\,L>0$.
+
+*Il est nécessaire.* Supposons $r<d\,(L+R)$. Prenons une première position $p_0$ comprise strictement entre $r$ et $d\,(L+R)$. On ne commande pas. Au contrôle suivant, la position est $p_0-d\,R$. Même si l'on commande aussitôt, le stock juste avant la livraison vaut $p_0-d\,R-d\,L<0$.
+:::
+
+Il faut donc couvrir le délai **et** l'intervalle entre deux contrôles. Avec un contrôle tous les 5 jours et 15 jours de délai, le point de commande passe de 60 à $4\times(15+5)=80$ sacs. Il reste entre 0 et 20 sacs à l'arrivée du camion. C'est le prix d'un contrôle moins fréquent. Le chapitre 8 comparera les deux méthodes.
+
+::: {.methode titre="Trouver le point de commande"}
+1. Calculer la position : dépôt, plus commandes en route, moins unités promises.
+2. Choisir la durée à couvrir : le délai le plus long, plus l'intervalle entre deux contrôles.
+3. Additionner les ventes prévues pendant cette durée : c'est $r$.
+4. Commander $Q$ dès que la position est inférieure ou égale à $r$.
+:::
+
+::: {.reperes titre="Pour aller plus loin"}
+La règle « commander $Q$ quand la position atteint $r$ » s'appelle la politique $(r,Q)$. Elle est étudiée en détail, avec une demande aléatoire, par Hadley et Whitin [-@hadley1963] et par Zipkin [-@zipkin2000].
+:::
+
+# Vérifier par le calcul {#calcul}
+
+Le raisonnement est terminé. L'ordinateur sert maintenant à le contrôler. On simule le magasin jour après jour, et on cherche le plus petit point de commande sans rupture, sans utiliser la formule.
+
+## Avec R
+
+```r
+simuler <- function(L, r, Q = 200, d = 4, J = 2000) {
+  stock <- d * L + Q                 # assez pour commencer
+  arrive <- numeric(J + L + 1); route <- 0; mini <- stock
+  for (j in 1:J) {
+    stock <- stock + arrive[j]; route <- route - arrive[j]
+    if (stock + route <= r) {        # la position decide
+      arrive[j + L] <- Q; route <- route + Q
+    }
+    stock <- stock - d; mini <- min(mini, stock)
+  }
+  mini
+}
+plus_petit <- function(L) {
+  r <- 0
+  while (simuler(L, r) < 0) r <- r + 1
+  r
+}
+sapply(c("15" = 15, "70" = 70, "120" = 120), plus_petit)
+```
+
+::: {.sortie}
+```
+ 15  70 120 
+ 60 280 480 
+```
+:::
+
+## Avec Python
+
+Les ventes changent maintenant chaque semaine. On retrouve le moment de la commande, puis ce qui manque avec le point habituel.
+
+```python
+ventes = [20, 24, 30, 36, 30, 24, 20, 20]
+jour = [v / 5 for v in ventes for _ in range(5)]
+def cumul(t):                     # ventes du debut a t jours
+    n = int(t)
+    return sum(jour[:n]) + (t - n) * jour[min(n, 39)]
+L, depart = 15, 152
+position = lambda t: depart - cumul(t)
+point = lambda t: cumul(t + L) - cumul(t)
+dates = [k / 10 for k in range(0, 250)]
+t1 = next(t for t in dates if position(t) <= point(t) + 1e-9)
+t2 = next(t for t in dates if position(t) <= 60 + 1e-9)
+for t in (t1, t2):
+    print(t, round(position(t)), round(position(t) - point(t)))
+```
+
+::: {.sortie}
+```
+12.5 93 0
+17.5 60 -22
+```
+:::
+
+On commande après 12 jours et demi, au milieu de la semaine 3. Avec le point habituel, on commande cinq jours plus tard, et 22 sacs manquent.
+
+# Synthèse {#synthese}
+
+::: {.retenir}
+| Situation | Point de commande | Magasin |
+|:------------------------|:------------------------:|------------:|
+| Délai constant | $d\,L$ | 60 sacs |
+| Délai de 70 jours | $d\,L$, en position | 280 sacs |
+| Ventes prévues | $V(t,t+L)$ | de 64 à 96 |
+| Délai entre $a$ et $b$ | $d\,b$ | 72 sacs |
+| Contrôle tous les $R$ jours | $d\,(L+R)$ | 80 sacs |
+:::
+
+Le magasin ne vend pas que du ciment. Il a des centaines d'articles, et le gérant ne peut pas les suivre tous avec le même soin. Le chapitre 5 apprend à les classer.
+
+# Questions et exercices {#exercices}
+
+## Questions de compréhension
+
+1. Quel événement fait monter le stock au dépôt ? Et la position de stock ?
+2. Pourquoi le délai ne change-t-il pas la quantité économique $Q^{*}$ ?
+3. Un gérant dit : « mon délai a doublé, mon dépôt va être deux fois plus plein ». Que lui répondez-vous ?
+4. Pourquoi le point de commande baisse-t-il alors que les ventes sont encore fortes ?
+5. Deux fournisseurs ont le même délai moyen. Lequel préférer, et pourquoi ?
+
+## Exercices
+
+{{< include ../exercices/_04-enonces.qmd >}}
+
+Les solutions détaillées sont dans un document séparé.
+
+# Références {.unnumbered}
+
+::: {#refs}
+:::
