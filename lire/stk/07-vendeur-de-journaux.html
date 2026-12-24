@@ -1,0 +1,1555 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="fr" xml:lang="fr"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.11.10">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+<meta name="description" content="Gestion des stocks, chapitre 7.">
+
+<title>Le vendeur de journaux – OPTIM</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+/* CSS for citations */
+div.csl-bib-body { }
+div.csl-entry {
+  clear: both;
+  margin-bottom: 0em;
+}
+.hanging-indent div.csl-entry {
+  margin-left:2em;
+  text-indent:-2em;
+}
+div.csl-left-margin {
+  min-width:2em;
+  float:left;
+}
+div.csl-right-inline {
+  margin-left:2em;
+  padding-left:1em;
+}
+div.csl-indent {
+  margin-left: 2em;
+}</style>
+
+
+<script src="../../site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="../../site_libs/quarto-nav/headroom.min.js"></script>
+<script src="../../site_libs/clipboard/clipboard.min.js"></script>
+<script src="../../site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="../../site_libs/quarto-search/fuse.min.js"></script>
+<script src="../../site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="../../">
+<script src="../../site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="../../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="../../site_libs/quarto-html/scrollable-regions/scrollable-regions.js" type="module"></script>
+<script src="../../site_libs/quarto-html/popper.min.js"></script>
+<script src="../../site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="../../site_libs/quarto-html/anchor.min.js"></script>
+<link href="../../site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="../../site_libs/quarto-html/quarto-syntax-highlighting-f464d875ff700da5945df5f7ee5c383a.css" rel="stylesheet" class="quarto-color-scheme" id="quarto-text-highlighting-styles">
+<link href="../../site_libs/quarto-html/quarto-syntax-highlighting-dark-415d9d4835c8cb3f7f86b86795a7156b.css" rel="stylesheet" class="quarto-color-scheme quarto-color-alternate" id="quarto-text-highlighting-styles">
+<link href="../../site_libs/quarto-html/quarto-syntax-highlighting-f464d875ff700da5945df5f7ee5c383a.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
+<script src="../../site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="../../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="../../site_libs/bootstrap/bootstrap-3a33d8d969700d01769455d857638825.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="../../site_libs/bootstrap/bootstrap-dark-b1ff1ba9860619438314f42559710dbe.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<link href="../../site_libs/bootstrap/bootstrap-3a33d8d969700d01769455d857638825.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "navbar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "end",
+  "type": "overlay",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "language": {
+    "search-no-results-text": "Pas de résultats",
+    "search-matching-documents-text": "documents trouvés",
+    "search-copy-link-title": "Copier le lien vers la recherche",
+    "search-hide-matches-text": "Cacher les correspondances additionnelles",
+    "search-more-match-text": "correspondance de plus dans ce document",
+    "search-more-matches-text": "correspondances de plus dans ce document",
+    "search-clear-button-title": "Effacer",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Annuler",
+    "search-submit-button-title": "Envoyer",
+    "search-label": "Recherche"
+  }
+}</script>
+
+
+<link rel="stylesheet" href="../../_commun/jetons.css">
+<link rel="stylesheet" href="../../_commun/site.css">
+<link rel="canonical" href="https://kebhic.github.io/optim/lire/stk/07-vendeur-de-journaux.html">
+</head>
+
+<body class="nav-fixed chapitre lecture quarto-light"><a id="quarto-skip-link" class="visually-hidden-focusable" href="#quarto-document-content">Aller au contenu principal</a><script id="quarto-html-before-body" type="application/javascript">
+    const toggleBodyColorMode = (bsSheetEl) => {
+      const mode = bsSheetEl.getAttribute("data-mode");
+      const bodyEl = window.document.querySelector("body");
+      if (mode === "dark") {
+        bodyEl.classList.add("quarto-dark");
+        bodyEl.classList.remove("quarto-light");
+      } else {
+        bodyEl.classList.add("quarto-light");
+        bodyEl.classList.remove("quarto-dark");
+      }
+    }
+    const toggleBodyColorPrimary = () => {
+      const bsSheetEl = window.document.querySelector("link#quarto-bootstrap:not([rel=disabled-stylesheet])");
+      if (bsSheetEl) {
+        toggleBodyColorMode(bsSheetEl);
+      }
+    }
+    const setColorSchemeToggle = (alternate) => {
+      const toggles = window.document.querySelectorAll('.quarto-color-scheme-toggle');
+      for (let i=0; i < toggles.length; i++) {
+        const toggle = toggles[i];
+        if (toggle) {
+          toggle.setAttribute("aria-checked", alternate ? "true" : "false");
+          if (alternate) {
+            toggle.classList.add("alternate");
+          } else {
+            toggle.classList.remove("alternate");
+          }
+        }
+      }
+    };
+    const toggleColorMode = (alternate) => {
+      // Switch the stylesheets
+      const primaryStylesheets = window.document.querySelectorAll('link.quarto-color-scheme:not(.quarto-color-alternate)');
+      const alternateStylesheets = window.document.querySelectorAll('link.quarto-color-scheme.quarto-color-alternate');
+      manageTransitions('#quarto-margin-sidebar .nav-link', false);
+      if (alternate) {
+        // note: dark is layered on light, we don't disable primary!
+        enableStylesheet(alternateStylesheets);
+        for (const sheetNode of alternateStylesheets) {
+          if (sheetNode.id === "quarto-bootstrap") {
+            toggleBodyColorMode(sheetNode);
+          }
+        }
+      } else {
+        disableStylesheet(alternateStylesheets);
+        enableStylesheet(primaryStylesheets)
+        toggleBodyColorPrimary();
+      }
+      manageTransitions('#quarto-margin-sidebar .nav-link', true);
+      // Switch the toggles
+      setColorSchemeToggle(alternate)
+    }
+    // Hack to workaround the fact that safari doesn't
+    // properly recolor the scrollbar when toggling (#1455).
+    // Not run on load: stylesheets are set before first paint there, and
+    // scrolling would undo the scroll to a URL fragment (#14973).
+    // The one pixel nudge keeps the reader where they were.
+    const refreshSafariScrollbar = () => {
+      if (navigator.userAgent.indexOf('Safari') > 0 && navigator.userAgent.indexOf('Chrome') == -1) {
+        manageTransitions("body", false);
+        const scrollY = window.scrollY;
+        window.scrollTo(0, scrollY > 0 ? scrollY - 1 : 1);
+        setTimeout(() => {
+          window.scrollTo(0, scrollY);
+          manageTransitions("body", true);
+        }, 40);
+      }
+    }
+    const disableStylesheet = (stylesheets) => {
+      for (let i=0; i < stylesheets.length; i++) {
+        const stylesheet = stylesheets[i];
+        stylesheet.rel = 'disabled-stylesheet';
+      }
+    }
+    const enableStylesheet = (stylesheets) => {
+      for (let i=0; i < stylesheets.length; i++) {
+        const stylesheet = stylesheets[i];
+        if(stylesheet.rel !== 'stylesheet') { // for Chrome, which will still FOUC without this check
+          stylesheet.rel = 'stylesheet';
+        }
+      }
+    }
+    const manageTransitions = (selector, allowTransitions) => {
+      const els = window.document.querySelectorAll(selector);
+      for (let i=0; i < els.length; i++) {
+        const el = els[i];
+        if (allowTransitions) {
+          el.classList.remove('notransition');
+        } else {
+          el.classList.add('notransition');
+        }
+      }
+    }
+    const isFileUrl = () => {
+      return window.location.protocol === 'file:';
+    }
+    const hasAlternateSentinel = () => {
+      let styleSentinel = getColorSchemeSentinel();
+      if (styleSentinel !== null) {
+        return styleSentinel === "alternate";
+      } else {
+        return false;
+      }
+    }
+    const setStyleSentinel = (alternate) => {
+      const value = alternate ? "alternate" : "default";
+      if (!isFileUrl()) {
+        window.localStorage.setItem("quarto-color-scheme", value);
+      } else {
+        localAlternateSentinel = value;
+      }
+    }
+    const getColorSchemeSentinel = () => {
+      if (!isFileUrl()) {
+        const storageValue = window.localStorage.getItem("quarto-color-scheme");
+        return storageValue != null ? storageValue : localAlternateSentinel;
+      } else {
+        return localAlternateSentinel;
+      }
+    }
+    const toggleGiscusIfUsed = (isAlternate, darkModeDefault) => {
+      const baseTheme = document.querySelector('#giscus-base-theme')?.value ?? 'light';
+      const alternateTheme = document.querySelector('#giscus-alt-theme')?.value ?? 'dark';
+      let newTheme = '';
+      if(authorPrefersDark) {
+        newTheme = isAlternate ? baseTheme : alternateTheme;
+      } else {
+        newTheme = isAlternate ? alternateTheme : baseTheme;
+      }
+      const changeGiscusTheme = () => {
+        // From: https://github.com/giscus/giscus/issues/336
+        const sendMessage = (message) => {
+          const iframe = document.querySelector('iframe.giscus-frame');
+          if (!iframe) return;
+          iframe.contentWindow.postMessage({ giscus: message }, 'https://giscus.app');
+        }
+        sendMessage({
+          setConfig: {
+            theme: newTheme
+          }
+        });
+      }
+      const isGiscussLoaded = window.document.querySelector('iframe.giscus-frame') !== null;
+      if (isGiscussLoaded) {
+        changeGiscusTheme();
+      }
+    };
+    const authorPrefersDark = false;
+    const queryPrefersDark = window.matchMedia('(prefers-color-scheme: dark)');
+    const darkModeDefault = queryPrefersDark.matches;
+      document.querySelector('link#quarto-text-highlighting-styles.quarto-color-scheme-extra').rel = 'disabled-stylesheet';
+      document.querySelector('link#quarto-bootstrap.quarto-color-scheme-extra').rel = 'disabled-stylesheet';
+    let localAlternateSentinel = darkModeDefault ? 'alternate' : 'default';
+    // Dark / light mode switch
+    window.quartoToggleColorScheme = () => {
+      // Read the current dark / light value
+      let toAlternate = !hasAlternateSentinel();
+      toggleColorMode(toAlternate);
+      refreshSafariScrollbar();
+      setStyleSentinel(toAlternate);
+      toggleGiscusIfUsed(toAlternate, darkModeDefault);
+      window.dispatchEvent(new Event('resize'));
+    };
+    queryPrefersDark.addEventListener("change", e => {
+      if(window.localStorage.getItem("quarto-color-scheme") !== null)
+        return;
+      const alternate = e.matches
+      toggleColorMode(alternate);
+      refreshSafariScrollbar();
+      localAlternateSentinel = e.matches ? 'alternate' : 'default'; // this is used alongside local storage!
+      toggleGiscusIfUsed(alternate, darkModeDefault);
+    });
+    // Switch to dark mode if need be
+    if (hasAlternateSentinel()) {
+      toggleColorMode(true);
+    } else {
+      toggleColorMode(false);
+    }
+  </script>
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+    <nav class="navbar navbar-expand-lg " data-bs-theme="dark" aria-label="Site web">
+      <div class="navbar-container container-fluid">
+      <div class="navbar-brand-container mx-auto">
+    <a class="navbar-brand" href="../../index.html">
+    <span class="navbar-title">OPTIM</span>
+    </a>
+  </div>
+          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" aria-expanded="false" aria-label="Basculer la navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+  <span class="navbar-toggler-icon"></span>
+</button>
+          <div class="collapse navbar-collapse" id="navbarCollapse">
+            <ul class="navbar-nav navbar-nav-scroll me-auto">
+  <li class="nav-item">
+    <a class="nav-link" href="../../collections/index.html"> 
+<span class="menu-text">Collections</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../parcours.html"> 
+<span class="menu-text">Parcours</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../applications.html"> 
+<span class="menu-text">Applications</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../logiciels.html"> 
+<span class="menu-text">Logiciels</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../documents.html"> 
+<span class="menu-text">Documents</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../projet/index.html"> 
+<span class="menu-text">Le projet</span></a>
+  </li>  
+</ul>
+          </div> <!-- /navcollapse -->
+            <div class="quarto-navbar-tools">
+  <button type="button" role="switch" aria-checked="false" class="quarto-color-scheme-toggle quarto-navigation-tool  px-1" onclick="window.quartoToggleColorScheme(); return false;" title="Basculer le mode sombre" aria-label="Basculer le mode sombre"><i class="bi"></i></button>
+</div>
+            <div id="quarto-search" class="" title="Recherche"></div>
+      </div> <!-- /container-fluid -->
+    </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article page-navbar">
+<!-- sidebar -->
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" aria-labelledby="toc-title" class="toc-active">
+    <h2 id="toc-title">Dans ce chapitre</h2>
+   
+  <ul class="collapse">
+  <li><a href="#probleme" id="toc-probleme" class="nav-link active" data-scroll-target="#probleme">Une seule décision</a></li>
+  <li><a href="#couts" id="toc-couts" class="nav-link" data-scroll-target="#couts">Trop ou pas assez</a>
+  <ul class="collapse">
+  <li><a href="#deux-erreurs-deux-coûts" id="toc-deux-erreurs-deux-coûts" class="nav-link" data-scroll-target="#deux-erreurs-deux-coûts">Deux erreurs, deux coûts</a></li>
+  <li><a href="#un-journal-de-plus" id="toc-un-journal-de-plus" class="nav-link" data-scroll-target="#un-journal-de-plus">Un journal de plus</a></li>
+  </ul></li>
+  <li><a href="#theoreme" id="toc-theoreme" class="nav-link" data-scroll-target="#theoreme">Le théorème du vendeur de journaux</a>
+  <ul class="collapse">
+  <li><a href="#avec-une-loi-continue" id="toc-avec-une-loi-continue" class="nav-link" data-scroll-target="#avec-une-loi-continue">Avec une loi continue</a></li>
+  <li><a href="#avec-la-loi-normale" id="toc-avec-la-loi-normale" class="nav-link" data-scroll-target="#avec-la-loi-normale">Avec la loi normale</a></li>
+  </ul></li>
+  <li><a href="#incertitude" id="toc-incertitude" class="nav-link" data-scroll-target="#incertitude">Le prix de l’incertitude</a></li>
+  <li><a href="#magasin" id="toc-magasin" class="nav-link" data-scroll-target="#magasin">Retour au magasin</a>
+  <ul class="collapse">
+  <li><a href="#le-prix-dun-sac-manquant" id="toc-le-prix-dun-sac-manquant" class="nav-link" data-scroll-target="#le-prix-dun-sac-manquant">Le prix d’un sac manquant</a></li>
+  <li><a href="#le-rapport-bhb" id="toc-le-rapport-bhb" class="nav-link" data-scroll-target="#le-rapport-bhb">Le rapport <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>b</mi><mi>/</mi><mo stretchy="false" form="prefix">(</mo><mi>h</mi><mo>+</mo><mi>b</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">b/(h+b)</annotation></semantics></math></a></li>
+  </ul></li>
+  <li><a href="#limites" id="toc-limites" class="nav-link" data-scroll-target="#limites">Les limites</a></li>
+  <li><a href="#calcul" id="toc-calcul" class="nav-link" data-scroll-target="#calcul">Vérifier par le calcul</a>
+  <ul class="collapse">
+  <li><a href="#avec-r" id="toc-avec-r" class="nav-link" data-scroll-target="#avec-r">Avec R</a></li>
+  <li><a href="#avec-python" id="toc-avec-python" class="nav-link" data-scroll-target="#avec-python">Avec Python</a></li>
+  </ul></li>
+  <li><a href="#synthese" id="toc-synthese" class="nav-link" data-scroll-target="#synthese">Synthèse</a></li>
+  <li><a href="#exercices" id="toc-exercices" class="nav-link" data-scroll-target="#exercices">Questions et exercices</a>
+  <ul class="collapse">
+  <li><a href="#questions-de-compréhension" id="toc-questions-de-compréhension" class="nav-link" data-scroll-target="#questions-de-compréhension">Questions de compréhension</a></li>
+  <li><a href="#exercices-1" id="toc-exercices-1" class="nav-link" data-scroll-target="#exercices-1">Exercices</a></li>
+  </ul></li>
+  <li><a href="#références" id="toc-références" class="nav-link" data-scroll-target="#références">Références</a></li>
+  </ul>
+</nav>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content" tabindex="-1">
+
+
+<header id="title-block-header" class="quarto-title-block default">
+<div class="quarto-title">
+<h1 class="title">Le vendeur de journaux</h1>
+</div>
+
+<div>
+  <div class="description">
+    Gestion des stocks, chapitre 7.
+  </div>
+</div>
+
+
+<div class="quarto-title-meta">
+
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<nav class="langues" aria-label="Langue"><ul><li><span aria-current="true" lang="fr">FR</span></li><li><a href="../../en/index.html" lang="en" hreflang="en" title="English">EN</a></li></ul></nav><nav class="fil" aria-label="Fil d’Ariane"><ol><li><a href="../../volumes/stk.html">Gestion des stocks</a></li><li aria-current="page">Le vendeur de journaux</li></ol></nav><script defer="" src="../../_commun/site.js"></script>
+<div class="autour"><a class="bt bt-1" href="../../telechargements/STK-07-NOT.pdf">Télécharger le PDF</a><a href="../../documents/stk-07-bea.html">Beamer</a><a href="../../documents/stk-07-ani.html">Animation</a><a href="../../documents/stk-07-exe.html">Exercices</a><a href="../../documents/stk-07-cor.html">Corrigés</a><a href="../../documents/stk-07-cod.html">Code</a></div>
+<div class="objectifs enonce">
+<p>Objectifs</p>
+<p>Après ce chapitre, vous saurez&nbsp;:</p>
+<ul>
+<li>reconnaître un problème où l’on ne commande qu’une seule fois&nbsp;;</li>
+<li>calculer la meilleure quantité à partir de deux coûts et d’une loi&nbsp;;</li>
+<li>mesurer ce que coûte l’incertitude, et ce que vaut une prévision&nbsp;;</li>
+<li>calculer le bon niveau de service d’un stock de sécurité.</li>
+</ul>
+<p>Il faut connaître l’espérance, la loi normale (volume Probabilités II) et la fonction <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>G</mi><annotation encoding="application/x-tex">G</annotation></semantics></math> du chapitre 6.</p>
+</div>
+<section id="probleme" class="level1">
+<h1>Une seule décision</h1>
+<p>Chaque matin, à six heures, un kiosque reçoit ses journaux. Il les achète 20 dinars et les vend 50 dinars. Le soir, l’éditeur reprend les invendus à 10 dinars. Demain, il y aura d’autres nouvelles, et le journal d’aujourd’hui ne se vendra plus.</p>
+<p>Le vendeur doit donc décider <strong>avant</strong> de connaître la demande, et il ne peut pas se corriger dans la journée. En moyenne, 100 clients demandent un journal. Certains jours, ils sont 70&nbsp;; d’autres jours, 130. Combien de journaux faut-il prendre&nbsp;?</p>
+<p>«&nbsp;Cent, comme la moyenne&nbsp;», répond-on souvent. Ce chapitre montre que c’est rarement la bonne réponse.</p>
+<p>Dans les chapitres précédents, un sac invendu aujourd’hui se vendait demain. Ici, le temps détruit la valeur. Le même problème se pose pour le pain du jour, les fruits mûrs, les vêtements d’une saison ou les articles d’une fête.</p>
+<p>Tous les nombres de ce chapitre sont fictifs.</p>
+</section>
+<section id="couts" class="level1">
+<h1>Trop ou pas assez</h1>
+<section id="deux-erreurs-deux-coûts" class="level2">
+<h2 class="anchored" data-anchor-id="deux-erreurs-deux-coûts">Deux erreurs, deux coûts</h2>
+<div id="defi-couts" class="definition enonce">
+<p>Définition 7.1 <em>Coût d'excès et coût de manque</em></p>
+<p>On achète une unité au prix <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>c</mi><annotation encoding="application/x-tex">c</annotation></semantics></math>, on la vend au prix <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>v</mi><annotation encoding="application/x-tex">v</annotation></semantics></math>, et on récupère <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>w</mi><annotation encoding="application/x-tex">w</annotation></semantics></math> si elle est invendue, avec <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>w</mi><mo>&lt;</mo><mi>c</mi><mo>&lt;</mo><mi>v</mi></mrow><annotation encoding="application/x-tex">w&lt;c&lt;v</annotation></semantics></math>.</p>
+<ul>
+<li>Le <strong>coût d’excès</strong> <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>c</mi><mi>o</mi></msub><mo>=</mo><mi>c</mi><mo>−</mo><mi>w</mi></mrow><annotation encoding="application/x-tex">c_o=c-w</annotation></semantics></math> est ce que l’on perd sur une unité de trop.</li>
+<li>Le <strong>coût de manque</strong> <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>c</mi><mi>u</mi></msub><mo>=</mo><mi>v</mi><mo>−</mo><mi>c</mi></mrow><annotation encoding="application/x-tex">c_u=v-c</annotation></semantics></math> est ce que l’on ne gagne pas quand une unité manque.</li>
+</ul>
+</div>
+<p>Pour le journal, <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>c</mi><mi>o</mi></msub><mo>=</mo><mn>20</mn><mo>−</mo><mn>10</mn><mo>=</mo><mn>10</mn></mrow><annotation encoding="application/x-tex">c_o=20-10=10</annotation></semantics></math> dinars et <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>c</mi><mi>u</mi></msub><mo>=</mo><mn>50</mn><mo>−</mo><mn>20</mn><mo>=</mo><mn>30</mn></mrow><annotation encoding="application/x-tex">c_u=50-20=30</annotation></semantics></math> dinars. Manquer un client coûte trois fois plus cher que garder un invendu.</p>
+<p>On note <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>D</mi><annotation encoding="application/x-tex">D</annotation></semantics></math> la demande, qui est aléatoire, et <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>μ</mi><annotation encoding="application/x-tex">\mu</annotation></semantics></math> sa moyenne. On note <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>Q</mi><annotation encoding="application/x-tex">Q</annotation></semantics></math> la quantité commandée.</p>
+<div id="prop-profit" class="proposition enonce">
+<p>Proposition 7.2 <em>Le profit et le coût des erreurs</em></p>
+<p>Le profit moyen vaut <math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="normal">Π</mi><mo stretchy="false" form="prefix">(</mo><mi>Q</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><msub><mi>c</mi><mi>u</mi></msub><mspace width="0.167em"></mspace><mi>μ</mi><mo>−</mo><mi>C</mi><mo stretchy="false" form="prefix">(</mo><mi>Q</mi><mo stretchy="false" form="postfix">)</mo><mo>,</mo></mrow><annotation encoding="application/x-tex">\Pi(Q)=c_u\,\mu-C(Q),</annotation></semantics></math> où le <strong>coût moyen des erreurs</strong> est <math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>C</mi><mo stretchy="false" form="prefix">(</mo><mi>Q</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><msub><mi>c</mi><mi>o</mi></msub><mspace width="0.167em"></mspace><mi mathvariant="double-struck">𝔼</mi><mo stretchy="false" form="prefix">[</mo><mrow><mi mathvariant="normal">max</mi><mo>⁡</mo></mrow><mo stretchy="false" form="prefix">(</mo><mi>Q</mi><mo>−</mo><mi>D</mi><mo>,</mo><mn>0</mn><mo stretchy="false" form="postfix">)</mo><mo stretchy="false" form="postfix">]</mo><mo>+</mo><msub><mi>c</mi><mi>u</mi></msub><mspace width="0.167em"></mspace><mi mathvariant="double-struck">𝔼</mi><mo stretchy="false" form="prefix">[</mo><mrow><mi mathvariant="normal">max</mi><mo>⁡</mo></mrow><mo stretchy="false" form="prefix">(</mo><mi>D</mi><mo>−</mo><mi>Q</mi><mo>,</mo><mn>0</mn><mo stretchy="false" form="postfix">)</mo><mo stretchy="false" form="postfix">]</mo><mi>.</mi></mrow><annotation encoding="application/x-tex">C(Q)=c_o\,\mathbb E[\max(Q-D,0)]+c_u\,\mathbb E[\max(D-Q,0)].</annotation></semantics></math></p>
+</div>
+<div class="preuve enonce">
+<p>Démonstration</p>
+<p>Si <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>D</mi><mo>≤</mo><mi>Q</mi></mrow><annotation encoding="application/x-tex">D\le Q</annotation></semantics></math>, on vend <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>D</mi><annotation encoding="application/x-tex">D</annotation></semantics></math> unités et il en reste <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>Q</mi><mo>−</mo><mi>D</mi></mrow><annotation encoding="application/x-tex">Q-D</annotation></semantics></math>. Le profit est <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>c</mi><mi>u</mi></msub><mspace width="0.167em"></mspace><mi>D</mi><mo>−</mo><msub><mi>c</mi><mi>o</mi></msub><mspace width="0.167em"></mspace><mo stretchy="false" form="prefix">(</mo><mi>Q</mi><mo>−</mo><mi>D</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">c_u\,D-c_o\,(Q-D)</annotation></semantics></math>. Si <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>D</mi><mo>&gt;</mo><mi>Q</mi></mrow><annotation encoding="application/x-tex">D&gt;Q</annotation></semantics></math>, on vend <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>Q</mi><annotation encoding="application/x-tex">Q</annotation></semantics></math> unités et le profit est <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>c</mi><mi>u</mi></msub><mspace width="0.167em"></mspace><mi>Q</mi><mo>=</mo><msub><mi>c</mi><mi>u</mi></msub><mspace width="0.167em"></mspace><mi>D</mi><mo>−</mo><msub><mi>c</mi><mi>u</mi></msub><mspace width="0.167em"></mspace><mo stretchy="false" form="prefix">(</mo><mi>D</mi><mo>−</mo><mi>Q</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">c_u\,Q=c_u\,D-c_u\,(D-Q)</annotation></semantics></math>. Dans les deux cas, le profit est <math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>c</mi><mi>u</mi></msub><mspace width="0.167em"></mspace><mi>D</mi><mo>−</mo><msub><mi>c</mi><mi>o</mi></msub><mrow><mi mathvariant="normal">max</mi><mo>⁡</mo></mrow><mo stretchy="false" form="prefix">(</mo><mi>Q</mi><mo>−</mo><mi>D</mi><mo>,</mo><mn>0</mn><mo stretchy="false" form="postfix">)</mo><mo>−</mo><msub><mi>c</mi><mi>u</mi></msub><mrow><mi mathvariant="normal">max</mi><mo>⁡</mo></mrow><mo stretchy="false" form="prefix">(</mo><mi>D</mi><mo>−</mo><mi>Q</mi><mo>,</mo><mn>0</mn><mo stretchy="false" form="postfix">)</mo><mi>.</mi></mrow><annotation encoding="application/x-tex">c_u\,D-c_o\max(Q-D,0)-c_u\max(D-Q,0).</annotation></semantics></math> On prend l’espérance.</p>
+</div>
+<p>Le premier terme, <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>c</mi><mi>u</mi></msub><mspace width="0.167em"></mspace><mi>μ</mi></mrow><annotation encoding="application/x-tex">c_u\,\mu</annotation></semantics></math>, est le profit d’un vendeur qui connaîtrait la demande chaque matin. Ici, il vaut <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>30</mn><mo>×</mo><mn>100</mn><mo>=</mo><mn>3</mn><mspace width="0.167em"></mspace><mn>000</mn></mrow><annotation encoding="application/x-tex">30\times100=3\,000</annotation></semantics></math> dinars par jour. Personne ne peut faire mieux. Rendre le profit maximal, c’est rendre <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>C</mi><mo stretchy="false" form="prefix">(</mo><mi>Q</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">C(Q)</annotation></semantics></math> minimal.</p>
+</section>
+<section id="un-journal-de-plus" class="level2">
+<h2 class="anchored" data-anchor-id="un-journal-de-plus">Un journal de plus</h2>
+<p>Le vendeur a déjà <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>Q</mi><annotation encoding="application/x-tex">Q</annotation></semantics></math> journaux. Doit-il en prendre un de plus&nbsp;? Ce journal se vendra si la demande dépasse <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>Q</mi><annotation encoding="application/x-tex">Q</annotation></semantics></math>, et rapportera 30 dinars. Sinon, il en fera perdre 10.</p>
+<div id="th-entier" class="theoreme enonce">
+<p>Théorème 7.3 <em>La meilleure quantité entière</em></p>
+<p>Si la demande <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>D</mi><annotation encoding="application/x-tex">D</annotation></semantics></math> est un nombre entier, de fonction de répartition <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>F</mi><mo stretchy="false" form="prefix">(</mo><mi>k</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mi mathvariant="double-struck">ℙ</mi><mo stretchy="false" form="prefix">(</mo><mi>D</mi><mo>≤</mo><mi>k</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">F(k)=\mathbb P(D\le k)</annotation></semantics></math>, la plus petite quantité qui rend le profit moyen maximal est le plus petit entier <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>Q</mi><annotation encoding="application/x-tex">Q</annotation></semantics></math> tel que <math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>F</mi><mo stretchy="false" form="prefix">(</mo><mi>Q</mi><mo stretchy="false" form="postfix">)</mo><mo>≥</mo><mfrac><msub><mi>c</mi><mi>u</mi></msub><mrow><msub><mi>c</mi><mi>u</mi></msub><mo>+</mo><msub><mi>c</mi><mi>o</mi></msub></mrow></mfrac><mi>.</mi></mrow><annotation encoding="application/x-tex">F(Q)\ge\frac{c_u}{c_u+c_o} .</annotation></semantics></math></p>
+</div>
+<div class="preuve enonce">
+<p>Démonstration</p>
+<p>L’unité numéro <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>Q</mi><mo>+</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">Q+1</annotation></semantics></math> rapporte <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>c</mi><mi>u</mi></msub><annotation encoding="application/x-tex">c_u</annotation></semantics></math> si <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>D</mi><mo>&gt;</mo><mi>Q</mi></mrow><annotation encoding="application/x-tex">D&gt;Q</annotation></semantics></math> et fait perdre <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>c</mi><mi>o</mi></msub><annotation encoding="application/x-tex">c_o</annotation></semantics></math> si <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>D</mi><mo>≤</mo><mi>Q</mi></mrow><annotation encoding="application/x-tex">D\le Q</annotation></semantics></math>. Donc <math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mtable><mtr><mtd columnalign="right" style="text-align: right; padding-right: 0"><mi mathvariant="normal">Π</mi><mo stretchy="false" form="prefix">(</mo><mi>Q</mi><mo>+</mo><mn>1</mn><mo stretchy="false" form="postfix">)</mo><mo>−</mo><mi mathvariant="normal">Π</mi><mo stretchy="false" form="prefix">(</mo><mi>Q</mi><mo stretchy="false" form="postfix">)</mo></mtd><mtd columnalign="left" style="text-align: left; padding-left: 0"><mo>=</mo><msub><mi>c</mi><mi>u</mi></msub><mspace width="0.167em"></mspace><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo>−</mo><mi>F</mi><mo stretchy="false" form="prefix">(</mo><mi>Q</mi><mo stretchy="false" form="postfix">)</mo><mo stretchy="false" form="postfix">)</mo><mo>−</mo><msub><mi>c</mi><mi>o</mi></msub><mspace width="0.167em"></mspace><mi>F</mi><mo stretchy="false" form="prefix">(</mo><mi>Q</mi><mo stretchy="false" form="postfix">)</mo></mtd></mtr><mtr><mtd columnalign="right" style="text-align: right; padding-right: 0"></mtd><mtd columnalign="left" style="text-align: left; padding-left: 0"><mo>=</mo><msub><mi>c</mi><mi>u</mi></msub><mo>−</mo><mo stretchy="false" form="prefix">(</mo><msub><mi>c</mi><mi>u</mi></msub><mo>+</mo><msub><mi>c</mi><mi>o</mi></msub><mo stretchy="false" form="postfix">)</mo><mspace width="0.167em"></mspace><mi>F</mi><mo stretchy="false" form="prefix">(</mo><mi>Q</mi><mo stretchy="false" form="postfix">)</mo><mi>.</mi></mtd></mtr></mtable><annotation encoding="application/x-tex">\begin{aligned}\Pi(Q+1)-\Pi(Q)&amp;=c_u\,(1-F(Q))-c_o\,F(Q)\\&amp;=c_u-(c_u+c_o)\,F(Q).\end{aligned}</annotation></semantics></math></p>
+<p>Comme <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>F</mi><annotation encoding="application/x-tex">F</annotation></semantics></math> est croissante, ce gain diminue quand <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>Q</mi><annotation encoding="application/x-tex">Q</annotation></semantics></math> augmente. Il est strictement positif tant que <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>F</mi><mo stretchy="false" form="prefix">(</mo><mi>Q</mi><mo stretchy="false" form="postfix">)</mo><mo>&lt;</mo><mstyle displaystyle="true"><mfrac><msub><mi>c</mi><mi>u</mi></msub><mrow><msub><mi>c</mi><mi>u</mi></msub><mo>+</mo><msub><mi>c</mi><mi>o</mi></msub></mrow></mfrac></mstyle></mrow><annotation encoding="application/x-tex">F(Q)&lt;\dfrac{c_u}{c_u+c_o}</annotation></semantics></math>, puis négatif ou nul. On ajoute donc des unités jusqu’au premier <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>Q</mi><annotation encoding="application/x-tex">Q</annotation></semantics></math> où l’inégalité s’inverse.</p>
+</div>
+<p>Le nombre <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>ρ</mi><mo>=</mo><mstyle displaystyle="true"><mfrac><msub><mi>c</mi><mi>u</mi></msub><mrow><msub><mi>c</mi><mi>u</mi></msub><mo>+</mo><msub><mi>c</mi><mi>o</mi></msub></mrow></mfrac></mstyle></mrow><annotation encoding="application/x-tex">\rho=\dfrac{c_u}{c_u+c_o}</annotation></semantics></math> s’appelle le <strong>rapport critique</strong>. Pour le journal, <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>ρ</mi><mo>=</mo><mstyle displaystyle="true"><mfrac><mn>30</mn><mn>40</mn></mfrac></mstyle><mo>=</mo><mn>75</mn><mspace width="0.167em"></mspace><mi>%</mi></mrow><annotation encoding="application/x-tex">\rho=\dfrac{30}{40}=75\,\%</annotation></semantics></math>.</p>
+<div id="ex-paquets" class="exemple enonce">
+<p>Exemple 7.4 <em>Un petit calcul à la main</em></p>
+<p>Supposons d’abord que les journaux arrivent par paquets de 20 et que la demande prenne cinq valeurs.</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th style="text-align: left;">Demande <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>k</mi><annotation encoding="application/x-tex">k</annotation></semantics></math></th>
+<th style="text-align: right;">60</th>
+<th style="text-align: right;">80</th>
+<th style="text-align: right;">100</th>
+<th style="text-align: right;">120</th>
+<th style="text-align: right;">140</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Probabilité</td>
+<td style="text-align: right;">0,1</td>
+<td style="text-align: right;">0,2</td>
+<td style="text-align: right;">0,4</td>
+<td style="text-align: right;">0,2</td>
+<td style="text-align: right;">0,1</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>F</mi><mo stretchy="false" form="prefix">(</mo><mi>k</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">F(k)</annotation></semantics></math></td>
+<td style="text-align: right;">0,1</td>
+<td style="text-align: right;">0,3</td>
+<td style="text-align: right;">0,7</td>
+<td style="text-align: right;">0,9</td>
+<td style="text-align: right;">1</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Profit moyen</td>
+<td style="text-align: right;">1&nbsp;800</td>
+<td style="text-align: right;">2&nbsp;320</td>
+<td style="text-align: right;">2&nbsp;680</td>
+<td style="text-align: right;">2&nbsp;720</td>
+<td style="text-align: right;">2&nbsp;600</td>
+</tr>
+</tbody>
+</table>
+<p>La première valeur de <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>F</mi><annotation encoding="application/x-tex">F</annotation></semantics></math> qui atteint 75&nbsp;% est 0,9. On prend donc 120 journaux. Vérifions le profit. La vente moyenne est <math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0</mn><mo>,</mo><mn>1</mn><mo>×</mo><mn>60</mn><mo>+</mo><mn>0</mn><mo>,</mo><mn>2</mn><mo>×</mo><mn>80</mn><mo>+</mo><mn>0</mn><mo>,</mo><mn>4</mn><mo>×</mo><mn>100</mn><mo>+</mo><mn>0</mn><mo>,</mo><mn>3</mn><mo>×</mo><mn>120</mn><mo>=</mo><mn>98</mn><mspace width="0.222em"></mspace><mtext mathvariant="normal">journaux</mtext><mi>.</mi></mrow><annotation encoding="application/x-tex">0{,}1\times60+0{,}2\times80+0{,}4\times100+0{,}3\times120=98\ \text{journaux}.</annotation></semantics></math></p>
+<p>Chaque vente rapporte 40 dinars de plus qu’un invendu, et chaque journal pris coûte 10 dinars net. Le profit est <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>40</mn><mo>×</mo><mn>98</mn><mo>−</mo><mn>10</mn><mo>×</mo><mn>120</mn><mo>=</mo><mn>2</mn><mspace width="0.167em"></mspace><mn>720</mn></mrow><annotation encoding="application/x-tex">40\times98-10\times120=2\,720</annotation></semantics></math> dinars.</p>
+</div>
+<figure id="dessin-gain" class="figure"><svg xmlns="http://www.w3.org/2000/svg" class="fig" viewbox="0 0 760 340" role="img" aria-label="Le gain moyen du journal ajouté passe de 30 dinars à moins 10 ; il change de signe après 113 journaux"><rect x="80.7" y="36.6" width="4.6" height="178.4" fill="var(--domaine)"></rect><rect x="86.7" y="36.8" width="4.6" height="178.2" fill="var(--domaine)"></rect><rect x="92.7" y="37.1" width="4.6" height="177.9" fill="var(--domaine)"></rect><rect x="98.7" y="37.4" width="4.6" height="177.6" fill="var(--domaine)"></rect><rect x="104.7" y="37.7" width="4.6" height="177.3" fill="var(--domaine)"></rect><rect x="110.7" y="38.1" width="4.6" height="176.9" fill="var(--domaine)"></rect><rect x="116.7" y="38.6" width="4.6" height="176.4" fill="var(--domaine)"></rect><rect x="122.7" y="39.0" width="4.6" height="176.0" fill="var(--domaine)"></rect><rect x="128.7" y="39.6" width="4.6" height="175.4" fill="var(--domaine)"></rect><rect x="134.7" y="40.1" width="4.6" height="174.9" fill="var(--domaine)"></rect><rect x="140.7" y="40.8" width="4.6" height="174.2" fill="var(--domaine)"></rect><rect x="146.7" y="41.5" width="4.6" height="173.5" fill="var(--domaine)"></rect><rect x="152.7" y="42.3" width="4.6" height="172.7" fill="var(--domaine)"></rect><rect x="158.7" y="43.2" width="4.6" height="171.8" fill="var(--domaine)"></rect><rect x="164.7" y="44.1" width="4.6" height="170.9" fill="var(--domaine)"></rect><rect x="170.7" y="45.1" width="4.6" height="169.9" fill="var(--domaine)"></rect><rect x="176.7" y="46.3" width="4.6" height="168.7" fill="var(--domaine)"></rect><rect x="182.7" y="47.5" width="4.6" height="167.5" fill="var(--domaine)"></rect><rect x="188.7" y="48.8" width="4.6" height="166.2" fill="var(--domaine)"></rect><rect x="194.7" y="50.3" width="4.6" height="164.7" fill="var(--domaine)"></rect><rect x="200.7" y="51.8" width="4.6" height="163.2" fill="var(--domaine)"></rect><rect x="206.7" y="53.5" width="4.6" height="161.5" fill="var(--domaine)"></rect><rect x="212.7" y="55.3" width="4.6" height="159.7" fill="var(--domaine)"></rect><rect x="218.7" y="57.2" width="4.6" height="157.8" fill="var(--domaine)"></rect><rect x="224.7" y="59.3" width="4.6" height="155.7" fill="var(--domaine)"></rect><rect x="230.7" y="61.5" width="4.6" height="153.5" fill="var(--domaine)"></rect><rect x="236.7" y="63.8" width="4.6" height="151.2" fill="var(--domaine)"></rect><rect x="242.7" y="66.3" width="4.6" height="148.7" fill="var(--domaine)"></rect><rect x="248.7" y="68.9" width="4.6" height="146.1" fill="var(--domaine)"></rect><rect x="254.7" y="71.6" width="4.6" height="143.4" fill="var(--domaine)"></rect><rect x="260.7" y="74.5" width="4.6" height="140.5" fill="var(--domaine)"></rect><rect x="266.7" y="77.6" width="4.6" height="137.4" fill="var(--domaine)"></rect><rect x="272.7" y="80.8" width="4.6" height="134.2" fill="var(--domaine)"></rect><rect x="278.7" y="84.1" width="4.6" height="130.9" fill="var(--domaine)"></rect><rect x="284.7" y="87.6" width="4.6" height="127.4" fill="var(--domaine)"></rect><rect x="290.7" y="91.2" width="4.6" height="123.8" fill="var(--domaine)"></rect><rect x="296.7" y="95.0" width="4.6" height="120.0" fill="var(--domaine)"></rect><rect x="302.7" y="98.8" width="4.6" height="116.2" fill="var(--domaine)"></rect><rect x="308.7" y="102.8" width="4.6" height="112.2" fill="var(--domaine)"></rect><rect x="314.7" y="106.9" width="4.6" height="108.1" fill="var(--domaine)"></rect><rect x="320.7" y="111.2" width="4.6" height="103.8" fill="var(--domaine)"></rect><rect x="326.7" y="115.5" width="4.6" height="99.5" fill="var(--domaine)"></rect><rect x="332.7" y="119.9" width="4.6" height="95.1" fill="var(--domaine)"></rect><rect x="338.7" y="124.4" width="4.6" height="90.6" fill="var(--domaine)"></rect><rect x="344.7" y="129.0" width="4.6" height="86.0" fill="var(--domaine)"></rect><rect x="350.7" y="133.6" width="4.6" height="81.4" fill="var(--domaine)"></rect><rect x="356.7" y="138.3" width="4.6" height="76.7" fill="var(--domaine)"></rect><rect x="362.7" y="143.1" width="4.6" height="71.9" fill="var(--domaine)"></rect><rect x="368.7" y="147.8" width="4.6" height="67.2" fill="var(--domaine)"></rect><rect x="374.7" y="152.6" width="4.6" height="62.4" fill="var(--domaine)"></rect><rect x="380.7" y="157.4" width="4.6" height="57.6" fill="var(--domaine)"></rect><rect x="386.7" y="162.2" width="4.6" height="52.8" fill="var(--domaine)"></rect><rect x="392.7" y="166.9" width="4.6" height="48.1" fill="var(--domaine)"></rect><rect x="398.7" y="171.7" width="4.6" height="43.3" fill="var(--domaine)"></rect><rect x="404.7" y="176.4" width="4.6" height="38.6" fill="var(--domaine)"></rect><rect x="410.7" y="181.0" width="4.6" height="34.0" fill="var(--domaine)"></rect><rect x="416.7" y="185.6" width="4.6" height="29.4" fill="var(--domaine)"></rect><rect x="422.7" y="190.1" width="4.6" height="24.9" fill="var(--domaine)"></rect><rect x="428.7" y="194.5" width="4.6" height="20.5" fill="var(--domaine)"></rect><rect x="434.7" y="198.8" width="4.6" height="16.2" fill="var(--domaine)"></rect><rect x="440.7" y="203.1" width="4.6" height="11.9" fill="var(--domaine)"></rect><rect x="446.7" y="207.2" width="4.6" height="7.8" fill="var(--domaine)"></rect><rect x="452.7" y="211.2" width="4.6" height="3.8" fill="var(--domaine)"></rect><rect x="458.7" y="215.0" width="4.6" height="0.0" fill="var(--erreur)"></rect><rect x="464.7" y="215.0" width="4.6" height="3.8" fill="var(--erreur)"></rect><rect x="470.7" y="215.0" width="4.6" height="7.4" fill="var(--erreur)"></rect><rect x="476.7" y="215.0" width="4.6" height="10.9" fill="var(--erreur)"></rect><rect x="482.7" y="215.0" width="4.6" height="14.2" fill="var(--erreur)"></rect><rect x="488.7" y="215.0" width="4.6" height="17.4" fill="var(--erreur)"></rect><rect x="494.7" y="215.0" width="4.6" height="20.5" fill="var(--erreur)"></rect><rect x="500.7" y="215.0" width="4.6" height="23.4" fill="var(--erreur)"></rect><rect x="506.7" y="215.0" width="4.6" height="26.1" fill="var(--erreur)"></rect><rect x="512.7" y="215.0" width="4.6" height="28.7" fill="var(--erreur)"></rect><rect x="518.7" y="215.0" width="4.6" height="31.2" fill="var(--erreur)"></rect><rect x="524.7" y="215.0" width="4.6" height="33.5" fill="var(--erreur)"></rect><rect x="530.7" y="215.0" width="4.6" height="35.7" fill="var(--erreur)"></rect><rect x="536.7" y="215.0" width="4.6" height="37.8" fill="var(--erreur)"></rect><rect x="542.7" y="215.0" width="4.6" height="39.7" fill="var(--erreur)"></rect><rect x="548.7" y="215.0" width="4.6" height="41.5" fill="var(--erreur)"></rect><rect x="554.7" y="215.0" width="4.6" height="43.2" fill="var(--erreur)"></rect><rect x="560.7" y="215.0" width="4.6" height="44.7" fill="var(--erreur)"></rect><rect x="566.7" y="215.0" width="4.6" height="46.2" fill="var(--erreur)"></rect><rect x="572.7" y="215.0" width="4.6" height="47.5" fill="var(--erreur)"></rect><rect x="578.7" y="215.0" width="4.6" height="48.7" fill="var(--erreur)"></rect><rect x="584.7" y="215.0" width="4.6" height="49.9" fill="var(--erreur)"></rect><rect x="590.7" y="215.0" width="4.6" height="50.9" fill="var(--erreur)"></rect><rect x="596.7" y="215.0" width="4.6" height="51.8" fill="var(--erreur)"></rect><rect x="602.7" y="215.0" width="4.6" height="52.7" fill="var(--erreur)"></rect><rect x="608.7" y="215.0" width="4.6" height="53.5" fill="var(--erreur)"></rect><rect x="614.7" y="215.0" width="4.6" height="54.2" fill="var(--erreur)"></rect><rect x="620.7" y="215.0" width="4.6" height="54.9" fill="var(--erreur)"></rect><rect x="626.7" y="215.0" width="4.6" height="55.4" fill="var(--erreur)"></rect><rect x="632.7" y="215.0" width="4.6" height="56.0" fill="var(--erreur)"></rect><rect x="638.7" y="215.0" width="4.6" height="56.4" fill="var(--erreur)"></rect><rect x="644.7" y="215.0" width="4.6" height="56.9" fill="var(--erreur)"></rect><rect x="650.7" y="215.0" width="4.6" height="57.3" fill="var(--erreur)"></rect><rect x="656.7" y="215.0" width="4.6" height="57.6" fill="var(--erreur)"></rect><rect x="662.7" y="215.0" width="4.6" height="57.9" fill="var(--erreur)"></rect><rect x="668.7" y="215.0" width="4.6" height="58.2" fill="var(--erreur)"></rect><rect x="674.7" y="215.0" width="4.6" height="58.4" fill="var(--erreur)"></rect><polyline points="80.0,25.0 80.0,285.0" fill="none" stroke="var(--texte)" stroke-width="1.5" stroke-linejoin="round"></polyline><polyline points="80.0,215.0 692.0,215.0" fill="none" stroke="var(--texte)" stroke-width="1.5" stroke-linejoin="round"></polyline><text x="70.0" y="40.0" text-anchor="end" style="font:400 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">30</text><text x="70.0" y="100.0" text-anchor="end" style="font:400 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">20</text><text x="70.0" y="160.0" text-anchor="end" style="font:400 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">10</text><text x="70.0" y="220.0" text-anchor="end" style="font:400 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">0</text><text x="70.0" y="280.0" text-anchor="end" style="font:400 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">−10</text><text x="140.0" y="305.0" text-anchor="middle" style="font:400 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">60</text><text x="260.0" y="305.0" text-anchor="middle" style="font:400 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">80</text><text x="380.0" y="305.0" text-anchor="middle" style="font:400 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">100</text><text x="500.0" y="305.0" text-anchor="middle" style="font:400 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">120</text><text x="620.0" y="305.0" text-anchor="middle" style="font:400 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">140</text><rect x="435.6" y="153.0" width="44.9" height="28" fill="var(--optimum)"></rect><text x="458.0" y="172.0" text-anchor="middle" style="font:600 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--suropt)">113</text><circle cx="458.0" cy="215.0" r="7.5" fill="var(--optimum)" stroke="var(--suropt)" stroke-width="2"></circle><text x="476.0" y="107.0" text-anchor="start" style="font:400 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">chaque journal ajouté rapporte</text><polyline points="470.0,111.8 410.0,161.0" fill="none" stroke="var(--texte)" stroke-width="1.3" stroke-linejoin="round"></polyline><text x="662.0" y="185.0" text-anchor="end" style="font:400 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">ici, il fait perdre</text><polyline points="596.0,191.0 584.0,239.0" fill="none" stroke="var(--texte)" stroke-width="1.3" stroke-linejoin="round"></polyline><text x="692.0" y="325.0" text-anchor="end" style="font:400 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">rang du journal</text><text x="88.0" y="30.0" text-anchor="start" style="font:400 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">gain moyen, en dinars</text></svg><figcaption>
+<strong>Figure&nbsp;7.1.</strong> Le gain moyen de chaque journal ajouté. On s’arrête quand il devient négatif.
+</figcaption></figure>
+</section>
+</section>
+<section id="theoreme" class="level1">
+<h1>Le théorème du vendeur de journaux</h1>
+<section id="avec-une-loi-continue" class="level2">
+<h2 class="anchored" data-anchor-id="avec-une-loi-continue">Avec une loi continue</h2>
+<p>Quand la demande est grande, on la décrit par une densité. Le calcul devient une dérivation.</p>
+<div id="th-continu" class="theoreme enonce">
+<p>Théorème 7.5 <em>Le rapport critique</em></p>
+<p>Si <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>D</mi><annotation encoding="application/x-tex">D</annotation></semantics></math> a une densité continue <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>f</mi><annotation encoding="application/x-tex">f</annotation></semantics></math> et une fonction de répartition <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>F</mi><annotation encoding="application/x-tex">F</annotation></semantics></math>, le coût <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>C</mi><annotation encoding="application/x-tex">C</annotation></semantics></math> est convexe, et il est minimal pour toute quantité <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>Q</mi><mo>*</mo></msup><annotation encoding="application/x-tex">Q^{*}</annotation></semantics></math> telle que <math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>F</mi><mo stretchy="false" form="prefix">(</mo><msup><mi>Q</mi><mo>*</mo></msup><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mfrac><msub><mi>c</mi><mi>u</mi></msub><mrow><msub><mi>c</mi><mi>u</mi></msub><mo>+</mo><msub><mi>c</mi><mi>o</mi></msub></mrow></mfrac><mi>.</mi></mrow><annotation encoding="application/x-tex">F(Q^{*})=\frac{c_u}{c_u+c_o} .</annotation></semantics></math></p>
+</div>
+<div class="preuve enonce">
+<p>Démonstration</p>
+<p>On écrit <math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>C</mi><mo stretchy="false" form="prefix">(</mo><mi>Q</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><msub><mi>c</mi><mi>o</mi></msub><msubsup><mo>∫</mo><mrow><mi>−</mi><mi>∞</mi></mrow><mi>Q</mi></msubsup><mo stretchy="false" form="prefix">(</mo><mi>Q</mi><mo>−</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo><mspace width="0.167em"></mspace><mi>f</mi><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo><mspace width="0.167em"></mspace><mi>d</mi><mi>x</mi><mo>+</mo><msub><mi>c</mi><mi>u</mi></msub><msubsup><mo>∫</mo><mi>Q</mi><mrow><mi>+</mi><mi>∞</mi></mrow></msubsup><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo>−</mo><mi>Q</mi><mo stretchy="false" form="postfix">)</mo><mspace width="0.167em"></mspace><mi>f</mi><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo><mspace width="0.167em"></mspace><mi>d</mi><mi>x</mi><mi>.</mi></mrow><annotation encoding="application/x-tex">C(Q)=c_o\int_{-\infty}^{Q}(Q-x)\,f(x)\,dx+c_u\int_{Q}^{+\infty}(x-Q)\,f(x)\,dx .</annotation></semantics></math></p>
+<p>On dérive par rapport à <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>Q</mi><annotation encoding="application/x-tex">Q</annotation></semantics></math>. Les termes de bord sont nuls, car <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>Q</mi><mo>−</mo><mi>x</mi></mrow><annotation encoding="application/x-tex">Q-x</annotation></semantics></math> et <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi><mo>−</mo><mi>Q</mi></mrow><annotation encoding="application/x-tex">x-Q</annotation></semantics></math> s’annulent en <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi><mo>=</mo><mi>Q</mi></mrow><annotation encoding="application/x-tex">x=Q</annotation></semantics></math>. Il reste <math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>C</mi><mo>′</mo></msup><mo stretchy="false" form="prefix">(</mo><mi>Q</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><msub><mi>c</mi><mi>o</mi></msub><mspace width="0.167em"></mspace><mi>F</mi><mo stretchy="false" form="prefix">(</mo><mi>Q</mi><mo stretchy="false" form="postfix">)</mo><mo>−</mo><msub><mi>c</mi><mi>u</mi></msub><mspace width="0.167em"></mspace><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo>−</mo><mi>F</mi><mo stretchy="false" form="prefix">(</mo><mi>Q</mi><mo stretchy="false" form="postfix">)</mo><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mo stretchy="false" form="prefix">(</mo><msub><mi>c</mi><mi>u</mi></msub><mo>+</mo><msub><mi>c</mi><mi>o</mi></msub><mo stretchy="false" form="postfix">)</mo><mspace width="0.167em"></mspace><mi>F</mi><mo stretchy="false" form="prefix">(</mo><mi>Q</mi><mo stretchy="false" form="postfix">)</mo><mo>−</mo><msub><mi>c</mi><mi>u</mi></msub><mi>.</mi></mrow><annotation encoding="application/x-tex">C'(Q)=c_o\,F(Q)-c_u\,(1-F(Q))=(c_u+c_o)\,F(Q)-c_u .</annotation></semantics></math></p>
+<p>Donc <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>C</mi><mo>″</mo></msup><mo stretchy="false" form="prefix">(</mo><mi>Q</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mo stretchy="false" form="prefix">(</mo><msub><mi>c</mi><mi>u</mi></msub><mo>+</mo><msub><mi>c</mi><mi>o</mi></msub><mo stretchy="false" form="postfix">)</mo><mspace width="0.167em"></mspace><mi>f</mi><mo stretchy="false" form="prefix">(</mo><mi>Q</mi><mo stretchy="false" form="postfix">)</mo><mo>≥</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">C''(Q)=(c_u+c_o)\,f(Q)\ge0</annotation></semantics></math>&nbsp;: la fonction est convexe. Son minimum est atteint là où la dérivée s’annule.</p>
+</div>
+<p>À l’optimum, les deux risques s’équilibrent&nbsp;: <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>c</mi><mi>o</mi></msub><mspace width="0.167em"></mspace><mi>F</mi><mo stretchy="false" form="prefix">(</mo><msup><mi>Q</mi><mo>*</mo></msup><mo stretchy="false" form="postfix">)</mo><mo>=</mo><msub><mi>c</mi><mi>u</mi></msub><mspace width="0.167em"></mspace><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo>−</mo><mi>F</mi><mo stretchy="false" form="prefix">(</mo><msup><mi>Q</mi><mo>*</mo></msup><mo stretchy="false" form="postfix">)</mo><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">c_o\,F(Q^{*})=c_u\,(1-F(Q^{*}))</annotation></semantics></math>. C’est la même idée que dans le chapitre 2, où le coût de commande et le coût de garde s’égalisaient.</p>
+</section>
+<section id="avec-la-loi-normale" class="level2">
+<h2 class="anchored" data-anchor-id="avec-la-loi-normale">Avec la loi normale</h2>
+<div id="coro-normale" class="corollaire enonce">
+<p>Corollaire 7.6 <em>Demande normale</em></p>
+<p>Si <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>D</mi><annotation encoding="application/x-tex">D</annotation></semantics></math> suit la loi normale de moyenne <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>μ</mi><annotation encoding="application/x-tex">\mu</annotation></semantics></math> et d’écart-type <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>σ</mi><annotation encoding="application/x-tex">\sigma</annotation></semantics></math>, et si <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>z</mi><mo>*</mo></msup><annotation encoding="application/x-tex">z^{*}</annotation></semantics></math> vérifie <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="normal">Φ</mi><mo stretchy="false" form="prefix">(</mo><msup><mi>z</mi><mo>*</mo></msup><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mstyle displaystyle="true"><mfrac><msub><mi>c</mi><mi>u</mi></msub><mrow><msub><mi>c</mi><mi>u</mi></msub><mo>+</mo><msub><mi>c</mi><mi>o</mi></msub></mrow></mfrac></mstyle></mrow><annotation encoding="application/x-tex">\Phi(z^{*})=\dfrac{c_u}{c_u+c_o}</annotation></semantics></math>, alors <math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>Q</mi><mo>*</mo></msup><mo>=</mo><mi>μ</mi><mo>+</mo><msup><mi>z</mi><mo>*</mo></msup><mi>σ</mi><mspace width="2.0em"></mspace><mtext mathvariant="normal">et</mtext><mspace width="2.0em"></mspace><mi>C</mi><mo stretchy="false" form="prefix">(</mo><msup><mi>Q</mi><mo>*</mo></msup><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mo stretchy="false" form="prefix">(</mo><msub><mi>c</mi><mi>u</mi></msub><mo>+</mo><msub><mi>c</mi><mi>o</mi></msub><mo stretchy="false" form="postfix">)</mo><mspace width="0.167em"></mspace><mi>φ</mi><mo stretchy="false" form="prefix">(</mo><msup><mi>z</mi><mo>*</mo></msup><mo stretchy="false" form="postfix">)</mo><mspace width="0.167em"></mspace><mi>σ</mi><mi>.</mi></mrow><annotation encoding="application/x-tex">Q^{*}=\mu+z^{*}\sigma\qquad\text{et}\qquad C(Q^{*})=(c_u+c_o)\,\varphi(z^{*})\,\sigma .</annotation></semantics></math></p>
+</div>
+<div class="preuve enonce">
+<p>Démonstration</p>
+<p>La première formule est le théorème, écrit avec <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>F</mi><mo stretchy="false" form="prefix">(</mo><mi>Q</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mi mathvariant="normal">Φ</mi><mspace width="-0.167em"></mspace><mrow><mo stretchy="true" form="prefix">(</mo><mfrac><mrow><mi>Q</mi><mo>−</mo><mi>μ</mi></mrow><mi>σ</mi></mfrac><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">F(Q)=\Phi\!\left(\frac{Q-\mu}{\sigma}\right)</annotation></semantics></math>.</p>
+<p>Pour la seconde, on remarque que <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mi mathvariant="normal">max</mi><mo>⁡</mo></mrow><mo stretchy="false" form="prefix">(</mo><mi>Q</mi><mo>−</mo><mi>D</mi><mo>,</mo><mn>0</mn><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mo stretchy="false" form="prefix">(</mo><mi>Q</mi><mo>−</mo><mi>D</mi><mo stretchy="false" form="postfix">)</mo><mo>+</mo><mrow><mi mathvariant="normal">max</mi><mo>⁡</mo></mrow><mo stretchy="false" form="prefix">(</mo><mi>D</mi><mo>−</mo><mi>Q</mi><mo>,</mo><mn>0</mn><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\max(Q-D,0)=(Q-D)+\max(D-Q,0)</annotation></semantics></math>. Le chapitre 6 donne <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="double-struck">𝔼</mi><mo stretchy="false" form="prefix">[</mo><mrow><mi mathvariant="normal">max</mi><mo>⁡</mo></mrow><mo stretchy="false" form="prefix">(</mo><mi>D</mi><mo>−</mo><mi>Q</mi><mo>,</mo><mn>0</mn><mo stretchy="false" form="postfix">)</mo><mo stretchy="false" form="postfix">]</mo><mo>=</mo><mi>σ</mi><mspace width="0.167em"></mspace><mi>G</mi><mo stretchy="false" form="prefix">(</mo><mi>z</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\mathbb E[\max(D-Q,0)]=\sigma\,G(z)</annotation></semantics></math>, avec <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>G</mi><mo stretchy="false" form="prefix">(</mo><mi>z</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mi>φ</mi><mo stretchy="false" form="prefix">(</mo><mi>z</mi><mo stretchy="false" form="postfix">)</mo><mo>−</mo><mi>z</mi><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo>−</mo><mi mathvariant="normal">Φ</mi><mo stretchy="false" form="prefix">(</mo><mi>z</mi><mo stretchy="false" form="postfix">)</mo><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">G(z)=\varphi(z)-z(1-\Phi(z))</annotation></semantics></math>. Donc <math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>C</mi><mo stretchy="false" form="prefix">(</mo><mi>Q</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><msub><mi>c</mi><mi>o</mi></msub><mspace width="0.167em"></mspace><mi>z</mi><mspace width="0.167em"></mspace><mi>σ</mi><mo>+</mo><mo stretchy="false" form="prefix">(</mo><msub><mi>c</mi><mi>u</mi></msub><mo>+</mo><msub><mi>c</mi><mi>o</mi></msub><mo stretchy="false" form="postfix">)</mo><mspace width="0.167em"></mspace><mi>σ</mi><mspace width="0.167em"></mspace><mi>G</mi><mo stretchy="false" form="prefix">(</mo><mi>z</mi><mo stretchy="false" form="postfix">)</mo><mi>.</mi></mrow><annotation encoding="application/x-tex">C(Q)=c_o\,z\,\sigma+(c_u+c_o)\,\sigma\,G(z).</annotation></semantics></math></p>
+<p>En <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>z</mi><mo>*</mo></msup><annotation encoding="application/x-tex">z^{*}</annotation></semantics></math>, on a <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><msub><mi>c</mi><mi>u</mi></msub><mo>+</mo><msub><mi>c</mi><mi>o</mi></msub><mo stretchy="false" form="postfix">)</mo><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo>−</mo><mi mathvariant="normal">Φ</mi><mo stretchy="false" form="prefix">(</mo><msup><mi>z</mi><mo>*</mo></msup><mo stretchy="false" form="postfix">)</mo><mo stretchy="false" form="postfix">)</mo><mo>=</mo><msub><mi>c</mi><mi>o</mi></msub></mrow><annotation encoding="application/x-tex">(c_u+c_o)(1-\Phi(z^{*}))=c_o</annotation></semantics></math>. Les termes en <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>z</mi><mo>*</mo></msup><annotation encoding="application/x-tex">z^{*}</annotation></semantics></math> se simplifient, et il reste <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><msub><mi>c</mi><mi>u</mi></msub><mo>+</mo><msub><mi>c</mi><mi>o</mi></msub><mo stretchy="false" form="postfix">)</mo><mspace width="0.167em"></mspace><mi>σ</mi><mspace width="0.167em"></mspace><mi>φ</mi><mo stretchy="false" form="prefix">(</mo><msup><mi>z</mi><mo>*</mo></msup><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(c_u+c_o)\,\sigma\,\varphi(z^{*})</annotation></semantics></math>.</p>
+</div>
+<div id="ex-kiosque" class="exemple enonce">
+<p>Exemple 7.7 <em>Le kiosque</em></p>
+<p>La demande est normale, de moyenne 100 et d’écart-type 20. La table donne <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="normal">Φ</mi><mo stretchy="false" form="prefix">(</mo><mn>0</mn><mo>,</mo><mn>674</mn><mo stretchy="false" form="postfix">)</mo><mo>≈</mo><mn>0</mn><mo>,</mo><mn>75</mn></mrow><annotation encoding="application/x-tex">\Phi(0{,}674)\approx0{,}75</annotation></semantics></math>. Donc <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>Q</mi><mo>*</mo></msup><mo>≈</mo><mn>100</mn><mo>+</mo><mn>0</mn><mo>,</mo><mn>674</mn><mo>×</mo><mn>20</mn><mo>≈</mo><mn>113</mn><mo>,</mo><mn>5</mn></mrow><annotation encoding="application/x-tex">Q^{*}\approx100+0{,}674\times20\approx113{,}5</annotation></semantics></math>&nbsp;: on prend <span class="optimum">113</span> journaux. (Avec 114, le profit serait le même, à un dinar près.)</p>
+<p>Avec <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>φ</mi><mo stretchy="false" form="prefix">(</mo><mn>0</mn><mo>,</mo><mn>674</mn><mo stretchy="false" form="postfix">)</mo><mo>≈</mo><mn>0</mn><mo>,</mo><mn>3178</mn></mrow><annotation encoding="application/x-tex">\varphi(0{,}674)\approx0{,}3178</annotation></semantics></math>, le coût des erreurs vaut <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>40</mn><mo>×</mo><mn>0</mn><mo>,</mo><mn>3178</mn><mo>×</mo><mn>20</mn><mo>≈</mo><mn>254</mn></mrow><annotation encoding="application/x-tex">40\times0{,}3178\times20\approx254</annotation></semantics></math> dinars. Le profit moyen est <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>3</mn><mspace width="0.167em"></mspace><mn>000</mn><mo>−</mo><mn>254</mn><mo>=</mo><mn>2</mn><mspace width="0.167em"></mspace><mn>746</mn></mrow><annotation encoding="application/x-tex">3\,000-254=2\,746</annotation></semantics></math> dinars par jour.</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th style="text-align: left;">Commande</th>
+<th style="text-align: right;">Jours sans rupture</th>
+<th style="text-align: right;">Profit moyen</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">80</td>
+<td style="text-align: right;">16&nbsp;%</td>
+<td style="text-align: right;">2&nbsp;333&nbsp;DA</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">100, la moyenne</td>
+<td style="text-align: right;">50&nbsp;%</td>
+<td style="text-align: right;">2&nbsp;681&nbsp;DA</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">113, l’optimum</td>
+<td style="text-align: right;">74&nbsp;%</td>
+<td style="text-align: right;">2&nbsp;746&nbsp;DA</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">147, presque jamais de rupture</td>
+<td style="text-align: right;">99&nbsp;%</td>
+<td style="text-align: right;">2&nbsp;527&nbsp;DA</td>
+</tr>
+</tbody>
+</table>
+</div>
+<figure id="dessin-profit" class="figure"><svg xmlns="http://www.w3.org/2000/svg" class="fig" viewbox="0 0 760 358" role="img" aria-label="Le profit moyen vaut 2 333 dinars pour 80 journaux, 2 681 pour 100, 2 746 pour 113 et 2 527 pour 147"><polyline points="95.0,25.0 95.0,300.0 689.0,300.0" fill="none" stroke="var(--texte)" stroke-width="1.5" stroke-linejoin="round"></polyline><polyline points="95.0,34.0 685.0,34.0" fill="none" stroke="var(--texte2)" stroke-width="1.5" stroke-dasharray="6 5" stroke-linejoin="round"></polyline><polyline points="95.0,263.3 97.9,260.5 100.8,257.8 103.7,255.0 106.6,252.3 109.5,249.5 112.4,246.8 115.3,244.1 118.2,241.4 121.1,238.7 124.0,236.0 126.9,233.3 129.8,230.6 132.7,227.9 135.6,225.2 138.5,222.6 141.4,219.9 144.3,217.3 147.2,214.7 150.1,212.1 153.0,209.5 155.9,206.9 158.8,204.3 161.7,201.7 164.6,199.2 167.5,196.6 170.4,194.1 173.3,191.6 176.2,189.1 179.1,186.6 182.0,184.2 184.9,181.7 187.8,179.3 190.7,176.9 193.6,174.5 196.5,172.2 199.4,169.8 202.3,167.5 205.2,165.2 208.1,162.9 211.0,160.7 213.9,158.4 216.8,156.2 219.7,154.0 222.6,151.9 225.5,149.7 228.4,147.6 231.3,145.5 234.2,143.5 237.1,141.4 240.0,139.4 242.9,137.5 245.8,135.5 248.7,133.6 251.6,131.7 254.5,129.9 257.4,128.0 260.3,126.2 263.2,124.5 266.1,122.8 269.0,121.1 271.9,119.4 274.8,117.8 277.7,116.2 280.6,114.6 283.5,113.1 286.4,111.6 289.3,110.2 292.2,108.7 295.1,107.4 298.0,106.0 300.9,104.7 303.8,103.4 306.7,102.2 309.6,101.0 312.5,99.9 315.4,98.7 318.3,97.7 321.2,96.6 324.1,95.6 327.0,94.6 329.9,93.7 332.8,92.8 335.7,92.0 338.6,91.1 341.5,90.4 344.4,89.6 347.3,88.9 350.2,88.2 353.1,87.6 356.0,87.0 358.9,86.5 361.8,85.9 364.7,85.5 367.6,85.0 370.5,84.6 373.4,84.2 376.3,83.9 379.2,83.6 382.1,83.3 385.0,83.1 387.9,82.9 390.8,82.7 393.7,82.5 396.6,82.4 399.5,82.4 402.4,82.3 405.3,82.3 408.2,82.3 411.1,82.4 414.0,82.4 416.9,82.5 419.8,82.7 422.7,82.8 425.6,83.0 428.5,83.2 431.4,83.5 434.3,83.7 437.2,84.0 440.1,84.3 443.0,84.7 445.9,85.0 448.8,85.4 451.7,85.8 454.6,86.2 457.5,86.7 460.4,87.1 463.3,87.6 466.2,88.1 469.1,88.6 472.0,89.2 474.9,89.7 477.8,90.3 480.7,90.9 483.6,91.5 486.5,92.1 489.4,92.8 492.3,93.4 495.2,94.1 498.1,94.8 501.0,95.5 503.9,96.2 506.8,96.9 509.7,97.6 512.6,98.3 515.5,99.1 518.4,99.8 521.3,100.6 524.2,101.4 527.1,102.2 530.0,103.0 532.9,103.8 535.8,104.6 538.7,105.4 541.6,106.2 544.5,107.0 547.4,107.9 550.3,108.7 553.2,109.6 556.1,110.4 559.0,111.3 561.9,112.2 564.8,113.0 567.7,113.9 570.6,114.8 573.5,115.7 576.4,116.6 579.3,117.4 582.2,118.3 585.1,119.2 588.0,120.1 590.9,121.0 593.8,122.0 596.7,122.9 599.6,123.8 602.5,124.7 605.4,125.6 608.3,126.5 611.2,127.5 614.1,128.4 617.0,129.3 619.9,130.2 622.8,131.2 625.7,132.1 628.6,133.0 631.5,134.0 634.4,134.9 637.3,135.8 640.2,136.8 643.1,137.7 646.0,138.6 648.9,139.6 651.8,140.5 654.7,141.5 657.6,142.4 660.5,143.3 663.4,144.3 666.3,145.2 669.2,146.2 672.1,147.1 675.0,148.1" fill="none" stroke="var(--domaine)" stroke-width="4" stroke-linejoin="round"></polyline><circle cx="211.0" cy="160.7" r="5.5" fill="var(--domaine)"></circle><circle cx="327.0" cy="94.6" r="5.5" fill="var(--domaine)"></circle><circle cx="599.6" cy="123.8" r="5.5" fill="var(--domaine)"></circle><text x="223.0" y="172.7" text-anchor="start" style="font:400 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">80 : 2 333 DA</text><text x="331.0" y="121.6" text-anchor="start" style="font:400 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">100 : 2 681 DA</text><text x="559.0" y="159.8" text-anchor="middle" style="font:400 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">147 : 2 527 DA</text><rect x="346.3" y="40.3" width="136.2" height="28" fill="var(--optimum)"></rect><text x="414.4" y="59.3" text-anchor="middle" style="font:600 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--suropt)">113 : 2 746 DA</text><circle cx="402.4" cy="82.3" r="7.5" fill="var(--optimum)" stroke="var(--suropt)" stroke-width="2"></circle><text x="85.0" y="267.0" text-anchor="end" style="font:400 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">1&nbsp;800</text><text x="85.0" y="210.0" text-anchor="end" style="font:400 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">2&nbsp;100</text><text x="85.0" y="153.0" text-anchor="end" style="font:400 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">2&nbsp;400</text><text x="85.0" y="96.0" text-anchor="end" style="font:400 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">2&nbsp;700</text><text x="85.0" y="39.0" text-anchor="end" style="font:400 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">3&nbsp;000</text><text x="95.0" y="321.0" text-anchor="middle" style="font:400 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">60</text><text x="211.0" y="321.0" text-anchor="middle" style="font:400 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">80</text><text x="327.0" y="321.0" text-anchor="middle" style="font:400 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">100</text><text x="443.0" y="321.0" text-anchor="middle" style="font:400 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">120</text><text x="559.0" y="321.0" text-anchor="middle" style="font:400 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">140</text><text x="675.0" y="321.0" text-anchor="middle" style="font:400 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">160</text><text x="105.0" y="26.0" text-anchor="start" style="font:400 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">3 000 DA : si l'on connaissait la demande</text><text x="689.0" y="346.0" text-anchor="end" style="font:400 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">journaux commandés</text><text x="103.0" y="52.0" text-anchor="start" style="font:400 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">profit moyen par jour</text></svg><figcaption>
+<strong>Figure&nbsp;7.2.</strong> Le profit moyen selon la commande. La courbe est plate près du sommet.
+</figcaption></figure>
+<p>Trois leçons se lisent sur ce tableau.</p>
+<p><strong>La moyenne n’est pas la bonne réponse.</strong> On commande plus que la moyenne si manquer coûte plus cher qu’avoir trop, et moins dans le cas contraire. Si l’éditeur ne laissait que 10 dinars de marge pour 30 dinars de perte, le rapport critique serait 25&nbsp;%, et il faudrait prendre 87 journaux.</p>
+<p><strong>Il est normal de manquer.</strong> Le meilleur vendeur est en rupture un jour sur quatre. Le lui reprocher le pousserait à perdre de l’argent.</p>
+<p><strong>Une petite erreur ne coûte presque rien.</strong> Entre 105 et 123 journaux, le profit reste à moins de 1&nbsp;% du maximum. On retrouve la robustesse du chapitre 2.</p>
+<div class="essai" id="essai"><p class="essai-t">Essayez : changez le nombre de journaux</p><label for="es-q">Commande : <output id="es-v">100</output> journaux<input type="range" id="es-q" min="60" max="160" step="1" value="100"></label><svg id="es-svg" role="img" aria-label="Profit moyen par jour selon le nombre de journaux commandés"></svg><p id="es-lu" aria-live="polite"></p></div>
+<script src="../../_commun/essai-journal.js"></script>
+<div class="reperes enonce">
+<p>Repères <em>Une banque, puis un kiosque</em></p>
+<p>Le problème est plus ancien que son nom. En 1888, Edgeworth cherchait déjà combien d’argent une banque doit garder pour faire face aux retraits de ses clients <span class="citation" data-cites="edgeworth1888">(<a href="#ref-edgeworth1888" role="doc-biblioref">Edgeworth, 1888</a>)</span>. En 1951, Arrow, Harris et Marschak placent ce type de question au cœur de la théorie moderne des stocks <span class="citation" data-cites="arrow1951">(<a href="#ref-arrow1951" role="doc-biblioref">Arrow et al., 1951</a>)</span>.</p>
+</div>
+</section>
+</section>
+<section id="incertitude" class="level1">
+<h1>Le prix de l’incertitude</h1>
+<p>La formule <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>C</mi><mo stretchy="false" form="prefix">(</mo><msup><mi>Q</mi><mo>*</mo></msup><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mo stretchy="false" form="prefix">(</mo><msub><mi>c</mi><mi>u</mi></msub><mo>+</mo><msub><mi>c</mi><mi>o</mi></msub><mo stretchy="false" form="postfix">)</mo><mspace width="0.167em"></mspace><mi>φ</mi><mo stretchy="false" form="prefix">(</mo><msup><mi>z</mi><mo>*</mo></msup><mo stretchy="false" form="postfix">)</mo><mspace width="0.167em"></mspace><mi>σ</mi></mrow><annotation encoding="application/x-tex">C(Q^{*})=(c_u+c_o)\,\varphi(z^{*})\,\sigma</annotation></semantics></math> dit une chose simple&nbsp;: même en décidant au mieux, on perd un montant <strong>proportionnel à l’écart-type</strong>. Ce montant est ce que vaudrait une prévision parfaite.</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th style="text-align: left;">Écart-type</th>
+<th style="text-align: right;">0</th>
+<th style="text-align: right;">5</th>
+<th style="text-align: right;">10</th>
+<th style="text-align: right;">20</th>
+<th style="text-align: right;">30</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Coût des erreurs (DA)</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">64</td>
+<td style="text-align: right;">127</td>
+<td style="text-align: right;">254</td>
+<td style="text-align: right;">381</td>
+</tr>
+</tbody>
+</table>
+<div id="ex-prevision" class="exemple enonce">
+<p>Exemple 7.8 <em>Combien payer une prévision ?</em></p>
+<p>Un service annonce chaque soir les grands titres du lendemain. Grâce à lui, l’écart-type de l’erreur passe de 20 à 10 journaux. Le coût des erreurs passe de 254 à 127 dinars. Le vendeur peut payer ce service jusqu’à 127 dinars par jour, et pas davantage.</p>
+</div>
+<p>On peut aussi agir sur les coûts. Si l’éditeur reprend mieux les invendus, le vendeur en prend plus, les clients trouvent plus souvent leur journal, et l’éditeur en vend plus aussi. L’<a href="#exo-reprise">exercice&nbsp;7.3</a> compare trois contrats.</p>
+</section>
+<section id="magasin" class="level1">
+<h1>Retour au magasin</h1>
+<p>Au chapitre 6, le gérant avait choisi 95&nbsp;% de service sans dire pourquoi. Nous pouvons maintenant calculer ce taux.</p>
+<section id="le-prix-dun-sac-manquant" class="level2">
+<h2 class="anchored" data-anchor-id="le-prix-dun-sac-manquant">Le prix d’un sac manquant</h2>
+<p>Chaque sac demandé et non livré tout de suite coûte <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>π</mi><annotation encoding="application/x-tex">\pi</annotation></semantics></math> dinars&nbsp;: un rabais, une livraison spéciale, un client mécontent. Ce coût est payé <strong>une fois par sac</strong>, quelle que soit la durée de l’attente. Il est différent du coût <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>b</mi><annotation encoding="application/x-tex">b</annotation></semantics></math> du chapitre 3, compté par sac <strong>et par an</strong>.</p>
+<p>Le magasin commande <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>Q</mi><annotation encoding="application/x-tex">Q</annotation></semantics></math> sacs à la fois, donc <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>D</mi><mi>/</mi><mi>Q</mi></mrow><annotation encoding="application/x-tex">D/Q</annotation></semantics></math> fois par an, où <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>D</mi><annotation encoding="application/x-tex">D</annotation></semantics></math> est ici la demande annuelle. D’après le chapitre 6, la réserve et les ruptures coûtent par an <math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>C</mi><mo stretchy="false" form="prefix">(</mo><mi>r</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mi>h</mi><mspace width="0.167em"></mspace><mo stretchy="false" form="prefix">(</mo><mi>r</mi><mo>−</mo><mi>μ</mi><mo stretchy="false" form="postfix">)</mo><mo>+</mo><mi>π</mi><mspace width="0.167em"></mspace><mfrac><mi>D</mi><mi>Q</mi></mfrac><mspace width="0.167em"></mspace><mi mathvariant="double-struck">𝔼</mi><mo stretchy="false" form="prefix">[</mo><mrow><mi mathvariant="normal">max</mi><mo>⁡</mo></mrow><mo stretchy="false" form="prefix">(</mo><mi>X</mi><mo>−</mo><mi>r</mi><mo>,</mo><mn>0</mn><mo stretchy="false" form="postfix">)</mo><mo stretchy="false" form="postfix">]</mo><mo>,</mo></mrow><annotation encoding="application/x-tex">C(r)=h\,(r-\mu)+\pi\,\frac DQ\,\mathbb E[\max(X-r,0)],</annotation></semantics></math> où <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>X</mi><annotation encoding="application/x-tex">X</annotation></semantics></math> est la demande pendant le délai, de moyenne <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>μ</mi><annotation encoding="application/x-tex">\mu</annotation></semantics></math>.</p>
+<div id="th-risque" class="theoreme enonce">
+<p>Théorème 7.9 <em>Le risque optimal par cycle</em></p>
+<p>La quantité <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>Q</mi><annotation encoding="application/x-tex">Q</annotation></semantics></math> est fixée et <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>X</mi><annotation encoding="application/x-tex">X</annotation></semantics></math> a une densité continue. Si <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>h</mi><mspace width="0.167em"></mspace><mi>Q</mi><mo>&lt;</mo><mi>π</mi><mspace width="0.167em"></mspace><mi>D</mi></mrow><annotation encoding="application/x-tex">h\,Q&lt;\pi\,D</annotation></semantics></math>, le coût <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>C</mi><mo stretchy="false" form="prefix">(</mo><mi>r</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">C(r)</annotation></semantics></math> est minimal quand <math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="double-struck">ℙ</mi><mo stretchy="false" form="prefix">(</mo><mi>X</mi><mo>&gt;</mo><msup><mi>r</mi><mo>*</mo></msup><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mfrac><mrow><mi>h</mi><mspace width="0.167em"></mspace><mi>Q</mi></mrow><mrow><mi>π</mi><mspace width="0.167em"></mspace><mi>D</mi></mrow></mfrac><mi>.</mi></mrow><annotation encoding="application/x-tex">\mathbb P(X&gt;r^{*})=\frac{h\,Q}{\pi\,D} .</annotation></semantics></math> Si <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>h</mi><mspace width="0.167em"></mspace><mi>Q</mi><mo>≥</mo><mi>π</mi><mspace width="0.167em"></mspace><mi>D</mi></mrow><annotation encoding="application/x-tex">h\,Q\ge\pi\,D</annotation></semantics></math>, le coût ne fait qu’augmenter avec <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>r</mi><annotation encoding="application/x-tex">r</annotation></semantics></math>&nbsp;: il vaut mieux faire attendre les clients que garder une réserve.</p>
+</div>
+<div class="preuve enonce">
+<p>Démonstration</p>
+<p>En dérivant comme dans le <a href="#th-continu">théorème&nbsp;7.5</a>, on trouve que la dérivée de <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="double-struck">𝔼</mi><mo stretchy="false" form="prefix">[</mo><mrow><mi mathvariant="normal">max</mi><mo>⁡</mo></mrow><mo stretchy="false" form="prefix">(</mo><mi>X</mi><mo>−</mo><mi>r</mi><mo>,</mo><mn>0</mn><mo stretchy="false" form="postfix">)</mo><mo stretchy="false" form="postfix">]</mo></mrow><annotation encoding="application/x-tex">\mathbb E[\max(X-r,0)]</annotation></semantics></math> est <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><mi mathvariant="double-struck">ℙ</mi><mo stretchy="false" form="prefix">(</mo><mi>X</mi><mo>&gt;</mo><mi>r</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">-\mathbb P(X&gt;r)</annotation></semantics></math>. Donc <math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>C</mi><mo>′</mo></msup><mo stretchy="false" form="prefix">(</mo><mi>r</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mi>h</mi><mo>−</mo><mi>π</mi><mspace width="0.167em"></mspace><mfrac><mi>D</mi><mi>Q</mi></mfrac><mspace width="0.167em"></mspace><mi mathvariant="double-struck">ℙ</mi><mo stretchy="false" form="prefix">(</mo><mi>X</mi><mo>&gt;</mo><mi>r</mi><mo stretchy="false" form="postfix">)</mo><mi>.</mi></mrow><annotation encoding="application/x-tex">C'(r)=h-\pi\,\frac DQ\,\mathbb P(X&gt;r).</annotation></semantics></math></p>
+<p>Cette dérivée est croissante, donc <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>C</mi><annotation encoding="application/x-tex">C</annotation></semantics></math> est convexe. Si <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>h</mi><mspace width="0.167em"></mspace><mi>Q</mi><mo>&lt;</mo><mi>π</mi><mspace width="0.167em"></mspace><mi>D</mi></mrow><annotation encoding="application/x-tex">h\,Q&lt;\pi\,D</annotation></semantics></math>, elle s’annule pour la valeur annoncée. Sinon, comme une probabilité ne dépasse pas 1, elle est toujours positive ou nulle.</p>
+</div>
+<p>C’est encore un vendeur de journaux. Garder un sac de plus pendant tout un cycle coûte <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mstyle displaystyle="true"><mfrac><mrow><mi>h</mi><mspace width="0.167em"></mspace><mi>Q</mi></mrow><mi>D</mi></mfrac></mstyle><annotation encoding="application/x-tex">\dfrac{h\,Q}{D}</annotation></semantics></math>, dans tous les cas. Ce sac évite de payer <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>π</mi><annotation encoding="application/x-tex">\pi</annotation></semantics></math> s’il est demandé. On a donc <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>c</mi><mi>o</mi></msub><mo>=</mo><mstyle displaystyle="true"><mfrac><mrow><mi>h</mi><mspace width="0.167em"></mspace><mi>Q</mi></mrow><mi>D</mi></mfrac></mstyle></mrow><annotation encoding="application/x-tex">c_o=\dfrac{h\,Q}{D}</annotation></semantics></math> et <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>c</mi><mi>u</mi></msub><mo>=</mo><mi>π</mi><mo>−</mo><mstyle displaystyle="true"><mfrac><mrow><mi>h</mi><mspace width="0.167em"></mspace><mi>Q</mi></mrow><mi>D</mi></mfrac></mstyle></mrow><annotation encoding="application/x-tex">c_u=\pi-\dfrac{h\,Q}{D}</annotation></semantics></math>.</p>
+<div id="ex-magasin" class="exemple enonce">
+<p>Exemple 7.10 <em>D'où vient le 95 % ?</em></p>
+<p>Garder un sac pendant un cycle coûte <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mstyle displaystyle="true"><mfrac><mrow><mn>300</mn><mo>×</mo><mn>200</mn></mrow><mrow><mn>1</mn><mspace width="0.167em"></mspace><mn>200</mn></mrow></mfrac></mstyle><mo>=</mo><mn>50</mn></mrow><annotation encoding="application/x-tex">\dfrac{300\times200}{1\,200}=50</annotation></semantics></math> dinars. Si un sac manquant coûte 1&nbsp;000 dinars, le risque optimal est <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mstyle displaystyle="true"><mfrac><mn>50</mn><mrow><mn>1</mn><mspace width="0.167em"></mspace><mn>000</mn></mrow></mfrac></mstyle><mo>=</mo><mn>5</mn><mspace width="0.167em"></mspace><mi>%</mi></mrow><annotation encoding="application/x-tex">\dfrac{50}{1\,000}=5\,\%</annotation></semantics></math>&nbsp;: c’est exactement le choix du gérant.</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th style="text-align: right;">Commande à</th>
+<th style="text-align: right;">Réserve (DA)</th>
+<th style="text-align: right;">Ruptures (DA)</th>
+<th style="text-align: right;">Total (DA)</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: right;">60</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">18&nbsp;541</td>
+<td style="text-align: right;">18&nbsp;541</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">69,9</td>
+<td style="text-align: right;">2&nbsp;978</td>
+<td style="text-align: right;">2&nbsp;200</td>
+<td style="text-align: right;">5&nbsp;178</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">72,7</td>
+<td style="text-align: right;">3&nbsp;822</td>
+<td style="text-align: right;">971</td>
+<td style="text-align: right;">4&nbsp;793</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">78,0</td>
+<td style="text-align: right;">5&nbsp;406</td>
+<td style="text-align: right;">157</td>
+<td style="text-align: right;">5&nbsp;563</td>
+</tr>
+</tbody>
+</table>
+<p>Pour <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>π</mi><mo>=</mo><mn>500</mn></mrow><annotation encoding="application/x-tex">\pi=500</annotation></semantics></math> dinars, le risque optimal est de 10&nbsp;%&nbsp;; pour <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>π</mi><mo>=</mo><mn>5</mn><mspace width="0.167em"></mspace><mn>000</mn></mrow><annotation encoding="application/x-tex">\pi=5\,000</annotation></semantics></math>, il est de 1&nbsp;%.</p>
+</div>
+<p>Un taux de service cache donc toujours un prix. Le gérant qui exige 99&nbsp;% agit comme si un sac manquant coûtait 5&nbsp;000 dinars, plus de trois fois son prix d’achat. Est-ce vraiment ce qu’il pense&nbsp;?</p>
+</section>
+<section id="le-rapport-bhb" class="level2">
+<h2 class="anchored" data-anchor-id="le-rapport-bhb">Le rapport <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>b</mi><mi>/</mi><mo stretchy="false" form="prefix">(</mo><mi>h</mi><mo>+</mo><mi>b</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">b/(h+b)</annotation></semantics></math></h2>
+<div id="coro-rapport" class="corollaire enonce">
+<p>Corollaire 7.11 <em>Une période, deux coûts</em></p>
+<p>Sur une période, si chaque unité restante coûte <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>h</mi><annotation encoding="application/x-tex">h</annotation></semantics></math> et chaque unité manquante coûte <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>b</mi><annotation encoding="application/x-tex">b</annotation></semantics></math>, la meilleure quantité vérifie <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>F</mi><mo stretchy="false" form="prefix">(</mo><msup><mi>Q</mi><mo>*</mo></msup><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mstyle displaystyle="true"><mfrac><mi>b</mi><mrow><mi>h</mi><mo>+</mo><mi>b</mi></mrow></mfrac></mstyle></mrow><annotation encoding="application/x-tex">F(Q^{*})=\dfrac{b}{h+b}</annotation></semantics></math>.</p>
+</div>
+<div class="preuve enonce">
+<p>Démonstration</p>
+<p>C’est le <a href="#th-continu">théorème&nbsp;7.5</a> avec <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>c</mi><mi>o</mi></msub><mo>=</mo><mi>h</mi></mrow><annotation encoding="application/x-tex">c_o=h</annotation></semantics></math> et <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>c</mi><mi>u</mi></msub><mo>=</mo><mi>b</mi></mrow><annotation encoding="application/x-tex">c_u=b</annotation></semantics></math>.</p>
+</div>
+<p>Au chapitre 3, ce même rapport donnait la part du <strong>temps</strong> pendant laquelle le dépôt n’est pas vide. Ici, il donne la <strong>probabilité</strong> de ne pas manquer. La demande était certaine, elle est devenue aléatoire, et le même compromis donne le même nombre.</p>
+</section>
+</section>
+<section id="limites" class="level1">
+<h1>Les limites</h1>
+<p><strong>On ne voit pas toujours la demande.</strong> Quand le kiosque est vide à midi, personne ne compte les clients de l’après-midi. Le vendeur ne voit que ses <strong>ventes</strong>, et les ventes ne dépassent jamais la commande. S’il commande chaque mois la vente moyenne du mois précédent, il entre dans une spirale.</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th style="text-align: left;">Mois</th>
+<th style="text-align: right;">1</th>
+<th style="text-align: right;">2</th>
+<th style="text-align: right;">3</th>
+<th style="text-align: right;">4</th>
+<th style="text-align: right;">5</th>
+<th style="text-align: right;">6</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Commande</td>
+<td style="text-align: right;">113</td>
+<td style="text-align: right;">97</td>
+<td style="text-align: right;">90</td>
+<td style="text-align: right;">86</td>
+<td style="text-align: right;">83</td>
+<td style="text-align: right;">81</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Profit moyen (DA)</td>
+<td style="text-align: right;">2&nbsp;746</td>
+<td style="text-align: right;">2&nbsp;647</td>
+<td style="text-align: right;">2&nbsp;549</td>
+<td style="text-align: right;">2&nbsp;473</td>
+<td style="text-align: right;">2&nbsp;411</td>
+<td style="text-align: right;">2&nbsp;360</td>
+</tr>
+</tbody>
+</table>
+<p>La demande n’a pas changé. Le vendeur croit que son quartier lit de moins en moins, alors que c’est sa règle qui est fausse.</p>
+<figure id="dessin-spirale" class="figure"><svg xmlns="http://www.w3.org/2000/svg" class="fig" viewbox="0 0 760 348" role="img" aria-label="La commande passe de 113 à 97, 90, 86, 83, 81, 79 et 78 journaux, alors que la demande moyenne reste 100"><polyline points="95.0,25.0 95.0,290.0 730.0,290.0" fill="none" stroke="var(--texte)" stroke-width="1.5" stroke-linejoin="round"></polyline><polyline points="95.0,130.0 725.0,130.0" fill="none" stroke="var(--texte)" stroke-width="1.6" stroke-dasharray="7 5" stroke-linejoin="round"></polyline><text x="725.0" y="121.0" text-anchor="end" style="font:400 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">demande moyenne : 100</text><polyline points="134.0,76.0 212.0,141.9 290.0,168.2 368.0,184.6 446.0,196.4 524.0,205.5 602.0,212.9 680.0,219.1" fill="none" stroke="var(--erreur)" stroke-width="3.5" stroke-linejoin="round"></polyline><circle cx="134.0" cy="76.0" r="6" fill="var(--erreur)"></circle><circle cx="212.0" cy="141.9" r="6" fill="var(--erreur)"></circle><circle cx="290.0" cy="168.2" r="6" fill="var(--erreur)"></circle><circle cx="368.0" cy="184.6" r="6" fill="var(--erreur)"></circle><circle cx="446.0" cy="196.4" r="6" fill="var(--erreur)"></circle><circle cx="524.0" cy="205.5" r="6" fill="var(--erreur)"></circle><circle cx="602.0" cy="212.9" r="6" fill="var(--erreur)"></circle><circle cx="680.0" cy="219.1" r="6" fill="var(--erreur)"></circle><text x="146.0" y="81.0" text-anchor="start" style="font:600 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">113</text><text x="212.0" y="167.9" text-anchor="middle" style="font:600 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">97</text><text x="290.0" y="194.2" text-anchor="middle" style="font:600 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">90</text><text x="368.0" y="210.6" text-anchor="middle" style="font:600 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">86</text><text x="446.0" y="222.4" text-anchor="middle" style="font:600 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">83</text><text x="524.0" y="231.5" text-anchor="middle" style="font:600 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">81</text><text x="602.0" y="238.9" text-anchor="middle" style="font:600 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">79</text><text x="680.0" y="245.1" text-anchor="middle" style="font:600 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">78</text><text x="134.0" y="311.0" text-anchor="middle" style="font:400 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">1</text><text x="212.0" y="311.0" text-anchor="middle" style="font:400 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">2</text><text x="290.0" y="311.0" text-anchor="middle" style="font:400 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">3</text><text x="368.0" y="311.0" text-anchor="middle" style="font:400 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">4</text><text x="446.0" y="311.0" text-anchor="middle" style="font:400 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">5</text><text x="524.0" y="311.0" text-anchor="middle" style="font:400 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">6</text><text x="602.0" y="311.0" text-anchor="middle" style="font:400 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">7</text><text x="680.0" y="311.0" text-anchor="middle" style="font:400 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">8</text><text x="85.0" y="295.0" text-anchor="end" style="font:400 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">60</text><text x="85.0" y="215.0" text-anchor="end" style="font:400 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">80</text><text x="85.0" y="135.0" text-anchor="end" style="font:400 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">100</text><text x="85.0" y="55.0" text-anchor="end" style="font:400 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">120</text><text x="730.0" y="336.0" text-anchor="end" style="font:400 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">mois</text><text x="103.0" y="32.0" text-anchor="start" style="font:400 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">journaux commandés</text></svg><figcaption>
+<strong>Figure&nbsp;7.3.</strong> La spirale&nbsp;: chaque mois, on commande la vente moyenne du mois précédent.
+</figcaption></figure>
+<div class="methode enonce">
+<p>Méthode <em>Contrôler sans connaître la loi</em></p>
+<ol type="1">
+<li>Calculer le rapport critique <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>ρ</mi><annotation encoding="application/x-tex">\rho</annotation></semantics></math>.</li>
+<li>Compter la part des jours où il est resté au moins un article.</li>
+<li>Si elle est plus petite que <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>ρ</mi><annotation encoding="application/x-tex">\rho</annotation></semantics></math>, augmenter la commande&nbsp;; si elle est plus grande, la diminuer.</li>
+</ol>
+</div>
+<p>Cette méthode ne demande ni la moyenne, ni l’écart-type, ni la loi. Elle n’utilise que ce que le vendeur voit vraiment&nbsp;: reste-t-il un journal ce soir, oui ou non&nbsp;?</p>
+<p><strong>Les coûts sont difficiles à estimer.</strong> Le coût d’excès se lit sur les factures. Le coût de manque contient aussi un client déçu, qui ne reviendra peut-être pas. On calcule alors la commande pour plusieurs valeurs, et on regarde si la décision change.</p>
+<p><strong>Un profit moyen ne plaît pas à tout le monde.</strong> Le modèle convient à une décision répétée chaque jour. Pour une décision unique et importante, un gérant prudent peut préférer commander moins que <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>Q</mi><mo>*</mo></msup><annotation encoding="application/x-tex">Q^{*}</annotation></semantics></math>&nbsp;: il gagne un peu moins en moyenne, mais risque moins de perdre. L’<a href="#exo-prudent">exercice&nbsp;7.10</a> le montre.</p>
+<p><strong>On ne décide pas comme le modèle.</strong> Schweitzer et Cachon ont fait jouer ce problème à des participants qui connaissaient la loi de la demande <span class="citation" data-cites="schweitzer2000">(<a href="#ref-schweitzer2000" role="doc-biblioref">Schweitzer et Cachon, 2000</a>)</span>. Ils commandent trop peu des produits à forte marge, et trop des produits à faible marge. L’entraînement ne suffit pas à corriger cette erreur.</p>
+</section>
+<section id="calcul" class="level1">
+<h1>Vérifier par le calcul</h1>
+<p>Le raisonnement est terminé. L’ordinateur sert maintenant à le contrôler.</p>
+<section id="avec-r" class="level2">
+<h2 class="anchored" data-anchor-id="avec-r">Avec R</h2>
+<p>On simule 100&nbsp;000 jours, puis on essaie toutes les commandes de 60 à 150, sans utiliser la formule.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">7</span>)</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>n <span class="ot">&lt;-</span> <span class="dv">100000</span></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>D <span class="ot">&lt;-</span> <span class="fu">pmax</span>(<span class="dv">0</span>, <span class="fu">round</span>(<span class="fu">rnorm</span>(n, <span class="dv">100</span>, <span class="dv">20</span>)))   <span class="co"># demandes de n jours</span></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>profit <span class="ot">&lt;-</span> <span class="cf">function</span>(Q) <span class="fu">mean</span>(<span class="dv">40</span> <span class="sc">*</span> <span class="fu">pmin</span>(D, Q) <span class="sc">-</span> <span class="dv">10</span> <span class="sc">*</span> Q)</span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>Q <span class="ot">&lt;-</span> <span class="dv">60</span><span class="sc">:</span><span class="dv">150</span></span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>g <span class="ot">&lt;-</span> <span class="fu">sapply</span>(Q, profit)</span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>Q[<span class="fu">which.max</span>(g)]</span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(<span class="fu">sapply</span>(<span class="fu">c</span>(<span class="dv">80</span>, <span class="dv">100</span>, <span class="dv">113</span>, <span class="dv">147</span>), profit))</span></code></pre></div><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></div>
+<pre class="sortie">[1] 113
+[1] 2333 2681 2746 2527</pre>
+</section>
+<section id="avec-python" class="level2">
+<h2 class="anchored" data-anchor-id="avec-python">Avec Python</h2>
+<p>On cherche le meilleur point de commande du magasin par balayage, puis on compare le risque obtenu avec la formule.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> math <span class="im">import</span> sqrt</span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> statistics <span class="im">import</span> NormalDist</span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>N <span class="op">=</span> NormalDist()</span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a>h, Q, D, mu, s <span class="op">=</span> <span class="dv">300</span>, <span class="dv">200</span>, <span class="dv">1200</span>, <span class="dv">60</span>, sqrt(<span class="dv">60</span>)</span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> cout(r, prix):</span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a>    z <span class="op">=</span> (r <span class="op">-</span> mu) <span class="op">/</span> s</span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a>    manque <span class="op">=</span> s <span class="op">*</span> (N.pdf(z) <span class="op">-</span> z <span class="op">*</span> (<span class="dv">1</span> <span class="op">-</span> N.cdf(z)))</span>
+<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> h <span class="op">*</span> (r <span class="op">-</span> mu) <span class="op">+</span> prix <span class="op">*</span> D <span class="op">/</span> Q <span class="op">*</span> manque</span>
+<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> prix <span class="kw">in</span> (<span class="dv">500</span>, <span class="dv">1000</span>, <span class="dv">5000</span>):</span>
+<span id="cb2-10"><a href="#cb2-10" aria-hidden="true" tabindex="-1"></a>    essais <span class="op">=</span> [k <span class="op">/</span> <span class="dv">10</span> <span class="cf">for</span> k <span class="kw">in</span> <span class="bu">range</span>(<span class="dv">600</span>, <span class="dv">1000</span>)]</span>
+<span id="cb2-11"><a href="#cb2-11" aria-hidden="true" tabindex="-1"></a>    r <span class="op">=</span> <span class="bu">min</span>(essais, key<span class="op">=</span><span class="kw">lambda</span> r: cout(r, prix))</span>
+<span id="cb2-12"><a href="#cb2-12" aria-hidden="true" tabindex="-1"></a>    risque <span class="op">=</span> <span class="dv">1</span> <span class="op">-</span> N.cdf((r <span class="op">-</span> mu) <span class="op">/</span> s)</span>
+<span id="cb2-13"><a href="#cb2-13" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(prix, r, <span class="bu">round</span>(risque, <span class="dv">3</span>), h <span class="op">*</span> Q <span class="op">/</span> (prix <span class="op">*</span> D))</span></code></pre></div><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></div>
+<pre class="sortie">500 69.9 0.101 0.1
+1000 72.7 0.051 0.05
+5000 78.0 0.01 0.01</pre>
+</section>
+</section>
+<section id="synthese" class="level1">
+<h1>Synthèse</h1>
+<div class="retenir enonce">
+<p>À retenir</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th style="text-align: left;">Notion</th>
+<th style="text-align: center;">Formule</th>
+<th style="text-align: right;">Exemple</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Rapport critique</td>
+<td style="text-align: center;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>ρ</mi><mo>=</mo><msub><mi>c</mi><mi>u</mi></msub><mi>/</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>c</mi><mi>u</mi></msub><mo>+</mo><msub><mi>c</mi><mi>o</mi></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\rho=c_u/(c_u+c_o)</annotation></semantics></math></td>
+<td style="text-align: right;">75&nbsp;%</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Meilleure quantité</td>
+<td style="text-align: center;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>F</mi><mo stretchy="false" form="prefix">(</mo><msup><mi>Q</mi><mo>*</mo></msup><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mi>ρ</mi></mrow><annotation encoding="application/x-tex">F(Q^{*})=\rho</annotation></semantics></math></td>
+<td style="text-align: right;"></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Demande normale</td>
+<td style="text-align: center;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>μ</mi><mo>+</mo><msup><mi>z</mi><mo>*</mo></msup><mi>σ</mi></mrow><annotation encoding="application/x-tex">\mu+z^{*}\sigma</annotation></semantics></math></td>
+<td style="text-align: right;">113 journaux</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Coût de l’incertitude</td>
+<td style="text-align: center;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><msub><mi>c</mi><mi>u</mi></msub><mo>+</mo><msub><mi>c</mi><mi>o</mi></msub><mo stretchy="false" form="postfix">)</mo><mspace width="0.167em"></mspace><mi>φ</mi><mo stretchy="false" form="prefix">(</mo><msup><mi>z</mi><mo>*</mo></msup><mo stretchy="false" form="postfix">)</mo><mspace width="0.167em"></mspace><mi>σ</mi></mrow><annotation encoding="application/x-tex">(c_u+c_o)\,\varphi(z^{*})\,\sigma</annotation></semantics></math></td>
+<td style="text-align: right;">254&nbsp;DA</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Risque par cycle</td>
+<td style="text-align: center;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>h</mi><mspace width="0.167em"></mspace><mi>Q</mi><mi>/</mi><mo stretchy="false" form="prefix">(</mo><mi>π</mi><mspace width="0.167em"></mspace><mi>D</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">h\,Q/(\pi\,D)</annotation></semantics></math></td>
+<td style="text-align: right;">5&nbsp;%</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>Nous avons deux façons de suivre un stock&nbsp;: le surveiller sans cesse, comme aux chapitres 4 et 6, ou décider à dates fixes, comme le vendeur de journaux. Laquelle choisir pour un magasin&nbsp;? Le chapitre 8 les compare.</p>
+</section>
+<section id="exercices" class="level1">
+<h1>Questions et exercices</h1>
+<section id="questions-de-compréhension" class="level2">
+<h2 class="anchored" data-anchor-id="questions-de-compréhension">Questions de compréhension</h2>
+<ol type="1">
+<li>Pourquoi le profit d’un vendeur qui connaît la demande est-il <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>c</mi><mi>u</mi></msub><mspace width="0.167em"></mspace><mi>μ</mi></mrow><annotation encoding="application/x-tex">c_u\,\mu</annotation></semantics></math>&nbsp;?</li>
+<li>Que devient <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>Q</mi><mo>*</mo></msup><annotation encoding="application/x-tex">Q^{*}</annotation></semantics></math> si l’on double à la fois <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>c</mi><mi>u</mi></msub><annotation encoding="application/x-tex">c_u</annotation></semantics></math> et <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>c</mi><mi>o</mi></msub><annotation encoding="application/x-tex">c_o</annotation></semantics></math>&nbsp;?</li>
+<li>À quelle condition faut-il commander exactement la moyenne, si la demande est normale&nbsp;?</li>
+<li>Un directeur exige «&nbsp;aucune rupture&nbsp;» dans ses kiosques. Que lui répondez-vous&nbsp;?</li>
+<li>Pourquoi la vente moyenne est-elle plus petite que la demande moyenne&nbsp;?</li>
+</ol>
+</section>
+<section id="exercices-1" class="level2">
+<h2 class="anchored" data-anchor-id="exercices-1">Exercices</h2>
+<div class="exercice enonce">
+<p>Exercice 7.1 <em>Facile</em></p>
+<p>Une boulangerie fabrique une galette pour 15 dinars et la vend 25 dinars. Le soir, elle vend les invendues 5 dinars. La demande est normale, de moyenne 200 et d’écart-type 30.</p>
+<ol type="1">
+<li>Calculez les deux coûts, le rapport critique et la meilleure quantité.</li>
+<li>Que devient la réponse si les invendues sont jetées&nbsp;? On donne <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="normal">Φ</mi><mo stretchy="false" form="prefix">(</mo><mi>−</mi><mn>0</mn><mo>,</mo><mn>253</mn><mo stretchy="false" form="postfix">)</mo><mo>≈</mo><mn>0</mn><mo>,</mo><mn>40</mn></mrow><annotation encoding="application/x-tex">\Phi(-0{,}253)\approx0{,}40</annotation></semantics></math>.</li>
+</ol>
+</div>
+<div class="exercice enonce">
+<p>Exercice 7.2 <em>Facile</em></p>
+<p>Un fleuriste prépare des bouquets de fête. Un bouquet vendu rapporte 200 dinars de profit&nbsp;; un bouquet invendu fait perdre 300 dinars. La demande vaut 0, 1, 2, 3, 4 ou 5 bouquets, avec les probabilités 0,05&nbsp;; 0,15&nbsp;; 0,25&nbsp;; 0,25&nbsp;; 0,20 et 0,10. Combien de bouquets faut-il préparer&nbsp;? Quel est le gain moyen du deuxième bouquet&nbsp;? Et du troisième&nbsp;?</p>
+</div>
+<div id="exo-reprise" class="exercice enonce">
+<p>Exercice 7.3 <em>Facile</em></p>
+<p>Le kiosque du chapitre compare trois contrats. L’éditeur reprend les invendus à 0, 10 ou 15 dinars. Calculez, pour chaque contrat, le rapport critique, la meilleure quantité et le coût des erreurs. On donne <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="normal">Φ</mi><mo stretchy="false" form="prefix">(</mo><mn>0</mn><mo>,</mo><mn>253</mn><mo stretchy="false" form="postfix">)</mo><mo>≈</mo><mn>0</mn><mo>,</mo><mn>60</mn></mrow><annotation encoding="application/x-tex">\Phi(0{,}253)\approx0{,}60</annotation></semantics></math>, <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>φ</mi><mo stretchy="false" form="prefix">(</mo><mn>0</mn><mo>,</mo><mn>253</mn><mo stretchy="false" form="postfix">)</mo><mo>≈</mo><mn>0</mn><mo>,</mo><mn>386</mn></mrow><annotation encoding="application/x-tex">\varphi(0{,}253)\approx0{,}386</annotation></semantics></math>, <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="normal">Φ</mi><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo>,</mo><mn>068</mn><mo stretchy="false" form="postfix">)</mo><mo>≈</mo><mn>0</mn><mo>,</mo><mn>857</mn></mrow><annotation encoding="application/x-tex">\Phi(1{,}068)\approx0{,}857</annotation></semantics></math> et <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>φ</mi><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo>,</mo><mn>068</mn><mo stretchy="false" form="postfix">)</mo><mo>≈</mo><mn>0</mn><mo>,</mo><mn>226</mn></mrow><annotation encoding="application/x-tex">\varphi(1{,}068)\approx0{,}226</annotation></semantics></math>.</p>
+</div>
+<div class="exercice enonce">
+<p>Exercice 7.4 <em>Facile</em></p>
+<p>Un kiosque commande toujours 120 journaux. Sa demande est normale, de moyenne 100 et d’écart-type 20, et un invendu lui coûte 10 dinars. S’il décide au mieux, quel est son coût de manque&nbsp;? On donne <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="normal">Φ</mi><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo stretchy="false" form="postfix">)</mo><mo>≈</mo><mn>0</mn><mo>,</mo><mn>8413</mn></mrow><annotation encoding="application/x-tex">\Phi(1)\approx0{,}8413</annotation></semantics></math>. Comparez avec la marge de 30 dinars.</p>
+</div>
+<div class="exercice enonce">
+<p>Exercice 7.5 <em>Moyen</em></p>
+<p>La demande est uniforme entre <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>a</mi><annotation encoding="application/x-tex">a</annotation></semantics></math> et <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>b</mi><annotation encoding="application/x-tex">b</annotation></semantics></math>, avec <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0</mn><mo>≤</mo><mi>a</mi><mo>&lt;</mo><mi>b</mi></mrow><annotation encoding="application/x-tex">0\le a&lt;b</annotation></semantics></math>.</p>
+<ol type="1">
+<li>Montrez que <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>Q</mi><mo>*</mo></msup><mo>=</mo><mi>a</mi><mo>+</mo><mi>ρ</mi><mspace width="0.167em"></mspace><mo stretchy="false" form="prefix">(</mo><mi>b</mi><mo>−</mo><mi>a</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">Q^{*}=a+\rho\,(b-a)</annotation></semantics></math>, où <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>ρ</mi><annotation encoding="application/x-tex">\rho</annotation></semantics></math> est le rapport critique.</li>
+<li>Montrez que le coût minimal des erreurs est <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mstyle displaystyle="true"><mfrac><mrow><msub><mi>c</mi><mi>u</mi></msub><mspace width="0.167em"></mspace><msub><mi>c</mi><mi>o</mi></msub></mrow><mrow><mn>2</mn><mspace width="0.167em"></mspace><mo stretchy="false" form="prefix">(</mo><msub><mi>c</mi><mi>u</mi></msub><mo>+</mo><msub><mi>c</mi><mi>o</mi></msub><mo stretchy="false" form="postfix">)</mo></mrow></mfrac></mstyle><mspace width="0.167em"></mspace><mo stretchy="false" form="prefix">(</mo><mi>b</mi><mo>−</mo><mi>a</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\dfrac{c_u\,c_o}{2\,(c_u+c_o)}\,(b-a)</annotation></semantics></math>.</li>
+<li>Application&nbsp;: <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>c</mi><mi>u</mi></msub><mo>=</mo><mn>30</mn></mrow><annotation encoding="application/x-tex">c_u=30</annotation></semantics></math>, <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>c</mi><mi>o</mi></msub><mo>=</mo><mn>10</mn></mrow><annotation encoding="application/x-tex">c_o=10</annotation></semantics></math>, <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>a</mi><mo>=</mo><mn>40</mn></mrow><annotation encoding="application/x-tex">a=40</annotation></semantics></math> et <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>b</mi><mo>=</mo><mn>160</mn></mrow><annotation encoding="application/x-tex">b=160</annotation></semantics></math>.</li>
+</ol>
+</div>
+<div class="exercice enonce">
+<p>Exercice 7.6 <em>Moyen</em></p>
+<p>Dans le magasin du chapitre, un sac manquant coûte 1&nbsp;000 dinars.</p>
+<ol type="1">
+<li>Le gérant commande maintenant 400 sacs à la fois. Quel est le risque optimal par cycle&nbsp;? Pourquoi est-il plus grand&nbsp;?</li>
+<li>Combien de ruptures y a-t-il par an, en moyenne, avec 200 puis avec 400 sacs&nbsp;?</li>
+<li>Un sac manquant ne coûte plus que 40 dinars. Que dit le théorème&nbsp;? Expliquez-le avec le coût de garde d’un sac pendant un cycle.</li>
+</ol>
+</div>
+<div class="exercice enonce">
+<p>Exercice 7.7 <em>Moyen</em></p>
+<p>Pendant dix jours, un kiosque a reçu 100 journaux par jour. Ses ventes ont été 92, 100, 100, 85, 100, 97, 100, 78, 100 et 88. Il a tout vendu les jours où il a vendu 100 journaux.</p>
+<ol type="1">
+<li>Calculez la vente moyenne. Pourquoi la demande moyenne est-elle sans doute plus grande&nbsp;?</li>
+<li>Estimez <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>F</mi><mo stretchy="false" form="prefix">(</mo><mn>99</mn><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">F(99)</annotation></semantics></math>, la probabilité qu’il reste au moins un journal.</li>
+<li>Le rapport critique est de 75&nbsp;%. Faut-il commander plus ou moins&nbsp;? Avez-vous eu besoin de connaître la loi&nbsp;?</li>
+</ol>
+</div>
+<div class="exercice enonce">
+<p>Exercice 7.8 <em>Moyen</em></p>
+<p>Un avion a 150 places. Chaque jour, quelques passagers qui ont réservé ne viennent pas. Leur nombre <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>N</mi><annotation encoding="application/x-tex">N</annotation></semantics></math> suit la loi de Poisson de moyenne 4. Une place vide coûte 8&nbsp;000 dinars. Un passager refusé, faute de place, en coûte 24&nbsp;000. La compagnie accepte <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>150</mn><mo>+</mo><mi>s</mi></mrow><annotation encoding="application/x-tex">150+s</annotation></semantics></math> réservations.</p>
+<ol type="1">
+<li>Expliquez pourquoi c’est un problème de vendeur de journaux, avec <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>N</mi><annotation encoding="application/x-tex">N</annotation></semantics></math> comme demande et <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>s</mi><annotation encoding="application/x-tex">s</annotation></semantics></math> comme quantité.</li>
+<li>Trouvez la meilleure valeur de <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>s</mi><annotation encoding="application/x-tex">s</annotation></semantics></math>. On donne <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="double-struck">ℙ</mi><mo stretchy="false" form="prefix">(</mo><mi>N</mi><mo>≤</mo><mn>1</mn><mo stretchy="false" form="postfix">)</mo><mo>≈</mo><mn>0</mn><mo>,</mo><mn>092</mn></mrow><annotation encoding="application/x-tex">\mathbb P(N\le1)\approx0{,}092</annotation></semantics></math>, <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="double-struck">ℙ</mi><mo stretchy="false" form="prefix">(</mo><mi>N</mi><mo>≤</mo><mn>2</mn><mo stretchy="false" form="postfix">)</mo><mo>≈</mo><mn>0</mn><mo>,</mo><mn>238</mn></mrow><annotation encoding="application/x-tex">\mathbb P(N\le2)\approx0{,}238</annotation></semantics></math>, <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="double-struck">ℙ</mi><mo stretchy="false" form="prefix">(</mo><mi>N</mi><mo>≤</mo><mn>3</mn><mo stretchy="false" form="postfix">)</mo><mo>≈</mo><mn>0</mn><mo>,</mo><mn>433</mn></mrow><annotation encoding="application/x-tex">\mathbb P(N\le3)\approx0{,}433</annotation></semantics></math>.</li>
+</ol>
+</div>
+<div class="exercice enonce">
+<p>Exercice 7.9 <em>Avancé</em></p>
+<p>On note <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>L</mi><mo stretchy="false" form="prefix">(</mo><mi>Q</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mi mathvariant="double-struck">𝔼</mi><mo stretchy="false" form="prefix">[</mo><mrow><mi mathvariant="normal">max</mi><mo>⁡</mo></mrow><mo stretchy="false" form="prefix">(</mo><mi>D</mi><mo>−</mo><mi>Q</mi><mo>,</mo><mn>0</mn><mo stretchy="false" form="postfix">)</mo><mo stretchy="false" form="postfix">]</mo></mrow><annotation encoding="application/x-tex">L(Q)=\mathbb E[\max(D-Q,0)]</annotation></semantics></math> le manque moyen, pour une demande entière et positive.</p>
+<ol type="1">
+<li>Montrez que <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>L</mi><mo stretchy="false" form="prefix">(</mo><mi>Q</mi><mo stretchy="false" form="postfix">)</mo><mo>−</mo><mi>L</mi><mo stretchy="false" form="prefix">(</mo><mi>Q</mi><mo>+</mo><mn>1</mn><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mi mathvariant="double-struck">ℙ</mi><mo stretchy="false" form="prefix">(</mo><mi>D</mi><mo>&gt;</mo><mi>Q</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">L(Q)-L(Q+1)=\mathbb P(D&gt;Q)</annotation></semantics></math>.</li>
+<li>Déduisez-en que <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="double-struck">𝔼</mi><mo stretchy="false" form="prefix">[</mo><mi>D</mi><mo stretchy="false" form="postfix">]</mo><mo>=</mo><msub><mo>∑</mo><mrow><mi>k</mi><mo>≥</mo><mn>0</mn></mrow></msub><mi mathvariant="double-struck">ℙ</mi><mo stretchy="false" form="prefix">(</mo><mi>D</mi><mo>&gt;</mo><mi>k</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\mathbb E[D]=\sum_{k\ge0}\mathbb P(D&gt;k)</annotation></semantics></math>, puis que la vente moyenne est <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msubsup><mo>∑</mo><mrow><mi>k</mi><mo>=</mo><mn>0</mn></mrow><mrow><mi>Q</mi><mo>−</mo><mn>1</mn></mrow></msubsup><mi mathvariant="double-struck">ℙ</mi><mo stretchy="false" form="prefix">(</mo><mi>D</mi><mo>&gt;</mo><mi>k</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\sum_{k=0}^{Q-1}\mathbb P(D&gt;k)</annotation></semantics></math>.</li>
+<li>Retrouvez ainsi la vente moyenne de 98 journaux de l’exemple des paquets.</li>
+</ol>
+</div>
+<div id="exo-prudent" class="exercice enonce">
+<p>Exercice 7.10 <em>Avancé</em></p>
+<p>Un vendeur veut gagner au moins <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>T</mi><annotation encoding="application/x-tex">T</annotation></semantics></math> dinars dans la journée. Il choisit <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>Q</mi><annotation encoding="application/x-tex">Q</annotation></semantics></math> pour rendre cette probabilité maximale.</p>
+<ol type="1">
+<li>Montrez que cet objectif est impossible si <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>Q</mi><mo>&lt;</mo><mi>T</mi><mi>/</mi><msub><mi>c</mi><mi>u</mi></msub></mrow><annotation encoding="application/x-tex">Q&lt;T/c_u</annotation></semantics></math>.</li>
+<li>Pour <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>Q</mi><mo>≥</mo><mi>T</mi><mi>/</mi><msub><mi>c</mi><mi>u</mi></msub></mrow><annotation encoding="application/x-tex">Q\ge T/c_u</annotation></semantics></math>, montrez que l’objectif est atteint si et seulement si <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>D</mi><mo>≥</mo><mstyle displaystyle="true"><mfrac><mrow><mi>T</mi><mo>+</mo><msub><mi>c</mi><mi>o</mi></msub><mspace width="0.167em"></mspace><mi>Q</mi></mrow><mrow><msub><mi>c</mi><mi>u</mi></msub><mo>+</mo><msub><mi>c</mi><mi>o</mi></msub></mrow></mfrac></mstyle></mrow><annotation encoding="application/x-tex">D\ge\dfrac{T+c_o\,Q}{c_u+c_o}</annotation></semantics></math>.</li>
+<li>Déduisez-en que la meilleure quantité est <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>Q</mi><mo>=</mo><mi>T</mi><mi>/</mi><msub><mi>c</mi><mi>u</mi></msub></mrow><annotation encoding="application/x-tex">Q=T/c_u</annotation></semantics></math>.</li>
+<li>Application au kiosque, avec <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>T</mi><mo>=</mo><mn>2</mn><mspace width="0.167em"></mspace><mn>400</mn></mrow><annotation encoding="application/x-tex">T=2\,400</annotation></semantics></math> dinars. Comparez les probabilités pour cette quantité et pour <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>Q</mi><mo>*</mo></msup><mo>≈</mo><mn>113</mn><mo>,</mo><mn>5</mn></mrow><annotation encoding="application/x-tex">Q^{*}\approx113{,}5</annotation></semantics></math>. On donne <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="normal">Φ</mi><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo stretchy="false" form="postfix">)</mo><mo>≈</mo><mn>0</mn><mo>,</mo><mn>841</mn></mrow><annotation encoding="application/x-tex">\Phi(1)\approx0{,}841</annotation></semantics></math> et <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="normal">Φ</mi><mo stretchy="false" form="prefix">(</mo><mn>0</mn><mo>,</mo><mn>581</mn><mo stretchy="false" form="postfix">)</mo><mo>≈</mo><mn>0</mn><mo>,</mo><mn>720</mn></mrow><annotation encoding="application/x-tex">\Phi(0{,}581)\approx0{,}720</annotation></semantics></math>.</li>
+</ol>
+</div>
+<div id="exo-scarf" class="exercice enonce">
+<p>Exercice 7.11 <em>Avancé</em></p>
+<p>On connaît seulement la moyenne <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>μ</mi><annotation encoding="application/x-tex">\mu</annotation></semantics></math> et l’écart-type <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>σ</mi><annotation encoding="application/x-tex">\sigma</annotation></semantics></math> de la demande, mais pas sa loi.</p>
+<ol type="1">
+<li>Montrez que <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mi mathvariant="normal">max</mi><mo>⁡</mo></mrow><mo stretchy="false" form="prefix">(</mo><mi>D</mi><mo>−</mo><mi>Q</mi><mo>,</mo><mn>0</mn><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\max(D-Q,0)</annotation></semantics></math> est la moyenne de <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">|</mo><mi>D</mi><mo>−</mo><mi>Q</mi><mo stretchy="false" form="prefix">|</mo></mrow><annotation encoding="application/x-tex">|D-Q|</annotation></semantics></math> et de <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>D</mi><mo>−</mo><mi>Q</mi></mrow><annotation encoding="application/x-tex">D-Q</annotation></semantics></math>. Déduisez-en, avec l’inégalité de Cauchy-Schwarz, que <math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="double-struck">𝔼</mi><mo stretchy="false" form="prefix">[</mo><mrow><mi mathvariant="normal">max</mi><mo>⁡</mo></mrow><mo stretchy="false" form="prefix">(</mo><mi>D</mi><mo>−</mo><mi>Q</mi><mo>,</mo><mn>0</mn><mo stretchy="false" form="postfix">)</mo><mo stretchy="false" form="postfix">]</mo><mo>≤</mo><mfrac><mn>1</mn><mn>2</mn></mfrac><mrow><mo stretchy="true" form="prefix">(</mo><msqrt><mrow><msup><mi>σ</mi><mn>2</mn></msup><mo>+</mo><mo stretchy="false" form="prefix">(</mo><mi>Q</mi><mo>−</mo><mi>μ</mi><msup><mo stretchy="false" form="postfix">)</mo><mn>2</mn></msup></mrow></msqrt><mo>−</mo><mo stretchy="false" form="prefix">(</mo><mi>Q</mi><mo>−</mo><mi>μ</mi><mo stretchy="false" form="postfix">)</mo><mo stretchy="true" form="postfix">)</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">\mathbb E[\max(D-Q,0)]\le\frac12\left(\sqrt{\sigma^{2}+(Q-\mu)^{2}}-(Q-\mu)\right).</annotation></semantics></math></li>
+<li>On pose <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi><mo>=</mo><mi>Q</mi><mo>−</mo><mi>μ</mi></mrow><annotation encoding="application/x-tex">x=Q-\mu</annotation></semantics></math>. Montrez que le coût des erreurs est au plus <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>c</mi><mi>o</mi></msub><mspace width="0.167em"></mspace><mi>x</mi><mo>+</mo><mstyle displaystyle="true"><mfrac><mrow><msub><mi>c</mi><mi>u</mi></msub><mo>+</mo><msub><mi>c</mi><mi>o</mi></msub></mrow><mn>2</mn></mfrac></mstyle><mrow><mo stretchy="true" form="prefix">(</mo><msqrt><mrow><msup><mi>σ</mi><mn>2</mn></msup><mo>+</mo><msup><mi>x</mi><mn>2</mn></msup></mrow></msqrt><mo>−</mo><mi>x</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">c_o\,x+\dfrac{c_u+c_o}{2}\left(\sqrt{\sigma^{2}+x^{2}}-x\right)</annotation></semantics></math>, et que cette borne est minimale pour <math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi><mo>=</mo><mfrac><mi>σ</mi><mn>2</mn></mfrac><mrow><mo stretchy="true" form="prefix">(</mo><msqrt><mfrac><msub><mi>c</mi><mi>u</mi></msub><msub><mi>c</mi><mi>o</mi></msub></mfrac></msqrt><mo>−</mo><msqrt><mfrac><msub><mi>c</mi><mi>o</mi></msub><msub><mi>c</mi><mi>u</mi></msub></mfrac></msqrt><mo stretchy="true" form="postfix">)</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">x=\frac\sigma2\left(\sqrt{\frac{c_u}{c_o}}-\sqrt{\frac{c_o}{c_u}}\right).</annotation></semantics></math></li>
+<li>Calculez cette quantité pour le kiosque. Combien perd-on si la demande est en fait normale&nbsp;?</li>
+</ol>
+</div>
+<div id="exo-conjoint" class="exercice enonce">
+<p>Exercice 7.12 <em>Avancé</em></p>
+<p>On choisit maintenant <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>Q</mi><annotation encoding="application/x-tex">Q</annotation></semantics></math> et <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>r</mi><annotation encoding="application/x-tex">r</annotation></semantics></math> ensemble, pour le magasin. Une commande coûte <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>K</mi><annotation encoding="application/x-tex">K</annotation></semantics></math>. On note <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mo stretchy="false" form="prefix">(</mo><mi>r</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mi mathvariant="double-struck">𝔼</mi><mo stretchy="false" form="prefix">[</mo><mrow><mi mathvariant="normal">max</mi><mo>⁡</mo></mrow><mo stretchy="false" form="prefix">(</mo><mi>X</mi><mo>−</mo><mi>r</mi><mo>,</mo><mn>0</mn><mo stretchy="false" form="postfix">)</mo><mo stretchy="false" form="postfix">]</mo></mrow><annotation encoding="application/x-tex">n(r)=\mathbb E[\max(X-r,0)]</annotation></semantics></math>. Le coût annuel est <math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>C</mi><mo stretchy="false" form="prefix">(</mo><mi>Q</mi><mo>,</mo><mi>r</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mfrac><mrow><mi>K</mi><mspace width="0.167em"></mspace><mi>D</mi></mrow><mi>Q</mi></mfrac><mo>+</mo><mi>h</mi><mrow><mo stretchy="true" form="prefix">(</mo><mfrac><mi>Q</mi><mn>2</mn></mfrac><mo>+</mo><mi>r</mi><mo>−</mo><mi>μ</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>+</mo><mi>π</mi><mspace width="0.167em"></mspace><mfrac><mi>D</mi><mi>Q</mi></mfrac><mspace width="0.167em"></mspace><mi>n</mi><mo stretchy="false" form="prefix">(</mo><mi>r</mi><mo stretchy="false" form="postfix">)</mo><mi>.</mi></mrow><annotation encoding="application/x-tex">C(Q,r)=\frac{K\,D}{Q}+h\left(\frac Q2+r-\mu\right)+\pi\,\frac DQ\,n(r).</annotation></semantics></math></p>
+<ol type="1">
+<li>Pour <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>r</mi><annotation encoding="application/x-tex">r</annotation></semantics></math> fixé, montrez que la meilleure quantité est <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>Q</mi><mo>=</mo><msqrt><mstyle displaystyle="true"><mfrac><mrow><mn>2</mn><mi>D</mi><mspace width="0.167em"></mspace><mo stretchy="false" form="prefix">(</mo><mi>K</mi><mo>+</mo><mi>π</mi><mspace width="0.167em"></mspace><mi>n</mi><mo stretchy="false" form="prefix">(</mo><mi>r</mi><mo stretchy="false" form="postfix">)</mo><mo stretchy="false" form="postfix">)</mo></mrow><mi>h</mi></mfrac></mstyle></msqrt></mrow><annotation encoding="application/x-tex">Q=\sqrt{\dfrac{2D\,(K+\pi\,n(r))}{h}}</annotation></semantics></math>.</li>
+<li>Le magasin a <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>K</mi><mo>=</mo><mn>5</mn><mspace width="0.167em"></mspace><mn>000</mn></mrow><annotation encoding="application/x-tex">K=5\,000</annotation></semantics></math>, <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>h</mi><mo>=</mo><mn>300</mn></mrow><annotation encoding="application/x-tex">h=300</annotation></semantics></math>, <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>D</mi><mo>=</mo><mn>1</mn><mspace width="0.167em"></mspace><mn>200</mn></mrow><annotation encoding="application/x-tex">D=1\,200</annotation></semantics></math> et <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>π</mi><mo>=</mo><mn>1</mn><mspace width="0.167em"></mspace><mn>000</mn></mrow><annotation encoding="application/x-tex">\pi=1\,000</annotation></semantics></math>. On part de <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>Q</mi><mo>=</mo><mn>200</mn></mrow><annotation encoding="application/x-tex">Q=200</annotation></semantics></math> et <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>r</mi><mo>=</mo><mn>72</mn><mo>,</mo><mn>7</mn></mrow><annotation encoding="application/x-tex">r=72{,}7</annotation></semantics></math>, où <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mo stretchy="false" form="prefix">(</mo><mi>r</mi><mo stretchy="false" form="postfix">)</mo><mo>≈</mo><mn>0</mn><mo>,</mo><mn>162</mn></mrow><annotation encoding="application/x-tex">n(r)\approx0{,}162</annotation></semantics></math>. Calculez la nouvelle quantité.</li>
+<li>Calculez le nouveau risque optimal. Fallait-il vraiment choisir <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>Q</mi><annotation encoding="application/x-tex">Q</annotation></semantics></math> et <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>r</mi><annotation encoding="application/x-tex">r</annotation></semantics></math> ensemble&nbsp;?</li>
+</ol>
+</div>
+<p>Les solutions détaillées sont dans <a href="../../documents/stk-07-cor.html">un document séparé</a>.</p>
+</section>
+</section>
+<section id="références" class="level1">
+<h1>Références</h1>
+<div id="refs" class="references csl-bib-body hanging-indent" data-entry-spacing="0" data-line-spacing="2" role="list">
+<div id="ref-arrow1951" class="csl-entry" role="listitem">
+Arrow, K. J., Harris, T., et Marschak, J. (1951). Optimal Inventory Policy. <em>Econometrica</em>, <em>19</em>(3), 250‑272. <a href="https://doi.org/10.2307/1906813">https://doi.org/10.2307/1906813</a>
+</div>
+<div id="ref-edgeworth1888" class="csl-entry" role="listitem">
+Edgeworth, F. Y. (1888). The Mathematical Theory of Banking. <em>Journal of the Royal Statistical Society</em>, <em>51</em>(1), 113‑127.
+</div>
+<div id="ref-schweitzer2000" class="csl-entry" role="listitem">
+Schweitzer, M. E., et Cachon, G. P. (2000). Decision Bias in the Newsvendor Problem with a Known Demand Distribution: Experimental Evidence. <em>Management Science</em>, <em>46</em>(3), 404‑420. <a href="https://doi.org/10.1287/mnsc.46.3.404.12070">https://doi.org/10.1287/mnsc.46.3.404.12070</a>
+</div>
+</div>
+<nav class="suite" aria-label="Chapitres voisins"><div><span>Chapitre précédent</span><a href="06-stock-de-securite.html">Le stock de sécurité</a></div><div><span>Chapitre suivant</span>Suivi continu, suivi périodique, prévu</div></nav>
+
+
+</section>
+
+</main> <!-- /main -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    // Ensure there is a toggle, if there isn't float one in the top right
+    if (window.document.querySelector('.quarto-color-scheme-toggle') === null) {
+      const toggle = window.document.createElement('button');
+      toggle.type = "button";
+      toggle.setAttribute("role", "switch");
+      toggle.setAttribute("aria-checked", "false");
+      toggle.classList.add('top-right');
+      toggle.classList.add('quarto-color-scheme-toggle');
+      toggle.setAttribute("aria-label", "Basculer le mode sombre");
+      toggle.onclick = function() { try { window.quartoToggleColorScheme(); } catch {} return false; };
+      const i = window.document.createElement("i");
+      i.classList.add('bi');
+      toggle.appendChild(i);
+      // Put the toggle in a landmark of its own, so that landmark navigation
+      // can reach it.
+      //
+      // The container is always a fresh direct child of body, and the toggle is
+      // never moved into page furniture that the theme or the author controls.
+      // The toggle is positioned against the page, so any ancestor that
+      // establishes a containing block captures it: a positioned element or a
+      // grid for position: absolute, and transform, filter, will-change or
+      // contain for position: fixed. A direct child of body has none of these
+      // to inherit, and the shift when one appears is silent and visual.
+      //
+      // ARIA says a document should have at most one banner, and axe reports a
+      // duplicate whether or not the banners carry distinct labels. So use a
+      // header when the page has no banner yet, and a named region otherwise.
+      //
+      // A header is a banner wherever it sits, unless it is inside sectioning
+      // content, so this cannot just look at the children of body: a custom
+      // page layout wraps the title block header in a plain div. An explicit
+      // role="banner" always counts.
+      const sectioning = 'article, aside, main, nav, section, [role="article"], [role="complementary"], [role="main"], [role="navigation"], [role="region"]';
+      const hasBanner = Array.from(
+        window.document.querySelectorAll('header:not([role]), [role="banner"]')
+      ).some(function(el) {
+        return el.hasAttribute("role") || el.closest(sectioning) === null;
+      });
+      const container = window.document.createElement(hasBanner ? "div" : "header");
+      if (hasBanner) {
+        container.setAttribute("role", "region");
+        container.setAttribute("aria-label", "Basculer le mode sombre");
+      }
+      container.classList.add('quarto-color-scheme-toggle-container');
+      container.appendChild(toggle);
+      window.document.body.appendChild(container);
+    }
+    setColorSchemeToggle(hasAlternateSentinel())
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copié");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copié");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp("https:\/\/kebhic\.github\.io\/optim\/");
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+      window.quartoDecorateExternalLinks = function (root) {
+     var links = (root || window.document).querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+          if (!link.classList.contains('no-external-icon')) {
+          }
+        }
+      }
+      };
+      window.quartoDecorateExternalLinks(window.document);
+    // Esc closes the popup (WCAG 1.4.13) and focus leaving both trigger and
+    // popup closes it (WCAG 2.4.11); tippy handles neither for interactive popups.
+    const hideOnEscAndFocusOut = {
+      name: 'hideOnEscAndFocusOut',
+      defaultValue: true,
+      fn(instance) {
+        const dismiss = () => {
+          // A show scheduled by the trigger delay would otherwise reopen it
+          instance.clearDelayTimeouts();
+          instance.hide();
+        };
+        const onKeyDown = (event) => {
+          if (event.key !== 'Escape') {
+            return;
+          }
+          // Keep Esc from also reaching page handlers (e.g. reveal.js overview),
+          // except an open reveal.js slide menu, which Esc should close too.
+          // The menu handles keys only when its keyboard option is on.
+          const menuHandlesEsc = window.Reveal?.getPlugin?.('menu')?.isOpen() &&
+            window.Reveal.getConfig().menu?.keyboard !== false;
+          if (!menuHandlesEsc) {
+            event.stopPropagation();
+          }
+          if (instance.popper.contains(window.document.activeElement)) {
+            // Disabled while refocusing so the focus trigger does not reopen it
+            instance.disable();
+            instance.reference.focus();
+            instance.enable();
+          }
+          dismiss();
+        };
+        const onFocusOut = (event) => {
+          const target = event.relatedTarget;
+          if (target && !instance.reference.contains(target) &&
+              !instance.popper.contains(target)) {
+            dismiss();
+          }
+        };
+        // On the trigger too: a click trigger (code-annotations: select) has no
+        // blur handling. Attached for the instance's lifetime so leaving the
+        // trigger also cancels a show still pending on the trigger delay.
+        instance.reference.addEventListener('focusout', onFocusOut);
+        return {
+          onShow() {
+            window.document.addEventListener('keydown', onKeyDown, true);
+            instance.popper.addEventListener('focusout', onFocusOut);
+          },
+          onHide() {
+            window.document.removeEventListener('keydown', onKeyDown, true);
+            instance.popper.removeEventListener('focusout', onFocusOut);
+          },
+          onDestroy() {
+            instance.reference.removeEventListener('focusout', onFocusOut);
+          },
+        };
+      },
+    };
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+        plugins: [hideOnEscAndFocusOut],
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          // Each band is positioned against its own containing block, which is
+          // not the offsetParent of the lines, so place it from client rects.
+          const placeBand = (band, firstEl, lastEl, codeBlock) => {
+            const container = band.offsetParent;
+            if (container === null) {
+              return;
+            }
+            const containerRect = container.getBoundingClientRect();
+            // Reveal.js scales slides with a transform, so convert client
+            // pixels back to the CSS pixels of the container.
+            const scale = containerRect.height / container.offsetHeight || 1;
+            const firstRect = firstEl.getBoundingClientRect();
+            const lastRect = lastEl.getBoundingClientRect();
+            const top = (firstRect.top - containerRect.top) / scale - container.clientTop + container.scrollTop;
+            const height = (lastRect.bottom - firstRect.top) / scale;
+            band.style.top = top - 2 + "px";
+            band.style.height = height + 4 + "px";
+            if (codeBlock) {
+              // Without the copy button wrapper, the containing block is wider
+              // than the code block, so span the code block explicitly.
+              const blockRect = codeBlock.getBoundingClientRect();
+              band.style.left = (blockRect.left - containerRect.left) / scale - container.clientLeft + container.scrollLeft + "px";
+              band.style.width = blockRect.width / scale + "px";
+            }
+          };
+          if (lineIds.length > 0) {
+            const el = window.document.getElementById(lineIds[0]);
+            const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+            const parent = el.parentElement.parentElement;
+            // cook up a div (if necessary) and position it
+            let div = window.document.getElementById("code-annotation-line-highlight");
+            if (div === null) {
+              div = window.document.createElement("div");
+              div.setAttribute("id", "code-annotation-line-highlight");
+              div.style.position = 'absolute';
+              parent.appendChild(div);
+            }
+            placeBand(div, el, lastEl, parent.closest("div.sourceCode") || parent);
+            let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+            if (gutterDiv === null) {
+              gutterDiv = window.document.createElement("div");
+              gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+              gutterDiv.style.position = 'absolute';
+              const codeCell = window.document.getElementById(targetCell);
+              const gutter = codeCell.querySelector('.code-annotation-gutter');
+              gutter.appendChild(gutterDiv);
+            }
+            placeBand(gutterDiv, el, lastEl);
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+  <script type="application/javascript">
+  window.quartoScrollableRegionsLabels = {"code":"Code défilable","output":"Sortie défilable"};
+  </script>
+</div> <!-- /content -->
+<footer class="footer">
+  <div class="nav-footer">
+    <div class="nav-footer-left">
+      &nbsp;
+    </div>   
+    <div class="nav-footer-center">
+<div class="pied">
+<div>
+<p>
+<strong>OPTIM</strong>
+</p>
+<p>
+Hicham Kebieche, Université Abderrahmane Mira de Béjaïa
+</p>
+<p>
+Textes&nbsp;: <a class="ligne" href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.fr">CC BY-NC-SA 4.0</a>. Programmes&nbsp;: MIT.
+</p>
+</div>
+<div>
+<a href="../../projet/index.html">Le projet</a><a href="../../projet/avancement.html">Avancement</a><a href="https://github.com/kebhic/optim">Sources du site</a>
+</div>
+<div>
+<a href="https://kebhic.github.io/mathematics/">Mathématiques</a><a href="https://kebhic.github.io/micro/">Microéconomie</a><a href="https://kebhic.github.io/macro/">Macroéconomie</a><a href="https://kebhic.github.io/stat_proba/">Statistique et probabilités</a><a href="https://kebhic.github.io/econometrics/">Econometrics</a>
+</div>
+</div>
+</div>
+    <div class="nav-footer-right">
+      &nbsp;
+    </div>
+  </div>
+</footer>
+
+
+
+
+</body></html>
