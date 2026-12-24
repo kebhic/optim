@@ -1,0 +1,414 @@
+---
+title: "Remises, ruptures, livraison progressive"
+chapitre: 3
+metadata-files: [../../../commun/latex/pdf.yml]
+include-before-body:
+  text: '\ouverture{Gestion des stocks, chapitre 3}{Remises, ruptures, livraison progressive}{Licence 3}{Gestion des stocks, chapitre 3}'
+---
+
+::: {.objectifs}
+Après ce chapitre, vous saurez :
+
+- adapter la quantité économique à une livraison étalée dans le temps ;
+- décider quand il est rentable de faire attendre les clients ;
+- choisir une quantité quand le prix baisse avec la taille de la commande ;
+- distinguer une remise sur toute la commande et une remise par tranches.
+
+Il suffit de connaître le chapitre 2, en particulier son théorème principal.
+:::
+
+# Le gérant relit ses hypothèses {#probleme}
+
+Le magasin du chapitre 2 vend $D=1\,200$ sacs par an. Un camion coûte $K=5\,000$ dinars, et garder un sac un an coûte $h=300$ dinars. La quantité économique est de 200 sacs, pour un coût de gestion de 60 000 dinars par an.
+
+Trois propositions arrivent le même mois.
+
+- **Le fournisseur** propose de livrer un peu chaque jour, au lieu de tout déposer d'un coup.
+- **Des entrepreneurs** acceptent d'attendre leur ciment, en échange d'un rabais.
+- **Un concurrent du fournisseur** offre un prix plus bas à partir de 300 sacs.
+
+Chacune touche une hypothèse du chapitre 2 : la livraison en une fois (H4), l'absence de rupture (H5), le prix constant (H6). Faut-il refaire toute la théorie ? Non. Dans les trois cas, on se ramène au résultat déjà démontré.
+
+::: {#prop-rappel .proposition titre="Rappel du chapitre 2"}
+Pour $k>0$ et $g>0$, la fonction $Q\mapsto\dfrac{Dk}{Q}+\dfrac{gQ}{2}$ a un minimum unique sur $]0,+\infty[$. Il est atteint en $\sqrt{2kD/g}$ et vaut $\sqrt{2kDg}$. La fonction décroît avant ce point et croît après.
+:::
+
+C'est le théorème de la quantité économique, écrit avec un coût fixe $k$ et un coût de garde $g$ quelconques. Tout l'art consiste à reconnaître $k$ et $g$.
+
+Tous les nombres de ce chapitre sont fictifs.
+
+# Une livraison progressive {#progressif}
+
+## Le stock monte, puis descend
+
+La marchandise arrive maintenant au rythme de $P$ unités par an, avec $P>D$. C'est le cas d'un fournisseur qui livre chaque jour. C'est aussi celui d'un atelier qui fabrique lui-même : $K$ est alors le coût d'un réglage de machine, et $P$ la cadence de production.
+
+Pendant l'arrivée du lot, on continue de vendre. Le stock monte donc au rythme $P-D$. Puis l'arrivée s'arrête, et le stock descend au rythme $D$.
+
+![Le stock avec une livraison progressive. En pointillé, la livraison en une fois du chapitre 2.](../figures/progressif.svg){#dessin-progressif}
+
+::: {#prop-pic .proposition titre="Stock maximal"}
+Avec des lots de taille $Q$ livrés au rythme $P>D$, le stock maximal est $Q\left(1-\dfrac DP\right)$ et le stock moyen en est la moitié.
+:::
+
+::: {.preuve}
+Le lot arrive en une durée $Q/P$. Pendant ce temps, le stock augmente au rythme $P-D$. Il atteint donc $(P-D)\dfrac QP=Q\left(1-\dfrac DP\right)$. Il redescend ensuite jusqu'à zéro. Le stock varie en ligne droite entre zéro et son maximum, à la montée comme à la descente : sa moyenne est la moitié du maximum sur chacune des deux phases, donc sur le cycle entier.
+:::
+
+::: {#th-progressif .theoreme titre="Quantité économique avec livraison progressive"}
+Le coût annuel $\dfrac{DK}{Q}+\dfrac h2\left(1-\dfrac DP\right)Q$ est minimal pour
+$$Q^{*}=\sqrt{\frac{2KD}{h\,(1-D/P)}},\qquad\text{et le coût minimal vaut}\qquad\sqrt{2KDh\,(1-D/P)} .$$
+:::
+
+::: {.preuve}
+On applique la [](#prop-rappel) avec $k=K$ et $g=h(1-D/P)$, qui est strictement positif puisque $P>D$.
+:::
+
+Quand $P$ devient très grand, $D/P$ tend vers zéro et on retrouve le chapitre 2.
+
+::: {#ex-progressif .exemple titre="Une livraison de 1 600 sacs par an"}
+Ici $1-\dfrac DP=1-\dfrac{1\,200}{1\,600}=\dfrac14$. Donc
+$$Q^{*}=\sqrt{\frac{2\times5\,000\times1\,200}{300\times\frac14}}=\sqrt{160\,000}=400\ \text{sacs}.$$
+
+Le lot arrive en $400/1\,600=0{,}25$ année, soit trois mois. Le stock maximal n'est que de $400\times\frac14=100$ sacs. Un cycle dure quatre mois. Le coût vaut $3\times5\,000=15\,000$ dinars de commandes, plus $50\times300=15\,000$ dinars de garde : 30 000 dinars en tout.
+:::
+
+Le coût est divisé par deux. La raison est simple : une partie des sacs est vendue avant même que le lot soit complet. Le gérant qui garderait 200 sacs par habitude paierait $30\,000+25\times300=37\,500$ dinars.
+
+::: {.attention titre="Un livreur lent n'est pas toujours un cadeau"}
+La formule dit que le coût baisse quand $P$ se rapproche de $D$. Elle suppose que le coût $K$ reste le même. Si chaque livraison quotidienne demande un camion, cette hypothèse est fausse, et l'avantage disparaît.
+:::
+
+# Des clients qui attendent {#attente}
+
+## Un coût pour l'attente
+
+Au chapitre 1, le maçon pressé partait chez le concurrent. Certains entrepreneurs sont plus patients : ils ont préparé leur chantier et acceptent d'attendre. En échange, le magasin leur accorde un rabais proportionnel à la durée. On parle de **demande différée**.
+
+::: {#defi-attente .definition titre="Coût d'attente"}
+On note $b>0$ le coût d'une unité en attente pendant un an. À chaque livraison, on sert d'abord les commandes en attente, puis on remplit le dépôt. On note $S$ le stock juste après la livraison, avec $0\le S\le Q$. Le nombre d'unités en attente juste avant la livraison est donc $Q-S$.
+:::
+
+![Le stock devient négatif : la partie sous l'axe compte les sacs promis et non livrés.](../figures/attente.svg){#dessin-attente}
+
+Il y a maintenant deux décisions : la taille $Q$ et le niveau $S$.
+
+::: {#prop-aires .proposition titre="Coût avec attente"}
+Le coût annuel de gestion est
+$$C(Q,S)=\frac{DK}{Q}+\frac{h\,S^{2}}{2Q}+\frac{b\,(Q-S)^{2}}{2Q}.$$
+:::
+
+::: {.preuve}
+Un cycle dure $Q/D$. Le stock est positif pendant une durée $S/D$ et y descend de $S$ à $0$ : l'aire du triangle est $\frac12 S\cdot\frac SD$. On divise par la durée du cycle pour obtenir le stock moyen : $\dfrac{S^{2}}{2D}\cdot\dfrac DQ=\dfrac{S^{2}}{2Q}$. Le même calcul, sur le triangle situé sous l'axe, donne une attente moyenne de $\dfrac{(Q-S)^{2}}{2Q}$ unités. Enfin, on passe $D/Q$ commandes par an.
+:::
+
+## La solution
+
+::: {#th-attente .theoreme titre="Quantité économique avec attente"}
+Le coût $C(Q,S)$ est minimal pour
+$$Q^{*}=\sqrt{\frac{2KD}{h}\cdot\frac{h+b}{b}}\qquad\text{et}\qquad S^{*}=\frac{b}{h+b}\,Q^{*}.$$
+
+Le coût minimal vaut $\sqrt{2KDh\cdot\dfrac{b}{h+b}}$.
+:::
+
+::: {.preuve}
+*Première étape : on fixe $Q$ et on choisit $S$.* En développant, on vérifie que
+$$h\,S^{2}+b\,(Q-S)^{2}=(h+b)\left(S-\frac{b}{h+b}\,Q\right)^{2}+\frac{hb}{h+b}\,Q^{2}.$$
+
+Le carré est nul si et seulement si $S=\dfrac{b}{h+b}\,Q$, valeur comprise entre $0$ et $Q$. Il reste alors $\dfrac{hb}{h+b}\,Q^{2}$.
+
+*Deuxième étape : on choisit $Q$.* Le coût devient $\dfrac{DK}{Q}+\dfrac{hb}{h+b}\cdot\dfrac Q2$. On applique la [](#prop-rappel) avec $k=K$ et $g=\dfrac{hb}{h+b}$.
+:::
+
+::: {#coro-part .corollaire titre="Part du temps en rupture"}
+À l'optimum, le magasin est en rupture pendant une part $\dfrac{h}{h+b}$ du temps. Cette part ne dépend ni de $K$ ni de $D$.
+:::
+
+::: {.preuve}
+Le stock est positif pendant $S^{*}/D$ sur un cycle de durée $Q^{*}/D$, soit une part $S^{*}/Q^{*}=\dfrac{b}{h+b}$. Le reste du temps, il y a rupture.
+:::
+
+Ce rapport entre le coût de manquer et la somme des deux coûts reviendra au chapitre 7, quand la demande sera aléatoire.
+
+::: {#ex-attente .exemple titre="Vingt dinars de rabais par mois"}
+Le rabais est de 20 dinars par sac et par mois d'attente, donc $b=240$ dinars par an. On calcule $\dfrac{h+b}{b}=\dfrac{540}{240}=2{,}25$. Donc
+$$Q^{*}=\sqrt{40\,000\times2{,}25}=300\ \text{sacs},\qquad S^{*}=\frac{240}{540}\times300\approx133\ \text{sacs}.$$
+
+Le coût vaut $60\,000/\sqrt{2{,}25}=40\,000$ dinars. Il se partage en 20 000 dinars de commandes, environ 8 889 de garde et 11 111 de rabais.
+
+Mais le magasin est en rupture $\dfrac{300}{540}\approx56\,\%$ du temps, et le premier client mis en attente patiente $\dfrac{167}{1\,200}$ année, soit un mois et vingt jours.
+:::
+
+Le calcul est juste, et la décision est pourtant discutable. Si les clients se lassent, 20 dinars par mois ne mesurent pas le vrai prix de l'attente. Le tableau montre l'effet de $b$.
+
+| Coût d'attente $b$ | Commande | Coût de gestion | Temps en rupture |
+|--:|--:|--:|--:|
+| 240 | 300 | 40 000 | 56 % |
+| 900 | 231 | 51 962 | 25 % |
+| 2 700 | 211 | 56 921 | 10 % |
+| sans limite | 200 | 60 000 | 0 % |
+
+Quand $b$ est grand, on retrouve le chapitre 2. On peut aussi lire ce tableau à l'envers : un gérant qui accepte 10 % du temps en rupture agit comme si $b$ valait 2 700 dinars.
+
+# Un même facteur {#facteur}
+
+Les deux théorèmes se ressemblent. Ce n'est pas un hasard.
+
+::: {#prop-theta .proposition titre="Le facteur de garde"}
+Si le coût annuel s'écrit $\dfrac{DK}{Q}+\theta\,\dfrac{hQ}{2}$ avec $0<\theta\le1$, alors, par rapport au modèle du chapitre 2, la quantité optimale est **divisée** par $\sqrt\theta$ et le coût minimal est **multiplié** par $\sqrt\theta$.
+:::
+
+::: {.preuve}
+La [](#prop-rappel) avec $g=\theta h$ donne $\sqrt{\dfrac{2KD}{\theta h}}=\dfrac{1}{\sqrt\theta}\sqrt{\dfrac{2KD}{h}}$ et $\sqrt{2KD\theta h}=\sqrt\theta\,\sqrt{2KDh}$.
+:::
+
+| Situation | Facteur $\theta$ | Ce qu'il mesure |
+|:--------------------|:-----------:|:------------------------------|
+| Chapitre 2 | $1$ | tout le lot entre d'un coup |
+| Livraison progressive | $1-\dfrac DP$ | la part du lot qui entre vraiment au dépôt |
+| Clients qui attendent | $\dfrac{b}{h+b}$ | la part du temps avec du stock |
+
+Dans le magasin, une livraison au rythme de 1 600 sacs donne $\theta=\frac14$. Des clients qui attendent pour $b=100$ dinars donneraient aussi $\theta=\frac{100}{400}=\frac14$. Les deux situations n'ont rien en commun, mais elles conduisent à la même commande, 400 sacs, et au même coût, 30 000 dinars. L'[](#exo-double) montre que les deux effets se combinent en multipliant les facteurs.
+
+# Une remise sur toute la commande {#remise}
+
+## Le prix entre dans la décision
+
+Le concurrent du fournisseur propose ce tarif.
+
+| Taille de la commande | Prix du sac | Coût de garde |
+|:--|--:|--:|
+| moins de 300 sacs | 1 500 | 300 |
+| de 300 à 599 sacs | 1 440 | 292,8 |
+| 600 sacs ou plus | 1 425 | 291 |
+
+Le coût de garde est calculé comme au chapitre 1 : 12 % du prix, plus 120 dinars. La remise porte sur **toute** la commande : 300 sacs coûtent $300\times1\,440$ dinars. Le coût d'achat dépend maintenant de $Q$. On ne peut plus l'oublier. Le coût de garde change aussi un peu, car il contient l'argent immobilisé.
+
+::: {#defi-remise .definition titre="Remise uniforme"}
+Les prix $c_0>c_1>\dots>c_m$ s'appliquent à partir des seuils $0=q_0<q_1<\dots<q_m$. Si $q_j\le Q<q_{j+1}$, toutes les unités sont payées $c_j$. Pour chaque prix, on pose $h_j=i\,c_j+s$ et
+$$F_j(Q)=D\,c_j+\frac{DK}{Q}+\frac{h_jQ}{2}.$$
+
+Le coût total $F(Q)$ est égal à $F_j(Q)$ quand $Q$ est dans la tranche $j$. On pose $q_{m+1}=+\infty$.
+:::
+
+La fonction $F$ passe d'une courbe à l'autre à chaque seuil. Elle fait donc un **saut vers le bas** en $q_1$, puis en $q_2$. Elle n'est ni continue ni convexe : on ne peut pas se contenter de dériver.
+
+![Coût total selon la taille de la commande. À chaque seuil, on saute sur une courbe plus basse.](../figures/remises.svg){#dessin-remises}
+
+## La méthode
+
+Pour le prix $c_j$, notons $Q_j=\sqrt{2KD/h_j}$ la quantité économique et $x_j=\max(Q_j,\,q_j)$. C'est la meilleure quantité qui donne droit au prix $c_j$.
+
+::: {#th-remise .theoreme titre="Remise uniforme"}
+Le coût total minimal est le plus petit des nombres $F_0(x_0),F_1(x_1),\dots,F_m(x_m)$. De plus, si $Q_j\ge q_j$ pour un indice $j$, les prix plus élevés $c_0,\dots,c_{j-1}$ peuvent être ignorés.
+:::
+
+::: {.preuve}
+Remarquons d'abord que les courbes sont rangées : si $j<l$, alors $c_j>c_l$ et $h_j\ge h_l$, donc $F_j(Q)>F_l(Q)$ pour tout $Q$.
+
+*Aucune quantité ne fait mieux.* Si $Q$ est dans la tranche $j$, alors $Q\ge q_j$. D'après la [](#prop-rappel), $F_j$ décroît jusqu'à $Q_j$ puis croît. Sur $[q_j,+\infty[$, son minimum est donc atteint en $x_j$. Ainsi $F(Q)=F_j(Q)\ge F_j(x_j)$.
+
+*Le plus petit nombre est atteint.* Soit $j$ l'indice qui donne le plus petit nombre. La quantité $x_j$ est dans une tranche $l\ge j$, car $x_j\ge q_j$. Donc $F(x_j)=F_l(x_j)\le F_j(x_j)$. Avec le premier point, il y a égalité : le minimum de $F$ est $F_j(x_j)$.
+
+*Les prix plus élevés.* Si $Q_j\ge q_j$, alors $x_j=Q_j$ et $F_j(x_j)$ est le minimum de $F_j$ sur tout $]0,+\infty[$. Pour $i<j$, on a $F_i(x_i)>F_j(x_i)\ge F_j(Q_j)$. Le prix $c_i$ ne peut pas gagner.
+:::
+
+::: {.methode titre="Remise uniforme"}
+1. Partir du prix le plus bas, $c_m$.
+2. Calculer $Q_j$. Si $Q_j\ge q_j$, noter $F_j(Q_j)$ et s'arrêter.
+3. Sinon, noter le coût au seuil, $F_j(q_j)$, et passer au prix suivant, plus élevé.
+4. Choisir le plus petit des coûts notés.
+:::
+
+::: {#ex-remise .exemple titre="Le tarif du magasin"}
+**Prix 1 425.** $Q_2=\sqrt{12\,000\,000/291}\approx203$, inférieur au seuil 600. Au seuil :
+$$\begin{aligned}F_2(600)&=1\,200\times1\,425+\frac{1\,200}{600}\times5\,000+\frac{291\times600}{2}\\&=1\,710\,000+10\,000+87\,300=1\,807\,300.\end{aligned}$$
+
+**Prix 1 440.** $Q_1=\sqrt{12\,000\,000/292{,}8}\approx202$, inférieur au seuil 300. Au seuil :
+$$F_1(300)=1\,728\,000+20\,000+43\,920=1\,791\,920.$$
+
+**Prix 1 500.** $Q_0=200\ge0$, donc on s'arrête. Le coût est $1\,800\,000+60\,000$, soit 1 860 000.
+
+Le plus petit coût est [1 791 920 dinars]{.optimum}, pour 300 sacs. Le gérant économise 68 080 dinars par an.
+:::
+
+Deux leçons se dégagent. D'abord, le prix le plus bas n'est pas le meilleur choix : pour gagner 15 dinars de plus par sac, il faudrait garder 150 sacs de plus en moyenne. Ensuite, la solution est ici sur un **seuil**. C'est fréquent avec ce type de remise, et le fournisseur le sait : il choisit ses seuils un peu au-dessus de ce que ses clients commandent d'habitude.
+
+::: {.content-visible when-format="html"}
+```{=html}
+<div class="essai" id="essai"><p class="essai-t">Essayez : changez la taille de la commande</p><p style="margin-bottom:.8rem!important"><button class="bt" id="es-o" type="button">Passer à la remise par tranches</button></p><label for="es-q">Commande : <output id="es-v">280</output> sacs<input type="range" id="es-q" min="100" max="800" step="10" value="280"></label><svg id="es-svg" role="img" aria-label="Coût total annuel selon la taille de la commande"></svg><p id="es-lu" aria-live="polite"></p></div>
+<script src="../../_commun/essai-remises.js"></script>
+```
+:::
+
+# Une remise par tranches {#tranches}
+
+## Seules les unités au-delà du seuil
+
+Le fournisseur habituel répond avec les mêmes prix et les mêmes seuils, mais une autre règle : les 300 premiers sacs coûtent toujours 1 500 dinars, les 300 suivants 1 440, et les autres 1 425. L'impôt sur le revenu fonctionne souvent ainsi.
+
+::: {#prop-achat .proposition titre="Prix d'une commande par tranches"}
+Dans la tranche $j$, une commande de $Q$ unités coûte $A(Q)=a_j+c_jQ$, avec $a_0=0$ et $a_j=a_{j-1}+(c_{j-1}-c_j)\,q_j$. De plus, $A(Q)$ est le plus petit des nombres $a_0+c_0Q,\ \dots,\ a_m+c_mQ$.
+:::
+
+::: {.preuve}
+Au seuil $q_j$, le prix payé ne saute pas : les deux expressions doivent y être égales. On a donc $a_j+c_jq_j=a_{j-1}+c_{j-1}q_j$, d'où la formule. Ensuite,
+$$(a_{j-1}+c_{j-1}Q)-(a_j+c_jQ)=(c_{j-1}-c_j)(Q-q_j).$$
+
+Ce nombre a le signe de $Q-q_j$. La droite $j$ passe donc sous la droite $j-1$ exactement après $q_j$. Dans la tranche $j$, on a dépassé $q_1,\dots,q_j$ mais pas les suivants : la droite $j$ est la plus basse.
+:::
+
+Tout se passe comme si l'on payait $c_j$ pour chaque unité, plus une somme fixe $a_j$. Cette somme joue le rôle d'un coût de commande supplémentaire.
+
+Le prix moyen d'une unité est $A(Q)/Q$. Le coût de garde d'une unité est donc $i\,A(Q)/Q+s$, et le coût total annuel vaut
+$$F(Q)=\frac DQ\,\bigl(K+A(Q)\bigr)+\frac{i\,A(Q)+s\,Q}{2}.$$
+
+En remplaçant $A(Q)$ par $a_j+c_jQ$ et en regroupant, on obtient la courbe du prix $j$ :
+$$G_j(Q)=D\,c_j+\frac{i\,a_j}{2}+\frac{D\,(K+a_j)}{Q}+\frac{h_jQ}{2}.$$
+
+::: {#th-tranches .theoreme titre="Remise par tranches"}
+Le coût total est $F(Q)=\min_j G_j(Q)$. Son minimum est le plus petit des nombres
+$$D\,c_j+\frac{i\,a_j}{2}+\sqrt{2\,(K+a_j)\,D\,h_j}\,,\qquad j=0,\dots,m,$$
+atteint en $R_j=\sqrt{2(K+a_j)D/h_j}$. La quantité optimale n'est jamais égale à un seuil $q_1,\dots,q_m$.
+:::
+
+::: {.preuve}
+*Le minimum.* Pour $Q$ fixé, $F(Q)$ augmente avec $A(Q)$, puisque le coefficient $\dfrac DQ+\dfrac i2$ est positif. D'après la [](#prop-achat), $A(Q)$ est le plus petit des $a_j+c_jQ$. Donc $F(Q)$ est le plus petit des $G_j(Q)$. Le minimum d'un minimum se calcule dans l'ordre que l'on veut : on minimise chaque $G_j$, puis on compare. La [](#prop-rappel), avec $k=K+a_j$ et $g=h_j$, donne $R_j$ et la valeur annoncée.
+
+*Jamais sur un seuil.* Au seuil $q_j$, les courbes $G_{j-1}$ et $G_j$ se croisent. À gauche, $F=G_{j-1}$ ; à droite, $F=G_j$. La différence des deux courbes est
+$$G_j(Q)-G_{j-1}(Q)=-\left(\frac DQ+\frac i2\right)(c_{j-1}-c_j)(Q-q_j).$$
+
+Au point $q_j$, la différence des pentes est donc
+$$G_j'(q_j)-G_{j-1}'(q_j)=-\left(\frac D{q_j}+\frac i2\right)(c_{j-1}-c_j)<0 .$$
+
+En un minimum, la pente à gauche serait négative ou nulle, et la pente à droite positive ou nulle. La différence serait positive ou nulle. C'est impossible.
+:::
+
+La quantité $R_j$ qui l'emporte est automatiquement dans sa tranche : si elle n'y était pas, une autre courbe passerait plus bas au même endroit.
+
+::: {#ex-tranches .exemple titre="Les mêmes prix, par tranches"}
+Les sommes fixes sont $a_1=60\times300=18\,000$ et $a_2=18\,000+15\times600=27\,000$.
+
+| Prix | $K+a_j$ | $R_j$ | Coût total |
+|--:|--:|--:|--:|
+| 1 500 | 5 000 | 200 | 1 860 000 |
+| 1 440 | 23 000 | [434]{.optimum} | [1 856 212]{.optimum} |
+| 1 425 | 32 000 | 514 | 1 861 115 |
+
+Pour 1 440 dinars, par exemple :
+$$\begin{aligned}&1\,728\,000+0{,}06\times18\,000+\sqrt{2\times23\,000\times1\,200\times292{,}8}\\&\qquad\approx1\,728\,000+1\,080+127\,132=1\,856\,212 .\end{aligned}$$
+
+Le gérant commande 434 sacs, loin des deux seuils. Il économise 3 788 dinars par an. La quantité $514$ n'est pas dans la tranche du prix 1 425, qui commence à 600 : comme prévu, elle ne gagne pas.
+:::
+
+![Coût total avec une remise par tranches. La courbe se plie aux seuils, sans saut.](../figures/tranches.svg){#dessin-tranches}
+
+## Comparer les deux règles
+
+Les prix affichés sont les mêmes, mais l'effet est très différent.
+
+| | Toute la commande | Par tranches |
+|:------------------------|:-----------------------|:-----------------------|
+| Aux seuils, le coût total | saute vers le bas | se plie |
+| L'optimum | souvent sur un seuil | jamais sur un seuil |
+| Commande du magasin | 300 sacs | 434 sacs |
+| Économie annuelle | 68 080 DA | 3 788 DA |
+
+Avant de comparer deux fournisseurs, il faut donc demander sur **quelles unités** porte la remise. Le prix affiché ne suffit pas.
+
+::: {.reperes titre="Pour aller plus loin"}
+Hadley et Whitin traitent ces modèles dans un livre devenu classique [@hadley1963]. Benton et Park ont classé les nombreux travaux consacrés aux remises [@benton1996].
+:::
+
+# Vérifier par le calcul {#calcul}
+
+Le raisonnement est terminé. L'ordinateur sert maintenant à le contrôler. On n'utilise aucune formule d'optimum : on cherche directement la meilleure quantité.
+
+## Avec R
+
+```r
+D <- 1200; K <- 5000; h <- 300
+prog <- function(Q, P = 1600) D / Q * K + h * (1 - D / P) * Q / 2
+o <- optimize(prog, c(1, 1200), tol = 1e-8)
+round(c(Q = o$minimum, cout = o$objective))
+```
+
+::: {.sortie}
+```
+    Q  cout 
+  400 30000 
+```
+:::
+
+```r
+att <- function(x, b = 240)
+  (D * K + h * x[2]^2 / 2 + b * (x[1] - x[2])^2 / 2) / x[1]
+o <- optim(c(200, 100), att, control = list(reltol = 1e-14))
+round(c(Q = o$par[1], S = o$par[2], cout = o$value))
+```
+
+::: {.sortie}
+```
+    Q     S  cout 
+  300   133 40000 
+```
+:::
+
+## Avec Python
+
+```python
+D, K, i, s = 1200, 5000, 0.12, 120
+seuils, prix = [0, 300, 600], [1500, 1440, 1425]
+def total(Q, achat):
+    return D / Q * (K + achat) + (i * achat + s * Q) / 2
+def uniforme(Q):
+    return Q * [c for q, c in zip(seuils, prix) if Q >= q][-1]
+def tranches(Q):
+    fins = seuils[1:] + [float("inf")]
+    return sum(c * max(0, min(Q, f) - q)
+               for q, f, c in zip(seuils, fins, prix))
+for regle in (uniforme, tranches):
+    Q = min(range(1, 1201), key=lambda q: total(q, regle(q)))
+    print(regle.__name__, Q, round(total(Q, regle(Q))))
+```
+
+::: {.sortie}
+```
+uniforme 300 1791920
+tranches 434 1856212
+```
+:::
+
+# Synthèse {#synthese}
+
+::: {.retenir}
+| Situation | Quantité optimale | Magasin |
+|:--------------------|:---------------------------:|------------:|
+| Livraison progressive | $\sqrt{\dfrac{2KD}{h(1-D/P)}}$ | 400 sacs |
+| Clients qui attendent | $\sqrt{\dfrac{2KD}{h}\cdot\dfrac{h+b}{b}}$ | 300 sacs |
+| Remise uniforme | comparer les $x_j=\max(Q_j,q_j)$ | 300 sacs |
+| Remise par tranches | comparer les $\sqrt{\dfrac{2(K+a_j)D}{h_j}}$ | 434 sacs |
+:::
+
+Jusqu'ici, la demande et le délai étaient connus à l'avance. Le chapitre 4 garde ces hypothèses et répond à l'autre question du gérant : à quel moment commander ?
+
+# Questions et exercices {#exercices}
+
+## Questions de compréhension
+
+1. Que devient la livraison progressive si $P=D$ ? Le stock est-il encore utile ?
+2. Pourquoi sert-on les clients en attente avant de remplir le dépôt ?
+3. Le coût d'attente $b$ tend vers zéro. Que fait le gérant ?
+4. Avec une remise uniforme, peut-il être rentable de commander plus que ce que l'on souhaite, juste pour franchir un seuil ? Et par tranches ?
+5. Pourquoi ne suffit-il pas de dériver le coût total quand il y a une remise uniforme ?
+
+## Exercices
+
+{{< include ../exercices/_03-enonces.qmd >}}
+
+Les solutions détaillées sont dans un document séparé.
+
+# Références {.unnumbered}
+
+::: {#refs}
+:::
