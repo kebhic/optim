@@ -13,9 +13,9 @@ Il faut Python 3.11 ou plus récent, sans module à installer, et Quarto.
 | contrôler le registre | `python outils/verifier.py` |
 | fabriquer le site dans `_site/` | `python outils/construire.py` |
 | compiler les PDF et les Beamer d'un volume | `python outils/pdf.py STK` |
-| refaire les figures | `python volumes/STK/figures/figures.py` |
-| rejouer les calculs du chapitre | `python volumes/STK/code/controler.py` |
-| refaire l'animation | `manim -qh --fps 30 STK_02_ANI.py Stock` |
+| refaire les figures | `python volumes/STK/figures/figures_01.py` (chapitre 1), `figures.py` (chapitre 2) |
+| rejouer les calculs | `python volumes/STK/code/controler_01.py` (chapitre 1), `controler.py` (chapitre 2) |
+| refaire les animations | `manim -qh --fps 30 STK_01_ANI.py Depart`, `STK_02_ANI.py Stock` |
 
 Les PDF demandent LuaLaTeX. Chaque document est assemblé dans `_travail/pdf/`, dans un dossier complet qui se compile seul. Les calculs demandent R, et Python avec SciPy. Refaire les figures en PDF demande `rsvg-convert` ; sans lui, les PDF fournis servent.
 

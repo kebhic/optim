@@ -1,0 +1,431 @@
+---
+title: "Pourquoi garder un stock ?"
+chapitre: 1
+metadata-files: [../../../commun/latex/pdf.yml]
+include-before-body:
+  text: '\ouverture{Gestion des stocks, chapitre 1}{Pourquoi garder un stock ?}{Licence 3}{Gestion des stocks, chapitre 1}'
+---
+
+::: {.objectifs}
+Après ce chapitre, vous saurez :
+
+- calculer un stock à partir des entrées et des ventes ;
+- trouver le plus petit stock de départ qui évite toute rupture ;
+- distinguer les cinq raisons de stocker ;
+- chiffrer le coût de garde d'une unité ;
+- relier le stock moyen, le débit et la durée de séjour.
+
+Il suffit de connaître les sommes, le maximum d'une liste et l'intégrale d'une fonction en escalier.
+:::
+
+# Un magasin sans stock {#probleme}
+
+Un magasin de matériaux vend 1 200 sacs de ciment par an. Il ouvre 300 jours et vend donc 4 sacs par jour. Son dépôt lui coûte cher : de l'argent dort dans les sacs, la place manque, l'humidité abîme une partie du ciment. Le gérant pose une question directe : et si on ne gardait rien ?
+
+Il existe deux façons de vivre sans stock.
+
+- **Faire venir chaque matin les 4 sacs du jour.** Un camion coûte 5 000 dinars, même presque vide. Il en faut 300 par an, soit 1 500 000 dinars. C'est 1 250 dinars de transport pour un sac qui en vaut 1 500.
+- **Commander quand le client se présente.** Le fournisseur livre en 15 jours. Le maçon n'attend pas : il va chez le concurrent.
+
+Le stock coûte donc de l'argent, mais son absence en coûte aussi. La bonne question n'est pas « comment supprimer le stock ? ». C'est « à quoi sert-il, et combien en faut-il ? ». Ce chapitre donne les outils pour y répondre : compter un stock, nommer ses raisons, chiffrer son coût et mesurer sa vitesse.
+
+Tous les nombres de ce chapitre sont fictifs.
+
+# Compter un stock {#compter}
+
+## L'équation de conservation
+
+Rien ne se perd dans un dépôt. Ce qui reste est ce qu'il y avait, plus ce qui est entré, moins ce qui est sorti.
+
+::: {#defi-stock .definition titre="Stock en fin de période"}
+On découpe le temps en périodes $1,2,\dots,n$. On note $S_0$ le stock de départ, $E_t$ les entrées et $V_t$ les ventes de la période $t$. Le stock en fin de période est défini par
+$$S_t=S_{t-1}+E_t-V_t .$$
+
+Il y a **rupture** à la période $t$ si $S_t<0$ : les ventes demandées dépassent ce qui est disponible.
+:::
+
+Les entrées d'une période servent les ventes de la même période. Les sacs perdus ou volés se comptent avec les sorties. Sinon, le stock écrit et le stock réel finissent par différer.
+
+Il est commode d'additionner depuis le début. Posons $A_t=E_1+\dots+E_t$ et $B_t=V_1+\dots+V_t$, avec $A_0=B_0=0$. Ce sont les entrées et les ventes **cumulées**.
+
+::: {#prop-cumul .proposition titre="Stock et cumuls"}
+Pour toute période $t$, $S_t=S_0+A_t-B_t$.
+:::
+
+::: {.preuve}
+On écrit $S_j-S_{j-1}=E_j-V_j$ pour $j=1,\dots,t$, et on additionne. À gauche, les termes se simplifient et il reste $S_t-S_0$. À droite, on obtient $A_t-B_t$.
+:::
+
+## Le stock de départ
+
+Une usine de carrelage produit 200 palettes par mois, toujours au même rythme. Elle prévoit de vendre 1 200 palettes en six mois. Production et ventes sont donc égales au total. L'usine a-t-elle besoin d'un stock au départ ?
+
+La réponse dépend de l'ordre des ventes. Voici deux années possibles.
+
+| Mois | 1 | 2 | 3 | 4 | 5 | 6 | Total |
+|:------------|--:|--:|--:|--:|--:|--:|--:|
+| Ventes, année A | 100 | 150 | 200 | 300 | 250 | 200 | 1 200 |
+| Ventes, année B | 300 | 250 | 200 | 200 | 150 | 100 | 1 200 |
+
+::: {#th-depart .theoreme titre="Plus petit stock de départ"}
+Le plus petit stock de départ $S_0\ge0$ qui évite toute rupture est
+$$S_0^{*}=\max_{0\le t\le n}\,(B_t-A_t).$$
+
+C'est le plus grand retard des entrées cumulées sur les ventes cumulées.
+:::
+
+::: {.preuve}
+D'après la [](#prop-cumul), il n'y a aucune rupture si et seulement si $S_0+A_t-B_t\ge0$ pour tout $t$ de $1$ à $n$, c'est-à-dire $S_0\ge B_t-A_t$. La condition $S_0\ge0$ s'écrit aussi $S_0\ge B_0-A_0$. Le nombre $S_0$ doit donc dépasser ou égaler tous les nombres $B_t-A_t$, pour $t$ de $0$ à $n$. Le plus petit nombre qui convient est leur maximum.
+:::
+
+::: {#ex-usine .exemple titre="Les deux années de l'usine"}
+Les entrées cumulées sont les mêmes : 200, 400, 600, 800, 1 000, 1 200.
+
+| Mois | 0 | 1 | 2 | 3 | 4 | 5 | 6 |
+|:------------|--:|--:|--:|--:|--:|--:|--:|
+| Entrées $A_t$ | 0 | 200 | 400 | 600 | 800 | 1 000 | 1 200 |
+| Année A : $B_t$ | 0 | 100 | 250 | 450 | 750 | 1 000 | 1 200 |
+| Retard $B_t-A_t$ | [0]{.optimum} | −100 | −150 | −150 | −50 | 0 | 0 |
+| Année B : $B_t$ | 0 | 300 | 550 | 750 | 950 | 1 100 | 1 200 |
+| Retard $B_t-A_t$ | 0 | 100 | [150]{.optimum} | 150 | 150 | 100 | 0 |
+
+L'année A ne demande aucun stock de départ. L'année B en demande 150 palettes. Le total des ventes est pourtant le même.
+:::
+
+![Entrées et ventes cumulées. Quand les ventes passent au-dessus des entrées, il faut un stock de départ.](../figures/ordre.svg){#dessin-ordre}
+
+::: {.content-visible when-format="html"}
+```{=html}
+<div class="essai" id="essai"><p class="essai-t">Essayez : changez le stock de départ</p><p style="margin-bottom:.8rem!important"><button class="bt" id="es-o" type="button">Passer à l’année A</button></p><label for="es-q">Stock de départ : <output id="es-v">60</output> palettes<input type="range" id="es-q" min="0" max="250" step="10" value="60"></label><svg id="es-svg" role="img" aria-label="Stock en fin de mois pour le stock de départ choisi"></svg><p id="es-lu" aria-live="polite"></p></div>
+<script src="../../_commun/essai-depart.js"></script>
+```
+:::
+
+L'exemple cache une règle générale. Les ventes fortes au début sont le pire des cas ; les ventes fortes à la fin sont le meilleur.
+
+::: {#prop-ordre .proposition titre="L'ordre des ventes"}
+On fixe les $n$ quantités vendues, et la production est constante, égale à leur moyenne $m$. Parmi tous les ordres possibles, l'ordre croissant donne $S_0^{*}=0$ et l'ordre décroissant donne la plus grande valeur de $S_0^{*}$.
+:::
+
+::: {.preuve}
+*Ordre croissant.* Les $t$ premières ventes sont les $t$ plus petites. Leur moyenne ne dépasse pas la moyenne générale, donc $B_t\le tm=A_t$ pour tout $t$. Le plus grand retard est nul, atteint en $t=0$.
+
+*Ordre décroissant.* Les $t$ premières ventes sont les $t$ plus grandes. Aucun autre ordre ne donne donc un cumul $B_t$ plus grand, et cela pour chaque $t$. Comme $A_t=tm$ ne dépend pas de l'ordre, le maximum des retards est lui aussi le plus grand possible.
+:::
+
+## La cadence, à la place du stock
+
+On peut aussi se passer de stock de départ en produisant plus vite.
+
+::: {#prop-cadence .proposition titre="Plus petite cadence constante"}
+Avec un stock de départ $S_0\ge0$ et une production constante $p$ par période, il n'y a aucune rupture si et seulement si
+$$p\ \ge\ \max_{1\le t\le n}\frac{B_t-S_0}{t}.$$
+:::
+
+::: {.preuve}
+Ici $A_t=pt$. La condition $S_0+pt-B_t\ge0$ équivaut à $p\ge(B_t-S_0)/t$, puisque $t>0$. Elle doit être vraie pour chaque période.
+:::
+
+Pour l'année B sans stock de départ, les rapports $B_t/t$ valent 300, 275, 250, 237,5, 220 et 200. Il faudrait produire 300 palettes par mois. Avec 150 palettes au départ, 200 suffisent. Le stock remplace donc une capacité de production. C'est l'une de ses grandes utilités.
+
+# Cinq raisons de stocker {#raisons}
+
+Un stock n'est utile que s'il répond à une raison précise. Nommer cette raison dit aussi comment calculer la bonne quantité.
+
+| Raison | Ce que le stock évite | Où la calculer |
+|:--------------------|:--------------------------|:----------------|
+| Commander par lots | un camion presque vide | chapitres 2 et 3 |
+| Se protéger du hasard | une vente imprévue perdue | chapitres 6 à 8 |
+| Préparer une saison | des cadences instables | chapitre 1 |
+| Couvrir un transport | l'attente de la marchandise | chapitres 1 et 4 |
+| Anticiper une hausse | un achat plus cher, plus tard | chapitre 1 |
+
+Un même dépôt contient souvent plusieurs de ces stocks à la fois. On ne les distingue pas à l'œil, mais on les calcule séparément.
+
+::: {.attention}
+Il existe une sixième sorte de stock : celui que personne n'a voulu. Il vient d'une erreur de prévision, d'une panne ou d'un produit démodé. Il n'a pas de quantité optimale. Il faut en supprimer la cause ; c'est l'objet du chapitre 10.
+:::
+
+## Anticiper une hausse de prix {#hausse}
+
+Le fournisseur annonce que le sac passera bientôt de 1 500 à 1 560 dinars. Le gérant peut acheter d'avance, juste avant la hausse. Mais chaque sac acheté d'avance devra être gardé. Jusqu'où aller ?
+
+::: {#prop-hausse .proposition titre="Achat avant une hausse"}
+Le prix d'achat augmente de $\Delta>0$ à une date connue. La demande est régulière, égale à $D$ par an, et garder une unité un an coûte $h>0$. On néglige le coût des commandes. Il est avantageux d'acheter d'avance les ventes d'une durée
+$$\tau^{*}=\frac{\Delta}{h}.$$
+
+La quantité est $D\,\tau^{*}$ et l'économie nette vaut $\dfrac{D\Delta^{2}}{2h}$.
+:::
+
+::: {.preuve}
+Une unité vendue $s$ années après la hausse, mais achetée juste avant, économise $\Delta$ et coûte $hs$ de garde. Elle rapporte $\Delta-hs$. Ce nombre est positif si $s<\Delta/h$ et négatif ensuite. On achète donc d'avance toutes les unités vendues avant $\tau^{*}=\Delta/h$, et aucune autre. L'économie totale est
+$$\int_0^{\tau^{*}}(\Delta-hs)\,D\,ds=D\left(\Delta\tau^{*}-\frac{h\tau^{*2}}{2}\right)=\frac{D\Delta^{2}}{2h}.$$
+
+C'est $D$ fois l'aire d'un triangle de base $\tau^{*}$ et de hauteur $\Delta$.
+:::
+
+::: {#ex-hausse .exemple titre="Soixante dinars de hausse"}
+Avec $\Delta=60$, $h=300$ et $D=1\,200$, on trouve $\tau^{*}=60/300=0{,}2$ année, soit 2,4 mois. Le gérant achète $1\,200\times0{,}2=240$ sacs d'avance. Il économise $\dfrac{1\,200\times3\,600}{600}=7\,200$ dinars.
+:::
+
+![Gain sur chaque sac acheté d'avance. Il baisse avec la durée de garde et s'annule à 2,4 mois.](../figures/hausse.svg){#dessin-hausse}
+
+Ce calcul suppose que la hausse est certaine. Acheter sur une rumeur est un pari, non une gestion de stock.
+
+# Ce que coûte un stock {#couts}
+
+## Quatre coûts
+
+::: {#defi-couts .definition titre="Les coûts d'un stock"}
+1. Le **coût d'achat** est le prix payé pour les unités.
+2. Le **coût de commande** est dépensé à chaque commande, quelle que soit sa taille.
+3. Le **coût de garde** augmente avec la quantité gardée et avec la durée.
+4. Le **coût de rupture** apparaît quand la demande dépasse le stock : marge perdue, livraison urgente, client déçu.
+:::
+
+Les trois premiers se lisent, avec un peu de travail, dans les comptes. Le quatrième est le plus difficile : une vente perdue ne laisse aucune facture.
+
+## Calculer le coût de garde
+
+Le coût de garde d'une unité pendant un an se note $h$. Il réunit deux parties : $h=i\,c+s$. Le produit $i\,c$ est ce que rapporterait ailleurs l'argent immobilisé. Le nombre $s$ est le coût physique.
+
+::: {#ex-garde .exemple titre="Garder un sac de ciment un an"}
+Un sac coûte $c=1\,500$ dinars.
+
+| Élément | Calcul | Dinars par an |
+|:------------------------|:----------------------|--:|
+| Argent immobilisé, 12 % | $0{,}12\times1\,500$ | 180 |
+| Place louée | donnée | 75 |
+| Assurance, 1 % | $0{,}01\times1\,500$ | 15 |
+| Sacs abîmés, 2 % | $0{,}02\times1\,500$ | 30 |
+| **Total** $h$ | | **300** |
+
+Garder un sac un an coûte donc 20 % de son prix. L'argent immobilisé en représente plus de la moitié, alors qu'il n'apparaît sur aucune facture.
+:::
+
+::: {.attention titre="Seul compte ce qui change"}
+Le coût de garde ne contient que les dépenses qui varient avec le stock. Si le loyer du dépôt est le même qu'il soit plein ou vide, il ne doit pas entrer dans $h$. Il reste à payer, mais il ne dépend pas de la décision.
+:::
+
+Un stock change sans arrêt. Pour chiffrer sa garde sur une année, on utilise sa moyenne.
+
+::: {#defi-moyen .definition titre="Stock moyen"}
+Soit $S(t)$ le stock à l'instant $t$, pour $0\le t\le T$. Le stock moyen est
+$$\bar S=\frac1T\int_0^T S(t)\,dt .$$
+
+Si $T$ est en années, le coût de garde sur la durée $T$ vaut $h\,\bar S\,T$.
+:::
+
+L'intégrale est l'aire sous la courbe du stock. Elle se mesure en « unités × temps » : 10 sacs gardés 3 mois coûtent autant que 30 sacs gardés un mois.
+
+::: {.attention titre="Un inventaire par an ne suffit pas"}
+Si l'inventaire du 31 décembre tombe la veille d'une livraison, il trouve un dépôt vide. Le stock moyen de l'année n'est pas nul pour autant. Il faut des relevés réguliers, ou la liste des entrées et des sorties.
+:::
+
+# Mesurer la vitesse d'un stock {#mesurer}
+
+## Rotation et couverture
+
+Cent sacs, est-ce beaucoup ? Pour un magasin qui en vend 4 par jour, c'est 25 jours de ventes. Pour un magasin qui en vend 4 par mois, c'est deux ans. Un stock se juge par rapport aux ventes.
+
+::: {#defi-rotation .definition titre="Rotation et couverture"}
+Soient $D>0$ les ventes annuelles et $\bar S>0$ le stock moyen, dans la même unité. La **rotation** est le nombre $D/\bar S$ : le nombre de fois où le stock se renouvelle dans l'année. La **couverture** est le nombre $\bar S/D$ : la durée, en années, pendant laquelle le stock moyen suffirait aux ventes.
+:::
+
+L'une est l'inverse de l'autre. Quand on compte en dinars, les ventes et le stock doivent être évalués au même prix, en général le prix d'achat. Diviser des ventes au prix de vente par un stock au prix d'achat gonfle la rotation.
+
+## La loi de Little
+
+La couverture a une deuxième lecture, moins évidente : c'est le temps qu'une unité passe en moyenne dans le dépôt.
+
+::: {#th-little .theoreme titre="Loi de Little, cas certain"}
+Sur une durée $T$, un dépôt vide au début et à la fin reçoit puis livre $N\ge1$ unités. L'unité $i$ y séjourne pendant une durée $W_i$. On note $\lambda=N/T$ le débit et $\bar W=\frac1N\sum_{i=1}^{N} W_i$ la durée moyenne de séjour. Alors
+$$\bar S=\lambda\,\bar W .$$
+:::
+
+::: {.preuve}
+Soient $a_i$ l'instant d'entrée et $b_i=a_i+W_i$ l'instant de sortie de l'unité $i$. Notons $u_i(t)=1$ si $a_i\le t<b_i$, et $u_i(t)=0$ sinon. Le stock est le nombre d'unités présentes : $S(t)=\sum_i u_i(t)$. On intègre :
+$$\int_0^T S(t)\,dt=\sum_{i=1}^{N}\int_0^T u_i(t)\,dt=\sum_{i=1}^{N}W_i .$$
+
+On divise par $T$ :
+$$\bar S=\frac1T\sum_{i=1}^{N}W_i=\frac NT\cdot\frac1N\sum_{i=1}^{N}W_i=\lambda\,\bar W .$$
+:::
+
+La preuve compte la même aire de deux façons : verticalement, instant par instant ; puis horizontalement, unité par unité. Elle ne demande ni régularité des arrivées, ni ordre de sortie particulier.
+
+::: {#ex-cartons .exemple titre="Quatre cartons en dix jours"}
+Un dépôt reçoit quatre cartons.
+
+| Carton | Entrée (jour) | Sortie (jour) | Séjour (jours) |
+|:--|--:|--:|--:|
+| 1 | 0 | 2 | 2 |
+| 2 | 0 | 5 | 5 |
+| 3 | 3 | 6 | 3 |
+| 4 | 4 | 10 | 6 |
+
+*Par les cartons.* Les séjours totalisent $2+5+3+6=16$ jours, donc $\bar W=4$ jours. Le débit est $\lambda=4/10=0{,}4$ carton par jour. La loi donne $\bar S=0{,}4\times4=1{,}6$ carton.
+
+*Par le stock.* Il vaut 2 pendant 2 jours, 1 pendant 1 jour, 2 pendant 1 jour, 3 pendant 1 jour, 2 pendant 1 jour, puis 1 pendant 4 jours. L'aire est $4+1+2+3+2+4=16$, et $16/10=1{,}6$.
+:::
+
+![La même aire, lue de deux façons : par carton en haut, par jour en bas.](../figures/sejours.svg){#dessin-sejours}
+
+::: {#coro-sejour .corollaire titre="La couverture est une durée de séjour"}
+Sous les hypothèses du théorème, avec $\lambda=D$, la durée moyenne de séjour est égale à la couverture : $\bar W=\bar S/D$.
+:::
+
+::: {.remarque titre="Si le dépôt n'est pas vide"}
+Un vrai dépôt n'est presque jamais vide au début et à la fin. L'égalité devient alors approchée. L'écart vient seulement des unités présentes aux deux extrémités. Il devient négligeable sur une longue durée, si les séjours et le stock restent bornés.
+:::
+
+::: {.reperes titre="Little, 1961"}
+John Little a démontré cette relation en 1961 pour les files d'attente, où les arrivées et les durées sont aléatoires [@little1961]. Elle s'écrit alors $L=\lambda W$. La version certaine donnée ici suffit pour ce livre. La version aléatoire est traitée dans le volume Files d'attente.
+:::
+
+::: {#ex-route .exemple titre="Les sacs sur la route"}
+Le magasin commande 200 sacs tous les deux mois. Son stock moyen est de 100 sacs. La rotation vaut $1\,200/100=12$ par an, et un sac reste en moyenne un mois au dépôt.
+
+La loi s'applique aussi au trajet. Un sac met 15 jours ouvrables à arriver, et 4 sacs partent en moyenne chaque jour. Il y a donc en moyenne $4\times15=60$ sacs sur la route. Si le magasin les paie au départ, il doit en financer 160, et non 100.
+:::
+
+# Application : produire à l'avance {#application}
+
+Revenons à l'usine de carrelage, pour l'année A. Deux plans sont possibles.
+
+- **Plan régulier.** Produire 200 palettes chaque mois et stocker au début de l'année.
+- **Plan suiveur.** Produire chaque mois ce que l'on vend, sans aucun stock.
+
+Garder une palette pendant un mois coûte 25 dinars. Changer la cadence coûte $a$ dinars par palette d'écart : il faut embaucher, former, régler les machines. Avant le premier mois, l'usine produisait 200 palettes.
+
+**Le plan régulier.** Pendant un mois, la production et les ventes avancent régulièrement. Le stock varie donc en ligne droite, et son stock moyen est la moyenne entre le début et la fin du mois.
+
+| Mois | 1 | 2 | 3 | 4 | 5 | 6 | Somme |
+|:------------------|--:|--:|--:|--:|--:|--:|--:|
+| Production | 200 | 200 | 200 | 200 | 200 | 200 | 1 200 |
+| Ventes | 100 | 150 | 200 | 300 | 250 | 200 | 1 200 |
+| Stock en fin de mois | 100 | 150 | 150 | 50 | 0 | 0 | |
+| Stock moyen du mois | 50 | 125 | 150 | 100 | 25 | 0 | 450 |
+
+La garde coûte $450\times25=11\,250$ dinars. La cadence ne change jamais.
+
+![Le stock du plan régulier. L'aire coloriée vaut 450 palettes-mois.](../figures/plans.svg){#dessin-plans}
+
+**Le plan suiveur.** La cadence passe de 200 à 100, puis à 150, 200, 300, 250 et 200. Les écarts valent 100, 50, 50, 100, 50 et 50, soit 400 palettes au total. Le plan coûte $400\,a$ dinars, et il n'y a pas de garde.
+
+**La décision.** Le plan régulier est moins cher si $11\,250<400\,a$, donc si $a>28{,}125$ dinars. Une usine où changer de rythme est facile suit ses ventes. Une usine où c'est coûteux produit régulièrement et stocke.
+
+Entre ces deux plans, il en existe d'autres. L'[](#exo-mixte) montre qu'un plan intermédiaire peut battre les deux. La recherche du meilleur plan parmi tous est un problème de programmation linéaire, traité dans le volume Planification de la production.
+
+# Vérifier par le calcul {#calcul}
+
+Le raisonnement est terminé. L'ordinateur sert maintenant à le contrôler.
+
+## Avec R
+
+```r
+E <- rep(200, 6)
+A <- c(100, 150, 200, 300, 250, 200)
+B <- c(300, 250, 200, 200, 150, 100)
+depart <- function(E, V) max(0, cumsum(V) - cumsum(E))
+c(annee_A = depart(E, A), annee_B = depart(E, B))
+```
+
+::: {.sortie}
+```
+annee_A annee_B 
+      0     150 
+```
+:::
+
+```r
+fin <- cumsum(E) - cumsum(A)
+debut <- c(0, fin[-6])
+moyen <- (debut + fin) / 2
+rbind(fin, moyen)
+c(garde = 25 * sum(moyen),
+  ecarts = sum(abs(diff(c(200, A)))))
+```
+
+::: {.sortie}
+```
+      [,1] [,2] [,3] [,4] [,5] [,6]
+fin    100  150  150   50    0    0
+moyen   50  125  150  100   25    0
+ garde ecarts 
+ 11250    400 
+```
+:::
+
+## Avec Python
+
+On essaie tous les ordres possibles des ventes, pour contrôler la [](#prop-ordre).
+
+```python
+from itertools import accumulate, permutations
+A = [100, 150, 200, 300, 250, 200]
+def depart(V, p=200):
+    return max(0, *(b - p * t for t, b in
+                    enumerate(accumulate(V), 1)))
+S = {V: depart(V) for V in permutations(A)}
+print(S[tuple(sorted(A))], max(S.values()),
+      S[tuple(sorted(A, reverse=True))])
+```
+
+::: {.sortie}
+```
+0 150 150
+```
+:::
+
+```python
+entree, sortie = [0, 0, 3, 4], [2, 5, 6, 10]
+sejours = [b - a for a, b in zip(entree, sortie)]
+stock = [sum(a <= t < b for a, b in zip(entree, sortie))
+         for t in range(10)]
+print(stock, sum(stock) / 10)
+print(4 / 10 * sum(sejours) / 4)
+```
+
+::: {.sortie}
+```
+[2, 2, 1, 2, 3, 2, 1, 1, 1, 1] 1.6
+1.6
+```
+:::
+
+# Synthèse {#synthese}
+
+::: {.retenir}
+| Grandeur | Formule | Exemple |
+|:------------------|:-----------------:|------------:|
+| Stock en fin de période | $S_t=S_0+A_t-B_t$ | |
+| Stock de départ minimal | $\max_t(B_t-A_t)$ | 150 palettes |
+| Cadence minimale | $\max_t(B_t-S_0)/t$ | 300 par mois |
+| Achat avant une hausse | $D\Delta/h$ | 240 sacs |
+| Coût de garde | $h=ic+s$ | 300 DA |
+| Rotation | $D/\bar S$ | 12 par an |
+| Loi de Little | $\bar S=\lambda\bar W$ | 60 sacs en route |
+:::
+
+Le premier motif, commander par lots, n'a pas encore été chiffré. C'est l'objet du chapitre 2 : combien commander à la fois ? Pour une vue d'ensemble des raisons de stocker, voir Zipkin [-@zipkin2000] et Silver, Pyke et Thomas [-@silver2016].
+
+# Questions et exercices {#exercices}
+
+## Questions de compréhension
+
+1. Donnez, pour une boulangerie, une pharmacie et un vendeur de climatiseurs, la principale raison de stocker.
+2. Pourquoi le maximum du [](#th-depart) part-il de $t=0$, et non de $t=1$ ?
+3. Deux entreprises ont le même stock moyen. Que faut-il savoir de plus pour les comparer ?
+4. Le loyer du dépôt est fixé pour dix ans. Entre-t-il dans le coût de garde ?
+5. La loi de Little suppose-t-elle que le premier entré sorte le premier ?
+
+## Exercices
+
+{{< include ../exercices/_01-enonces.qmd >}}
+
+Les solutions détaillées sont dans un document séparé.
+
+# Références {.unnumbered}
+
+::: {#refs}
+:::

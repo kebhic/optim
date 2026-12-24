@@ -84,7 +84,7 @@ def accueil():
 <form class="cherche" action="documents.html" role="search"><input class="champ" type="search" name="mot" id="q0" aria-label="Chercher un document ou une notion" placeholder="simplexe, stock, chemin critique"><button class="bt bt-1">Chercher</button></form></div></section>
 <section class="reglages vide-js" hidden aria-label="Réglages de l'atelier"><label for="p1">Marge d'une table : <output id="v1">40</output><input type="range" id="p1" min="5" max="60" step="5" value="40"></label><label for="p2">Marge d'une chaise : <output id="v2">30</output><input type="range" id="p2" min="5" max="60" step="5" value="30"></label><p id="lecture" aria-live="polite"></p><button class="bt" id="simplexe" type="button">Suivre le simplexe</button></section>
 <section class="bande"><h2>Six questions, <span style="white-space:nowrap">dix-sept</span> collections</h2><p>Chaque rectangle est un volume. Il se remplit à moitié pendant l’écriture, puis entièrement à la parution.</p>{rayons("collections/")}</section>
-<section class="bande gris"><h2>Les premiers livres</h2><p>Gestion des stocks ouvre la série. Son chapitre 2 se lit déjà, en version de travail.</p><p><a class="bt bt-1" href="lire/stk/02-quantite-economique.html">Lire le chapitre 2</a></p>{etagere(dix)}</section>
+<section class="bande gris"><h2>Les premiers livres</h2><p>Gestion des stocks ouvre la série. Ses deux premiers chapitres se lisent déjà, en version de travail.</p><p><a class="bt bt-1" href="lire/stk/01-pourquoi-un-stock.html">Commencer par le chapitre 1</a></p>{etagere(dix)}</section>
 <section class="bande"><h2>Quatre façons d'étudier</h2><p>Un même chapitre existe sous plusieurs formes, reliées entre elles.</p><dl class="formats">{fmt}</dl></section>
 <section class="bande gris"><div class="deux"><div><h2>Par domaine d'application</h2><ul class="liste">{app}</ul></div><div><h2>Par logiciel</h2><ul class="liste">{log}</ul><h2 style="margin-top:2.5rem">Où en est la bibliothèque</h2><ul class="liste"><li><span>Volumes disponibles</span><span class="n">{d} sur {len(V)}</span></li><li><span>Chapitres au programme</span><span class="n">{n}</span></li><li><a href="sujets.html">Sujets dans l'index</a><span class="n">{len({s["nom"] for s in SUJ})}</span></li><li><a href="glossaire.html">Termes du glossaire</a><span class="n">{len(GLO)}</span></li><li><a href="bibliographie.html">Bibliographie contrôlée</a><span class="n">{(RACINE / "bibliographie/references.bib").read_text(encoding="utf8").count("@") - 0} références</span></li></ul></div></div></section>
 <script src="_commun/accueil.js"></script>'''), classe="accueil")
@@ -128,7 +128,8 @@ def francais():
     from identite import corps
     page(l, "projet/identite", "Identité visuelle", "Couleurs, lettres et composants d’OPTIM.", corps(), classe="large lecture", fil=[("Le projet", "projet/index")])
 # Chapitres écrits : volume, numéro -> (source, adresse)
-LUS = {("STK", 2): ("chapitres/02-quantite-economique.qmd", "lire/stk/02-quantite-economique")}
+LUS = {("STK", 1): ("chapitres/01-pourquoi-un-stock.qmd", "lire/stk/01-pourquoi-un-stock"),
+       ("STK", 2): ("chapitres/02-quantite-economique.qmd", "lire/stk/02-quantite-economique")}
 def texte(v, src):
     """Corps d'un fichier de volume, avec ses inclusions et des chemins valables sur le site."""
     s = (RACINE / "volumes" / v / src).read_text(encoding="utf8"); s = re.sub(r"\A---\n.*?\n---\n", "", s, flags=re.S)
@@ -143,7 +144,7 @@ def lecture():
         c = V[v]["chapitres"]; barre = H('<div class="autour"><a class="bt bt-1" href="../../telechargements/%s-%02d-NOT.pdf">Télécharger le PDF</a>' % (v, n) + "".join(f'<a href="../../documents/{i.lower()}.html">{lib("types", r["type"], l)}</a>' for i, r in docs) + "</div>")
         t = texte(v, src).replace("Les solutions détaillées sont dans un document séparé.", f"Les solutions détaillées sont dans [un document séparé](../../documents/{v.lower()}-{n:02d}-cor.qmd).")
         t = t.replace("# Références {.unnumbered}", "# Références")
-        v1 = lambda i, a: f'<div><span>{a}</span>{h(c[i])}, prévu</div>' if 0 <= i < len(c) else ""
+        v1 = lambda i, a: f'<div><span>{a}</span><a href="{Path(LUS[v, i + 1][1]).name}.html">{h(c[i])}</a></div>' if (v, i + 1) in LUS else f'<div><span>{a}</span>{h(c[i])}, prévu</div>' if 0 <= i < len(c) else ""
         fin = H(f'<nav class="suite" aria-label="Chapitres voisins">{v1(n - 2, "Chapitre précédent")}{v1(n, "Chapitre suivant")}</nav>')
         page(l, adr, c[n - 1], f"{V[v]['titre']}, chapitre {n}.", barre + "\n" + t + "\n\n" + fin, classe="chapitre lecture", fil=[(V[v]["titre"], f"volumes/{v.lower()}")], plus={"chapitre": n, "toc": True, "toc-title": "Dans ce chapitre", "toc-depth": 2, "bibliography": "../../_commun/references.bib", "csl": "../../_commun/apa.csl", "link-citations": True})
 def fiches():
