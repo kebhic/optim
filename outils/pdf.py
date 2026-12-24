@@ -6,7 +6,8 @@ T = RACINE / "_travail" / "pdf"
 DOCS = {"STK": [("chapitres/01-pourquoi-un-stock", "STK-01-NOT"), ("exercices/01-enonces", "STK-01-EXE"), ("exercices/01-corriges", "STK-01-COR"), ("chapitres/02-quantite-economique", "STK-02-NOT"), ("exercices/02-enonces", "STK-02-EXE"), ("exercices/02-corriges", "STK-02-COR"),
                 ("chapitres/03-remises-ruptures-livraison", "STK-03-NOT"), ("exercices/03-enonces", "STK-03-EXE"), ("exercices/03-corriges", "STK-03-COR"),
                 ("chapitres/04-point-de-commande", "STK-04-NOT"), ("exercices/04-enonces", "STK-04-EXE"), ("exercices/04-corriges", "STK-04-COR"),
-                ("chapitres/05-classer-les-articles", "STK-05-NOT"), ("exercices/05-enonces", "STK-05-EXE"), ("exercices/05-corriges", "STK-05-COR")]}
+                ("chapitres/05-classer-les-articles", "STK-05-NOT"), ("exercices/05-enonces", "STK-05-EXE"), ("exercices/05-corriges", "STK-05-COR"),
+                ("chapitres/06-stock-de-securite", "STK-06-NOT"), ("exercices/06-enonces", "STK-06-EXE"), ("exercices/06-corriges", "STK-06-COR")]}
 def court(s): return s.replace("../../../", "").replace("../figures/", "figures/").replace("../exercices/", "")
 def assembler(v, src, nom):
     d = T / nom; shutil.rmtree(d, ignore_errors=True); d.mkdir(parents=True); V_ = RACINE / "volumes" / v

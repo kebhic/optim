@@ -1,0 +1,391 @@
+---
+title: "Le stock de sécurité"
+chapitre: 6
+metadata-files: [../../../commun/latex/pdf.yml]
+include-before-body:
+  text: '\ouverture{Gestion des stocks, chapitre 6}{Le stock de sécurité}{Licence 3}{Gestion des stocks, chapitre 6}'
+---
+
+::: {.objectifs}
+Après ce chapitre, vous saurez :
+
+- décrire la demande pendant un délai par une moyenne et un écart-type ;
+- calculer un stock de sécurité et un point de commande pour un risque choisi ;
+- distinguer deux mesures du service que l'on confond souvent ;
+- mesurer le prix de la sécurité, et le gain d'une réserve commune.
+
+Il faut connaître l'espérance, la variance et la loi normale (volume Probabilités II).
+:::
+
+# Le pire cas coûte trop cher {#probleme}
+
+Au chapitre 4, les ventes étaient connues : 4 sacs par jour, ni plus ni moins. Le gérant commandait à 60 sacs, de quoi tenir pendant les 15 jours de livraison. Le camion arrivait à dépôt vide.
+
+En réalité, il vend 2 sacs un jour, 7 le lendemain. Il a relevé ses ventes de chaque jour. La moyenne est bien de 4 sacs, et l'écart-type de 2 sacs.
+
+S'il commande toujours à 60 sacs, une livraison sur deux environ arrive trop tard. S'il veut se protéger du pire, quel est le pire ? Quinze jours de suite à 10 sacs sont possibles. Il faudrait alors commander à 150 sacs, et en garder 90 de plus toute l'année : $90\times300=27\,000$ dinars, pour un évènement qui n'arrivera sans doute jamais.
+
+Entre ces deux extrêmes, il y a un choix raisonnable : **accepter un petit risque, et le connaître**. Ce chapitre répond à deux questions. Combien de sacs garder pour un risque donné ? Et combien coûte un risque plus petit ?
+
+Tous les nombres de ce chapitre sont fictifs. Un cycle dure toujours 50 jours en moyenne : le magasin commande 200 sacs, 6 fois par an.
+
+# La demande pendant le délai {#demande}
+
+## Ce qui compte, c'est la somme
+
+Une fois la commande partie, le gérant ne peut plus rien faire. Le camion arrivera dans $L$ jours. Tout dépend donc d'un seul nombre : les ventes de ces $L$ jours.
+
+::: {#defi-demande .definition titre="Demande pendant le délai"}
+On note $D_1,D_2,\dots$ les ventes des jours qui suivent la commande. La **demande pendant le délai** est la variable aléatoire
+$$X=D_1+D_2+\dots+D_L .$$
+:::
+
+Si l'on commande quand la position vaut $r$, le stock juste avant la livraison vaut $r-X$. C'est l'égalité du chapitre 4, où les ventes sont devenues aléatoires. Il y a rupture si $X>r$.
+
+::: {#th-somme .theoreme titre="Moyenne et écart-type pendant un délai fixe"}
+On suppose que les ventes des jours sont indépendantes, de même moyenne $d$ et de même écart-type $\sigma_d$. Pour un délai fixe de $L$ jours,
+$$\mathbb E[X]=d\,L\qquad\text{et}\qquad\sigma_L=\sigma_d\sqrt L .$$
+:::
+
+::: {.preuve}
+L'espérance d'une somme est la somme des espérances : $\mathbb E[X]=L\,d$. Pour des variables indépendantes, la variance d'une somme est la somme des variances : $\operatorname{Var}(X)=L\,\sigma_d^{2}$. On prend la racine carrée.
+:::
+
+::: {#ex-somme .exemple titre="Quinze jours de ventes"}
+Avec $d=4$, $\sigma_d=2$ et $L=15$ : la moyenne est $4\times15=60$ sacs, et l'écart-type $2\sqrt{15}\approx7{,}75$ sacs.
+:::
+
+L'écart-type n'est pas multiplié par 15, mais par $\sqrt{15}\approx3{,}9$. Les jours forts et les jours faibles se compensent en partie. Un délai quatre fois plus long ne double donc que l'incertitude.
+
+![Quarante délais possibles. Les ventes s'écartent de la moyenne, de plus en plus lentement.](../figures/eventail.svg){#dessin-eventail}
+
+::: {.attention titre="Des jours vraiment indépendants ?"}
+Au chapitre 5, les ventes mensuelles du ciment avaient un écart-type de 6,45 sacs. Avec 25 jours indépendants par mois, on attendrait $2\sqrt{25}=10$ sacs. Douze mois, c'est peu, et l'écart peut venir du hasard. Il peut aussi signaler que les clients reportent leurs achats d'un jour à l'autre. En cas de doute, on mesure directement les ventes sur des périodes de longueur $L$.
+:::
+
+## La loi normale
+
+La moyenne et l'écart-type ne suffisent pas pour calculer un risque. Il faut une loi.
+
+La demande pendant le délai est une somme de nombreuses ventes indépendantes. Le théorème central limite dit qu'une telle somme suit à peu près une loi normale. On **admet** donc, dans la suite, que $X$ suit la loi normale de moyenne $\mu=d\,L$ et d'écart-type $\sigma_L$. C'est une approximation. La section « Les limites » dit quand elle est mauvaise.
+
+# Le stock de sécurité {#reserve}
+
+## Définition et théorème
+
+::: {#defi-securite .definition titre="Stock de sécurité et taux de service par cycle"}
+Le **stock de sécurité** est ce que l'on ajoute à la demande moyenne : $s=r-\mu$. Le **taux de service par cycle** est la probabilité de ne pas être en rupture à la livraison : $p=\mathbb P(X\le r)$.
+:::
+
+Le stock de sécurité est donc le stock moyen juste avant l'arrivée du camion.
+
+On note $\Phi$ la fonction de répartition de la loi normale centrée réduite, $\varphi$ sa densité, et $z_p$ le nombre tel que $\Phi(z_p)=p$.
+
+::: {#th-securite .theoreme titre="Le point de commande pour un risque choisi"}
+Si $X$ suit la loi normale de moyenne $\mu$ et d'écart-type $\sigma_L$, le plus petit point de commande qui assure un taux de service par cycle d'au moins $p$ est
+$$r=\mu+z_p\,\sigma_L ,$$
+et le stock de sécurité vaut $s=z_p\,\sigma_L$.
+:::
+
+::: {.preuve}
+La variable $\dfrac{X-\mu}{\sigma_L}$ suit la loi centrée réduite. Donc
+$$\mathbb P(X\le r)=\Phi\!\left(\frac{r-\mu}{\sigma_L}\right).$$
+
+Comme $\Phi$ est strictement croissante, cette probabilité est au moins égale à $p$ si et seulement si $\dfrac{r-\mu}{\sigma_L}\ge z_p$, c'est-à-dire $r\ge\mu+z_p\,\sigma_L$.
+:::
+
+![La demande pendant le délai. À gauche de 72,7 sacs, tout va bien ; à droite, il y a rupture.](../figures/cloche.svg){#dessin-cloche}
+
+Pour calculer à la main, on lit $z_p$ dans une table. La colonne $G(z_p)$ servira plus loin, pour mesurer le service.
+
+| Taux de service $p$ | $z_p$ | $G(z_p)$ |
+|--------------------:|------:|---------:|
+| 50 % | 0 | 0,3989 |
+| 75 % | 0,674 | 0,1492 |
+| 80 % | 0,842 | 0,1116 |
+| 90 % | 1,282 | 0,0473 |
+| 95 % | 1,645 | 0,0209 |
+| 97,5 % | 1,960 | 0,0094 |
+| 99 % | 2,326 | 0,0034 |
+| 99,9 % | 3,090 | 0,0003 |
+
+::: {#ex-securite .exemple titre="Un risque de 5 % par cycle"}
+Le gérant accepte 5 % de risque à chaque cycle. La table donne $z_p\approx1{,}645$. La réserve est $1{,}645\times7{,}75\approx12{,}7$ sacs, et le point de commande $60+12{,}7=72{,}7$, soit 73 sacs.
+
+Avec 6 cycles par an, il y aura en moyenne $6\times0{,}05=0{,}3$ rupture par an, donc une tous les trois ans environ.
+:::
+
+## Le prix du dernier pour cent
+
+Comme au chapitre 4, le stock moyen vaut $\dfrac Q2+r-\mu$ : une demi-commande, plus la réserve. (On compte négativement les sacs promis et non livrés.) La réserve coûte donc $h\,s=h\,\sigma_L\,z_p$ par an.
+
+| Service $p$ | Réserve | Point de commande | Coût annuel |
+|----:|-------------:|-------------:|-----------:|
+| 50 % | 0 sac | 60 | 0 DA |
+| 90 % | 9,9 sacs | 69,9 | 2 978 DA |
+| 95 % | 12,7 sacs | 72,7 | 3 822 DA |
+| 99 % | 18,0 sacs | 78,0 | 5 406 DA |
+| 99,9 % | 23,9 sacs | 83,9 | 7 181 DA |
+
+::: {#prop-prix .proposition titre="La sécurité coûte de plus en plus cher"}
+Le coût de la réserve, $c(p)=h\,\sigma_L\,z_p$, a pour dérivée
+$$c'(p)=\frac{h\,\sigma_L}{\varphi(z_p)} .$$
+Pour $p\ge\frac12$, elle est croissante. Quand $p$ tend vers 1, le coût tend vers l'infini.
+:::
+
+::: {.preuve}
+Par définition, $\Phi(z_p)=p$. On dérive par rapport à $p$ : $\varphi(z_p)\,z_p'=1$, d'où la formule. Pour $p\ge\frac12$, on a $z_p\ge0$. Quand $p$ augmente, $z_p$ augmente et $\varphi(z_p)$ diminue, donc $c'(p)$ augmente. Enfin, $z_p$ n'est pas borné, car $\Phi(z)<1$ pour tout $z$.
+:::
+
+![Le coût annuel de la réserve. La courbe monte sans fin quand on approche de 100 %.](../figures/prix.svg){#dessin-prix}
+
+::: {#ex-prix .exemple titre="Un point de plus"}
+À 90 %, un point de service en plus coûte environ $0{,}01\times\dfrac{300\times7{,}75}{0{,}1755}\approx132$ dinars par an. À 99 %, avec $\varphi(2{,}326)\approx0{,}0267$, il en coûte environ 870 : plus de six fois plus.
+:::
+
+Un fournisseur qui promet « zéro rupture » promet donc l'impossible, ou un stock sans limite. La bonne question n'est pas « comment éviter toute rupture ? », mais « quel risque vaut son prix ? ». Ici, le gérant choisit $p$. Le chapitre 7 montrera comment le calculer à partir des coûts.
+
+# Quand le camion est irrégulier {#delai}
+
+Au chapitre 4, le transporteur annonçait un délai de 12 à 18 jours. Le délai devient à son tour une variable aléatoire.
+
+::: {#th-delai .theoreme titre="Ventes et délai aléatoires"}
+Le délai $L$ est un nombre entier de jours, aléatoire, de moyenne $\bar L$ et d'écart-type $\sigma_{\text{délai}}$. Il est indépendant des ventes, elles-mêmes indépendantes d'un jour à l'autre. Alors $\mathbb E[X]=d\,\bar L$ et
+$$\sigma_L^{2}=\bar L\,\sigma_d^{2}+d^{2}\,\sigma_{\text{délai}}^{2} .$$
+:::
+
+::: {.preuve}
+Si le délai vaut $\ell$, le [](#th-somme) donne $\mathbb E[X\mid L=\ell]=d\,\ell$. La variance vaut alors $\ell\,\sigma_d^{2}$, donc $\mathbb E[X^{2}\mid L=\ell]=\ell\,\sigma_d^{2}+d^{2}\ell^{2}$.
+
+On prend la moyenne sur tous les délais : $\mathbb E[X]=d\,\bar L$ et $\mathbb E[X^{2}]=\bar L\,\sigma_d^{2}+d^{2}\,\mathbb E[L^{2}]$. Par différence,
+$$\operatorname{Var}(X)=\bar L\,\sigma_d^{2}+d^{2}\left(\mathbb E[L^{2}]-\bar L^{2}\right)=\bar L\,\sigma_d^{2}+d^{2}\,\sigma_{\text{délai}}^{2} .$$
+:::
+
+Le premier terme vient des clients, le second du transporteur.
+
+::: {#ex-delai .exemple titre="Entre 12 et 18 jours"}
+Les sept durées, de 12 à 18 jours, sont également probables. La moyenne est de 15 jours. Les carrés des écarts sont 9, 4, 1, 0, 1, 4 et 9 : leur moyenne vaut $28/7=4$, donc $\sigma_{\text{délai}}=2$ jours. Alors
+$$\sigma_L^{2}=15\times4+16\times4=60+64=124,\qquad\sigma_L\approx11{,}14\ \text{sacs}.$$
+
+Pour 95 % de service, la réserve passe de 12,7 à $1{,}645\times11{,}14\approx18{,}3$ sacs. Le gérant commande à 79 sacs.
+:::
+
+Le camion crée plus d'incertitude que tous les clients réunis. Que gagnerait-on à changer de transporteur ?
+
+| Transporteur | Variance | Réserve à 95 % |
+|:------------------------------|:------------:|--------------:|
+| 15 jours, écart-type 2 | 60 + 64 | 18,3 sacs |
+| 10 jours, écart-type 2 | 40 + 64 | 16,8 sacs |
+| 15 jours, écart-type 1 | 60 + 16 | 14,3 sacs |
+| 15 jours exactement | 60 + 0 | 12,7 sacs |
+
+Ici, un camion plus régulier aide davantage qu'un camion plus rapide.
+
+::: {.attention titre="Une conclusion à ne pas généraliser"}
+Cette comparaison repose sur la loi normale. Chopra, Reinhardt et Dada montrent qu'elle peut être fausse quand la demande pendant le délai ne suit pas cette loi [@chopra2004]. Pour certains taux de service, un peu au-dessus de 50 %, un délai plus régulier peut même demander un point de commande plus **haut**. Avant de payer pour la régularité, on refait le calcul avec les vrais délais, comme dans la section « Vérifier par le calcul ».
+:::
+
+# Deux façons de mesurer le service {#service}
+
+## Compter les cycles, ou compter les sacs
+
+Le gérant annonce : « avec 60 sacs, je suis en rupture une fois sur deux ». Son comptable répond : « 98 % de nos sacs ont été livrés tout de suite ». Les deux ont raison.
+
+Le taux $p$ dit **si** l'on manque. Il ne dit pas **combien**. Et un cycle ne risque la rupture que dans ses derniers jours.
+
+::: {#defi-part .definition titre="Manque moyen et part servie"}
+Le **manque moyen par cycle** est $n(r)=\mathbb E[\max(X-r,0)]$. La **part de la demande servie** est la proportion $\beta$ des unités livrées aussitôt depuis le dépôt.
+:::
+
+::: {#prop-part .proposition titre="Calcul de la part servie"}
+Les clients non servis attendent, et chaque livraison suffit à les servir tous. Alors
+$$\beta=1-\frac{n(r)}{Q} .$$
+:::
+
+::: {.preuve}
+Chaque cycle apporte $Q$ unités, et tous les clients finissent par être servis. On vend donc $Q$ unités par cycle en moyenne. Parmi elles, $n(r)$ en moyenne sont livrées en retard.
+:::
+
+::: {#th-perte .theoreme titre="Le manque moyen avec la loi normale"}
+Si $X$ suit la loi normale de moyenne $\mu$ et d'écart-type $\sigma_L$, et si $z=\dfrac{r-\mu}{\sigma_L}$, alors
+$$n(r)=\sigma_L\,G(z),\qquad\text{avec}\qquad G(z)=\varphi(z)-z\,\bigl(1-\Phi(z)\bigr).$$
+:::
+
+::: {.preuve}
+On écrit $X=\mu+\sigma_L\,Z$, où $Z$ suit la loi centrée réduite. Alors $X-r=\sigma_L\,(Z-z)$, et
+$$n(r)=\sigma_L\int_z^{+\infty}(t-z)\,\varphi(t)\,dt
+=\sigma_L\left(\int_z^{+\infty}t\,\varphi(t)\,dt-z\,\bigl(1-\Phi(z)\bigr)\right).$$
+
+Or $\varphi'(t)=-t\,\varphi(t)$. La première intégrale vaut donc $\bigl[-\varphi(t)\bigr]_z^{+\infty}=\varphi(z)$.
+:::
+
+::: {#ex-part .exemple titre="Le gérant et son comptable"}
+Sans réserve, $z=0$ et $G(0)\approx0{,}3989$. Il manque en moyenne $7{,}75\times0{,}3989\approx3{,}1$ sacs par cycle, sur 200. La part servie est $1-\dfrac{3{,}1}{200}\approx98{,}5\,\%$.
+
+| Commande à | Sans rupture | Manque | Part servie |
+|----:|---------:|---------:|--------:|
+| 60 | 50 % | 3,1 sacs | 98,5 % |
+| 69,9 | 90 % | 0,37 sac | 99,8 % |
+| 72,7 | 95 % | 0,16 sac | 99,9 % |
+| 78,0 | 99 % | 0,03 sac | 99,99 % |
+:::
+
+::: {.attention titre="« 95 % de service » : de quoi parle-t-on ?"}
+Un taux de service de 95 % par cycle demande ici 12,7 sacs de réserve. Une part servie de 95 % n'en demande aucun : on dépasse 98 % sans réserve. Avant de signer un contrat, il faut écrire laquelle des deux mesures on utilise.
+:::
+
+## La taille des commandes compte aussi
+
+Le taux par cycle ne dépend pas de $Q$. La part servie, si. Avec des commandes de 50 sacs, il y a 24 cycles par an, donc 24 occasions de manquer. Sans réserve, la part servie tombe à $1-\dfrac{3{,}1}{50}\approx93{,}8\,\%$. De grosses commandes protègent, d'une certaine façon : elles rendent les moments dangereux plus rares.
+
+::: {.methode titre="Calculer un stock de sécurité"}
+1. Relever les ventes par jour, ou les erreurs de prévision ; calculer $d$ et $\sigma_d$.
+2. Relever les délais ; calculer $\bar L$ et $\sigma_{\text{délai}}$.
+3. Calculer $\sigma_L=\sqrt{\bar L\,\sigma_d^{2}+d^{2}\,\sigma_{\text{délai}}^{2}}$.
+4. Choisir la mesure du service, puis son niveau.
+5. Lire $z$, et commander à $r=d\,\bar L+z\,\sigma_L$, arrondi au-dessus.
+:::
+
+::: {.content-visible when-format="html"}
+```{=html}
+<div class="essai" id="essai"><p class="essai-t">Essayez : changez le point de commande</p><label for="es-q">Commander à <output id="es-v">73</output> sacs<input type="range" id="es-q" min="50" max="90" step="1" value="73"></label><svg id="es-svg" role="img" aria-label="Demande pendant le délai, et probabilité de rupture pour le point de commande choisi"></svg><p id="es-lu" aria-live="polite"></p></div>
+<script src="../../_commun/essai-reserve.js"></script>
+```
+:::
+
+# Mettre les réserves en commun {#groupe}
+
+Quatre magasins semblables vendent chacun 4 sacs par jour. Faut-il quatre réserves, ou une seule dans un dépôt commun ?
+
+::: {#th-groupe .theoreme titre="Réserve commune"}
+Les demandes $X_1,\dots,X_m$ de $m$ magasins pendant le délai sont normales et indépendantes, d'écarts-types $\sigma_1,\dots,\sigma_m$. Pour un même taux $p\ge\frac12$, la réserve commune et la somme des réserves séparées vérifient
+$$z_p\sqrt{\sigma_1^{2}+\dots+\sigma_m^{2}}\ \le\ z_p\,(\sigma_1+\dots+\sigma_m).$$
+Si tous les écarts-types sont égaux, la réserve commune est $\sqrt m$ fois plus petite.
+:::
+
+::: {.preuve}
+La demande totale est normale, et sa variance est la somme des variances. Le [](#th-securite) donne la réserve commune. Quand on développe $(\sigma_1+\dots+\sigma_m)^{2}$, on trouve la somme des carrés, plus des doubles produits positifs ou nuls : c'est l'inégalité. Si $\sigma_j=\sigma$ pour tout $j$, on compare $z_p\,\sigma\sqrt m$ et $z_p\,\sigma\,m$.
+:::
+
+::: {#ex-groupe .exemple titre="Quatre magasins, un dépôt"}
+À 95 %, chaque magasin garde 12,7 sacs : 51 sacs en tout. Un dépôt commun n'en garde que $12{,}7\times\sqrt4\approx25{,}5$. L'économie est d'environ $25{,}5\times300\approx7\,600$ dinars par an, avant de compter le transport du dépôt aux magasins.
+:::
+
+Il est peu probable que les quatre magasins aient un mois exceptionnel en même temps. Les bons et les mauvais jours se compensent, comme les jours d'un délai. Mais si un même évènement touche tous les magasins, par exemple un grand programme de construction, les demandes montent ensemble et le gain disparaît. L'[](#exo-lien) le mesure.
+
+::: {.reperes titre="Une idée connue depuis 1979"}
+Gary Eppen a étudié ce regroupement pour des magasins qui paient leurs invendus et leurs ruptures [@eppen1979]. Il montre que le coût total croît comme la racine carrée du nombre de magasins regroupés, si leurs demandes sont semblables et sans corrélation. Le gain dépend du lien entre les demandes.
+:::
+
+# Les limites {#limites}
+
+**Des clients rares, mais gros.** Imaginons un article qui se vend aussi à 4 unités par jour en moyenne, mais autrement : chaque jour, avec une chance sur dix, un seul client en achète 40. L'écart-type quotidien est de 12 unités au lieu de 2. À moyenne égale, la réserve est six fois plus grande. De plus, la demande pendant 15 jours vaut 0, 40, 80, 120, 160 : ce n'est pas une courbe en cloche. La formule donne $r\approx136$ pour 95 %, et l'on n'obtient que 94,4 %. Pour 99 %, elle donne 168 et l'on obtient 98,7 %. Pour ces articles, la prévision elle-même demande une méthode adaptée ; celle de Croston est la plus connue [@croston1972].
+
+**Un comptage le soir.** Le modèle suppose que l'on commande exactement quand la position vaut $r$. Si l'on compte les sacs le soir, la position est déjà un peu plus basse, de 2 sacs en moyenne dans notre magasin. En commandant à 73, le service n'est alors que de 92 %. Il faut ajouter ce passage au point de commande. Le chapitre 8 étudiera les contrôles périodiques.
+
+**Des paramètres estimés.** On ne connaît pas $\sigma_d$ : on l'estime sur le passé. Avec peu de données, l'erreur est grande. Et si les ventes ont une saison, on mesure l'erreur de prévision, comme au chapitre 5, et non la variation brute.
+
+**Une classe n'est pas un risque.** Donner 99 % de service à tous les articles A, et 90 % à tous les C, est commode, mais loin du meilleur choix. L'[](#exo-partage) montre comment partager une réserve entre deux articles.
+
+# Vérifier par le calcul {#calcul}
+
+Le raisonnement est terminé. L'ordinateur sert maintenant à le contrôler. Pour ne pas supposer ce que l'on veut vérifier, on ne tire pas des ventes normales. On tire des nombres entiers de sacs, selon la loi de Poisson de moyenne 4 : son écart-type est exactement 2.
+
+## Avec R
+
+On simule 100 000 délais de 15 jours, puis on compare avec le modèle normal.
+
+```r
+set.seed(6)
+n <- 100000
+X <- replicate(n, sum(rpois(15, 4)))   # ventes de 15 jours
+round(c(moyenne = mean(X), ecart_type = sd(X)), 2)
+r <- c(60, 70, 73, 78)
+modele <- round(pnorm((r - 60) / sqrt(60)), 3)
+cycles <- sapply(r, function(a) round(mean(X <= a), 3))
+manque <- sapply(r, function(a) mean(pmax(X - a, 0)))
+servie <- round(1 - manque / 200, 4)
+data.frame(r, modele, cycles, servie)
+```
+
+::: {.sortie}
+```
+   moyenne ecart_type 
+     60.00       7.71 
+   r modele cycles servie
+1 60  0.500  0.535 0.9846
+2 70  0.902  0.910 0.9981
+3 73  0.953  0.956 0.9992
+4 78  0.990  0.990 0.9998
+```
+:::
+
+Le modèle et la simulation sont proches. L'écart est plus grand à 60 sacs, car $X\le60$ compte aussi le cas où le dernier sac part juste à temps.
+
+## Avec Python
+
+Le délai varie maintenant de 12 à 18 jours. Cette fois, on calcule la loi exacte de $X$, sans tirage.
+
+```python
+from math import exp, log, lgamma, sqrt
+from statistics import NormalDist
+def poisson(m, k):
+    return exp(-m + k * log(m) - lgamma(k + 1))
+delais = range(12, 19)
+loi = [sum(poisson(4 * L, k) for L in delais) / 7
+       for k in range(300)]
+m = sum(k * p for k, p in enumerate(loi))
+s = sqrt(sum((k - m) ** 2 * p for k, p in enumerate(loi)))
+print(round(m, 2), round(s, 2))
+normale = NormalDist(60, sqrt(124))
+for r in (60, 73, 79, 86):
+    print(r, round(normale.cdf(r), 3), round(sum(loi[:r + 1]), 3))
+```
+
+::: {.sortie}
+```
+60.0 11.14
+60 0.5 0.53
+73 0.878 0.879
+79 0.956 0.956
+86 0.99 0.991
+```
+:::
+
+Avec un camion irrégulier, commander à 73 sacs ne donne plus que 88 % de service. À 79 sacs, on retrouve 95 %.
+
+# Synthèse {#synthese}
+
+::: {.retenir}
+| Notion | Formule | Magasin |
+|:------------------------|:------------------------:|------------:|
+| Écart-type, délai fixe | $\sigma_d\sqrt L$ | 7,75 sacs |
+| Délai aléatoire | $\sqrt{\bar L\sigma_d^{2}+d^{2}\sigma_{\text{délai}}^{2}}$ | 11,14 sacs |
+| Point de commande | $\mu+z_p\,\sigma_L$ | 73 ou 79 |
+| Manque par cycle | $\sigma_L\,G(z)$ | 0,16 sac |
+| Part servie | $1-\sigma_L\,G(z)/Q$ | 99,9 % |
+| Réserve de $m$ dépôts | divisée par $\sqrt m$ | |
+:::
+
+Le gérant a choisi 95 %. Pourquoi pas 90 %, ou 98 % ? Pour répondre, il faut comparer ce que coûte un sac de trop et ce que coûte un sac qui manque. C'est la question du vendeur de journaux, au chapitre 7.
+
+# Questions et exercices {#exercices}
+
+## Questions de compréhension
+
+1. Pourquoi ne regarde-t-on que la demande pendant le délai, et non celle de tout le cycle ?
+2. Le délai devient neuf fois plus long. Par combien la réserve est-elle multipliée ?
+3. Que vaut le stock de sécurité pour un taux de service de 50 % ? Et pour 40 % ?
+4. Un magasin est en rupture à un cycle sur deux et sert pourtant 98,5 % de la demande. Comment est-ce possible ?
+5. Deux magasins vendent des parapluies dans la même ville. Une réserve commune est-elle utile ?
+
+## Exercices
+
+{{< include ../exercices/_06-enonces.qmd >}}
+
+Les solutions détaillées sont dans un document séparé.
+
+# Références {.unnumbered}
+
+::: {#refs}
+:::
