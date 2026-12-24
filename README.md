@@ -40,7 +40,7 @@ Les couleurs sont dans `design.toml` ; leurs contrastes sont contrôlés à chaq
 
 ## Publier
 
-La branche `main` contient les sources, la branche `gh-pages` contient le site compilé et rien d'autre. Site : <https://kebhic.github.io/optim/>
+La branche `main` contient les sources, la branche `gh-pages` contient le site compilé et rien d'autre. `python outils/publier.py "message"` construit le site et l'envoie sur `gh-pages`. Dans les réglages du dépôt, GitHub Pages doit servir la branche `gh-pages`, dossier `/ (root)`. Site : <https://kebhic.github.io/optim/>
 
 ## Licences
 
