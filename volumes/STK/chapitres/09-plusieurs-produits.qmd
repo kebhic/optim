@@ -1,0 +1,349 @@
+---
+title: "Plusieurs produits sous contrainte"
+chapitre: 9
+metadata-files: [../../../commun/latex/pdf.yml]
+include-before-body:
+  text: '\ouverture{Gestion des stocks, chapitre 9}{Plusieurs produits \mbox{sous contrainte}}{Licence 3}{Gestion des stocks, chapitre 9}'
+---
+
+::: {.objectifs}
+Après ce chapitre, vous saurez :
+
+- partager une place limitée entre plusieurs articles ;
+- calculer un multiplicateur de Lagrange et l'interpréter comme un prix ;
+- savoir quand une réduction égale pour tous suffit ;
+- traiter de la même façon un budget limité.
+
+Il faut connaître la quantité économique (chapitre 2) et le vendeur de journaux (chapitre 7).
+:::
+
+# Un dépôt trop petit {#probleme}
+
+Le magasin vend trois articles volumineux. Le gérant a calculé la quantité économique de chacun, comme au chapitre 2.
+
+| | Ciment | Carrelage | Isolant |
+|:-------------------------|-----:|-----:|-----:|
+| Ventes par an $D$ | 1 200 | 250 | 160 |
+| Coût d'une commande $K$ | 5 000 | 4 000 | 5 000 |
+| Coût de garde $h$ | 300 | 200 | 160 |
+| Quantité économique $Q^{*}$ | 200 | 100 | 100 |
+| Place d'une unité (m²) | 0,10 | 0,04 | 0,16 |
+| Place nécessaire (m²) | 20 | 4 | 16 |
+
+Chaque calcul est juste. Ensemble, ils sont impossibles : il faut 40 m² quand toutes les livraisons sont là, et le dépôt n'en a que 30.
+
+Que faire ? Trois idées viennent à l'esprit.
+
+- Réduire toutes les commandes de 25 %. C'est simple, et cela paraît juste.
+- Réduire seulement le ciment, qui prend le plus de place.
+- Réduire surtout l'isolant, qui est encombrant.
+
+Laquelle est la bonne ? Et que vaudrait un mètre carré de plus ?
+
+Tous les nombres de ce chapitre sont fictifs. L'isolant est un article nouveau, qui ne figurait pas au chapitre 5. La demande est de nouveau certaine, et chaque commande arrive en une fois.
+
+# Le problème et sa solution {#theoreme}
+
+## L'écrire
+
+On note $w_j$ la place d'une unité de l'article $j$, et $W$ la place disponible. Le coût annuel de l'article $j$ est celui du chapitre 2.
+
+::: {#defi-probleme .definition titre="Le problème sous contrainte"}
+On cherche des quantités $Q_1,\dots,Q_m>0$ qui rendent minimal
+$$C(Q)=\sum_{j=1}^{m}\left(\frac{K_jD_j}{Q_j}+\frac{h_jQ_j}{2}\right)\qquad\text{avec}\qquad\sum_{j=1}^{m}w_jQ_j\le W .$$
+:::
+
+On compte la place **au pire** : quand toutes les livraisons arrivent le même jour, chaque article occupe $w_jQ_j$.
+
+Si les quantités économiques entrent dans le dépôt, il n'y a rien à faire : elles donnent déjà le plus petit coût. Nous supposons donc qu'elles n'entrent pas.
+
+## Faire payer la place
+
+Voici l'idée. Au lieu d'interdire de dépasser $W$, faisons **payer** chaque mètre carré occupé, au prix de $\lambda$ dinars par an. Le gérant réduira de lui-même ses commandes. Si le prix est bien choisi, il occupera exactement 30 m².
+
+Avec ce prix, une unité de plus dans une commande de l'article $j$ coûte $\dfrac{h_j}{2}$ de garde, et $\lambda w_j$ de place. Tout se passe comme si le coût de garde passait de $h_j$ à $h_j+2\lambda w_j$.
+
+::: {#th-lagrange .theoreme titre="Quantités optimales sous contrainte"}
+Pour $\lambda\ge0$, on pose
+$$Q_j(\lambda)=\sqrt{\frac{2K_jD_j}{h_j+2\lambda w_j}} .$$
+
+1. Si les quantités économiques n'entrent pas dans le dépôt, il existe un seul $\lambda>0$ tel que $\sum_j w_j\,Q_j(\lambda)=W$.
+2. Pour ce $\lambda$, les quantités $Q_j(\lambda)$ sont l'unique solution du problème.
+:::
+
+::: {.preuve}
+*Point 1.* La place $g(\lambda)=\sum_jw_jQ_j(\lambda)$ est une fonction continue et strictement décroissante de $\lambda$. Elle vaut plus que $W$ pour $\lambda=0$, par hypothèse, et tend vers 0 quand $\lambda$ augmente. Elle prend donc la valeur $W$ une seule fois.
+
+*Point 2.* Considérons le coût avec la place payée :
+$$\begin{aligned}\mathcal L(Q)&=C(Q)+\lambda\left(\sum_jw_jQ_j-W\right)\\&=\sum_j\left(\frac{K_jD_j}{Q_j}+\frac{(h_j+2\lambda w_j)\,Q_j}{2}\right)-\lambda W .\end{aligned}$$
+
+Chaque terme de la somme ne dépend que d'un article. D'après le chapitre 2, il est minimal pour $Q_j=Q_j(\lambda)$, et seulement là.
+
+Soit maintenant $Q$ un choix quelconque qui entre dans le dépôt. Alors $\lambda\left(\sum_jw_jQ_j-W\right)\le0$, donc
+$$C(Q)\ \ge\ \mathcal L(Q)\ \ge\ \mathcal L(Q(\lambda))=C(Q(\lambda)).$$
+La dernière égalité vient de ce que $Q(\lambda)$ occupe exactement $W$. Aucun choix possible n'est donc moins cher. Si $C(Q)=C(Q(\lambda))$, alors $\mathcal L(Q)=\mathcal L(Q(\lambda))$ et $Q=Q(\lambda)$.
+:::
+
+Le nombre $\lambda$ s'appelle le **multiplicateur de Lagrange** de la contrainte. La démonstration n'utilise aucune théorie générale : elle compare seulement deux coûts. Everett a montré que ce raisonnement reste valable pour des problèmes très variés [@everett1963].
+
+## Trouver le multiplicateur
+
+L'équation $g(\lambda)=W$ n'a pas de solution simple. Mais $g$ est décroissante : on peut chercher par essais.
+
+::: {.methode titre="Chercher le multiplicateur par essais"}
+1. Calculer la place pour $\lambda=0$. Si elle ne dépasse pas $W$, c'est terminé.
+2. Essayer un prix $\lambda$ et calculer la place $g(\lambda)$.
+3. Si la place est encore trop grande, augmenter $\lambda$. Si elle est trop petite, le diminuer.
+4. Recommencer entre les deux derniers prix qui encadrent $W$.
+:::
+
+::: {#ex-essais .exemple titre="Trois essais suffisent"}
+Pour le ciment, $2KD=12\,000\,000$. Avec $\lambda=500$, le coût de garde devient $300+2\times500\times0{,}10=400$, et $Q=\sqrt{12\,000\,000/400}\approx173{,}2$. On calcule de même les autres.
+
+| Prix $\lambda$ | Ciment | Carrelage | Isolant | Place |
+|----:|------:|------:|------:|-------:|
+| 0 | 200,0 | 100,0 | 100,0 | 40,0 m² |
+| 500 | 173,2 | 91,3 | 70,7 | 32,3 m² |
+| 1 000 | 154,9 | 84,5 | 57,7 | 28,1 m² |
+| 750 | 163,3 | 87,7 | 63,2 | 30,0 m² |
+
+Le bon prix est très proche de 750. Un calcul plus précis donne $\lambda\approx745$ dinars par mètre carré et par an, et les quantités 163,5, 87,8 et 63,4.
+:::
+
+![Plus la place coûte cher, moins on en occupe. Le bon prix est celui pour lequel on occupe 30 m².](../figures/multiplicateur.svg){#dessin-multiplicateur}
+
+On ne commande pas 163,5 sacs. On arrondit **au-dessous**, pour rester dans le dépôt : 163, 87 et 63 unités occupent 29,9 m². Le coût augmente d'environ 100 dinars par an, soit 0,1 %. On fait encore mieux avec 164, 88 et 63 unités, qui remplissent exactement 30 m² ; le calcul de la fin du chapitre trouve cette solution.
+
+# Comparer les trois idées {#comparer}
+
+| Décision | Ciment | Carrelage | Isolant | Coût annuel |
+|:------------------|-----:|-----:|-----:|---------:|
+| Dépôt assez grand | 200 | 100 | 100 | 96 000 |
+| Théorème | 163,5 | 87,8 | 63,4 | 99 087 |
+| Tout réduire de 25 % | 150 | 75 | 75 | 100 000 |
+| Réduire le ciment | 100 | 100 | 100 | 111 000 |
+
+Le dépôt trop petit coûte au moins 3 087 dinars par an. Le ciment baisse de 18 %, le carrelage de 12 % et l'isolant de 37 %. Le théorème réduit surtout l'article qui prend beaucoup de place **pour ce qu'il coûte à garder** : le rapport $w_j/h_j$ est de 0,33 m² pour mille dinars pour le ciment, de 0,20 pour le carrelage et de 1 pour l'isolant.
+
+![La place occupée par chaque article, selon la décision. Le trait marque la limite du dépôt.](../figures/depot.svg){#dessin-depot}
+
+## La règle simple
+
+Réduire tout de la même façon ne demande aucun multiplicateur. Que perd-on ?
+
+::: {#prop-proportion .proposition titre="La réduction proportionnelle"}
+Si l'on multiplie toutes les quantités économiques par un même nombre $\theta>0$, le coût total est multiplié par $\dfrac12\left(\theta+\dfrac1\theta\right)$.
+
+De plus, cette réduction est optimale si et seulement si le rapport $\dfrac{w_j}{h_j}$ est le même pour tous les articles.
+:::
+
+::: {.preuve}
+*Le coût.* Au chapitre 2, à la quantité économique, les coûts de commande et de garde sont égaux, chacun à la moitié du total. Quand on multiplie $Q_j^{*}$ par $\theta$, le premier est divisé par $\theta$ et le second multiplié par $\theta$. Le facteur est le même pour chaque article, donc pour la somme.
+
+*L'optimum.* D'après le [](#th-lagrange), l'article $j$ est multiplié par
+$$\frac{Q_j(\lambda)}{Q_j^{*}}=\sqrt{\frac{h_j}{h_j+2\lambda w_j}}=\frac{1}{\sqrt{1+2\lambda\,w_j/h_j}} .$$
+Comme $\lambda>0$, ce facteur est le même pour tous si et seulement si $w_j/h_j$ est le même pour tous.
+:::
+
+Avec $\theta=0{,}75$, le coût est multiplié par $\frac12\left(0{,}75+\frac{4}{3}\right)\approx1{,}042$. La règle simple coûte donc 4,2 % de plus que le dépôt idéal, **quels que soient les articles**. Ici, elle ne coûte que 913 dinars de plus que l'optimum. C'est une règle honorable, et on peut l'appliquer sans connaître $K_j$ ni $h_j$, si l'on est déjà près des quantités économiques.
+
+Réduire un seul article est une bien plus mauvaise idée : le ciment, commandé deux fois plus souvent, coûte à lui seul 15 000 dinars de plus.
+
+# Ce que veut dire le multiplicateur {#prix}
+
+## Le prix d'un mètre carré
+
+On note $C^{*}(W)$ le plus petit coût possible avec un dépôt de $W$ mètres carrés.
+
+::: {#th-prix .theoreme titre="Le multiplicateur est un prix"}
+Soient $W<W'$ deux tailles de dépôt, et $\lambda$, $\lambda'$ leurs multiplicateurs. Alors
+$$\lambda'\,(W'-W)\ \le\ C^{*}(W)-C^{*}(W')\ \le\ \lambda\,(W'-W).$$
+:::
+
+::: {.preuve}
+Soit $Q'$ la solution pour $W'$. La démonstration du [](#th-lagrange) donne, pour tout choix de quantités, $\mathcal L(Q')\ge C^{*}(W)$, c'est-à-dire
+$$C^{*}(W')+\lambda\left(\sum_jw_jQ'_j-W\right)\ge C^{*}(W).$$
+Or $\sum_jw_jQ'_j\le W'$ : c'est l'inégalité de droite. On obtient celle de gauche en échangeant les rôles de $W$ et $W'$.
+:::
+
+Un mètre carré de plus fait donc gagner au plus $\lambda$, et à peu près $\lambda$ si l'agrandissement est petit. Quand $W'$ tend vers $W$, on trouve que $\lambda$ est l'opposé de la dérivée de $C^{*}$.
+
+::: {#ex-louer .exemple titre="Faut-il louer ?"}
+Le multiplicateur est de 745 dinars pour 30 m² et de 630 dinars pour 31 m². Le 31^e^ mètre carré fait gagner entre 630 et 745 dinars par an ; le calcul exact donne 686.
+
+| Dépôt (m²) | Coût minimal | Multiplicateur |
+|---:|--------:|--------:|
+| 25 | 104 661 | 1 565 |
+| 30 | 99 087 | 745 |
+| 35 | 96 635 | 277 |
+| 40 | 96 000 | 0 |
+
+Le voisin loue sa cour 600 dinars par mètre carré et par an. Il faut louer, mais pas 10 m² : on s'arrête quand le multiplicateur descend à 600. C'est le cas pour $g(600)\approx31{,}3$ m², donc 1,3 m² de plus.
+:::
+
+![Le coût minimal selon la taille du dépôt. La pente, en 30 m², est le multiplicateur.](../figures/valeur.svg){#dessin-valeur}
+
+Le dernier mètre carré avant 40 ne vaut presque rien. Un dépôt « assez grand » est donc souvent trop grand.
+
+::: {.content-visible when-format="html"}
+```{=html}
+<div class="essai" id="essai"><p class="essai-t">Essayez : changez la taille du dépôt</p><label for="es-q">Dépôt : <output id="es-v">30</output> m²<input type="range" id="es-q" min="15" max="45" step="1" value="30"></label><svg id="es-svg" role="img" aria-label="Quantités optimales des trois articles pour la taille choisie"></svg><p id="es-lu" aria-live="polite"></p></div>
+<script src="../../_commun/essai-place.js"></script>
+```
+:::
+
+## Un budget au lieu d'une place
+
+La contrainte est souvent l'argent. Le magasin ne veut pas immobiliser plus de $B$ dinars, en moyenne : $\sum_j\dfrac{c_jQ_j}{2}\le B$, où $c_j$ est le prix d'achat. C'est le même problème, avec $w_j=c_j/2$ et $W=B$.
+
+::: {#coro-budget .corollaire titre="Réduire partout pareil"}
+Si le coût de garde est seulement financier, $h_j=i\,c_j$, la réduction proportionnelle est optimale pour un budget. Si le budget est une part $\theta<1$ du budget idéal, le multiplicateur vaut
+$$\lambda=i\left(\frac{1}{\theta^{2}}-1\right).$$
+:::
+
+::: {.preuve}
+Le rapport $w_j/h_j=\dfrac{c_j/2}{i\,c_j}=\dfrac{1}{2i}$ est le même pour tous : la [](#prop-proportion) s'applique. Le facteur de réduction est $\theta=\dfrac{1}{\sqrt{1+2\lambda/(2i)}}$, donc $\theta^{2}=\dfrac{i}{i+\lambda}$. On isole $\lambda$.
+:::
+
+Ici, $\lambda$ est un **taux d'intérêt** : ce que rapporte un dinar de plus pendant un an, en plus du taux $i$ déjà compté.
+
+::: {#ex-banque .exemple titre="Faut-il emprunter ?"}
+Le taux est $i=12\,\%$, et le magasin ne dispose que de 80 % du budget idéal. Alors $\lambda=0{,}12\times\left(\dfrac{1}{0{,}64}-1\right)=6{,}75\,\%$. Un dinar de plus rapporte $12+6{,}75=18{,}75\,\%$. Si la banque prête à 15 %, il faut emprunter. Si elle demande 20 %, il vaut mieux garder un petit stock.
+:::
+
+# Plusieurs vendeurs de journaux {#journaux}
+
+La même idée s'applique quand la demande est aléatoire. Le kiosque du chapitre 7 vend maintenant un journal et un magazine. Chaque matin, il a $B$ dinars pour les acheter.
+
+::: {#prop-journaux .proposition titre="Un budget pour plusieurs articles périssables"}
+L'article $j$ a un prix d'achat $c_j$, un coût de manque $u_j$, un coût d'excès $o_j$, et une demande de fonction de répartition $F_j$, continue et strictement croissante. Si le budget est trop petit pour les quantités du chapitre 7, et si toutes les quantités trouvées sont positives, les meilleures vérifient
+$$F_j(Q_j)=\frac{u_j-\lambda\,c_j}{u_j+o_j},\qquad\text{avec}\qquad\sum_jc_jQ_j=B .$$
+:::
+
+::: {.preuve}
+On fait payer $\lambda$ dinars pour chaque dinar du budget. L'unité de plus de l'article $j$ coûte $\lambda c_j$ quoi qu'il arrive : le coût de manque devient $u_j-\lambda c_j$ et le coût d'excès $o_j+\lambda c_j$. Leur somme ne change pas. Le théorème du vendeur de journaux donne la formule. L'optimalité se démontre comme dans le [](#th-lagrange).
+:::
+
+::: {#ex-kiosque .exemple titre="Le journal et le magazine"}
+Le journal coûte 20 dinars, avec $u=30$ et $o=10$ ; sa demande est normale (100 ; 20). Le magazine coûte 60 dinars, avec $u=o=40$ ; sa demande est normale (50 ; 15).
+
+Sans limite, le kiosque prend 113,5 journaux et 50 magazines, pour 5 270 dinars. Il n'en a que 4 500. Des essais donnent $\lambda\approx0{,}325$.
+
+| | Journal | Magazine | Profit moyen |
+|:-----------------------|------:|------:|------:|
+| Sans limite | 113,5 | 50,0 | 4 267 |
+| Budget de 4 500 | 104,4 | 40,2 | 4 140 |
+| Tout réduire de 14,6 % | 96,9 | 42,7 | 4 112 |
+
+Le service du journal passe de 75 % à 59 %, celui du magazine de 50 % à 26 %. Le magazine baisse davantage, car il coûte cher à l'achat pour ce qu'il rapporte.
+:::
+
+Un dinar de plus le matin rapporterait 0,32 dinar de profit le soir. Peu de placements font aussi bien. Lau et Lau ont étudié ce « problème du kiosque » avec plusieurs contraintes et de nombreux articles [@lau1996].
+
+# Les limites {#limites}
+
+**Le pire n'arrive pas toujours.** Nous avons compté la place comme si toutes les livraisons arrivaient ensemble. En décalant les camions, on peut mettre plus de marchandises dans le même dépôt. Avec deux articles semblables livrés en alternance, la place nécessaire baisse d'un quart ; l'[](#exo-decaler) le démontre. Rosenblatt et Rothblum ont étudié ce décalage, en choisissant en même temps la taille du dépôt [@rosenblatt1990].
+
+**La réserve prend aussi de la place.** Le stock de sécurité du chapitre 6 est toujours là. On retire d'abord sa place : on remplace $W$ par $W-\sum_jw_js_j$.
+
+**Plusieurs contraintes à la fois.** Si la place **et** le budget sont limités, il faut un multiplicateur pour chacun. On commence par résoudre avec une seule contrainte. Si la solution respecte l'autre, elle est la bonne ; l'[](#exo-deux) le montre. Sinon, on cherche les deux prix ensemble.
+
+**La place est parfois un choix.** Dans tout ce chapitre, $W$ est donné. Quand on construit un dépôt, $W$ devient une décision, et le [](#th-prix) aide à la prendre.
+
+::: {.reperes titre="Pour aller plus loin"}
+La méthode de Lagrange sera présentée en général dans le volume Optimisation non linéaire. On y verra pourquoi un multiplicateur est nul quand la contrainte ne gêne pas, et positif quand elle gêne.
+:::
+
+# Vérifier par le calcul {#calcul}
+
+Le raisonnement est terminé. L'ordinateur sert maintenant à le contrôler.
+
+## Avec R
+
+On cherche le multiplicateur avec `uniroot`, qui résout une équation.
+
+```r
+K <- c(5000, 4000, 5000); D <- c(1200, 250, 160)
+h <- c(300, 200, 160);    w <- c(0.10, 0.04, 0.16)
+Q <- function(l) sqrt(2 * K * D / (h + 2 * l * w))
+place <- function(l) sum(w * Q(l))
+cout <- function(q) sum(K * D / q + h * q / 2)
+l <- uniroot(function(l) place(l) - 30, c(0, 1e5), tol = 1e-9)$root
+round(l, 1)
+round(Q(l), 1)
+round(c(ideal = cout(Q(0)), optimum = cout(Q(l)),
+        reduction = cout(0.75 * Q(0))))
+```
+
+::: {.sortie}
+```
+[1] 744.8
+[1] 163.5  87.8  63.4
+    ideal   optimum reduction 
+    96000     99087    100000 
+```
+:::
+
+## Avec Python
+
+Cette fois, on n'utilise pas le théorème. On essaie toutes les quantités entières qui entrent dans le dépôt, et on garde la moins chère.
+
+```python
+def cout(q):
+    K, D, h = (5000, 4000, 5000), (1200, 250, 160), (300, 200, 160)
+    return sum(k * d / x + g * x / 2
+               for k, d, g, x in zip(K, D, h, q))
+meilleur = (1e9, None)
+for ciment in range(1, 301):
+    for isolant in range(1, 188):
+        reste = 3000 - 10 * ciment - 16 * isolant   # en centimetres
+        if reste < 4:                               # de metre carre
+            break
+        carrelage = min(100, reste // 4)
+        q = (ciment, carrelage, isolant)
+        meilleur = min(meilleur, (cout(q), q))
+print(round(meilleur[0]), meilleur[1])
+```
+
+::: {.sortie}
+```
+99087 (164, 88, 63)
+```
+:::
+
+La meilleure solution entière est voisine de celle du théorème, et son coût est le même, à un dinar près.
+
+# Synthèse {#synthese}
+
+::: {.retenir}
+| Notion | Formule | Magasin |
+|:------------------------|:------------------------:|------------:|
+| Quantité sous contrainte | $\sqrt{2K_jD_j/(h_j+2\lambda w_j)}$ | 164, 88, 63 |
+| Multiplicateur | $\sum_jw_jQ_j(\lambda)=W$ | 745 DA/m² |
+| Réduction égale | coût $\times\frac12(\theta+1/\theta)$ | + 4,2 % |
+| Budget, garde financière | $\lambda=i(1/\theta^{2}-1)$ | 6,75 % |
+| Plusieurs journaux | $(u_j-\lambda c_j)/(u_j+o_j)$ | |
+:::
+
+Depuis neuf chapitres, nous cherchons la meilleure quantité à garder. Une question plus radicale reste à poser : pourquoi garder autant ? Si commander ne coûtait presque rien, si les camions étaient réguliers, si rien ne tombait en panne, le stock disparaîtrait. C'est l'idée du juste-à-temps, au chapitre 10.
+
+# Questions et exercices {#exercices}
+
+## Questions de compréhension
+
+1. Que vaut le multiplicateur si le dépôt est assez grand ?
+2. Un article ne prend presque pas de place. Comment change sa quantité quand le dépôt est trop petit ?
+3. Pourquoi l'isolant baisse-t-il plus que le ciment ?
+4. Le multiplicateur est de 745 dinars. Peut-on dire que 10 m² de plus rapporteront 7 450 dinars ?
+5. Un gérant réduit toutes ses commandes de 10 %. De combien augmente son coût ?
+
+## Exercices
+
+{{< include ../exercices/_09-enonces.qmd >}}
+
+Les solutions détaillées sont dans un document séparé.
+
+# Références {.unnumbered}
+
+::: {#refs}
+:::
