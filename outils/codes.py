@@ -4,7 +4,8 @@ from registre import *
 CH = [("STK", "chapitres/01-pourquoi-un-stock.qmd", "STK-01-COD", "chapitre 1 : pourquoi garder un stock"),
       ("STK", "chapitres/02-quantite-economique.qmd", "STK-02-COD", "chapitre 2 : la quantité économique de commande"),
       ("STK", "chapitres/03-remises-ruptures-livraison.qmd", "STK-03-COD", "chapitre 3 : remises, ruptures, livraison progressive"),
-      ("STK", "chapitres/04-point-de-commande.qmd", "STK-04-COD", "chapitre 4 : le point de commande")]
+      ("STK", "chapitres/04-point-de-commande.qmd", "STK-04-COD", "chapitre 4 : le point de commande"),
+      ("STK", "chapitres/05-classer-les-articles.qmd", "STK-05-COD", "chapitre 5 : classer les articles, ABC et XYZ")]
 def main():
     for v, src, nom, sujet in CH:
         t = (RACINE / "volumes" / v / src).read_text(encoding="utf8")
