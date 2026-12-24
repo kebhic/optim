@@ -1,0 +1,11 @@
+"""Extrait les codes R et Python d'un chapitre.   python outils/codes.py"""
+import re
+from registre import *
+CH = [("STK", "chapitres/02-quantite-economique.qmd", "STK-02-COD")]
+def main():
+    for v, src, nom in CH:
+        t = (RACINE / "volumes" / v / src).read_text(encoding="utf8")
+        for lang, x in (("r", "R"), ("python", "py")):
+            b = re.findall(rf"```{lang}\n(.*?)```", t, re.S)
+            (RACINE / "telechargements" / f"{nom}.{x}").write_text(f"# OPTIM, Gestion des stocks, chapitre 2 : la quantité économique de commande. Données fictives.\n\n" + "\n".join(b), encoding="utf8")
+if __name__ == "__main__": main()

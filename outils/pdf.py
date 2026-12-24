@@ -1,0 +1,34 @@
+"""Compile les PDF d'un volume.   python outils/pdf.py STK
+Pour chaque document, un dossier autonome est assemblé dans _travail/pdf/ : il se compile seul, avec quarto render."""
+import shutil, subprocess, sys
+from registre import *
+T = RACINE / "_travail" / "pdf"
+DOCS = {"STK": [("chapitres/02-quantite-economique", "STK-02-NOT"), ("exercices/02-enonces", "STK-02-EXE"), ("exercices/02-corriges", "STK-02-COR")]}
+def court(s): return s.replace("../../../", "").replace("../figures/", "figures/").replace("../exercices/", "")
+def assembler(v, src, nom):
+    d = T / nom; shutil.rmtree(d, ignore_errors=True); d.mkdir(parents=True); V_ = RACINE / "volumes" / v
+    if src: (d / f"{nom}.qmd").write_text(court((V_ / f"{src}.qmd").read_text(encoding="utf8")), encoding="utf8")
+    for i in (V_ / "exercices").glob("_*.qmd"): (d / i.name).write_text(court(i.read_text(encoding="utf8")), encoding="utf8")
+    shutil.copytree(V_ / "figures" / "pdf", d / "figures" / "pdf")
+    for f in ("commun/latex/pdf.yml", "commun/latex/entete.tex", "commun/filtres/optim.lua", "commun/apa.csl", "bibliographie/references.bib"):
+        (d / f).parent.mkdir(parents=True, exist_ok=True); (d / f).write_text(court((RACINE / f).read_text(encoding="utf8")), encoding="utf8")
+    shutil.copytree(RACINE / "commun/polices/pdf", d / "commun/polices/pdf"); return d
+def beamer(v, nom, sortie):
+    """Une source, deux versions : claire et sombre."""
+    d = assembler(v, None, nom); shutil.copy(RACINE / "commun/latex/optim-beamer.sty", d / "commun/latex"); shutil.copy(RACINE / "volumes" / v / "beamer" / f"{nom}.tex", d); mal = 0
+    for m in ("clair", "sombre"):
+        (d / f"{nom}-{m}.tex").write_text(("\\def\\OptimSombre{}\n" if m == "sombre" else "") + f"\\input{{{nom}.tex}}\n", encoding="utf8")
+        for _ in range(2): r = subprocess.run(["lualatex", "-interaction=nonstopmode", "-halt-on-error", f"{nom}-{m}.tex"], cwd=d, capture_output=True, text=True, encoding="utf8", errors="replace")
+        mal += r.returncode != 0; print(nom, m, "compilé" if not r.returncode else "ÉCHEC\n" + r.stdout[-1200:])
+        if not r.returncode: shutil.copy(d / f"{nom}-{m}.pdf", sortie)
+    return mal
+def main():
+    v = sys.argv[1]; sortie = RACINE / "telechargements"; sortie.mkdir(exist_ok=True); mal = 0
+    for src, nom in DOCS[v]:
+        d = assembler(v, src, nom)
+        r = subprocess.run([shutil.which("quarto") or "quarto", "render", f"{nom}.qmd", "--to", "pdf"], cwd=d, capture_output=True, text=True, encoding="utf8", errors="replace")
+        ok = (d / f"{nom}.pdf").is_file() and r.returncode == 0; mal += not ok; print(nom, "compilé" if ok else "ÉCHEC\n" + (r.stderr + r.stdout)[-1200:])
+        if ok: shutil.copy(d / f"{nom}.pdf", sortie / f"{nom}.pdf")
+    for x in sorted((RACINE / "volumes" / v / "beamer").glob("*.tex")): mal += beamer(v, x.stem, sortie)
+    return mal
+if __name__ == "__main__": sys.exit(main())

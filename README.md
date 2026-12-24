@@ -1,1 +1,47 @@
-# optim
+# OPTIM
+
+Bibliothèque de recherche opérationnelle et d'optimisation. Français d'abord, anglais en appui.
+
+Hicham Kebieche, Université Abderrahmane Mira de Béjaïa.
+
+## Construire
+
+Il faut Python 3.11 ou plus récent, sans module à installer, et Quarto.
+
+| Pour | Commande |
+|:--|:--|
+| contrôler le registre | `python outils/verifier.py` |
+| fabriquer le site dans `_site/` | `python outils/construire.py` |
+| compiler les PDF et les Beamer d'un volume | `python outils/pdf.py STK` |
+| refaire les figures | `python volumes/STK/figures/figures.py` |
+| rejouer les calculs du chapitre | `python volumes/STK/code/controler.py` |
+| refaire l'animation | `manim -qh --fps 30 STK_02_ANI.py Stock` |
+
+Les PDF demandent LuaLaTeX. Chaque document est assemblé dans `_travail/pdf/`, dans un dossier complet qui se compile seul. Les calculs demandent R, et Python avec SciPy. Refaire les figures en PDF demande `rsvg-convert` ; sans lui, les PDF fournis servent.
+
+Une erreur dans le registre arrête la construction.
+
+## Où modifier quoi
+
+| Fichier de `registre/` | Contenu |
+|:--|:--|
+| `site.toml` | adresse du site, menus, pages équivalentes d'une langue à l'autre |
+| `collections.toml` | rayons et collections |
+| `volumes.toml` | livres : niveau, prérequis, méthodes, applications, chapitres |
+| `ressources.toml` | une fiche par document |
+| `sujets.toml` | où trouver chaque sujet |
+| `facettes.toml` | valeurs permises et libellés, en français et en anglais |
+| `design.toml` | couleurs des modes clair et sombre |
+| `parcours.toml`, `glossaire.toml`, `externes.toml` | parcours, termes, volumes des autres bibliothèques |
+
+Les couleurs sont dans `design.toml` ; leurs contrastes sont contrôlés à chaque construction.
+
+`_travail/` et `_site/` sont fabriqués : ne pas les modifier.
+
+## Publier
+
+La branche `main` contient les sources, la branche `gh-pages` contient le site compilé et rien d'autre. Site : <https://kebhic.github.io/optim/>
+
+## Licences
+
+Textes et figures : CC BY-NC-SA 4.0. Programmes : MIT. Voir [LICENSE.md](LICENSE.md).

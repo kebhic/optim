@@ -1,0 +1,418 @@
+---
+title: "La quantité économique de commande"
+chapitre: 2
+metadata-files: [../../../commun/latex/pdf.yml]
+include-before-body:
+  text: '\ouverture{Gestion des stocks, chapitre 2}{La quantité économique de commande}{Licence 3}{Gestion des stocks, chapitre 2}'
+---
+
+::: {.objectifs}
+Après ce chapitre, vous saurez :
+
+- traduire un problème de réapprovisionnement en fonction de coût ;
+- démontrer la formule de la quantité économique ;
+- mesurer ce que coûte une erreur ;
+- adapter la formule aux contraintes d'un magasin réel.
+
+Il suffit de savoir dériver une fonction d'une variable et de connaître l'inégalité de Cauchy-Schwarz.
+:::
+
+# Un magasin et ses commandes {#probleme}
+
+Un magasin de matériaux vend 1 200 sacs de ciment par an, à un rythme régulier. Chaque commande passée au fournisseur coûte 5 000 dinars : il faut un camion, un déchargement et une vérification. Cette somme ne dépend pas du nombre de sacs. Garder un sac pendant un an coûte 300 dinars : l'argent est immobilisé, le local est occupé et une partie des sacs s'abîme.
+
+Le gérant hésite entre deux habitudes.
+
+- **Commander tout en une fois.** Il paie un seul camion, mais son dépôt est plein une bonne partie de l'année.
+- **Commander chaque semaine.** Son dépôt est presque vide, mais il paie 52 camions.
+
+Les deux coûts varient en sens contraire. Quand la taille des commandes augmente, le coût des commandes baisse et le coût de garde monte. Entre ces deux excès, il existe une taille qui rend le total le plus petit possible. Ce chapitre la calcule, puis montre pourquoi le résultat reste utile quand les données sont incertaines.
+
+Tous les nombres de ce chapitre sont fictifs.
+
+::: {.reperes titre="Harris, 1913"}
+La formule de ce chapitre a été publiée en 1913 par l'ingénieur américain Ford W. Harris, dans une revue destinée aux chefs d'usine [@harris1913]. L'article est ensuite resté longtemps oublié, alors que la formule circulait sous d'autres noms. Erlenkotter a retracé cette histoire [-@erlenkotter1990; -@erlenkotter2014]. En français, on dit souvent « formule de Wilson ».
+:::
+
+# Construire le modèle {#modele}
+
+## Les hypothèses
+
+Un modèle simplifie. Il faut donc écrire clairement ce que l'on suppose.
+
+| | Hypothèse | Dans le magasin |
+|:--|:----------------|:----------------|
+| H1 | La demande est connue et régulière. | 1 200 sacs par an, répartis également |
+| H2 | Une commande coûte une somme fixe. | un camion, quel que soit le chargement |
+| H3 | Le coût de garde est proportionnel au stock et au temps. | 300 dinars par sac et par an |
+| H4 | Une commande arrive en une seule fois. | tout le camion est déchargé |
+| H5 | Aucune rupture n'est admise. | un client trouve toujours un sac |
+| H6 | Le prix d'achat ne dépend pas de la quantité. | aucune remise |
+
+::: {#defi-donnees .definition titre="Données et décision"}
+On note $D$ la demande annuelle, $K$ le coût fixe d'une commande et $h$ le coût de garde d'une unité pendant un an. Ces trois nombres sont strictement positifs. La **décision** est la taille $Q>0$ de chaque commande.
+:::
+
+Les unités guident le calcul. Dans le magasin, $D=1\,200$ sacs par an, $K=5\,000$ dinars par commande et $h=300$ dinars par sac et par an.
+
+Le coût de garde se décompose souvent en deux parties : $h=i\,c+s$. Le nombre $i$ est le taux de rendement que l'entreprise obtiendrait ailleurs, $c$ est le prix d'achat d'une unité et $s$ est le coût physique du stockage. Avec $c=1\,500$ dinars, $i=12\,\%$ et $s=120$ dinars, on retrouve $h=180+120=300$.
+
+## Quand commander ?
+
+On démontre d'abord deux faits que l'intuition suggère. Ils justifient la forme régulière des livraisons.
+
+::: {#prop-vide .proposition titre="Commander à stock vide"}
+Dans une politique de coût minimal, une livraison arrive quand le stock est nul.
+:::
+
+::: {.preuve}
+Supposons qu'une livraison arrive alors qu'il reste $s>0$ unités. Retardons-la jusqu'au moment où ces $s$ unités sont vendues, c'est-à-dire d'une durée $s/D$. Aucun client n'est privé, et le nombre de commandes ne change pas. Pendant ce délai, le stock est plus petit qu'avant ; ailleurs, il est inchangé. Le coût de garde diminue donc strictement. La première politique n'était pas de coût minimal.
+:::
+
+::: {#prop-lots .proposition titre="Des lots égaux"}
+Pour un nombre $n$ de commandes par an, le stock moyen est minimal si et seulement si les $n$ lots sont égaux.
+:::
+
+::: {.preuve}
+On raisonne sur une année qui commence et finit à stock vide. Soient $Q_1,\dots,Q_n$ les lots, avec $Q_1+\dots+Q_n=D$. Le lot $Q_j$ est vendu en une durée $Q_j/D$. Pendant ce temps, le stock descend en ligne droite de $Q_j$ à $0$ : l'aire du triangle vaut $\frac12 Q_j\cdot\frac{Q_j}{D}$. Le stock moyen sur l'année est donc
+$$\bar S=\frac{1}{2D}\sum_{j=1}^{n}Q_j^{2}.$$
+
+L'inégalité de Cauchy-Schwarz donne $D^{2}=\bigl(\sum_j 1\cdot Q_j\bigr)^{2}\le n\sum_j Q_j^{2}$. Donc $\bar S\ge \dfrac{D}{2n}$, avec égalité si et seulement si tous les $Q_j$ sont égaux.
+:::
+
+![Deux commandes par an pour vendre 1 200 sacs. L'aire coloriée mesure le stock gardé.](../figures/lots.svg){#dessin-lots}
+
+::: {#ex-lots .exemple titre="Vérifier sur deux lots"}
+Avec des lots de 900 et 300 sacs, $\bar S=\dfrac{900^{2}+300^{2}}{2\times1\,200}=\dfrac{900\,000}{2\,400}=375$ sacs. Avec deux lots de 600, $\bar S=\dfrac{2\times 360\,000}{2\,400}=300$ sacs. Le même nombre de camions garde 75 sacs de moins.
+:::
+
+## Le stock en dents de scie
+
+On peut donc se limiter à des lots égaux de taille $Q$, livrés à stock vide. Le stock part de $Q$, descend régulièrement jusqu'à $0$, puis remonte d'un coup.
+
+![Le stock dans le temps. Le stock moyen est la moitié de la commande.](../figures/dents.svg){#dessin-dents}
+
+::: {#prop-moyen .proposition titre="Nombre de commandes et stock moyen"}
+Avec des lots de taille $Q$ :
+
+1. on passe $D/Q$ commandes par an ;
+2. deux livraisons sont séparées par une durée $T=Q/D$ ;
+3. le stock moyen vaut $Q/2$.
+:::
+
+::: {.preuve}
+Il faut livrer $D$ unités par lots de $Q$, d'où $D/Q$ commandes. Un lot $Q$ est vendu au rythme $D$, d'où $T=Q/D$. Pendant un cycle, le stock à l'instant $t$ vaut $Q-Dt$. Sa moyenne est
+$$\frac1T\int_0^T (Q-Dt)\,dt=Q-\frac{DT}{2}=Q-\frac Q2=\frac Q2 .$$
+:::
+
+Le nombre $D/Q$ n'est pas toujours entier. Quatre commandes et demie par an signifient neuf commandes en deux ans : le modèle décrit une moyenne sur une longue durée.
+
+::: {#defi-cout .definition titre="Coût annuel de gestion"}
+Le coût annuel de gestion du stock est la fonction définie sur $]0,+\infty[$ par
+$$C(Q)=\frac DQ\,K+\frac Q2\,h .$$
+
+Le premier terme est le coût des commandes, le second est le coût de garde.
+:::
+
+Le coût d'achat annuel, $D\,c$, n'y figure pas : sous l'hypothèse H6, il est le même pour toutes les valeurs de $Q$. Il s'ajoute au total, mais il ne change pas la décision.
+
+# La formule {#formule}
+
+## Un premier calcul à la main
+
+Avant la théorie, essayons quelques valeurs. Pour $Q=100$ :
+$$\frac{1\,200}{100}\times 5\,000=60\,000,\qquad \frac{100}{2}\times 300=15\,000,\qquad C(100)=75\,000 .$$
+
+| Taille $Q$ | Commandes par an | Coût des commandes | Coût de garde | Coût total |
+|--:|--:|--:|--:|--:|
+| 50 | 24 | 120 000 | 7 500 | 127 500 |
+| 100 | 12 | 60 000 | 15 000 | 75 000 |
+| 150 | 8 | 40 000 | 22 500 | 62 500 |
+| [200]{.optimum} | 6 | 30 000 | 30 000 | [60 000]{.optimum} |
+| 300 | 4 | 20 000 | 45 000 | 65 000 |
+| 400 | 3 | 15 000 | 60 000 | 75 000 |
+| 1 200 | 1 | 5 000 | 180 000 | 185 000 |
+
+Deux remarques sautent aux yeux. Le plus petit total du tableau est obtenu quand les deux coûts sont égaux. De plus, commander 100 sacs ou 400 sacs coûte exactement le même prix. Ces deux faits ne sont pas des hasards : le théorème suivant explique le premier, et la [](#prop-sens) le second.
+
+## Le théorème
+
+::: {#th-qec .theoreme titre="Quantité économique de commande"}
+La fonction $C$ a un minimum unique sur $]0,+\infty[$. Il est atteint en
+$$Q^{*}=\sqrt{\frac{2KD}{h}}\qquad\text{et vaut}\qquad C(Q^{*})=\sqrt{2KDh}=h\,Q^{*}.$$
+:::
+
+::: {.preuve}
+On écrit $C(Q)$ comme une constante plus un carré. Posons $a=\sqrt{DK/Q}$ et $b=\sqrt{hQ/2}$. Alors $C(Q)=a^{2}+b^{2}=(a-b)^{2}+2ab$. Or le produit $ab$ ne dépend pas de $Q$ :
+$$2ab=2\sqrt{\frac{DK}{Q}\cdot\frac{hQ}{2}}=\sqrt{2KDh}.$$
+
+On obtient, pour tout $Q>0$,
+$$C(Q)=\sqrt{2KDh}+\left(\sqrt{\frac{DK}{Q}}-\sqrt{\frac{hQ}{2}}\right)^{2}\ \ge\ \sqrt{2KDh}.$$
+
+L'égalité a lieu si et seulement si le carré est nul, donc si $DK/Q=hQ/2$, c'est-à-dire $Q^{2}=2KD/h$. Enfin, $h\,Q^{*}=\sqrt{h^{2}\cdot 2KD/h}=\sqrt{2KDh}$.
+:::
+
+Cette preuve n'utilise aucune dérivée. Elle donne en même temps le minimum, son unicité et sa valeur. La méthode habituelle conduit au même résultat.
+
+::: {.preuve titre="par la dérivée"}
+Pour $Q>0$,
+$$C'(Q)=-\frac{DK}{Q^{2}}+\frac h2,\qquad C''(Q)=\frac{2DK}{Q^{3}}>0 .$$
+
+La fonction $C$ est strictement convexe. Son minimum est donc l'unique point où $C'(Q)=0$, soit $Q^{2}=2KD/h$.
+:::
+
+La dérivée a une lecture économique. Le nombre $h/2$ est ce que coûte une unité de plus dans chaque commande. Le nombre $DK/Q^{2}$ est ce qu'elle fait gagner en commandes évitées. À l'optimum, les deux sont égaux.
+
+::: {#coro-egal .corollaire titre="Égalité des deux coûts"}
+À la quantité économique, le coût des commandes et le coût de garde sont égaux. Chacun vaut $\frac12\sqrt{2KDh}$.
+:::
+
+::: {.preuve}
+C'est la condition d'égalité $DK/Q^{*}=hQ^{*}/2$. La somme des deux termes vaut $\sqrt{2KDh}$, donc chacun en est la moitié.
+:::
+
+::: {.attention}
+Cette égalité tient à la forme des deux coûts : l'un est en $1/Q$, l'autre en $Q$. Si le coût de garde avait une autre forme, elle serait fausse. L'[](#exo-carre) en donne un exemple.
+:::
+
+::: {#ex-magasin .exemple titre="Le magasin de ciment"}
+On remplace dans la formule :
+$$Q^{*}=\sqrt{\frac{2\times5\,000\times1\,200}{300}}=\sqrt{40\,000}=200\ \text{sacs}.$$
+
+Le magasin passe $1\,200/200=6$ commandes par an, une tous les deux mois. Le coût vaut $C(Q^{*})=300\times200=60\,000$ dinars, dont 30 000 pour les commandes et 30 000 pour la garde.
+:::
+
+![Coût annuel selon la taille des commandes. Au minimum, les deux courbes grises se croisent.](../figures/couts.svg){#dessin-couts}
+
+::: {.content-visible when-format="html"}
+```{=html}
+<div class="essai" id="essai" data-d="1200" data-k="5000" data-h="300"><p class="essai-t">Essayez : changez la taille des commandes</p><label for="es-q">Taille Q : <output id="es-v">320</output> sacs<input type="range" id="es-q" min="60" max="460" step="10" value="320"></label><svg id="es-svg" role="img" aria-label="Stock dans le temps et coûts pour la taille choisie"></svg><p id="es-lu" aria-live="polite"></p></div>
+<script src="../../_commun/essai.js"></script>
+```
+:::
+
+# Que coûte une erreur ? {#erreur}
+
+En pratique, on connaît mal $D$, $K$ et $h$. La formule serait inutile si une petite erreur coûtait cher. C'est le contraire qui se produit.
+
+::: {#prop-sens .proposition titre="Sensibilité du coût"}
+Pour tout $Q>0$,
+$$\frac{C(Q)}{C(Q^{*})}=\frac12\left(\frac{Q}{Q^{*}}+\frac{Q^{*}}{Q}\right).$$
+:::
+
+::: {.preuve}
+D'après le [](#coro-egal), $DK=\frac h2 Q^{*2}$. On remplace :
+$$C(Q)=\frac h2\cdot\frac{Q^{*2}}{Q}+\frac h2\,Q=\frac{hQ^{*}}{2}\left(\frac{Q^{*}}{Q}+\frac{Q}{Q^{*}}\right).$$
+
+Il reste à diviser par $C(Q^{*})=hQ^{*}$.
+:::
+
+Le rapport ne dépend que de $Q/Q^{*}$. Il prend la même valeur en $r$ et en $1/r$. Commander deux fois trop coûte donc autant que commander deux fois trop peu. C'est ce que montrait le tableau pour 100 et 400 sacs.
+
+| $Q/Q^{*}$ | 0,5 | 0,8 | 0,9 | 1 | 1,1 | 1,25 | 1,5 | 2 |
+|:--|--:|--:|--:|--:|--:|--:|--:|--:|
+| Surcoût | 25 % | 2,5 % | 0,6 % | 0 | 0,5 % | 2,5 % | 8,3 % | 25 % |
+
+![Le surcoût en fonction de l'erreur. La courbe est plate autour de l'optimum.](../figures/sensibilite.svg){#dessin-sensibilite}
+
+::: {#coro-donnees .corollaire titre="Erreur sur une donnée"}
+Si l'on utilise une demande $\alpha D$ au lieu de $D$, avec $\alpha>0$, la quantité calculée est multipliée par $\sqrt\alpha$ et le coût réel est multiplié par $\frac12\bigl(\sqrt\alpha+1/\sqrt\alpha\bigr)$. Il en va de même pour une erreur sur $K$. Pour une erreur sur $h$, la quantité est divisée par $\sqrt\alpha$ et le surcoût est le même.
+:::
+
+::: {.preuve}
+Dans la formule, $D$ et $K$ sont sous la racine au numérateur, et $h$ au dénominateur. La quantité choisie vaut donc $\sqrt\alpha\,Q^{*}$ ou $Q^{*}/\sqrt\alpha$. On applique la [](#prop-sens), dont la valeur est la même en $r$ et en $1/r$.
+:::
+
+::: {#ex-erreur .exemple titre="Une demande surestimée de 44 %"}
+Le gérant prévoit 1 728 sacs au lieu de 1 200 : $\alpha=1{,}44$ et $\sqrt\alpha=1{,}2$. Il commande 240 sacs au lieu de 200. Le coût réel est multiplié par $\frac12\left(1{,}2+\frac{1}{1{,}2}\right)\approx1{,}0167$. Une erreur de 44 % sur la demande coûte moins de 2 %, soit 1 000 dinars par an.
+:::
+
+## Ce que dit la racine carrée
+
+La demande est sous une racine. Si elle quadruple, la taille des commandes double seulement, et le coût aussi. Le coût de gestion **par unité vendue** vaut $\sqrt{2Kh/D}$ : il baisse quand l'activité augmente. C'est une économie d'échelle.
+
+::: {#prop-groupe .proposition titre="Regrouper des dépôts"}
+On remplace $n$ dépôts identiques, de demande $D$ chacun, par un dépôt unique qui a les mêmes coûts $K$ et $h$. Le coût de gestion total est divisé par $\sqrt n$.
+:::
+
+::: {.preuve}
+Séparément, les dépôts coûtent $n\sqrt{2KDh}$. Le dépôt unique, de demande $nD$, coûte $\sqrt{2K(nD)h}=\sqrt n\,\sqrt{2KDh}$. Le rapport vaut $n/\sqrt n=\sqrt n$.
+:::
+
+Quatre magasins comme le nôtre dépensent $4\times60\,000=240\,000$ dinars par an. Un dépôt commun dépenserait 120 000 dinars. Ce gain est à comparer au transport supplémentaire entre le dépôt et les magasins, que le modèle ignore.
+
+# Adapter la formule {#adapter}
+
+## Des tailles imposées
+
+Le fournisseur livre par palettes de 150 sacs. La quantité 200 est impossible. Faut-il prendre une palette ou deux ?
+
+::: {#prop-choix .proposition titre="Choisir entre deux tailles"}
+Soient $0<Q_1<Q_2$. Alors $C(Q_1)\le C(Q_2)$ si et seulement si $Q_1Q_2\ge Q^{*2}$.
+:::
+
+::: {.preuve}
+On calcule la différence :
+$$C(Q_1)-C(Q_2)=DK\left(\frac1{Q_1}-\frac1{Q_2}\right)-\frac h2(Q_2-Q_1)=(Q_2-Q_1)\left(\frac{DK}{Q_1Q_2}-\frac h2\right).$$
+
+Comme $Q_2-Q_1>0$, elle est négative ou nulle si et seulement si $Q_1Q_2\ge 2DK/h=Q^{*2}$.
+:::
+
+::: {.methode titre="Quantités multiples de m"}
+1. Calculer $Q^{*}$.
+2. Encadrer : $km\le Q^{*}<(k+1)m$.
+3. Si $k=0$, choisir $m$.
+4. Sinon, choisir $km$ si $k(k+1)m^{2}\ge Q^{*2}$, et $(k+1)m$ dans le cas contraire.
+:::
+
+Pour les palettes, $150\times300=45\,000\ge40\,000$ : une seule palette suffit. On vérifie que $C(150)=62\,500$ et $C(300)=65\,000$.
+
+## Des dates simples
+
+Un cycle de 8,67 semaines est peu commode. Beaucoup d'entreprises ne commandent que toutes les 1, 2, 4, 8 ou 16 semaines. Cette simplicité coûte très peu.
+
+::: {#prop-deux .proposition titre="Périodes en puissances de deux"}
+Soit $\tau>0$ une période de base. Il existe un entier $k$, éventuellement négatif, tel que la période $T=2^{k}\tau$ donne un coût au plus égal à $\dfrac{3}{2\sqrt2}\,C(Q^{*})\approx1{,}061\,C(Q^{*})$.
+:::
+
+::: {.preuve}
+Soit $T^{*}=Q^{*}/D$. Les intervalles $\bigl[2^{k}\tau/\sqrt2,\;2^{k}\tau\sqrt2\,\bigr[$, pour $k$ entier, recouvrent $]0,+\infty[$ sans se chevaucher. L'un d'eux contient $T^{*}$. Le rapport $r=T/T^{*}=Q/Q^{*}$ est alors compris entre $1/\sqrt2$ et $\sqrt2$.
+
+La fonction $f(r)=\frac12(r+1/r)$ décroît sur $]0,1]$ et croît ensuite, et $f(1/r)=f(r)$. Son maximum sur cet intervalle est $f(\sqrt2)=\frac12\left(\sqrt2+\frac1{\sqrt2}\right)=\frac{3}{2\sqrt2}$.
+:::
+
+Si $\tau$ est la plus petite période possible, il faut en plus que $k\ge0$. La borne reste vraie dès que $T^{*}\ge\tau/\sqrt2$. Roundy a étendu ce type de résultat à un entrepôt qui livre plusieurs magasins [@roundy1985].
+
+## Un délai de livraison
+
+Le camion arrive $L$ jours après la commande. La taille $Q^{*}$ ne change pas : seul le moment de la commande change.
+
+::: {#defi-point .definition titre="Point de commande"}
+Soit $L$ le délai, dans la même unité de temps que $D$, avec $L\le T$. Le point de commande est le niveau de stock $r=D\,L$ auquel il faut commander.
+:::
+
+![Commander au point r pour que le camion arrive à stock vide.](../figures/delai.svg){#dessin-delai}
+
+::: {#ex-delai .exemple titre="Quinze jours de délai"}
+Le magasin est ouvert 300 jours par an et vend donc 4 sacs par jour. Avec un délai de 15 jours ouvrables, $r=4\times15=60$ sacs. Le gérant commande 200 sacs quand il en reste 60.
+:::
+
+Si la demande varie d'un jour à l'autre, 60 sacs ne suffisent pas toujours. Il faut un stock de sécurité, étudié au chapitre 6.
+
+# Les limites du modèle {#limites}
+
+| Si cette hypothèse tombe | Ce qui change | Où le traiter |
+|:------------------|:------------------|:------------|
+| H1, demande régulière | ruptures possibles | chapitres 6 à 8 |
+| H4, livraison en une fois | stock maximal inférieur à $Q$ | chapitre 3 |
+| H5, aucune rupture | cycles avec attente des clients | chapitre 3 |
+| H6, prix constant | le coût d'achat entre dans la décision | chapitre 3 |
+| Un seul produit | place, budget ou camion partagés | chapitre 9 |
+
+La formule reste un bon point de départ : la [](#prop-sens) garantit qu'une réponse approchée est presque aussi bonne que la réponse exacte. Pour aller plus loin, voir Zipkin [-@zipkin2000] et Silver, Pyke et Thomas [-@silver2016].
+
+# Vérifier par le calcul {#calcul}
+
+Le raisonnement est terminé. L'ordinateur sert maintenant à le contrôler : on cherche le minimum sans utiliser la formule, puis on compare.
+
+## Avec R
+
+```r
+D <- 1200; K <- 5000; h <- 300
+C <- function(Q) D / Q * K + Q / 2 * h
+c(formule = sqrt(2 * K * D / h),
+  recherche = optimize(C, c(1, 1200), tol = 1e-6)$minimum)
+```
+
+::: {.sortie}
+```
+  formule recherche 
+      200       200 
+```
+:::
+
+```r
+Q <- c(50, 100, 150, 200, 300, 400, 1200)
+data.frame(Q, commandes = D / Q * K,
+           garde = Q / 2 * h, total = C(Q))
+```
+
+::: {.sortie}
+```
+     Q commandes  garde  total
+1   50    120000   7500 127500
+2  100     60000  15000  75000
+3  150     40000  22500  62500
+4  200     30000  30000  60000
+5  300     20000  45000  65000
+6  400     15000  60000  75000
+7 1200      5000 180000 185000
+```
+:::
+
+## Avec Python
+
+```python
+from math import sqrt
+from scipy.optimize import minimize_scalar
+D, K, h = 1200, 5000, 300
+C = lambda Q: D / Q * K + Q / 2 * h
+r = minimize_scalar(C, bounds=(1, 1200), method="bounded")
+print(sqrt(2 * K * D / h), round(r.x, 2), round(r.fun, 2))
+```
+
+::: {.sortie}
+```
+200.0 200.0 60000.0
+```
+:::
+
+```python
+Q = 200
+for a in (0.5, 0.8, 1.25, 1.5, 2):
+    print(a, round(C(a * Q) / C(Q) - 1, 4))
+```
+
+::: {.sortie}
+```
+0.5 0.25
+0.8 0.025
+1.25 0.025
+1.5 0.0833
+2 0.25
+```
+:::
+
+# Synthèse {#synthese}
+
+::: {.retenir}
+| Grandeur | Formule | Magasin |
+|:------------------|:-----------------:|------------:|
+| Quantité économique | $Q^{*}=\sqrt{2KD/h}$ | 200 sacs |
+| Commandes par an | $D/Q^{*}$ | 6 |
+| Durée d'un cycle | $T^{*}=Q^{*}/D$ | 2 mois |
+| Coût minimal | $\sqrt{2KDh}=hQ^{*}$ | 60 000 DA |
+| Surcoût d'une erreur | $\frac12(Q/Q^{*}+Q^{*}/Q)-1$ | |
+| Point de commande | $r=DL$ | 60 sacs |
+:::
+
+# Questions et exercices {#exercices}
+
+## Questions de compréhension
+
+1. Pourquoi le prix d'achat n'apparaît-il pas dans $C(Q)$ ?
+2. Que devient $Q^{*}$ si $K$ tend vers zéro ? Quel mode de gestion reconnaît-on ?
+3. Le stock moyen vaut $Q/2$. Où l'hypothèse H1 est-elle utilisée ?
+4. Un collègue dit : « j'ai commandé 10 % de trop, je perds 10 % ». Que lui répondez-vous ?
+5. Pourquoi le délai de livraison ne change-t-il pas la quantité économique ?
+
+## Exercices
+
+{{< include ../exercices/_02-enonces.qmd >}}
+
+Les solutions détaillées sont dans un document séparé.
+
+# Références {.unnumbered}
+
+::: {#refs}
+:::
