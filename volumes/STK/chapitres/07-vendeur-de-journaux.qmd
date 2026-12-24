@@ -1,0 +1,352 @@
+---
+title: "Le vendeur de journaux"
+chapitre: 7
+metadata-files: [../../../commun/latex/pdf.yml]
+include-before-body:
+  text: '\ouverture{Gestion des stocks, chapitre 7}{Le vendeur de journaux}{Licence 3}{Gestion des stocks, chapitre 7}'
+---
+
+::: {.objectifs}
+Après ce chapitre, vous saurez :
+
+- reconnaître un problème où l'on ne commande qu'une seule fois ;
+- calculer la meilleure quantité à partir de deux coûts et d'une loi ;
+- mesurer ce que coûte l'incertitude, et ce que vaut une prévision ;
+- calculer le bon niveau de service d'un stock de sécurité.
+
+Il faut connaître l'espérance, la loi normale (volume Probabilités II) et la fonction $G$ du chapitre 6.
+:::
+
+# Une seule décision {#probleme}
+
+Chaque matin, à six heures, un kiosque reçoit ses journaux. Il les achète 20 dinars et les vend 50 dinars. Le soir, l'éditeur reprend les invendus à 10 dinars. Demain, il y aura d'autres nouvelles, et le journal d'aujourd'hui ne se vendra plus.
+
+Le vendeur doit donc décider **avant** de connaître la demande, et il ne peut pas se corriger dans la journée. En moyenne, 100 clients demandent un journal. Certains jours, ils sont 70 ; d'autres jours, 130. Combien de journaux faut-il prendre ?
+
+« Cent, comme la moyenne », répond-on souvent. Ce chapitre montre que c'est rarement la bonne réponse.
+
+Dans les chapitres précédents, un sac invendu aujourd'hui se vendait demain. Ici, le temps détruit la valeur. Le même problème se pose pour le pain du jour, les fruits mûrs, les vêtements d'une saison ou les articles d'une fête.
+
+Tous les nombres de ce chapitre sont fictifs.
+
+# Trop ou pas assez {#couts}
+
+## Deux erreurs, deux coûts
+
+::: {#defi-couts .definition titre="Coût d'excès et coût de manque"}
+On achète une unité au prix $c$, on la vend au prix $v$, et on récupère $w$ si elle est invendue, avec $w<c<v$.
+
+- Le **coût d'excès** $c_o=c-w$ est ce que l'on perd sur une unité de trop.
+- Le **coût de manque** $c_u=v-c$ est ce que l'on ne gagne pas quand une unité manque.
+:::
+
+Pour le journal, $c_o=20-10=10$ dinars et $c_u=50-20=30$ dinars. Manquer un client coûte trois fois plus cher que garder un invendu.
+
+On note $D$ la demande, qui est aléatoire, et $\mu$ sa moyenne. On note $Q$ la quantité commandée.
+
+::: {#prop-profit .proposition titre="Le profit et le coût des erreurs"}
+Le profit moyen vaut
+$$\Pi(Q)=c_u\,\mu-C(Q),$$
+où le **coût moyen des erreurs** est
+$$C(Q)=c_o\,\mathbb E[\max(Q-D,0)]+c_u\,\mathbb E[\max(D-Q,0)].$$
+:::
+
+::: {.preuve}
+Si $D\le Q$, on vend $D$ unités et il en reste $Q-D$. Le profit est $c_u\,D-c_o\,(Q-D)$. Si $D>Q$, on vend $Q$ unités et le profit est $c_u\,Q=c_u\,D-c_u\,(D-Q)$. Dans les deux cas, le profit est
+$$c_u\,D-c_o\max(Q-D,0)-c_u\max(D-Q,0).$$
+On prend l'espérance.
+:::
+
+Le premier terme, $c_u\,\mu$, est le profit d'un vendeur qui connaîtrait la demande chaque matin. Ici, il vaut $30\times100=3\,000$ dinars par jour. Personne ne peut faire mieux. Rendre le profit maximal, c'est rendre $C(Q)$ minimal.
+
+## Un journal de plus
+
+Le vendeur a déjà $Q$ journaux. Doit-il en prendre un de plus ? Ce journal se vendra si la demande dépasse $Q$, et rapportera 30 dinars. Sinon, il en fera perdre 10.
+
+::: {#th-entier .theoreme titre="La meilleure quantité entière"}
+Si la demande $D$ est un nombre entier, de fonction de répartition $F(k)=\mathbb P(D\le k)$, la plus petite quantité qui rend le profit moyen maximal est le plus petit entier $Q$ tel que
+$$F(Q)\ge\frac{c_u}{c_u+c_o} .$$
+:::
+
+::: {.preuve}
+L'unité numéro $Q+1$ rapporte $c_u$ si $D>Q$ et fait perdre $c_o$ si $D\le Q$. Donc
+$$\begin{aligned}\Pi(Q+1)-\Pi(Q)&=c_u\,(1-F(Q))-c_o\,F(Q)\\&=c_u-(c_u+c_o)\,F(Q).\end{aligned}$$
+
+Comme $F$ est croissante, ce gain diminue quand $Q$ augmente. Il est strictement positif tant que $F(Q)<\dfrac{c_u}{c_u+c_o}$, puis négatif ou nul. On ajoute donc des unités jusqu'au premier $Q$ où l'inégalité s'inverse.
+:::
+
+Le nombre $\rho=\dfrac{c_u}{c_u+c_o}$ s'appelle le **rapport critique**. Pour le journal, $\rho=\dfrac{30}{40}=75\,\%$.
+
+::: {#ex-paquets .exemple titre="Un petit calcul à la main"}
+Supposons d'abord que les journaux arrivent par paquets de 20 et que la demande prenne cinq valeurs.
+
+|Demande $k$|60|80|100|120|140|
+|:-------------|---:|---:|---:|---:|---:|
+| Probabilité | 0,1 | 0,2 | 0,4 | 0,2 | 0,1 |
+| $F(k)$ | 0,1 | 0,3 | 0,7 | 0,9 | 1 |
+| Profit moyen | 1 800 | 2 320 | 2 680 | 2 720 | 2 600 |
+
+La première valeur de $F$ qui atteint 75 % est 0,9. On prend donc 120 journaux. Vérifions le profit. La vente moyenne est
+$$0{,}1\times60+0{,}2\times80+0{,}4\times100+0{,}3\times120=98\ \text{journaux}.$$
+
+Chaque vente rapporte 40 dinars de plus qu'un invendu, et chaque journal pris coûte 10 dinars net. Le profit est $40\times98-10\times120=2\,720$ dinars.
+:::
+
+![Le gain moyen de chaque journal ajouté. On s'arrête quand il devient négatif.](../figures/gain.svg){#dessin-gain}
+
+# Le théorème du vendeur de journaux {#theoreme}
+
+## Avec une loi continue
+
+Quand la demande est grande, on la décrit par une densité. Le calcul devient une dérivation.
+
+::: {#th-continu .theoreme titre="Le rapport critique"}
+Si $D$ a une densité continue $f$ et une fonction de répartition $F$, le coût $C$ est convexe, et il est minimal pour toute quantité $Q^{*}$ telle que
+$$F(Q^{*})=\frac{c_u}{c_u+c_o} .$$
+:::
+
+::: {.preuve}
+On écrit
+$$C(Q)=c_o\int_{-\infty}^{Q}(Q-x)\,f(x)\,dx+c_u\int_{Q}^{+\infty}(x-Q)\,f(x)\,dx .$$
+
+On dérive par rapport à $Q$. Les termes de bord sont nuls, car $Q-x$ et $x-Q$ s'annulent en $x=Q$. Il reste
+$$C'(Q)=c_o\,F(Q)-c_u\,(1-F(Q))=(c_u+c_o)\,F(Q)-c_u .$$
+
+Donc $C''(Q)=(c_u+c_o)\,f(Q)\ge0$ : la fonction est convexe. Son minimum est atteint là où la dérivée s'annule.
+:::
+
+À l'optimum, les deux risques s'équilibrent : $c_o\,F(Q^{*})=c_u\,(1-F(Q^{*}))$. C'est la même idée que dans le chapitre 2, où le coût de commande et le coût de garde s'égalisaient.
+
+## Avec la loi normale
+
+::: {#coro-normale .corollaire titre="Demande normale"}
+Si $D$ suit la loi normale de moyenne $\mu$ et d'écart-type $\sigma$, et si $z^{*}$ vérifie $\Phi(z^{*})=\dfrac{c_u}{c_u+c_o}$, alors
+$$Q^{*}=\mu+z^{*}\sigma\qquad\text{et}\qquad C(Q^{*})=(c_u+c_o)\,\varphi(z^{*})\,\sigma .$$
+:::
+
+::: {.preuve}
+La première formule est le théorème, écrit avec $F(Q)=\Phi\!\left(\frac{Q-\mu}{\sigma}\right)$.
+
+Pour la seconde, on remarque que $\max(Q-D,0)=(Q-D)+\max(D-Q,0)$. Le chapitre 6 donne $\mathbb E[\max(D-Q,0)]=\sigma\,G(z)$, avec $G(z)=\varphi(z)-z(1-\Phi(z))$. Donc
+$$C(Q)=c_o\,z\,\sigma+(c_u+c_o)\,\sigma\,G(z).$$
+
+En $z^{*}$, on a $(c_u+c_o)(1-\Phi(z^{*}))=c_o$. Les termes en $z^{*}$ se simplifient, et il reste $(c_u+c_o)\,\sigma\,\varphi(z^{*})$.
+:::
+
+::: {#ex-kiosque .exemple titre="Le kiosque"}
+La demande est normale, de moyenne 100 et d'écart-type 20. La table donne $\Phi(0{,}674)\approx0{,}75$. Donc $Q^{*}\approx100+0{,}674\times20\approx113{,}5$ : on prend [113]{.optimum} journaux. (Avec 114, le profit serait le même, à un dinar près.)
+
+Avec $\varphi(0{,}674)\approx0{,}3178$, le coût des erreurs vaut $40\times0{,}3178\times20\approx254$ dinars. Le profit moyen est $3\,000-254=2\,746$ dinars par jour.
+
+| Commande | Jours sans rupture | Profit moyen |
+|:--------------------|------------:|----------:|
+| 80 | 16 % | 2 333 DA |
+| 100, la moyenne | 50 % | 2 681 DA |
+| 113, l'optimum | 74 % | 2 746 DA |
+| 147, presque jamais de rupture | 99 % | 2 527 DA |
+:::
+
+![Le profit moyen selon la commande. La courbe est plate près du sommet.](../figures/profit.svg){#dessin-profit}
+
+Trois leçons se lisent sur ce tableau.
+
+**La moyenne n'est pas la bonne réponse.** On commande plus que la moyenne si manquer coûte plus cher qu'avoir trop, et moins dans le cas contraire. Si l'éditeur ne laissait que 10 dinars de marge pour 30 dinars de perte, le rapport critique serait 25 %, et il faudrait prendre 87 journaux.
+
+**Il est normal de manquer.** Le meilleur vendeur est en rupture un jour sur quatre. Le lui reprocher le pousserait à perdre de l'argent.
+
+**Une petite erreur ne coûte presque rien.** Entre 105 et 123 journaux, le profit reste à moins de 1 % du maximum. On retrouve la robustesse du chapitre 2.
+
+::: {.content-visible when-format="html"}
+```{=html}
+<div class="essai" id="essai"><p class="essai-t">Essayez : changez le nombre de journaux</p><label for="es-q">Commande : <output id="es-v">100</output> journaux<input type="range" id="es-q" min="60" max="160" step="1" value="100"></label><svg id="es-svg" role="img" aria-label="Profit moyen par jour selon le nombre de journaux commandés"></svg><p id="es-lu" aria-live="polite"></p></div>
+<script src="../../_commun/essai-journal.js"></script>
+```
+:::
+
+::: {.reperes titre="Une banque, puis un kiosque"}
+Le problème est plus ancien que son nom. En 1888, Edgeworth cherchait déjà combien d'argent une banque doit garder pour faire face aux retraits de ses clients [@edgeworth1888]. En 1951, Arrow, Harris et Marschak placent ce type de question au cœur de la théorie moderne des stocks [@arrow1951].
+:::
+
+# Le prix de l'incertitude {#incertitude}
+
+La formule $C(Q^{*})=(c_u+c_o)\,\varphi(z^{*})\,\sigma$ dit une chose simple : même en décidant au mieux, on perd un montant **proportionnel à l'écart-type**. Ce montant est ce que vaudrait une prévision parfaite.
+
+| Écart-type | 0 | 5 | 10 | 20 | 30 |
+|:---------------|---:|---:|---:|---:|---:|
+| Coût des erreurs (DA) | 0 | 64 | 127 | 254 | 381 |
+
+::: {#ex-prevision .exemple titre="Combien payer une prévision ?"}
+Un service annonce chaque soir les grands titres du lendemain. Grâce à lui, l'écart-type de l'erreur passe de 20 à 10 journaux. Le coût des erreurs passe de 254 à 127 dinars. Le vendeur peut payer ce service jusqu'à 127 dinars par jour, et pas davantage.
+:::
+
+On peut aussi agir sur les coûts. Si l'éditeur reprend mieux les invendus, le vendeur en prend plus, les clients trouvent plus souvent leur journal, et l'éditeur en vend plus aussi. L'[](#exo-reprise) compare trois contrats.
+
+# Retour au magasin {#magasin}
+
+Au chapitre 6, le gérant avait choisi 95 % de service sans dire pourquoi. Nous pouvons maintenant calculer ce taux.
+
+## Le prix d'un sac manquant
+
+Chaque sac demandé et non livré tout de suite coûte $\pi$ dinars : un rabais, une livraison spéciale, un client mécontent. Ce coût est payé **une fois par sac**, quelle que soit la durée de l'attente. Il est différent du coût $b$ du chapitre 3, compté par sac **et par an**.
+
+Le magasin commande $Q$ sacs à la fois, donc $D/Q$ fois par an, où $D$ est ici la demande annuelle. D'après le chapitre 6, la réserve et les ruptures coûtent par an
+$$C(r)=h\,(r-\mu)+\pi\,\frac DQ\,\mathbb E[\max(X-r,0)],$$
+où $X$ est la demande pendant le délai, de moyenne $\mu$.
+
+::: {#th-risque .theoreme titre="Le risque optimal par cycle"}
+La quantité $Q$ est fixée et $X$ a une densité continue. Si $h\,Q<\pi\,D$, le coût $C(r)$ est minimal quand
+$$\mathbb P(X>r^{*})=\frac{h\,Q}{\pi\,D} .$$
+Si $h\,Q\ge\pi\,D$, le coût ne fait qu'augmenter avec $r$ : il vaut mieux faire attendre les clients que garder une réserve.
+:::
+
+::: {.preuve}
+En dérivant comme dans le [](#th-continu), on trouve que la dérivée de $\mathbb E[\max(X-r,0)]$ est $-\mathbb P(X>r)$. Donc
+$$C'(r)=h-\pi\,\frac DQ\,\mathbb P(X>r).$$
+
+Cette dérivée est croissante, donc $C$ est convexe. Si $h\,Q<\pi\,D$, elle s'annule pour la valeur annoncée. Sinon, comme une probabilité ne dépasse pas 1, elle est toujours positive ou nulle.
+:::
+
+C'est encore un vendeur de journaux. Garder un sac de plus pendant tout un cycle coûte $\dfrac{h\,Q}{D}$, dans tous les cas. Ce sac évite de payer $\pi$ s'il est demandé. On a donc $c_o=\dfrac{h\,Q}{D}$ et $c_u=\pi-\dfrac{h\,Q}{D}$.
+
+::: {#ex-magasin .exemple titre="D'où vient le 95 % ?"}
+Garder un sac pendant un cycle coûte $\dfrac{300\times200}{1\,200}=50$ dinars. Si un sac manquant coûte 1 000 dinars, le risque optimal est $\dfrac{50}{1\,000}=5\,\%$ : c'est exactement le choix du gérant.
+
+| Commande à | Réserve (DA) | Ruptures (DA) | Total (DA) |
+|---------:|--------:|--------:|--------:|
+| 60 | 0 | 18 541 | 18 541 |
+| 69,9 | 2 978 | 2 200 | 5 178 |
+| 72,7 | 3 822 | 971 | 4 793 |
+| 78,0 | 5 406 | 157 | 5 563 |
+
+Pour $\pi=500$ dinars, le risque optimal est de 10 % ; pour $\pi=5\,000$, il est de 1 %.
+:::
+
+Un taux de service cache donc toujours un prix. Le gérant qui exige 99 % agit comme si un sac manquant coûtait 5 000 dinars, plus de trois fois son prix d'achat. Est-ce vraiment ce qu'il pense ?
+
+## Le rapport $b/(h+b)$
+
+::: {#coro-rapport .corollaire titre="Une période, deux coûts"}
+Sur une période, si chaque unité restante coûte $h$ et chaque unité manquante coûte $b$, la meilleure quantité vérifie $F(Q^{*})=\dfrac{b}{h+b}$.
+:::
+
+::: {.preuve}
+C'est le [](#th-continu) avec $c_o=h$ et $c_u=b$.
+:::
+
+Au chapitre 3, ce même rapport donnait la part du **temps** pendant laquelle le dépôt n'est pas vide. Ici, il donne la **probabilité** de ne pas manquer. La demande était certaine, elle est devenue aléatoire, et le même compromis donne le même nombre.
+
+# Les limites {#limites}
+
+**On ne voit pas toujours la demande.** Quand le kiosque est vide à midi, personne ne compte les clients de l'après-midi. Le vendeur ne voit que ses **ventes**, et les ventes ne dépassent jamais la commande. S'il commande chaque mois la vente moyenne du mois précédent, il entre dans une spirale.
+
+| Mois | 1 | 2 | 3 | 4 | 5 | 6 |
+|:-----------------|----:|----:|----:|----:|----:|----:|
+| Commande | 113 | 97 | 90 | 86 | 83 | 81 |
+| Profit moyen (DA) | 2 746 | 2 647 | 2 549 | 2 473 | 2 411 | 2 360 |
+
+La demande n'a pas changé. Le vendeur croit que son quartier lit de moins en moins, alors que c'est sa règle qui est fausse.
+
+![La spirale : chaque mois, on commande la vente moyenne du mois précédent.](../figures/spirale.svg){#dessin-spirale}
+
+::: {.methode titre="Contrôler sans connaître la loi"}
+1. Calculer le rapport critique $\rho$.
+2. Compter la part des jours où il est resté au moins un article.
+3. Si elle est plus petite que $\rho$, augmenter la commande ; si elle est plus grande, la diminuer.
+:::
+
+Cette méthode ne demande ni la moyenne, ni l'écart-type, ni la loi. Elle n'utilise que ce que le vendeur voit vraiment : reste-t-il un journal ce soir, oui ou non ?
+
+**Les coûts sont difficiles à estimer.** Le coût d'excès se lit sur les factures. Le coût de manque contient aussi un client déçu, qui ne reviendra peut-être pas. On calcule alors la commande pour plusieurs valeurs, et on regarde si la décision change.
+
+**Un profit moyen ne plaît pas à tout le monde.** Le modèle convient à une décision répétée chaque jour. Pour une décision unique et importante, un gérant prudent peut préférer commander moins que $Q^{*}$ : il gagne un peu moins en moyenne, mais risque moins de perdre. L'[](#exo-prudent) le montre.
+
+**On ne décide pas comme le modèle.** Schweitzer et Cachon ont fait jouer ce problème à des participants qui connaissaient la loi de la demande [@schweitzer2000]. Ils commandent trop peu des produits à forte marge, et trop des produits à faible marge. L'entraînement ne suffit pas à corriger cette erreur.
+
+# Vérifier par le calcul {#calcul}
+
+Le raisonnement est terminé. L'ordinateur sert maintenant à le contrôler.
+
+## Avec R
+
+On simule 100 000 jours, puis on essaie toutes les commandes de 60 à 150, sans utiliser la formule.
+
+```r
+set.seed(7)
+n <- 100000
+D <- pmax(0, round(rnorm(n, 100, 20)))   # demandes de n jours
+profit <- function(Q) mean(40 * pmin(D, Q) - 10 * Q)
+Q <- 60:150
+g <- sapply(Q, profit)
+Q[which.max(g)]
+round(sapply(c(80, 100, 113, 147), profit))
+```
+
+::: {.sortie}
+```
+[1] 113
+[1] 2333 2681 2746 2527
+```
+:::
+
+## Avec Python
+
+On cherche le meilleur point de commande du magasin par balayage, puis on compare le risque obtenu avec la formule.
+
+```python
+from math import sqrt
+from statistics import NormalDist
+N = NormalDist()
+h, Q, D, mu, s = 300, 200, 1200, 60, sqrt(60)
+def cout(r, prix):
+    z = (r - mu) / s
+    manque = s * (N.pdf(z) - z * (1 - N.cdf(z)))
+    return h * (r - mu) + prix * D / Q * manque
+for prix in (500, 1000, 5000):
+    essais = [k / 10 for k in range(600, 1000)]
+    r = min(essais, key=lambda r: cout(r, prix))
+    risque = 1 - N.cdf((r - mu) / s)
+    print(prix, r, round(risque, 3), h * Q / (prix * D))
+```
+
+::: {.sortie}
+```
+500 69.9 0.101 0.1
+1000 72.7 0.051 0.05
+5000 78.0 0.01 0.01
+```
+:::
+
+# Synthèse {#synthese}
+
+::: {.retenir}
+| Notion | Formule | Exemple |
+|:------------------------|:------------------------:|------------:|
+| Rapport critique | $\rho=c_u/(c_u+c_o)$ | 75 % |
+| Meilleure quantité | $F(Q^{*})=\rho$ | |
+| Demande normale | $\mu+z^{*}\sigma$ | 113 journaux |
+| Coût de l'incertitude | $(c_u+c_o)\,\varphi(z^{*})\,\sigma$ | 254 DA |
+| Risque par cycle | $h\,Q/(\pi\,D)$ | 5 % |
+:::
+
+Nous avons deux façons de suivre un stock : le surveiller sans cesse, comme aux chapitres 4 et 6, ou décider à dates fixes, comme le vendeur de journaux. Laquelle choisir pour un magasin ? Le chapitre 8 les compare.
+
+# Questions et exercices {#exercices}
+
+## Questions de compréhension
+
+1. Pourquoi le profit d'un vendeur qui connaît la demande est-il $c_u\,\mu$ ?
+2. Que devient $Q^{*}$ si l'on double à la fois $c_u$ et $c_o$ ?
+3. À quelle condition faut-il commander exactement la moyenne, si la demande est normale ?
+4. Un directeur exige « aucune rupture » dans ses kiosques. Que lui répondez-vous ?
+5. Pourquoi la vente moyenne est-elle plus petite que la demande moyenne ?
+
+## Exercices
+
+{{< include ../exercices/_07-enonces.qmd >}}
+
+Les solutions détaillées sont dans un document séparé.
+
+# Références {.unnumbered}
+
+::: {#refs}
+:::
