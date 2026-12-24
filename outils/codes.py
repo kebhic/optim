@@ -7,7 +7,8 @@ CH = [("STK", "chapitres/01-pourquoi-un-stock.qmd", "STK-01-COD", "chapitre 1 : 
       ("STK", "chapitres/04-point-de-commande.qmd", "STK-04-COD", "chapitre 4 : le point de commande"),
       ("STK", "chapitres/05-classer-les-articles.qmd", "STK-05-COD", "chapitre 5 : classer les articles, ABC et XYZ"),
       ("STK", "chapitres/06-stock-de-securite.qmd", "STK-06-COD", "chapitre 6 : le stock de sécurité"),
-      ("STK", "chapitres/07-vendeur-de-journaux.qmd", "STK-07-COD", "chapitre 7 : le vendeur de journaux")]
+      ("STK", "chapitres/07-vendeur-de-journaux.qmd", "STK-07-COD", "chapitre 7 : le vendeur de journaux"),
+      ("STK", "chapitres/08-suivi-continu-periodique.qmd", "STK-08-COD", "chapitre 8 : suivi continu, suivi périodique")]
 def main():
     for v, src, nom, sujet in CH:
         t = (RACINE / "volumes" / v / src).read_text(encoding="utf8")

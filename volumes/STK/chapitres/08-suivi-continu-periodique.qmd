@@ -1,0 +1,335 @@
+---
+title: "Suivi continu, suivi périodique"
+chapitre: 8
+metadata-files: [../../../commun/latex/pdf.yml]
+include-before-body:
+  text: '\ouverture{Gestion des stocks, chapitre 8}{Suivi continu, \mbox{suivi périodique}}{Licence 3}{Gestion des stocks, chapitre 8}'
+---
+
+::: {.objectifs}
+Après ce chapitre, vous saurez :
+
+- gérer un stock à dates fixes, avec un niveau de recomplètement ;
+- calculer ce que coûte un suivi périodique, et quand il est rentable ;
+- corriger un point de commande quand on ne compte que de temps en temps ;
+- partager un camion entre plusieurs articles.
+
+Il faut connaître le point de commande (chapitre 4) et le stock de sécurité (chapitre 6).
+:::
+
+# Deux gérants, deux habitudes {#probleme}
+
+Deux magasins vendent le même ciment, au même rythme.
+
+Le premier gérant **surveille son dépôt**. Dès qu'il reste 73 sacs, il en commande 200. Il sait toujours combien il commande, mais il ne sait pas d'avance quel jour.
+
+Le second gérant **regarde son calendrier**. Tous les 50 jours, il compte ses sacs et commande ce qui manque pour revenir à un niveau fixé. Il sait toujours quand il commande, mais il ne sait pas d'avance combien.
+
+| | Suivi continu | Suivi périodique |
+|:--------------|:------------------|:------------------|
+| On fixe | la quantité $Q$ | la période $R$ |
+| On observe | sans arrêt | à dates fixes |
+| Ce qui varie | la date | la quantité |
+| Règle | position $r$ : commander $Q$ | revenir au niveau $S$ |
+
+Le premier travaille plus, puisqu'il surveille. Que gagne-t-il en échange ? Et dans quel cas le second a-t-il raison ?
+
+Nous gardons les données du chapitre 6 : 4 sacs par jour en moyenne, avec un écart-type de 2, des jours indépendants, 300 jours par an et 15 jours de délai. Une commande coûte 5 000 dinars, et garder un sac un an en coûte 300. Tous les nombres de ce chapitre sont fictifs.
+
+# Le niveau de recomplètement {#niveau}
+
+## La règle
+
+::: {#defi-recompletement .definition titre="Politique de recomplètement"}
+On choisit une **période de contrôle** $R$ et un **niveau de recomplètement** $S$. Tous les $R$ jours, on calcule la position $P$ (dépôt, plus commandes en route, moins sacs promis) et l'on commande $S-P$.
+:::
+
+Après chaque contrôle, la position vaut donc exactement $S$. La commande suivante sera égale à ce qui aura été vendu entre-temps.
+
+::: {#prop-quantite .proposition titre="Ce que l'on commande"}
+La quantité commandée à un contrôle est égale à la demande depuis le contrôle précédent. Sa moyenne est $d\,R$ et son écart-type $\sigma_d\sqrt R$.
+:::
+
+::: {.preuve}
+Après le contrôle précédent, la position valait $S$. Depuis, elle n'a changé que par la demande $V$ des $R$ derniers jours. Elle vaut $S-V$, et l'on commande $S-(S-V)=V$. Le chapitre 6 donne la moyenne et l'écart-type d'une somme de $R$ jours indépendants.
+:::
+
+Tous les 50 jours, le second gérant commande donc 200 sacs en moyenne, avec un écart-type de $2\sqrt{50}\approx14$ sacs.
+
+## Combien de jours faut-il couvrir ?
+
+C'est la question décisive. On serait tenté de répondre « 15 jours, le délai ». C'est faux.
+
+Supposons que le gérant commande aujourd'hui. S'il s'aperçoit demain que les ventes s'emballent, il ne peut rien faire : son prochain contrôle est dans $R$ jours, et la commande de ce jour-là mettra encore $L$ jours pour arriver.
+
+::: {#th-recompletement .theoreme titre="Niveau de recomplètement"}
+Le délai $L$ est constant. La demande des jours est indépendante, de moyenne $d$ et d'écart-type $\sigma_d$, et l'on admet que la demande de $R+L$ jours suit une loi normale. Le plus petit niveau qui assure, à chaque livraison, une probabilité d'au moins $p$ de ne pas être en rupture est
+$$S=d\,(R+L)+z_p\,\sigma_d\sqrt{R+L}.$$
+:::
+
+::: {.preuve}
+Prenons un contrôle, à l'instant $t$. Après la commande, la position vaut $S$. Tout ce qui est en route arrive avant $t+L$. La commande suivante part à l'instant $t+R$ et arrive à $t+R+L$. Entre $t$ et $t+R+L$, le dépôt ne reçoit donc rien d'autre que ce qui était déjà compté dans la position.
+
+Juste avant la livraison de l'instant $t+R+L$, le stock vaut $S-X$, où $X$ est la demande de $R+L$ jours. Il n'y a pas de rupture si $X\le S$. La demande $X$ est normale, de moyenne $d\,(R+L)$ et d'écart-type $\sigma_d\sqrt{R+L}$. Le théorème du chapitre 6 donne le résultat.
+:::
+
+::: {#ex-recompletement .exemple titre="Le second gérant"}
+Avec $R=50$ et $L=15$, on couvre 65 jours. La demande moyenne est de $4\times65=260$ sacs, et l'écart-type $2\sqrt{65}\approx16{,}1$ sacs. Pour 95 % de service, la réserve est $1{,}645\times16{,}1\approx26{,}5$ sacs et le niveau $S=286{,}5$, soit 287 sacs.
+
+Le jour du contrôle, il trouve 85 sacs au dépôt et rien en route. Il commande $287-85=202$ sacs.
+:::
+
+![Les deux suivis face aux mêmes ventes. En haut, la quantité est fixe ; en bas, la date est fixe.](../figures/suivis.svg){#dessin-suivis}
+
+# Le prix de la simplicité {#prix}
+
+## Une réserve plus grande
+
+::: {#prop-surcout .proposition titre="Coût supplémentaire du suivi périodique"}
+Avec la période $R=Q/d$, les deux suivis passent autant de commandes par an. Le stock moyen du suivi périodique est $\dfrac{d\,R}2+z_p\,\sigma_d\sqrt{R+L}$. Il coûte par an, de plus que le suivi continu,
+$$h\,z_p\,\sigma_d\left(\sqrt{R+L}-\sqrt L\right).$$
+:::
+
+::: {.preuve}
+Juste avant une livraison, le stock moyen est $S-d\,(R+L)$, c'est-à-dire la réserve $s$. Juste après, il est en moyenne $s+d\,R$. Entre les deux, il baisse régulièrement en moyenne. Le stock moyen est donc $s+\dfrac{d\,R}{2}$. Pour le suivi continu, le chapitre 6 donne $\dfrac Q2+z_p\,\sigma_d\sqrt L$. Comme $Q=d\,R$, les deux premiers termes sont égaux, et il reste la différence des réserves.
+:::
+
+| Suivi | Jours couverts | Réserve | Coût (DA) |
+|:----------------------|---------:|---------:|---------:|
+| Continu | 15 | 12,7 | 3 822 |
+| Tous les 50 jours | 65 | 26,5 | 7 957 |
+
+Surveiller fait donc économiser $7\,957-3\,822=4\,135$ dinars par an, soit un peu moins de 14 dinars par jour ouvrable. **Voilà le prix maximal de la surveillance.** Si compter les sacs chaque soir coûte plus que cela en temps de travail, le second gérant a raison. Si la caisse tient le compte toute seule, c'est le premier.
+
+::: {#ex-loin .exemple titre="Un fournisseur lointain"}
+Le délai passe à 120 jours. La réserve est de 36,0 sacs avec un suivi continu et de 42,9 sacs avec un suivi périodique. L'écart n'est plus que de 6,9 sacs, soit la moitié. Quand le délai est long, attendre le prochain contrôle ajoute peu d'incertitude. Le rapport des deux réserves est $\sqrt{1+R/L}$ : il se rapproche de 1 quand $L$ grandit.
+:::
+
+## Choisir la période
+
+Une période courte réduit le stock, mais multiplie les commandes. Le coût annuel, sans les achats, est
+$$C(R)=\frac{K\,J}{R}+h\,\frac{d\,R}{2}+h\,z_p\,\sigma_d\sqrt{R+L},$$
+où $J=300$ est le nombre de jours de l'année.
+
+::: {#prop-periode .proposition titre="La meilleure période"}
+Soit $T=\sqrt{\dfrac{2KJ}{h\,d}}$ la durée du cycle économique du chapitre 2. La période qui rend $C(R)$ minimal est plus petite que $T$.
+:::
+
+::: {.preuve}
+La dérivée est
+$$C'(R)=-\frac{K\,J}{R^{2}}+\frac{h\,d}{2}+\frac{h\,z_p\,\sigma_d}{2\sqrt{R+L}} .$$
+Pour $R\ge T$, la somme des deux premiers termes est positive ou nulle, par définition de $T$. Le troisième est strictement positif si $p>\frac12$. Donc $C$ est strictement croissante à partir de $T$. Par ailleurs, $C(R)$ tend vers l'infini quand $R$ tend vers 0 : le minimum existe, et il est atteint avant $T$.
+:::
+
+::: {#ex-periode .exemple titre="Presque la même période"}
+Pour le magasin, $T=50$ jours. Le minimum est atteint pour $R\approx47{,}6$ jours et vaut 67 881 dinars. Avec $R=50$ jours, le coût est de 67 957 dinars : 76 dinars de plus par an. On garde donc 50 jours.
+:::
+
+![Le coût annuel selon la période. Entre 40 et 55 jours, il change à peine.](../figures/periode.svg){#dessin-periode}
+
+::: {.reperes titre="Un résultat général"}
+Rao a démontré que cette robustesse n'est pas un hasard [@rao2003]. Si l'on garde la période du calcul sans hasard, puis que l'on ajuste le niveau, le coût ne dépasse jamais le minimum de plus de 6,125 %.
+:::
+
+En pratique, on choisit une période facile à retenir : chaque semaine, chaque mois, le premier dimanche du trimestre.
+
+::: {.content-visible when-format="html"}
+```{=html}
+<div class="essai" id="essai"><p class="essai-t">Essayez : changez la période de contrôle</p><label for="es-q">Un contrôle tous les <output id="es-v">50</output> jours<input type="range" id="es-q" min="10" max="100" step="5" value="50"></label><svg id="es-svg" role="img" aria-label="Stock au dépôt pendant une année, avec la période choisie"></svg><p id="es-lu" aria-live="polite"></p></div>
+<script src="../../_commun/essai-periode.js"></script>
+```
+:::
+
+# Entre les deux : compter une fois par semaine {#semaine}
+
+Beaucoup de magasins font un mélange. Ils comptent une fois par semaine, et ne commandent que si le stock est assez bas. Quel point de commande choisir ?
+
+Le stock passe sous $r$ un jour quelconque, mais on ne le découvre qu'au comptage suivant. Ce retard dure entre 0 et $R$ jours. Tout se passe comme si le **délai était plus long, et aléatoire**.
+
+::: {.methode titre="Point de commande avec un comptage tous les R jours"}
+On suppose le retard $U$ uniforme entre 0 et $R$, et indépendant des ventes. Sa moyenne est $R/2$ et sa variance $R^{2}/12$. Le théorème du chapitre 6 sur le délai aléatoire donne
+$$r=d\left(L+\frac R2\right)+z_p\sqrt{\left(L+\frac R2\right)\sigma_d^{2}+d^{2}\,\frac{R^{2}}{12}} .$$
+:::
+
+C'est une approximation : elle vaut si l'on compte plusieurs fois par cycle. Vérifions-la en simulant des millions de jours, avec des ventes de Poisson.
+
+| Comptage | $r$, formule | Service simulé |
+|:----------------------|---------:|---------:|
+| chaque soir | 75,1 | 95,2 % à 75 |
+| tous les 5 jours | 86,7 | 95,3 % à 87 |
+| tous les 10 jours | 104,0 | 95,0 % à 104 |
+
+La formule est donc bonne. Elle répond aussi à une question laissée ouverte au chapitre 6 : en comptant chaque soir, il faut commander à 75 sacs, et non à 73.
+
+::: {#ex-stock .exemple titre="Trois rythmes comparés"}
+Pour 95 % de service et 6 commandes par an, la simulation donne les stocks moyens suivants.
+
+| Suivi | Règle | Stock moyen |
+|:--------------------|:----------------------|-------:|
+| Chaque soir | 200 sacs à 75 | 113,5 |
+| Tous les 5 jours | 200 sacs à 87 | 117,5 |
+| Tous les 50 jours | revenir à 287 | 127,0 |
+
+Compter chaque semaine au lieu de chaque soir coûte 4 sacs de plus, soit 1 200 dinars par an. C'est souvent un bon compromis.
+:::
+
+# Commander ensemble {#ensemble}
+
+Jusqu'ici, le suivi périodique semble perdant. Il a pourtant un avantage que le suivi continu n'a pas : **les dates sont connues d'avance**. Plusieurs articles peuvent donc partager le même camion.
+
+Le magasin vend aussi du plâtre. Supposons, pour simplifier, que ses données sont les mêmes que celles du ciment, et qu'il vient du même fournisseur. Un camion coûte 5 000 dinars, qu'il porte un article ou deux.
+
+::: {#th-camion .theoreme titre="Un camion pour plusieurs articles"}
+On contrôle $m$ articles semblables à la même date, et un seul camion les livre tous. Sans compter les réserves, la meilleure période est $\dfrac{T}{\sqrt m}$, et le coût annuel est $\sqrt m$ fois celui d'un seul article, au lieu de $m$ fois.
+:::
+
+::: {.preuve}
+Le coût est $\dfrac{K\,J}{R}+m\,\dfrac{h\,d\,R}{2}$. C'est la somme d'un terme en $1/R$ et d'un terme en $R$. D'après le chapitre 2, elle est minimale pour $R=\sqrt{\dfrac{2KJ}{m\,h\,d}}=\dfrac{T}{\sqrt m}$. Le minimum vaut $\sqrt{2KJ\,m\,h\,d}$, qui est $\sqrt m$ fois sa valeur pour $m=1$.
+:::
+
+::: {#ex-camion .exemple titre="Le ciment et le plâtre"}
+La meilleure période est $50/\sqrt2\approx35$ jours, soit sept semaines de cinq jours. On couvre 50 jours, et la réserve de chaque article est $1{,}645\times2\sqrt{50}\approx23{,}3$ sacs.
+
+| Coût annuel (DA) | Deux suivis continus | Un camion commun |
+|:------------------|-------------:|-------------:|
+| Commandes | 60 000 | 42 857 |
+| Demi-lots | 60 000 | 42 000 |
+| Réserves | 7 645 | 13 957 |
+| **Total** | 127 645 | [98 814]{.optimum} |
+
+Les réserves coûtent 6 300 dinars de plus, mais le camion partagé fait gagner 35 000 dinars. L'économie est de près de 29 000 dinars par an, soit 23 %.
+:::
+
+![Deux articles suivis séparément, ou livrés ensemble tous les 35 jours.](../figures/camion.svg){#dessin-camion}
+
+La conclusion s'est renversée. Pour **un** article, le suivi continu est moins cher. Pour **plusieurs** articles du même fournisseur, les dates fixes l'emportent, si le camion coûte cher.
+
+::: {.attention titre="Le camion n'est pas toujours partagé"}
+Le gain vient du coût **commun**. Si chaque ligne de commande coûte aussi quelque chose, il diminue. S'il n'y a aucun coût commun, il disparaît. L'[](#exo-partiel) le montre.
+:::
+
+::: {.reperes titre="Le réapprovisionnement groupé"}
+Quand les articles sont différents, on peut livrer certains à chaque camion, et d'autres un camion sur deux ou sur trois. Trouver la meilleure combinaison est un problème étudié depuis longtemps ; Khouja et Goyal en ont dressé un bilan [@khouja2008]. Le chapitre 9 ajoutera une autre difficulté : la place et l'argent sont limités.
+:::
+
+# Que choisir ? {#choix}
+
+| Situation | Suivi conseillé |
+|:------------------------------------|:---------------------------|
+| Article cher, peu nombreux (A) | continu, ou chaque semaine |
+| Stock tenu par la caisse | continu |
+| Beaucoup d'articles d'un fournisseur | périodique, groupé |
+| Le fournisseur passe à jour fixe | périodique |
+| Article bon marché (C) | périodique, longue période |
+| Délai très long | l'écart est faible : au plus simple |
+
+Ce tableau donne des conseils, et non des théorèmes. Le calcul de la section précédente reste le juge.
+
+Une troisième voie existe : suivre les articles en continu et, quand l'un d'eux atteint son point de commande, compléter le camion avec les autres. Elle réunit les deux avantages, mais elle est plus difficile à régler.
+
+# Les limites {#limites}
+
+**Un délai aléatoire.** Si le délai varie, on remplace la variance par $(R+\bar L)\,\sigma_d^{2}+d^{2}\sigma_{\text{délai}}^{2}$, tant que les commandes arrivent dans l'ordre. Le suivi périodique y est moins sensible, car il couvre déjà une longue durée. L'[](#exo-delai) le calcule.
+
+**Des ventes qui changent.** Si les ventes ont une saison, le niveau $S$ doit suivre les ventes prévues pour les $R+L$ jours à venir. Mais attention : si l'on corrige $S$ à chaque petite variation, on amplifie les mouvements. Les commandes deviennent plus irrégulières que les ventes. C'est une cause de l'**effet coup de fouet**, étudié par Chen et ses coauteurs [@chen2000]. L'[](#exo-fouet) donne la formule.
+
+**Des clients qui n'attendent pas.** Nous supposons que les clients non servis attendent. Si les ventes sont perdues, la position ne descend plus de la même façon, et le niveau calculé ici est un peu trop haut.
+
+**Un comptage juste.** Tout repose sur la position. Si l'inventaire est faux, aucune formule ne corrige l'erreur. Un comptage régulier a donc une valeur, même quand la caisse tient les stocks.
+
+# Vérifier par le calcul {#calcul}
+
+Le raisonnement est terminé. L'ordinateur sert maintenant à le contrôler.
+
+## Avec R
+
+On simule le second gérant pendant 2 000 périodes de 50 jours. Les ventes suivent la loi de Poisson de moyenne 4.
+
+```r
+set.seed(8)
+R <- 50; L <- 15; S <- 287
+J <- 2000 * R
+ventes <- rpois(J, 4)
+stock <- S; route <- 0; recu <- numeric(J + L)
+avant <- c(); total <- 0
+for (j in 1:J) {
+  if (recu[j] > 0) avant <- c(avant, stock)  # avant livraison
+  stock <- stock + recu[j]; route <- route - recu[j]
+  if (j %% R == 1) {                         # jour de controle
+    q <- S - stock - route
+    recu[j + L] <- q; route <- route + q
+  }
+  total <- total + stock - ventes[j] / 2
+  stock <- stock - ventes[j]
+}
+round(c(service = mean(avant >= 0), stock_moyen = total / J), 3)
+```
+
+::: {.sortie}
+```
+    service stock_moyen 
+      0.948     126.874 
+```
+:::
+
+La théorie annonçait 95 % de service et un stock moyen de $100+27=127$ sacs.
+
+## Avec Python
+
+On cherche la meilleure période pour un, deux et trois articles dans le même camion, réserves comprises.
+
+```python
+from math import sqrt
+K, h, d, sd, L, J, z = 5000, 300, 4, 2, 15, 300, 1.645
+def cout(R, m):
+    reserve = z * sd * sqrt(R + L)
+    return K * J / R + m * h * (d * R / 2 + reserve)
+for m in (1, 2, 3):
+    R = min(range(5, 101), key=lambda R: cout(R, m))
+    print(m, R, round(50 / sqrt(m), 1), round(cout(R, m)))
+```
+
+::: {.sortie}
+```
+1 48 50.0 67884
+2 33 35.4 98731
+3 27 28.9 123345
+```
+:::
+
+Les réserves raccourcissent un peu la période, comme prévu. Le coût augmente beaucoup moins vite que le nombre d'articles.
+
+# Synthèse {#synthese}
+
+::: {.retenir}
+| Notion | Formule | Magasin |
+|:------------------------|:------------------------:|------------:|
+| Jours à couvrir | $R+L$ | 65 jours |
+| Niveau de recomplètement | $d(R+L)+z_p\sigma_d\sqrt{R+L}$ | 287 sacs |
+| Surcoût du périodique | $h z_p\sigma_d(\sqrt{R+L}-\sqrt L)$ | 4 135 DA |
+| Comptage hebdomadaire | délai allongé de $R/2$ | 87 sacs |
+| Camion pour $m$ articles | $T/\sqrt m$ | 35 jours |
+:::
+
+Le ciment et le plâtre partagent maintenant un camion. Ils partagent aussi un dépôt et un budget, et ceux-ci ne sont pas sans limite. Que faire quand les quantités idéales n'entrent pas toutes dans le dépôt ? C'est l'objet du chapitre 9.
+
+# Questions et exercices {#exercices}
+
+## Questions de compréhension
+
+1. Pourquoi faut-il couvrir $R+L$ jours, et non $L$ ?
+2. Avec un suivi périodique, qu'est-ce qui est connu d'avance : la date, la quantité, ou les deux ?
+3. Le délai devient très long. Lequel des deux suivis perd son avantage ?
+4. Pourquoi deux articles suivis en continu partagent-ils rarement un camion ?
+5. Un fournisseur ne passe que le lundi. Que vaut $R$, au minimum ?
+
+## Exercices
+
+{{< include ../exercices/_08-enonces.qmd >}}
+
+Les solutions détaillées sont dans un document séparé.
+
+# Références {.unnumbered}
+
+::: {#refs}
+:::
