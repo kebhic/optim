@@ -11,7 +11,7 @@
     /* un mot trouvé dans le titre passe avant un mot trouvé ailleurs */
     const s = e => mots.length && mots.every(m => e.t.includes(m)) ? 0 : 1;
     [...L].sort((a, b) => s(a) - s(b) || a.i - b.i).forEach(e => U.append(e));
-    $("nb").textContent = n + " " + $("nb").dataset.mot; $("vide").hidden = n > 0;
+    $("nb").textContent = n + " " + (n > 1 || (!n && document.documentElement.lang === "en") ? $("nb").dataset.mot : $("nb").dataset.mot.slice(0, -1)); $("vide").hidden = n > 0;
     if (ecrire) { const p = new URLSearchParams(); ["q", ...F].forEach(k => { if ($(k).value) p.set(k === "q" ? "mot" : k, $(k).value); }); history.replaceState(null, "", p.size ? "?" + p : location.pathname); }
   }
   new URLSearchParams(location.search).forEach((v, k) => { if (k === "mot") $("q").value = v; else if (F.includes(k)) $(k).value = v; }); /* « q » est réservé par la recherche de Quarto */
