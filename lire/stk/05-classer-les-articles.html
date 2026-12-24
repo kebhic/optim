@@ -1,0 +1,1786 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="fr" xml:lang="fr"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.11.10">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+<meta name="description" content="Gestion des stocks, chapitre 5.">
+
+<title>Classer les articles&nbsp;: ABC et XYZ – OPTIM</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+/* CSS for citations */
+div.csl-bib-body { }
+div.csl-entry {
+  clear: both;
+  margin-bottom: 0em;
+}
+.hanging-indent div.csl-entry {
+  margin-left:2em;
+  text-indent:-2em;
+}
+div.csl-left-margin {
+  min-width:2em;
+  float:left;
+}
+div.csl-right-inline {
+  margin-left:2em;
+  padding-left:1em;
+}
+div.csl-indent {
+  margin-left: 2em;
+}</style>
+
+
+<script src="../../site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="../../site_libs/quarto-nav/headroom.min.js"></script>
+<script src="../../site_libs/clipboard/clipboard.min.js"></script>
+<script src="../../site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="../../site_libs/quarto-search/fuse.min.js"></script>
+<script src="../../site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="../../">
+<script src="../../site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="../../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="../../site_libs/quarto-html/scrollable-regions/scrollable-regions.js" type="module"></script>
+<script src="../../site_libs/quarto-html/popper.min.js"></script>
+<script src="../../site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="../../site_libs/quarto-html/anchor.min.js"></script>
+<link href="../../site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="../../site_libs/quarto-html/quarto-syntax-highlighting-f464d875ff700da5945df5f7ee5c383a.css" rel="stylesheet" class="quarto-color-scheme" id="quarto-text-highlighting-styles">
+<link href="../../site_libs/quarto-html/quarto-syntax-highlighting-dark-415d9d4835c8cb3f7f86b86795a7156b.css" rel="stylesheet" class="quarto-color-scheme quarto-color-alternate" id="quarto-text-highlighting-styles">
+<link href="../../site_libs/quarto-html/quarto-syntax-highlighting-f464d875ff700da5945df5f7ee5c383a.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
+<script src="../../site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="../../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="../../site_libs/bootstrap/bootstrap-3a33d8d969700d01769455d857638825.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="../../site_libs/bootstrap/bootstrap-dark-b1ff1ba9860619438314f42559710dbe.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<link href="../../site_libs/bootstrap/bootstrap-3a33d8d969700d01769455d857638825.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "navbar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "end",
+  "type": "overlay",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "language": {
+    "search-no-results-text": "Pas de résultats",
+    "search-matching-documents-text": "documents trouvés",
+    "search-copy-link-title": "Copier le lien vers la recherche",
+    "search-hide-matches-text": "Cacher les correspondances additionnelles",
+    "search-more-match-text": "correspondance de plus dans ce document",
+    "search-more-matches-text": "correspondances de plus dans ce document",
+    "search-clear-button-title": "Effacer",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Annuler",
+    "search-submit-button-title": "Envoyer",
+    "search-label": "Recherche"
+  }
+}</script>
+
+
+<link rel="stylesheet" href="../../_commun/jetons.css">
+<link rel="stylesheet" href="../../_commun/site.css">
+<link rel="canonical" href="https://kebhic.github.io/optim/lire/stk/05-classer-les-articles.html">
+</head>
+
+<body class="nav-fixed chapitre lecture quarto-light"><a id="quarto-skip-link" class="visually-hidden-focusable" href="#quarto-document-content">Aller au contenu principal</a><script id="quarto-html-before-body" type="application/javascript">
+    const toggleBodyColorMode = (bsSheetEl) => {
+      const mode = bsSheetEl.getAttribute("data-mode");
+      const bodyEl = window.document.querySelector("body");
+      if (mode === "dark") {
+        bodyEl.classList.add("quarto-dark");
+        bodyEl.classList.remove("quarto-light");
+      } else {
+        bodyEl.classList.add("quarto-light");
+        bodyEl.classList.remove("quarto-dark");
+      }
+    }
+    const toggleBodyColorPrimary = () => {
+      const bsSheetEl = window.document.querySelector("link#quarto-bootstrap:not([rel=disabled-stylesheet])");
+      if (bsSheetEl) {
+        toggleBodyColorMode(bsSheetEl);
+      }
+    }
+    const setColorSchemeToggle = (alternate) => {
+      const toggles = window.document.querySelectorAll('.quarto-color-scheme-toggle');
+      for (let i=0; i < toggles.length; i++) {
+        const toggle = toggles[i];
+        if (toggle) {
+          toggle.setAttribute("aria-checked", alternate ? "true" : "false");
+          if (alternate) {
+            toggle.classList.add("alternate");
+          } else {
+            toggle.classList.remove("alternate");
+          }
+        }
+      }
+    };
+    const toggleColorMode = (alternate) => {
+      // Switch the stylesheets
+      const primaryStylesheets = window.document.querySelectorAll('link.quarto-color-scheme:not(.quarto-color-alternate)');
+      const alternateStylesheets = window.document.querySelectorAll('link.quarto-color-scheme.quarto-color-alternate');
+      manageTransitions('#quarto-margin-sidebar .nav-link', false);
+      if (alternate) {
+        // note: dark is layered on light, we don't disable primary!
+        enableStylesheet(alternateStylesheets);
+        for (const sheetNode of alternateStylesheets) {
+          if (sheetNode.id === "quarto-bootstrap") {
+            toggleBodyColorMode(sheetNode);
+          }
+        }
+      } else {
+        disableStylesheet(alternateStylesheets);
+        enableStylesheet(primaryStylesheets)
+        toggleBodyColorPrimary();
+      }
+      manageTransitions('#quarto-margin-sidebar .nav-link', true);
+      // Switch the toggles
+      setColorSchemeToggle(alternate)
+    }
+    // Hack to workaround the fact that safari doesn't
+    // properly recolor the scrollbar when toggling (#1455).
+    // Not run on load: stylesheets are set before first paint there, and
+    // scrolling would undo the scroll to a URL fragment (#14973).
+    // The one pixel nudge keeps the reader where they were.
+    const refreshSafariScrollbar = () => {
+      if (navigator.userAgent.indexOf('Safari') > 0 && navigator.userAgent.indexOf('Chrome') == -1) {
+        manageTransitions("body", false);
+        const scrollY = window.scrollY;
+        window.scrollTo(0, scrollY > 0 ? scrollY - 1 : 1);
+        setTimeout(() => {
+          window.scrollTo(0, scrollY);
+          manageTransitions("body", true);
+        }, 40);
+      }
+    }
+    const disableStylesheet = (stylesheets) => {
+      for (let i=0; i < stylesheets.length; i++) {
+        const stylesheet = stylesheets[i];
+        stylesheet.rel = 'disabled-stylesheet';
+      }
+    }
+    const enableStylesheet = (stylesheets) => {
+      for (let i=0; i < stylesheets.length; i++) {
+        const stylesheet = stylesheets[i];
+        if(stylesheet.rel !== 'stylesheet') { // for Chrome, which will still FOUC without this check
+          stylesheet.rel = 'stylesheet';
+        }
+      }
+    }
+    const manageTransitions = (selector, allowTransitions) => {
+      const els = window.document.querySelectorAll(selector);
+      for (let i=0; i < els.length; i++) {
+        const el = els[i];
+        if (allowTransitions) {
+          el.classList.remove('notransition');
+        } else {
+          el.classList.add('notransition');
+        }
+      }
+    }
+    const isFileUrl = () => {
+      return window.location.protocol === 'file:';
+    }
+    const hasAlternateSentinel = () => {
+      let styleSentinel = getColorSchemeSentinel();
+      if (styleSentinel !== null) {
+        return styleSentinel === "alternate";
+      } else {
+        return false;
+      }
+    }
+    const setStyleSentinel = (alternate) => {
+      const value = alternate ? "alternate" : "default";
+      if (!isFileUrl()) {
+        window.localStorage.setItem("quarto-color-scheme", value);
+      } else {
+        localAlternateSentinel = value;
+      }
+    }
+    const getColorSchemeSentinel = () => {
+      if (!isFileUrl()) {
+        const storageValue = window.localStorage.getItem("quarto-color-scheme");
+        return storageValue != null ? storageValue : localAlternateSentinel;
+      } else {
+        return localAlternateSentinel;
+      }
+    }
+    const toggleGiscusIfUsed = (isAlternate, darkModeDefault) => {
+      const baseTheme = document.querySelector('#giscus-base-theme')?.value ?? 'light';
+      const alternateTheme = document.querySelector('#giscus-alt-theme')?.value ?? 'dark';
+      let newTheme = '';
+      if(authorPrefersDark) {
+        newTheme = isAlternate ? baseTheme : alternateTheme;
+      } else {
+        newTheme = isAlternate ? alternateTheme : baseTheme;
+      }
+      const changeGiscusTheme = () => {
+        // From: https://github.com/giscus/giscus/issues/336
+        const sendMessage = (message) => {
+          const iframe = document.querySelector('iframe.giscus-frame');
+          if (!iframe) return;
+          iframe.contentWindow.postMessage({ giscus: message }, 'https://giscus.app');
+        }
+        sendMessage({
+          setConfig: {
+            theme: newTheme
+          }
+        });
+      }
+      const isGiscussLoaded = window.document.querySelector('iframe.giscus-frame') !== null;
+      if (isGiscussLoaded) {
+        changeGiscusTheme();
+      }
+    };
+    const authorPrefersDark = false;
+    const queryPrefersDark = window.matchMedia('(prefers-color-scheme: dark)');
+    const darkModeDefault = queryPrefersDark.matches;
+      document.querySelector('link#quarto-text-highlighting-styles.quarto-color-scheme-extra').rel = 'disabled-stylesheet';
+      document.querySelector('link#quarto-bootstrap.quarto-color-scheme-extra').rel = 'disabled-stylesheet';
+    let localAlternateSentinel = darkModeDefault ? 'alternate' : 'default';
+    // Dark / light mode switch
+    window.quartoToggleColorScheme = () => {
+      // Read the current dark / light value
+      let toAlternate = !hasAlternateSentinel();
+      toggleColorMode(toAlternate);
+      refreshSafariScrollbar();
+      setStyleSentinel(toAlternate);
+      toggleGiscusIfUsed(toAlternate, darkModeDefault);
+      window.dispatchEvent(new Event('resize'));
+    };
+    queryPrefersDark.addEventListener("change", e => {
+      if(window.localStorage.getItem("quarto-color-scheme") !== null)
+        return;
+      const alternate = e.matches
+      toggleColorMode(alternate);
+      refreshSafariScrollbar();
+      localAlternateSentinel = e.matches ? 'alternate' : 'default'; // this is used alongside local storage!
+      toggleGiscusIfUsed(alternate, darkModeDefault);
+    });
+    // Switch to dark mode if need be
+    if (hasAlternateSentinel()) {
+      toggleColorMode(true);
+    } else {
+      toggleColorMode(false);
+    }
+  </script>
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+    <nav class="navbar navbar-expand-lg " data-bs-theme="dark" aria-label="Site web">
+      <div class="navbar-container container-fluid">
+      <div class="navbar-brand-container mx-auto">
+    <a class="navbar-brand" href="../../index.html">
+    <span class="navbar-title">OPTIM</span>
+    </a>
+  </div>
+          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" aria-expanded="false" aria-label="Basculer la navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+  <span class="navbar-toggler-icon"></span>
+</button>
+          <div class="collapse navbar-collapse" id="navbarCollapse">
+            <ul class="navbar-nav navbar-nav-scroll me-auto">
+  <li class="nav-item">
+    <a class="nav-link" href="../../collections/index.html"> 
+<span class="menu-text">Collections</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../parcours.html"> 
+<span class="menu-text">Parcours</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../applications.html"> 
+<span class="menu-text">Applications</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../logiciels.html"> 
+<span class="menu-text">Logiciels</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../documents.html"> 
+<span class="menu-text">Documents</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../projet/index.html"> 
+<span class="menu-text">Le projet</span></a>
+  </li>  
+</ul>
+          </div> <!-- /navcollapse -->
+            <div class="quarto-navbar-tools">
+  <button type="button" role="switch" aria-checked="false" class="quarto-color-scheme-toggle quarto-navigation-tool  px-1" onclick="window.quartoToggleColorScheme(); return false;" title="Basculer le mode sombre" aria-label="Basculer le mode sombre"><i class="bi"></i></button>
+</div>
+            <div id="quarto-search" class="" title="Recherche"></div>
+      </div> <!-- /container-fluid -->
+    </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article page-navbar">
+<!-- sidebar -->
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" aria-labelledby="toc-title" class="toc-active">
+    <h2 id="toc-title">Dans ce chapitre</h2>
+   
+  <ul class="collapse">
+  <li><a href="#probleme" id="toc-probleme" class="nav-link active" data-scroll-target="#probleme">Un gérant, dix articles</a></li>
+  <li><a href="#abc" id="toc-abc" class="nav-link" data-scroll-target="#abc">Le classement ABC</a>
+  <ul class="collapse">
+  <li><a href="#la-valeur-annuelle" id="toc-la-valeur-annuelle" class="nav-link" data-scroll-target="#la-valeur-annuelle">La valeur annuelle</a></li>
+  <li><a href="#la-courbe" id="toc-la-courbe" class="nav-link" data-scroll-target="#la-courbe">La courbe</a></li>
+  </ul></li>
+  <li><a href="#partage" id="toc-partage" class="nav-link" data-scroll-target="#partage">Partager les commandes</a>
+  <ul class="collapse">
+  <li><a href="#la-règle-de-la-racine-carrée" id="toc-la-règle-de-la-racine-carrée" class="nav-link" data-scroll-target="#la-règle-de-la-racine-carrée">La règle de la racine carrée</a></li>
+  <li><a href="#des-nombres-entiers" id="toc-des-nombres-entiers" class="nav-link" data-scroll-target="#des-nombres-entiers">Des nombres entiers</a></li>
+  <li><a href="#pourquoi-trois-classes-suffisent" id="toc-pourquoi-trois-classes-suffisent" class="nav-link" data-scroll-target="#pourquoi-trois-classes-suffisent">Pourquoi trois classes suffisent</a></li>
+  </ul></li>
+  <li><a href="#xyz" id="toc-xyz" class="nav-link" data-scroll-target="#xyz">Le classement XYZ</a>
+  <ul class="collapse">
+  <li><a href="#mesurer-lirrégularité" id="toc-mesurer-lirrégularité" class="nav-link" data-scroll-target="#mesurer-lirrégularité">Mesurer l’irrégularité</a></li>
+  <li><a href="#irrégulier-ne-veut-pas-dire-imprévisible" id="toc-irrégulier-ne-veut-pas-dire-imprévisible" class="nav-link" data-scroll-target="#irrégulier-ne-veut-pas-dire-imprévisible">Irrégulier ne veut pas dire imprévisible</a></li>
+  </ul></li>
+  <li><a href="#croiser" id="toc-croiser" class="nav-link" data-scroll-target="#croiser">Croiser les deux classements</a></li>
+  <li><a href="#limites" id="toc-limites" class="nav-link" data-scroll-target="#limites">Les limites du classement</a></li>
+  <li><a href="#calcul" id="toc-calcul" class="nav-link" data-scroll-target="#calcul">Vérifier par le calcul</a>
+  <ul class="collapse">
+  <li><a href="#avec-r" id="toc-avec-r" class="nav-link" data-scroll-target="#avec-r">Avec R</a></li>
+  <li><a href="#avec-python" id="toc-avec-python" class="nav-link" data-scroll-target="#avec-python">Avec Python</a></li>
+  </ul></li>
+  <li><a href="#synthese" id="toc-synthese" class="nav-link" data-scroll-target="#synthese">Synthèse</a></li>
+  <li><a href="#exercices" id="toc-exercices" class="nav-link" data-scroll-target="#exercices">Questions et exercices</a>
+  <ul class="collapse">
+  <li><a href="#questions-de-compréhension" id="toc-questions-de-compréhension" class="nav-link" data-scroll-target="#questions-de-compréhension">Questions de compréhension</a></li>
+  <li><a href="#exercices-1" id="toc-exercices-1" class="nav-link" data-scroll-target="#exercices-1">Exercices</a></li>
+  </ul></li>
+  <li><a href="#références" id="toc-références" class="nav-link" data-scroll-target="#références">Références</a></li>
+  </ul>
+</nav>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content" tabindex="-1">
+
+
+<header id="title-block-header" class="quarto-title-block default">
+<div class="quarto-title">
+<h1 class="title">Classer les articles&nbsp;: ABC et XYZ</h1>
+</div>
+
+<div>
+  <div class="description">
+    Gestion des stocks, chapitre 5.
+  </div>
+</div>
+
+
+<div class="quarto-title-meta">
+
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<nav class="langues" aria-label="Langue"><ul><li><span aria-current="true" lang="fr">FR</span></li><li><a href="../../en/index.html" lang="en" hreflang="en" title="English">EN</a></li></ul></nav><nav class="fil" aria-label="Fil d’Ariane"><ol><li><a href="../../volumes/stk.html">Gestion des stocks</a></li><li aria-current="page">Classer les articles : ABC et XYZ</li></ol></nav><script defer="" src="../../_commun/site.js"></script>
+<div class="autour"><a class="bt bt-1" href="../../telechargements/STK-05-NOT.pdf">Télécharger le PDF</a><a href="../../documents/stk-05-bea.html">Beamer</a><a href="../../documents/stk-05-ani.html">Animation</a><a href="../../documents/stk-05-exe.html">Exercices</a><a href="../../documents/stk-05-cor.html">Corrigés</a><a href="../../documents/stk-05-cod.html">Code</a></div>
+<div class="objectifs enonce">
+<p>Objectifs</p>
+<p>Après ce chapitre, vous saurez&nbsp;:</p>
+<ul>
+<li>ranger des articles par valeur et tracer une courbe ABC&nbsp;;</li>
+<li>répartir un nombre limité de commandes entre plusieurs articles&nbsp;;</li>
+<li>mesurer la régularité des ventes par le coefficient de variation&nbsp;;</li>
+<li>croiser les deux classements et en connaître les limites.</li>
+</ul>
+<p>Il suffit de connaître l’inégalité de Cauchy-Schwarz, la moyenne et l’écart-type d’une liste de nombres.</p>
+</div>
+<section id="probleme" class="level1">
+<h1>Un gérant, dix articles</h1>
+<p>Le magasin ne vend pas que du ciment. Voici ses dix articles, avec leurs ventes annuelles et leur prix d’achat.</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th style="text-align: left;">Article</th>
+<th style="text-align: right;">Ventes par an</th>
+<th style="text-align: right;">Prix d’achat (DA)</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Briques</td>
+<td style="text-align: right;">5&nbsp;000</td>
+<td style="text-align: right;">20</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Carrelage</td>
+<td style="text-align: right;">250</td>
+<td style="text-align: right;">1&nbsp;440</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Ciment</td>
+<td style="text-align: right;">1&nbsp;200</td>
+<td style="text-align: right;">1&nbsp;500</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Clous (boîtes)</td>
+<td style="text-align: right;">160</td>
+<td style="text-align: right;">225</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Colle</td>
+<td style="text-align: right;">50</td>
+<td style="text-align: right;">320</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Fer à béton</td>
+<td style="text-align: right;">300</td>
+<td style="text-align: right;">3&nbsp;000</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Joints</td>
+<td style="text-align: right;">200</td>
+<td style="text-align: right;">20</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Peinture</td>
+<td style="text-align: right;">90</td>
+<td style="text-align: right;">2&nbsp;500</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Pinceaux</td>
+<td style="text-align: right;">90</td>
+<td style="text-align: right;">100</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Robinets</td>
+<td style="text-align: right;">40</td>
+<td style="text-align: right;">1&nbsp;600</td>
+</tr>
+</tbody>
+</table>
+<p>Le gérant peut passer 60 commandes par an. Au-delà, il n’a plus le temps. Par souci d’équité, il commande chaque article 6 fois. Il compte aussi les joints en caoutchouc avec le même soin que le ciment.</p>
+<p>Cette égalité est-elle raisonnable&nbsp;? Une erreur de 10&nbsp;% sur le stock de ciment immobilise beaucoup d’argent. La même erreur sur les joints ne se voit pas. Le temps du gérant est une ressource rare&nbsp;: ce chapitre cherche où le dépenser.</p>
+<p>Tous les nombres de ce chapitre sont fictifs.</p>
+</section>
+<section id="abc" class="level1">
+<h1>Le classement ABC</h1>
+<section id="la-valeur-annuelle" class="level2">
+<h2 class="anchored" data-anchor-id="la-valeur-annuelle">La valeur annuelle</h2>
+<p>Comparer des sacs et des joints n’a pas de sens. On les ramène à la même unité, le dinar.</p>
+<div id="defi-valeur" class="definition enonce">
+<p>Définition 5.1 <em>Valeur annuelle</em></p>
+<p>La <strong>valeur annuelle</strong> d’un article est le produit de ses ventes annuelles par son prix d’achat&nbsp;: <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>v</mi><mi>j</mi></msub><mo>=</mo><msub><mi>D</mi><mi>j</mi></msub><mspace width="0.167em"></mspace><msub><mi>c</mi><mi>j</mi></msub></mrow><annotation encoding="application/x-tex">v_j=D_j\,c_j</annotation></semantics></math>. On numérote les articles par valeur décroissante&nbsp;: <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>v</mi><mn>1</mn></msub><mo>≥</mo><msub><mi>v</mi><mn>2</mn></msub><mo>≥</mo><mi>…</mi><mo>≥</mo><msub><mi>v</mi><mi>m</mi></msub><mo>&gt;</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">v_1\ge v_2\ge\dots\ge v_m&gt;0</annotation></semantics></math>. On note <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>V</mi><mo>=</mo><msub><mi>v</mi><mn>1</mn></msub><mo>+</mo><mi>…</mi><mo>+</mo><msub><mi>v</mi><mi>m</mi></msub></mrow><annotation encoding="application/x-tex">V=v_1+\dots+v_m</annotation></semantics></math>.</p>
+</div>
+<div id="ex-abc" class="exemple enonce">
+<p>Exemple 5.2 <em>Les dix articles du magasin</em></p>
+<p>Pour le ciment, <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mspace width="0.167em"></mspace><mn>200</mn><mo>×</mo><mn>1</mn><mspace width="0.167em"></mspace><mn>500</mn><mo>=</mo><mn>1</mn><mspace width="0.167em"></mspace><mn>800</mn><mspace width="0.167em"></mspace><mn>000</mn></mrow><annotation encoding="application/x-tex">1\,200\times1\,500=1\,800\,000</annotation></semantics></math> dinars. On calcule les autres valeurs, on range, puis on additionne depuis le haut.</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th style="text-align: right;">Rang</th>
+<th style="text-align: left;">Article</th>
+<th style="text-align: right;">Valeur</th>
+<th style="text-align: right;">Cumul</th>
+<th style="text-align: right;">Part cumulée</th>
+<th style="text-align: center;">Classe</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: right;">1</td>
+<td style="text-align: left;">Ciment</td>
+<td style="text-align: right;">1&nbsp;800&nbsp;000</td>
+<td style="text-align: right;">1&nbsp;800&nbsp;000</td>
+<td style="text-align: right;">51,2&nbsp;%</td>
+<td style="text-align: center;">A</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">2</td>
+<td style="text-align: left;">Fer à béton</td>
+<td style="text-align: right;">900&nbsp;000</td>
+<td style="text-align: right;">2&nbsp;700&nbsp;000</td>
+<td style="text-align: right;">76,8&nbsp;%</td>
+<td style="text-align: center;">A</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">3</td>
+<td style="text-align: left;">Carrelage</td>
+<td style="text-align: right;">360&nbsp;000</td>
+<td style="text-align: right;">3&nbsp;060&nbsp;000</td>
+<td style="text-align: right;">87,1&nbsp;%</td>
+<td style="text-align: center;">A</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">4</td>
+<td style="text-align: left;">Peinture</td>
+<td style="text-align: right;">225&nbsp;000</td>
+<td style="text-align: right;">3&nbsp;285&nbsp;000</td>
+<td style="text-align: right;">93,5&nbsp;%</td>
+<td style="text-align: center;">B</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">5</td>
+<td style="text-align: left;">Briques</td>
+<td style="text-align: right;">100&nbsp;000</td>
+<td style="text-align: right;">3&nbsp;385&nbsp;000</td>
+<td style="text-align: right;">96,3&nbsp;%</td>
+<td style="text-align: center;">B</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">6</td>
+<td style="text-align: left;">Robinets</td>
+<td style="text-align: right;">64&nbsp;000</td>
+<td style="text-align: right;">3&nbsp;449&nbsp;000</td>
+<td style="text-align: right;">98,2&nbsp;%</td>
+<td style="text-align: center;">C</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">7</td>
+<td style="text-align: left;">Clous</td>
+<td style="text-align: right;">36&nbsp;000</td>
+<td style="text-align: right;">3&nbsp;485&nbsp;000</td>
+<td style="text-align: right;">99,2&nbsp;%</td>
+<td style="text-align: center;">C</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">8</td>
+<td style="text-align: left;">Colle</td>
+<td style="text-align: right;">16&nbsp;000</td>
+<td style="text-align: right;">3&nbsp;501&nbsp;000</td>
+<td style="text-align: right;">99,6&nbsp;%</td>
+<td style="text-align: center;">C</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">9</td>
+<td style="text-align: left;">Pinceaux</td>
+<td style="text-align: right;">9&nbsp;000</td>
+<td style="text-align: right;">3&nbsp;510&nbsp;000</td>
+<td style="text-align: right;">99,9&nbsp;%</td>
+<td style="text-align: center;">C</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">10</td>
+<td style="text-align: left;">Joints</td>
+<td style="text-align: right;">4&nbsp;000</td>
+<td style="text-align: right;">3&nbsp;514&nbsp;000</td>
+<td style="text-align: right;">100&nbsp;%</td>
+<td style="text-align: center;">C</td>
+</tr>
+</tbody>
+</table>
+<p>Trois articles sur dix portent 87&nbsp;% de la valeur. Les cinq derniers en portent moins de 4&nbsp;%.</p>
+</div>
+</section>
+<section id="la-courbe" class="level2">
+<h2 class="anchored" data-anchor-id="la-courbe">La courbe</h2>
+<div id="prop-courbe" class="proposition enonce">
+<p>Proposition 5.3 <em>Le meilleur choix de k articles</em></p>
+<p>Soit <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>F</mi><mo stretchy="false" form="prefix">(</mo><mi>k</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mstyle displaystyle="true"><mfrac><mrow><msub><mi>v</mi><mn>1</mn></msub><mo>+</mo><mi>…</mi><mo>+</mo><msub><mi>v</mi><mi>k</mi></msub></mrow><mi>V</mi></mfrac></mstyle></mrow><annotation encoding="application/x-tex">F(k)=\dfrac{v_1+\dots+v_k}{V}</annotation></semantics></math>, avec <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>F</mi><mo stretchy="false" form="prefix">(</mo><mn>0</mn><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">F(0)=0</annotation></semantics></math>.</p>
+<ol type="1">
+<li>Aucun groupe de <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>k</mi><annotation encoding="application/x-tex">k</annotation></semantics></math> articles n’a une valeur plus grande que celle des <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>k</mi><annotation encoding="application/x-tex">k</annotation></semantics></math> premiers.</li>
+<li>Les accroissements de <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>F</mi><annotation encoding="application/x-tex">F</annotation></semantics></math> sont décroissants&nbsp;: la courbe est concave.</li>
+<li>Pour tout <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>k</mi><annotation encoding="application/x-tex">k</annotation></semantics></math>, <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>F</mi><mo stretchy="false" form="prefix">(</mo><mi>k</mi><mo stretchy="false" form="postfix">)</mo><mo>≥</mo><mstyle displaystyle="true"><mfrac><mi>k</mi><mi>m</mi></mfrac></mstyle></mrow><annotation encoding="application/x-tex">F(k)\ge\dfrac km</annotation></semantics></math>.</li>
+</ol>
+</div>
+<div class="preuve enonce">
+<p>Démonstration</p>
+<p><em>Point 1.</em> Prenons <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>k</mi><annotation encoding="application/x-tex">k</annotation></semantics></math> articles, rangés par valeur décroissante. Le premier vaut au plus <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>v</mi><mn>1</mn></msub><annotation encoding="application/x-tex">v_1</annotation></semantics></math>, le deuxième au plus <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>v</mi><mn>2</mn></msub><annotation encoding="application/x-tex">v_2</annotation></semantics></math>, et ainsi de suite. Leur somme ne dépasse pas <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>v</mi><mn>1</mn></msub><mo>+</mo><mi>…</mi><mo>+</mo><msub><mi>v</mi><mi>k</mi></msub></mrow><annotation encoding="application/x-tex">v_1+\dots+v_k</annotation></semantics></math>.</p>
+<p><em>Point 2.</em> L’accroissement <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>F</mi><mo stretchy="false" form="prefix">(</mo><mi>k</mi><mo stretchy="false" form="postfix">)</mo><mo>−</mo><mi>F</mi><mo stretchy="false" form="prefix">(</mo><mi>k</mi><mo>−</mo><mn>1</mn><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">F(k)-F(k-1)</annotation></semantics></math> vaut <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>v</mi><mi>k</mi></msub><mi>/</mi><mi>V</mi></mrow><annotation encoding="application/x-tex">v_k/V</annotation></semantics></math>, et la suite <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>v</mi><mi>k</mi></msub><annotation encoding="application/x-tex">v_k</annotation></semantics></math> est décroissante.</p>
+<p><em>Point 3.</em> Les <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>k</mi><annotation encoding="application/x-tex">k</annotation></semantics></math> premiers articles ont une moyenne au moins égale à la moyenne générale <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>V</mi><mi>/</mi><mi>m</mi></mrow><annotation encoding="application/x-tex">V/m</annotation></semantics></math>, puisque les articles suivants sont plus petits. Donc <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>v</mi><mn>1</mn></msub><mo>+</mo><mi>…</mi><mo>+</mo><msub><mi>v</mi><mi>k</mi></msub><mo>≥</mo><mi>k</mi><mspace width="0.167em"></mspace><mi>V</mi><mi>/</mi><mi>m</mi></mrow><annotation encoding="application/x-tex">v_1+\dots+v_k\ge k\,V/m</annotation></semantics></math>.</p>
+</div>
+<figure id="dessin-courbe" class="figure"><svg xmlns="http://www.w3.org/2000/svg" class="fig" viewbox="0 0 760 368" role="img" aria-label="Trois articles sur dix portent 87 % de la valeur, cinq en portent 96 %"><rect x="90.0" y="55.0" width="168.0" height="255.0" fill="var(--domaine)" fill-opacity="0.3"></rect><rect x="258.0" y="55.0" width="112.0" height="255.0" fill="var(--domaine)" fill-opacity="0.17"></rect><rect x="370.0" y="55.0" width="280.0" height="255.0" fill="var(--domaine)" fill-opacity="0.07"></rect><polyline points="90.0,25.0 90.0,310.0 664.0,310.0" fill="none" stroke="var(--texte)" stroke-width="1.5" stroke-linejoin="round"></polyline><polyline points="90.0,310.0 650.0,55.0" fill="none" stroke="var(--texte2)" stroke-width="1.6" stroke-dasharray="6 5" stroke-linejoin="round"></polyline><polyline points="90.0,310.0 146.0,179.4 202.0,114.1 258.0,87.9 314.0,71.6 370.0,64.4 426.0,59.7 482.0,57.1 538.0,55.9 594.0,55.3 650.0,55.0" fill="none" stroke="var(--domaine)" stroke-width="4" stroke-linejoin="round"></polyline><circle cx="146.0" cy="179.4" r="5.5" fill="var(--domaine)"></circle><circle cx="202.0" cy="114.1" r="5.5" fill="var(--domaine)"></circle><circle cx="258.0" cy="87.9" r="5.5" fill="var(--domaine)"></circle><circle cx="314.0" cy="71.6" r="5.5" fill="var(--domaine)"></circle><circle cx="370.0" cy="64.4" r="5.5" fill="var(--domaine)"></circle><circle cx="426.0" cy="59.7" r="5.5" fill="var(--domaine)"></circle><circle cx="482.0" cy="57.1" r="5.5" fill="var(--domaine)"></circle><circle cx="538.0" cy="55.9" r="5.5" fill="var(--domaine)"></circle><circle cx="594.0" cy="55.3" r="5.5" fill="var(--domaine)"></circle><circle cx="650.0" cy="55.0" r="5.5" fill="var(--domaine)"></circle><text x="80.0" y="315.0" text-anchor="end" style="font:400 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">0 %</text><text x="80.0" y="251.2" text-anchor="end" style="font:400 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">25 %</text><text x="80.0" y="187.5" text-anchor="end" style="font:400 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">50 %</text><text x="80.0" y="123.8" text-anchor="end" style="font:400 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">75 %</text><text x="80.0" y="60.0" text-anchor="end" style="font:400 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">100 %</text><text x="146.0" y="331.0" text-anchor="middle" style="font:400 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">1</text><text x="202.0" y="331.0" text-anchor="middle" style="font:400 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">2</text><text x="258.0" y="331.0" text-anchor="middle" style="font:400 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">3</text><text x="314.0" y="331.0" text-anchor="middle" style="font:400 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">4</text><text x="370.0" y="331.0" text-anchor="middle" style="font:400 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">5</text><text x="426.0" y="331.0" text-anchor="middle" style="font:400 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">6</text><text x="482.0" y="331.0" text-anchor="middle" style="font:400 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">7</text><text x="538.0" y="331.0" text-anchor="middle" style="font:400 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">8</text><text x="594.0" y="331.0" text-anchor="middle" style="font:400 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">9</text><text x="650.0" y="331.0" text-anchor="middle" style="font:400 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">10</text><text x="174.0" y="296.0" text-anchor="middle" style="font:600 20px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">A</text><text x="314.0" y="296.0" text-anchor="middle" style="font:600 20px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">B</text><text x="510.0" y="296.0" text-anchor="middle" style="font:600 20px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">C</text><text x="158.0" y="185.4" text-anchor="start" style="font:400 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">ciment</text><text x="193.0" y="107.1" text-anchor="end" style="font:400 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">fer à béton</text><text x="264.0" y="109.9" text-anchor="start" style="font:400 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">carrelage : 87 %</text><text x="487.6" y="157.0" text-anchor="start" style="font:400 14px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">si tous se valaient</text><text x="664.0" y="356.0" text-anchor="end" style="font:400 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">nombre d'articles, du plus important au moins important</text><text x="98.0" y="32.0" text-anchor="start" style="font:400 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">part de la valeur</text></svg><figcaption>
+<strong>Figure&nbsp;5.1.</strong> La courbe ABC du magasin. Plus elle s’éloigne de la diagonale, plus la valeur est concentrée.
+</figcaption></figure>
+<p>Si tous les articles avaient la même valeur, la courbe serait la diagonale. Classer ne servirait à rien.</p>
+<div id="defi-classes" class="definition enonce">
+<p>Définition 5.4 <em>Classes ABC</em></p>
+<p>On choisit deux seuils, par exemple 80&nbsp;% et 95&nbsp;%. Un article est dans la classe <strong>A</strong> si la part cumulée <strong>avant</strong> lui est inférieure à 80&nbsp;%, dans la classe <strong>B</strong> si elle est comprise entre 80&nbsp;% et 95&nbsp;%, dans la classe <strong>C</strong> au-delà.</p>
+</div>
+<p>Le carrelage est donc en A&nbsp;: avant lui, on n’a couvert que 76,8&nbsp;%. Les seuils sont un usage, et non une loi. Un autre choix donnerait d’autres classes. C’est pourquoi il vaut mieux regarder la courbe que réciter des pourcentages.</p>
+<div class="reperes enonce">
+<p>Repères <em>Le nom de Pareto</em></p>
+<p>On appelle souvent «&nbsp;loi de Pareto&nbsp;» l’idée que 20&nbsp;% des causes produisent 80&nbsp;% des effets. Le nom a été donné par le spécialiste de la qualité Joseph Juran. Il a ensuite reconnu, dans un texte au titre explicite, qu’il l’avait mal choisi <span class="citation" data-cites="juran1974">(<a href="#ref-juran1974" role="doc-biblioref">Juran, 1974</a>)</span>. Retenons le fait, la concentration, et vérifions-le à chaque fois sur les données.</p>
+</div>
+</section>
+</section>
+<section id="partage" class="level1">
+<h1>Partager les commandes</h1>
+<section id="la-règle-de-la-racine-carrée" class="level2">
+<h2 class="anchored" data-anchor-id="la-règle-de-la-racine-carrée">La règle de la racine carrée</h2>
+<p>Revenons aux 60 commandes. Un article commandé <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>n</mi><annotation encoding="application/x-tex">n</annotation></semantics></math> fois par an, par lots égaux, a un stock moyen égal à la moitié d’un lot. En valeur, c’est <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mstyle displaystyle="true"><mfrac><mi>v</mi><mrow><mn>2</mn><mi>n</mi></mrow></mfrac></mstyle><annotation encoding="application/x-tex">\dfrac{v}{2n}</annotation></semantics></math>. Le stock moyen total est donc <math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mover><mi>S</mi><mo accent="true">‾</mo></mover><mo>=</mo><munderover><mo>∑</mo><mrow><mi>j</mi><mo>=</mo><mn>1</mn></mrow><mi>m</mi></munderover><mfrac><msub><mi>v</mi><mi>j</mi></msub><mrow><mn>2</mn><msub><mi>n</mi><mi>j</mi></msub></mrow></mfrac><mo>,</mo><mspace width="2.0em"></mspace><mtext mathvariant="normal">avec</mtext><mspace width="2.0em"></mspace><msub><mi>n</mi><mn>1</mn></msub><mo>+</mo><mi>…</mi><mo>+</mo><msub><mi>n</mi><mi>m</mi></msub><mo>=</mo><mi>N</mi><mi>.</mi></mrow><annotation encoding="application/x-tex">\bar S=\sum_{j=1}^{m}\frac{v_j}{2n_j},\qquad\text{avec}\qquad n_1+\dots+n_m=N .</annotation></semantics></math></p>
+<p>Le gérant a fixé <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>N</mi><mo>=</mo><mn>60</mn></mrow><annotation encoding="application/x-tex">N=60</annotation></semantics></math>. Comment répartir&nbsp;?</p>
+<div id="th-racine" class="theoreme enonce">
+<p>Théorème 5.5 <em>Règle de la racine carrée</em></p>
+<p>Pour un nombre total de commandes <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>N</mi><annotation encoding="application/x-tex">N</annotation></semantics></math>, le stock moyen vérifie <math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mover><mi>S</mi><mo accent="true">‾</mo></mover><mspace width="0.222em"></mspace><mo>≥</mo><mspace width="0.222em"></mspace><mfrac><mn>1</mn><mrow><mn>2</mn><mi>N</mi></mrow></mfrac><msup><mrow><mo stretchy="true" form="prefix">(</mo><munderover><mo>∑</mo><mrow><mi>j</mi><mo>=</mo><mn>1</mn></mrow><mi>m</mi></munderover><msqrt><msub><mi>v</mi><mi>j</mi></msub></msqrt><mo stretchy="true" form="postfix">)</mo></mrow><mn>2</mn></msup><mi>.</mi></mrow><annotation encoding="application/x-tex">\bar S\ \ge\ \frac{1}{2N}\left(\sum_{j=1}^{m}\sqrt{v_j}\right)^{2}.</annotation></semantics></math> L’égalité a lieu si et seulement si chaque <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>n</mi><mi>j</mi></msub><annotation encoding="application/x-tex">n_j</annotation></semantics></math> est proportionnel à <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msqrt><msub><mi>v</mi><mi>j</mi></msub></msqrt><annotation encoding="application/x-tex">\sqrt{v_j}</annotation></semantics></math>, c’est-à-dire <math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>n</mi><mi>j</mi></msub><mo>=</mo><mi>N</mi><mspace width="0.167em"></mspace><mfrac><msqrt><msub><mi>v</mi><mi>j</mi></msub></msqrt><mrow><msqrt><msub><mi>v</mi><mn>1</mn></msub></msqrt><mo>+</mo><mi>…</mi><mo>+</mo><msqrt><msub><mi>v</mi><mi>m</mi></msub></msqrt></mrow></mfrac><mi>.</mi></mrow><annotation encoding="application/x-tex">n_j=N\,\frac{\sqrt{v_j}}{\sqrt{v_1}+\dots+\sqrt{v_m}} .</annotation></semantics></math></p>
+</div>
+<div class="preuve enonce">
+<p>Démonstration</p>
+<p>On écrit <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msqrt><msub><mi>v</mi><mi>j</mi></msub></msqrt><mo>=</mo><msqrt><mstyle displaystyle="true"><mfrac><msub><mi>v</mi><mi>j</mi></msub><msub><mi>n</mi><mi>j</mi></msub></mfrac></mstyle></msqrt><mo>⋅</mo><msqrt><msub><mi>n</mi><mi>j</mi></msub></msqrt></mrow><annotation encoding="application/x-tex">\sqrt{v_j}=\sqrt{\dfrac{v_j}{n_j}}\cdot\sqrt{n_j}</annotation></semantics></math>. L’inégalité de Cauchy-Schwarz donne <math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mrow><mo stretchy="true" form="prefix">(</mo><munder><mo>∑</mo><mi>j</mi></munder><msqrt><msub><mi>v</mi><mi>j</mi></msub></msqrt><mo stretchy="true" form="postfix">)</mo></mrow><mn>2</mn></msup><mo>≤</mo><mrow><mo stretchy="true" form="prefix">(</mo><munder><mo>∑</mo><mi>j</mi></munder><mfrac><msub><mi>v</mi><mi>j</mi></msub><msub><mi>n</mi><mi>j</mi></msub></mfrac><mo stretchy="true" form="postfix">)</mo></mrow><mrow><mo stretchy="true" form="prefix">(</mo><munder><mo>∑</mo><mi>j</mi></munder><msub><mi>n</mi><mi>j</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mn>2</mn><mover><mi>S</mi><mo accent="true">‾</mo></mover><mo>⋅</mo><mi>N</mi><mi>.</mi></mrow><annotation encoding="application/x-tex">\left(\sum_j\sqrt{v_j}\right)^{2}\le\left(\sum_j\frac{v_j}{n_j}\right)\left(\sum_j n_j\right)=2\bar S\cdot N .</annotation></semantics></math></p>
+<p>On divise par <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><mi>N</mi></mrow><annotation encoding="application/x-tex">2N</annotation></semantics></math>. L’égalité a lieu si et seulement si <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msqrt><mrow><msub><mi>v</mi><mi>j</mi></msub><mi>/</mi><msub><mi>n</mi><mi>j</mi></msub></mrow></msqrt><annotation encoding="application/x-tex">\sqrt{v_j/n_j}</annotation></semantics></math> et <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msqrt><msub><mi>n</mi><mi>j</mi></msub></msqrt><annotation encoding="application/x-tex">\sqrt{n_j}</annotation></semantics></math> sont proportionnels, donc si <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>n</mi><mi>j</mi></msub><annotation encoding="application/x-tex">n_j</annotation></semantics></math> est proportionnel à <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msqrt><msub><mi>v</mi><mi>j</mi></msub></msqrt><annotation encoding="application/x-tex">\sqrt{v_j}</annotation></semantics></math>. La somme des <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>n</mi><mi>j</mi></msub><annotation encoding="application/x-tex">n_j</annotation></semantics></math> fixe le coefficient.</p>
+</div>
+<p>Il ne faut donc commander ni également, ni en proportion de la valeur. Un article cent fois plus important se commande dix fois plus souvent.</p>
+<div id="ex-racine" class="exemple enonce">
+<p>Exemple 5.6 <em>Soixante commandes bien réparties</em></p>
+<p>La somme des racines vaut environ <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>4</mn><mspace width="0.167em"></mspace><mn>408</mn><mo>,</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">4\,408{,}2</annotation></semantics></math>. Pour le ciment, <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msqrt><mrow><mn>1</mn><mspace width="0.167em"></mspace><mn>800</mn><mspace width="0.167em"></mspace><mn>000</mn></mrow></msqrt><mo>≈</mo><mn>1</mn><mspace width="0.167em"></mspace><mn>341</mn><mo>,</mo><mn>6</mn></mrow><annotation encoding="application/x-tex">\sqrt{1\,800\,000}\approx1\,341{,}6</annotation></semantics></math>, donc <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>n</mi><mn>1</mn></msub><mo>=</mo><mn>60</mn><mo>×</mo><mstyle displaystyle="true"><mfrac><mrow><mn>1</mn><mspace width="0.167em"></mspace><mn>341</mn><mo>,</mo><mn>6</mn></mrow><mrow><mn>4</mn><mspace width="0.167em"></mspace><mn>408</mn><mo>,</mo><mn>2</mn></mrow></mfrac></mstyle><mo>≈</mo><mn>18</mn><mo>,</mo><mn>3</mn></mrow><annotation encoding="application/x-tex">n_1=60\times\dfrac{1\,341{,}6}{4\,408{,}2}\approx18{,}3</annotation></semantics></math> commandes. Pour les joints, <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msqrt><mrow><mn>4</mn><mspace width="0.167em"></mspace><mn>000</mn></mrow></msqrt><mo>≈</mo><mn>63</mn><mo>,</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">\sqrt{4\,000}\approx63{,}2</annotation></semantics></math> et <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>n</mi><mn>10</mn></msub><mo>≈</mo><mn>0</mn><mo>,</mo><mn>9</mn></mrow><annotation encoding="application/x-tex">n_{10}\approx0{,}9</annotation></semantics></math>.</p>
+<p>Le stock moyen vaut <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mstyle displaystyle="true"><mfrac><mrow><mn>4</mn><mspace width="0.167em"></mspace><mn>408</mn><mo>,</mo><msup><mn>2</mn><mn>2</mn></msup></mrow><mn>120</mn></mfrac></mstyle><mo>≈</mo><mn>161</mn><mspace width="0.167em"></mspace><mn>937</mn></mrow><annotation encoding="application/x-tex">\dfrac{4\,408{,}2^{2}}{120}\approx161\,937</annotation></semantics></math> dinars. Avec 6 commandes pour chaque article, il vaudrait <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mstyle displaystyle="true"><mfrac><mrow><mn>3</mn><mspace width="0.167em"></mspace><mn>514</mn><mspace width="0.167em"></mspace><mn>000</mn></mrow><mn>12</mn></mfrac></mstyle><mo>≈</mo><mn>292</mn><mspace width="0.167em"></mspace><mn>833</mn></mrow><annotation encoding="application/x-tex">\dfrac{3\,514\,000}{12}\approx292\,833</annotation></semantics></math> dinars. À travail égal, le gérant garde 45&nbsp;% de stock en moins.</p>
+</div>
+<div id="coro-echange" class="corollaire enonce">
+<p>Corollaire 5.7 <em>Courbe d'échange</em></p>
+<p>Avec la meilleure répartition, le produit <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mover><mi>S</mi><mo accent="true">‾</mo></mover><mo>×</mo><mi>N</mi></mrow><annotation encoding="application/x-tex">\bar S\times N</annotation></semantics></math> est constant. Pour diviser le stock par deux, il faut doubler le nombre de commandes.</p>
+</div>
+<div class="preuve enonce">
+<p>Démonstration</p>
+<p>D’après le théorème, <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mover><mi>S</mi><mo accent="true">‾</mo></mover><mspace width="0.167em"></mspace><mi>N</mi><mo>=</mo><mfrac><mn>1</mn><mn>2</mn></mfrac><mo minsize="120%" maxsize="120%" stretchy="true" form="prefix">(</mo><msub><mo>∑</mo><mi>j</mi></msub><msqrt><msub><mi>v</mi><mi>j</mi></msub></msqrt><msup><mo minsize="120%" maxsize="120%" stretchy="true" form="postfix">)</mo><mn>2</mn></msup></mrow><annotation encoding="application/x-tex">\bar S\,N=\frac12\bigl(\sum_j\sqrt{v_j}\bigr)^{2}</annotation></semantics></math>, qui ne dépend que des valeurs.</p>
+</div>
+<figure id="dessin-echange" class="figure"><svg xmlns="http://www.w3.org/2000/svg" class="fig" viewbox="0 0 760 358" role="img" aria-label="Avec 60 commandes, l'habitude garde 293 000 dinars de stock, trois classes 182 000, l'optimum 162 000"><polyline points="90.0,25.0 90.0,300.0 688.0,300.0" fill="none" stroke="var(--texte)" stroke-width="1.5" stroke-linejoin="round"></polyline><polyline points="136.0,59.0 140.6,68.3 145.2,76.9 149.8,84.9 154.4,92.3 159.0,99.2 163.6,105.7 168.2,111.7 172.8,117.5 177.4,122.8 182.0,127.9 186.6,132.7 191.2,137.2 195.8,141.5 200.4,145.5 205.0,149.4 209.6,153.1 214.2,156.6 218.8,159.9 223.4,163.1 228.0,166.1 232.6,169.0 237.2,171.8 241.8,174.5 246.4,177.1 251.0,179.5 255.6,181.9 260.2,184.2 264.8,186.3 269.4,188.4 274.0,190.5 278.6,192.4 283.2,194.3 287.8,196.1 292.4,197.9 297.0,199.6 301.6,201.2 306.2,202.8 310.8,204.4 315.4,205.9 320.0,207.3 324.6,208.7 329.2,210.1 333.8,211.4 338.4,212.7 343.0,213.9 347.6,215.2 352.2,216.3 356.8,217.5 361.4,218.6 366.0,219.7 370.6,220.7 375.2,221.8 379.8,222.8 384.4,223.7 389.0,224.7 393.6,225.6 398.2,226.5 402.8,227.4 407.4,228.3 412.0,229.1 416.6,230.0 421.2,230.8 425.8,231.5 430.4,232.3 435.0,233.1 439.6,233.8 444.2,234.5 448.8,235.2 453.4,235.9 458.0,236.6 462.6,237.2 467.2,237.9 471.8,238.5 476.4,239.2 481.0,239.8 485.6,240.4 490.2,240.9 494.8,241.5 499.4,242.1 504.0,242.6 508.6,243.2 513.2,243.7 517.8,244.2 522.4,244.7 527.0,245.2 531.6,245.7 536.2,246.2 540.8,246.7 545.4,247.2 550.0,247.6 554.6,248.1 559.2,248.5 563.8,248.9 568.4,249.4 573.0,249.8 577.6,250.2 582.2,250.6 586.8,251.0 591.4,251.4 596.0,251.8 600.6,252.2 605.2,252.6 609.8,252.9 614.4,253.3 619.0,253.7 623.6,254.0 628.2,254.4 632.8,254.7 637.4,255.0 642.0,255.4 646.6,255.7 651.2,256.0 655.8,256.3 660.4,256.7 665.0,257.0" fill="none" stroke="var(--domaine)" stroke-width="4" stroke-linejoin="round"></polyline><polyline points="297.0,118.5 297.0,300.0" fill="none" stroke="var(--texte)" stroke-width="1.3" stroke-dasharray="4 4" stroke-linejoin="round"></polyline><text x="80.0" y="305.0" text-anchor="end" style="font:400 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">0</text><text x="80.0" y="243.0" text-anchor="end" style="font:400 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">100&nbsp;000</text><text x="80.0" y="181.0" text-anchor="end" style="font:400 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">200&nbsp;000</text><text x="80.0" y="119.0" text-anchor="end" style="font:400 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">300&nbsp;000</text><text x="80.0" y="57.0" text-anchor="end" style="font:400 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">400&nbsp;000</text><text x="159.0" y="321.0" text-anchor="middle" style="font:400 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">30</text><text x="297.0" y="321.0" text-anchor="middle" style="font:400 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">60</text><text x="435.0" y="321.0" text-anchor="middle" style="font:400 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">90</text><text x="573.0" y="321.0" text-anchor="middle" style="font:400 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">120</text><circle cx="297.0" cy="118.5" r="7" fill="var(--erreur)"></circle><text x="310.0" y="123.5" text-anchor="start" style="font:400 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">habitude : 6 commandes par article</text><circle cx="297.0" cy="187.0" r="5.5" fill="var(--texte)"></circle><text x="310.0" y="180.0" text-anchor="start" style="font:400 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">trois classes</text><rect x="173.5" y="211.6" width="103.0" height="28" fill="var(--optimum)"></rect><text x="225.0" y="230.6" text-anchor="middle" style="font:600 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--suropt)">161 937 DA</text><circle cx="297.0" cy="199.6" r="7.5" fill="var(--optimum)" stroke="var(--suropt)" stroke-width="2"></circle><text x="536.2" y="234.2" text-anchor="start" style="font:400 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">meilleures répartitions</text><text x="688.0" y="346.0" text-anchor="end" style="font:400 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">commandes par an</text><text x="98.0" y="32.0" text-anchor="start" style="font:400 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">stock moyen, en dinars</text></svg><figcaption>
+<strong>Figure&nbsp;5.2.</strong> Chaque point de la courbe est une répartition optimale. L’habitude du gérant est loin au-dessus.
+</figcaption></figure>
+<p>Cette courbe est un outil de décision. Elle ne dit pas quel point choisir, mais elle montre que l’habitude actuelle peut être améliorée sans rien sacrifier&nbsp;: moins de stock à nombre de commandes égal, ou moins de commandes à stock égal.</p>
+<div class="remarque enonce">
+<p>Remarque <em>Le lien avec la quantité économique</em></p>
+<p>Si une commande coûte <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>K</mi><annotation encoding="application/x-tex">K</annotation></semantics></math> et si la garde coûte le taux <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>i</mi><annotation encoding="application/x-tex">i</annotation></semantics></math> par dinar et par an, le chapitre 2 donne <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>n</mi><mi>j</mi></msub><mo>=</mo><mstyle displaystyle="true"><mfrac><msub><mi>D</mi><mi>j</mi></msub><msubsup><mi>Q</mi><mi>j</mi><mo>*</mo></msubsup></mfrac></mstyle><mo>=</mo><msqrt><mstyle displaystyle="true"><mfrac><mrow><mi>i</mi><mspace width="0.167em"></mspace><msub><mi>v</mi><mi>j</mi></msub></mrow><mrow><mn>2</mn><mi>K</mi></mrow></mfrac></mstyle></msqrt></mrow><annotation encoding="application/x-tex">n_j=\dfrac{D_j}{Q_j^{*}}=\sqrt{\dfrac{i\,v_j}{2K}}</annotation></semantics></math>. C’est encore une racine carrée de la valeur. Fixer <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>N</mi><annotation encoding="application/x-tex">N</annotation></semantics></math> dispense de connaître <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>K</mi><annotation encoding="application/x-tex">K</annotation></semantics></math>, que l’on mesure souvent mal. L’<a href="#exo-implicite">exercice&nbsp;5.12</a> montre que l’on peut faire le chemin inverse.</p>
+</div>
+</section>
+<section id="des-nombres-entiers" class="level2">
+<h2 class="anchored" data-anchor-id="des-nombres-entiers">Des nombres entiers</h2>
+<p>On ne passe pas 18,3 commandes. Heureusement, il existe une méthode simple pour trouver la meilleure répartition entière.</p>
+<div class="methode enonce">
+<p>Méthode <em>Donner les commandes une par une</em></p>
+<ol type="1">
+<li>Donner une commande à chaque article.</li>
+<li>Calculer, pour chaque article, le gain d’une commande de plus&nbsp;: <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mstyle displaystyle="true"><mfrac><msub><mi>v</mi><mi>j</mi></msub><mrow><mn>2</mn><msub><mi>n</mi><mi>j</mi></msub></mrow></mfrac></mstyle><mo>−</mo><mstyle displaystyle="true"><mfrac><msub><mi>v</mi><mi>j</mi></msub><mrow><mn>2</mn><mo stretchy="false" form="prefix">(</mo><msub><mi>n</mi><mi>j</mi></msub><mo>+</mo><mn>1</mn><mo stretchy="false" form="postfix">)</mo></mrow></mfrac></mstyle><mo>=</mo><mstyle displaystyle="true"><mfrac><msub><mi>v</mi><mi>j</mi></msub><mrow><mn>2</mn><msub><mi>n</mi><mi>j</mi></msub><mo stretchy="false" form="prefix">(</mo><msub><mi>n</mi><mi>j</mi></msub><mo>+</mo><mn>1</mn><mo stretchy="false" form="postfix">)</mo></mrow></mfrac></mstyle></mrow><annotation encoding="application/x-tex">\dfrac{v_j}{2n_j}-\dfrac{v_j}{2(n_j+1)}=\dfrac{v_j}{2n_j(n_j+1)}</annotation></semantics></math>.</li>
+<li>Donner la commande suivante à l’article dont le gain est le plus grand.</li>
+<li>Recommencer jusqu’à épuiser les <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>N</mi><annotation encoding="application/x-tex">N</annotation></semantics></math> commandes.</li>
+</ol>
+</div>
+<div id="prop-entier" class="proposition enonce">
+<p>Proposition 5.8 <em>Cette méthode est optimale</em></p>
+<p>Parmi toutes les répartitions entières de <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>N</mi><mo>≥</mo><mi>m</mi></mrow><annotation encoding="application/x-tex">N\ge m</annotation></semantics></math> commandes, avec au moins une commande par article, la méthode donne le plus petit stock moyen.</p>
+</div>
+<div class="preuve enonce">
+<p>Démonstration</p>
+<p>Pour un article donné, les gains successifs <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mstyle displaystyle="true"><mfrac><msub><mi>v</mi><mi>j</mi></msub><mrow><mn>2</mn><mi>n</mi><mo stretchy="false" form="prefix">(</mo><mi>n</mi><mo>+</mo><mn>1</mn><mo stretchy="false" form="postfix">)</mo></mrow></mfrac></mstyle><annotation encoding="application/x-tex">\dfrac{v_j}{2n(n+1)}</annotation></semantics></math>, pour <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mo>=</mo><mn>1</mn><mo>,</mo><mn>2</mn><mo>,</mo><mi>…</mi></mrow><annotation encoding="application/x-tex">n=1,2,\dots</annotation></semantics></math>, sont de plus en plus petits. Dressons la liste de tous les gains de tous les articles. Une répartition <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><msub><mi>n</mi><mn>1</mn></msub><mo>,</mo><mi>…</mi><mo>,</mo><msub><mi>n</mi><mi>m</mi></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(n_1,\dots,n_m)</annotation></semantics></math> utilise <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>N</mi><mo>−</mo><mi>m</mi></mrow><annotation encoding="application/x-tex">N-m</annotation></semantics></math> gains de cette liste. Son stock moyen est <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mstyle displaystyle="true"><mfrac><mi>V</mi><mn>2</mn></mfrac></mstyle><annotation encoding="application/x-tex">\dfrac V2</annotation></semantics></math> moins la somme de ces gains.</p>
+<p>La somme de <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>N</mi><mo>−</mo><mi>m</mi></mrow><annotation encoding="application/x-tex">N-m</annotation></semantics></math> gains est la plus grande possible quand on prend les <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>N</mi><mo>−</mo><mi>m</mi></mrow><annotation encoding="application/x-tex">N-m</annotation></semantics></math> plus grands de la liste. C’est ce que fait la méthode&nbsp;: comme les gains d’un article décroissent, le plus grand gain encore disponible est toujours l’un de ceux qu’elle compare.</p>
+</div>
+<div id="ex-entier" class="exemple enonce">
+<p>Exemple 5.9 <em>La répartition entière du magasin</em></p>
+<p>La méthode donne, dans l’ordre des rangs, 18, 13, 8, 7, 4, 3, 3, 2, 1 et 1 commandes. Le total est bien 60. Le stock moyen est de 162&nbsp;853 dinars, soit 0,6&nbsp;% de plus que la borne du théorème. Arrondir ne coûte presque rien.</p>
+</div>
+</section>
+<section id="pourquoi-trois-classes-suffisent" class="level2">
+<h2 class="anchored" data-anchor-id="pourquoi-trois-classes-suffisent">Pourquoi trois classes suffisent</h2>
+<p>Gérer dix rythmes différents est pénible. Avec mille articles, c’est impossible à la main. Que perd-on si tous les articles d’une même classe ont le même rythme&nbsp;?</p>
+<div id="th-classes" class="theoreme enonce">
+<p>Théorème 5.10 <em>Un rythme par classe</em></p>
+<p>On forme des classes. La classe <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>c</mi><annotation encoding="application/x-tex">c</annotation></semantics></math> contient <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>m</mi><mi>c</mi></msub><annotation encoding="application/x-tex">m_c</annotation></semantics></math> articles, de valeur totale <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>V</mi><mi>c</mi></msub><annotation encoding="application/x-tex">V_c</annotation></semantics></math>, et tous y sont commandés <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>n</mi><mi>c</mi></msub><annotation encoding="application/x-tex">n_c</annotation></semantics></math> fois par an. Pour un total de <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>N</mi><annotation encoding="application/x-tex">N</annotation></semantics></math> commandes, le plus petit stock moyen est <math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mfrac><mn>1</mn><mrow><mn>2</mn><mi>N</mi></mrow></mfrac><msup><mrow><mo stretchy="true" form="prefix">(</mo><munder><mo>∑</mo><mi>c</mi></munder><msqrt><mrow><msub><mi>m</mi><mi>c</mi></msub><mspace width="0.167em"></mspace><msub><mi>V</mi><mi>c</mi></msub></mrow></msqrt><mo stretchy="true" form="postfix">)</mo></mrow><mn>2</mn></msup><mo>,</mo></mrow><annotation encoding="application/x-tex">\frac{1}{2N}\left(\sum_c\sqrt{m_c\,V_c}\right)^{2},</annotation></semantics></math> obtenu quand <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>n</mi><mi>c</mi></msub><annotation encoding="application/x-tex">n_c</annotation></semantics></math> est proportionnel à <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msqrt><mrow><msub><mi>V</mi><mi>c</mi></msub><mi>/</mi><msub><mi>m</mi><mi>c</mi></msub></mrow></msqrt><annotation encoding="application/x-tex">\sqrt{V_c/m_c}</annotation></semantics></math>, la racine de la <strong>valeur moyenne</strong> de la classe.</p>
+</div>
+<div class="preuve enonce">
+<p>Démonstration</p>
+<p>Le stock moyen vaut <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mo>∑</mo><mi>c</mi></msub><mstyle displaystyle="true"><mfrac><msub><mi>V</mi><mi>c</mi></msub><mrow><mn>2</mn><msub><mi>n</mi><mi>c</mi></msub></mrow></mfrac></mstyle></mrow><annotation encoding="application/x-tex">\sum_c\dfrac{V_c}{2n_c}</annotation></semantics></math> et la contrainte est <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mo>∑</mo><mi>c</mi></msub><msub><mi>m</mi><mi>c</mi></msub><mspace width="0.167em"></mspace><msub><mi>n</mi><mi>c</mi></msub><mo>=</mo><mi>N</mi></mrow><annotation encoding="application/x-tex">\sum_c m_c\,n_c=N</annotation></semantics></math>. On écrit <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msqrt><mrow><msub><mi>m</mi><mi>c</mi></msub><msub><mi>V</mi><mi>c</mi></msub></mrow></msqrt><mo>=</mo><msqrt><mstyle displaystyle="true"><mfrac><msub><mi>V</mi><mi>c</mi></msub><msub><mi>n</mi><mi>c</mi></msub></mfrac></mstyle></msqrt><mo>⋅</mo><msqrt><mrow><msub><mi>m</mi><mi>c</mi></msub><mspace width="0.167em"></mspace><msub><mi>n</mi><mi>c</mi></msub></mrow></msqrt></mrow><annotation encoding="application/x-tex">\sqrt{m_cV_c}=\sqrt{\dfrac{V_c}{n_c}}\cdot\sqrt{m_c\,n_c}</annotation></semantics></math> et on applique Cauchy-Schwarz&nbsp;: <math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mrow><mo stretchy="true" form="prefix">(</mo><munder><mo>∑</mo><mi>c</mi></munder><msqrt><mrow><msub><mi>m</mi><mi>c</mi></msub><msub><mi>V</mi><mi>c</mi></msub></mrow></msqrt><mo stretchy="true" form="postfix">)</mo></mrow><mn>2</mn></msup><mo>≤</mo><mrow><mo stretchy="true" form="prefix">(</mo><munder><mo>∑</mo><mi>c</mi></munder><mfrac><msub><mi>V</mi><mi>c</mi></msub><msub><mi>n</mi><mi>c</mi></msub></mfrac><mo stretchy="true" form="postfix">)</mo></mrow><mrow><mo stretchy="true" form="prefix">(</mo><munder><mo>∑</mo><mi>c</mi></munder><msub><mi>m</mi><mi>c</mi></msub><mspace width="0.167em"></mspace><msub><mi>n</mi><mi>c</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">\left(\sum_c\sqrt{m_cV_c}\right)^{2}\le\left(\sum_c\frac{V_c}{n_c}\right)\left(\sum_c m_c\,n_c\right).</annotation></semantics></math></p>
+<p>L’égalité a lieu si <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>V</mi><mi>c</mi></msub><mi>/</mi><msub><mi>n</mi><mi>c</mi></msub></mrow><annotation encoding="application/x-tex">V_c/n_c</annotation></semantics></math> est proportionnel à <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>m</mi><mi>c</mi></msub><mspace width="0.167em"></mspace><msub><mi>n</mi><mi>c</mi></msub></mrow><annotation encoding="application/x-tex">m_c\,n_c</annotation></semantics></math>, c’est-à-dire si <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msubsup><mi>n</mi><mi>c</mi><mn>2</mn></msubsup><annotation encoding="application/x-tex">n_c^{2}</annotation></semantics></math> est proportionnel à <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>V</mi><mi>c</mi></msub><mi>/</mi><msub><mi>m</mi><mi>c</mi></msub></mrow><annotation encoding="application/x-tex">V_c/m_c</annotation></semantics></math>.</p>
+</div>
+<div id="ex-classes" class="exemple enonce">
+<p>Exemple 5.11 <em>Trois rythmes pour le magasin</em></p>
+<p>Les classes A, B et C ont 3, 2 et 5 articles, pour 3&nbsp;060&nbsp;000, 325&nbsp;000 et 129&nbsp;000 dinars.</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th style="text-align: left;">Répartition</th>
+<th style="text-align: center;">Commandes par article (A, B, C)</th>
+<th style="text-align: right;">Stock moyen</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Égale</td>
+<td style="text-align: center;">6, 6, 6</td>
+<td style="text-align: right;">292&nbsp;833</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Trois classes, optimum</td>
+<td style="text-align: center;">13,1&nbsp;; 5,2&nbsp;; 2,1</td>
+<td style="text-align: right;">179&nbsp;351</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Trois classes, entiers</td>
+<td style="text-align: center;">14, 4, 2</td>
+<td style="text-align: right;">182&nbsp;161</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Un rythme par article</td>
+<td style="text-align: center;">de 18 à 1</td>
+<td style="text-align: right;">162&nbsp;853</td>
+</tr>
+</tbody>
+</table>
+<p>Trois rythmes seulement donnent déjà 87&nbsp;% du gain possible. Une version commode, 12, 7 et 2, commande les articles A chaque mois, pour un stock de 182&nbsp;964 dinars.</p>
+</div>
+<p>Voilà la vraie justification du classement ABC. Il n’est pas optimal, mais il est presque aussi bon que l’optimum, et beaucoup plus simple.</p>
+</section>
+</section>
+<section id="xyz" class="level1">
+<h1>Le classement XYZ</h1>
+<section id="mesurer-lirrégularité" class="level2">
+<h2 class="anchored" data-anchor-id="mesurer-lirrégularité">Mesurer l’irrégularité</h2>
+<p>Deux articles de même valeur peuvent se vendre très différemment. Le ciment part chaque jour. Le carrelage part par gros chantiers, quelques fois par an.</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th style="text-align: left;">Mois</th>
+<th style="text-align: right;">1</th>
+<th style="text-align: right;">2</th>
+<th style="text-align: right;">3</th>
+<th style="text-align: right;">4</th>
+<th style="text-align: right;">5</th>
+<th style="text-align: right;">6</th>
+<th style="text-align: right;">7</th>
+<th style="text-align: right;">8</th>
+<th style="text-align: right;">9</th>
+<th style="text-align: right;">10</th>
+<th style="text-align: right;">11</th>
+<th style="text-align: right;">12</th>
+<th style="text-align: right;">Total</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Ciment</td>
+<td style="text-align: right;">95</td>
+<td style="text-align: right;">105</td>
+<td style="text-align: right;">100</td>
+<td style="text-align: right;">110</td>
+<td style="text-align: right;">100</td>
+<td style="text-align: right;">90</td>
+<td style="text-align: right;">105</td>
+<td style="text-align: right;">95</td>
+<td style="text-align: right;">100</td>
+<td style="text-align: right;">110</td>
+<td style="text-align: right;">90</td>
+<td style="text-align: right;">100</td>
+<td style="text-align: right;">1&nbsp;200</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Peinture</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">6</td>
+<td style="text-align: right;">10</td>
+<td style="text-align: right;">14</td>
+<td style="text-align: right;">15</td>
+<td style="text-align: right;">12</td>
+<td style="text-align: right;">9</td>
+<td style="text-align: right;">8</td>
+<td style="text-align: right;">5</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">90</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Carrelage</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">80</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">10</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">90</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">70</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">250</td>
+</tr>
+</tbody>
+</table>
+<p>L’écart-type ne suffit pas pour comparer&nbsp;: il se mesure en sacs, en pots ou en mètres carrés. On le rapporte à la moyenne.</p>
+<div id="defi-cv" class="definition enonce">
+<p>Définition 5.12 <em>Coefficient de variation</em></p>
+<p>Soient <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>x</mi><mn>1</mn></msub><mo>,</mo><mi>…</mi><mo>,</mo><msub><mi>x</mi><mi>n</mi></msub><mo>≥</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">x_1,\dots,x_n\ge0</annotation></semantics></math> les ventes de <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>n</mi><annotation encoding="application/x-tex">n</annotation></semantics></math> périodes, de moyenne <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mover><mi>x</mi><mo accent="true">‾</mo></mover><mo>&gt;</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">\bar x&gt;0</annotation></semantics></math>. L’écart-type est <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>σ</mi><mo>=</mo><msqrt><mrow><mfrac><mn>1</mn><mi>n</mi></mfrac><msub><mo>∑</mo><mi>t</mi></msub><mo stretchy="false" form="prefix">(</mo><msub><mi>x</mi><mi>t</mi></msub><mo>−</mo><mover><mi>x</mi><mo accent="true">‾</mo></mover><msup><mo stretchy="false" form="postfix">)</mo><mn>2</mn></msup></mrow></msqrt></mrow><annotation encoding="application/x-tex">\sigma=\sqrt{\frac1n\sum_t(x_t-\bar x)^{2}}</annotation></semantics></math>. Le <strong>coefficient de variation</strong> est <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mi mathvariant="normal">C</mi><mi mathvariant="normal">V</mi></mrow><mo>=</mo><mi>σ</mi><mi>/</mi><mover><mi>x</mi><mo accent="true">‾</mo></mover></mrow><annotation encoding="application/x-tex">\mathrm{CV}=\sigma/\bar x</annotation></semantics></math>. Il n’a pas d’unité.</p>
+</div>
+<div id="ex-cv" class="exemple enonce">
+<p>Exemple 5.13 <em>Le ciment, à la main</em></p>
+<p>La moyenne est <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mspace width="0.167em"></mspace><mn>200</mn><mi>/</mi><mn>12</mn><mo>=</mo><mn>100</mn></mrow><annotation encoding="application/x-tex">1\,200/12=100</annotation></semantics></math> sacs. Les écarts sont <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><mn>5</mn></mrow><annotation encoding="application/x-tex">-5</annotation></semantics></math>, <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>5</mn><annotation encoding="application/x-tex">5</annotation></semantics></math>, <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>0</mn><annotation encoding="application/x-tex">0</annotation></semantics></math>, <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>10</mn><annotation encoding="application/x-tex">10</annotation></semantics></math>, <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>0</mn><annotation encoding="application/x-tex">0</annotation></semantics></math>, <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><mn>10</mn></mrow><annotation encoding="application/x-tex">-10</annotation></semantics></math>, <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>5</mn><annotation encoding="application/x-tex">5</annotation></semantics></math>, <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><mn>5</mn></mrow><annotation encoding="application/x-tex">-5</annotation></semantics></math>, <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>0</mn><annotation encoding="application/x-tex">0</annotation></semantics></math>, <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>10</mn><annotation encoding="application/x-tex">10</annotation></semantics></math>, <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><mn>10</mn></mrow><annotation encoding="application/x-tex">-10</annotation></semantics></math> et <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>0</mn><annotation encoding="application/x-tex">0</annotation></semantics></math>. La somme de leurs carrés vaut <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>4</mn><mo>×</mo><mn>25</mn><mo>+</mo><mn>4</mn><mo>×</mo><mn>100</mn><mo>=</mo><mn>500</mn></mrow><annotation encoding="application/x-tex">4\times25+4\times100=500</annotation></semantics></math>. Donc <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>σ</mi><mo>=</mo><msqrt><mrow><mn>500</mn><mi>/</mi><mn>12</mn></mrow></msqrt><mo>≈</mo><mn>6</mn><mo>,</mo><mn>45</mn></mrow><annotation encoding="application/x-tex">\sigma=\sqrt{500/12}\approx6{,}45</annotation></semantics></math> sacs et <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mi mathvariant="normal">C</mi><mi mathvariant="normal">V</mi></mrow><mo>≈</mo><mn>6</mn><mo>,</mo><mn>5</mn><mspace width="0.167em"></mspace><mi>%</mi></mrow><annotation encoding="application/x-tex">\mathrm{CV}\approx6{,}5\,\%</annotation></semantics></math>.</p>
+<p>On trouve de même 58&nbsp;% pour la peinture et 166&nbsp;% pour le carrelage.</p>
+</div>
+<div id="prop-cv" class="proposition enonce">
+<p>Proposition 5.14 <em>Bornes du coefficient de variation</em></p>
+<p>Pour <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>n</mi><annotation encoding="application/x-tex">n</annotation></semantics></math> ventes positives ou nulles, <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0</mn><mo>≤</mo><mrow><mi mathvariant="normal">C</mi><mi mathvariant="normal">V</mi></mrow><mo>≤</mo><msqrt><mrow><mi>n</mi><mo>−</mo><mn>1</mn></mrow></msqrt></mrow><annotation encoding="application/x-tex">0\le\mathrm{CV}\le\sqrt{n-1}</annotation></semantics></math>. La borne supérieure est atteinte si et seulement si toutes les ventes ont lieu dans une seule période.</p>
+</div>
+<div class="preuve enonce">
+<p>Démonstration</p>
+<p>On développe&nbsp;: <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>σ</mi><mn>2</mn></msup><mo>=</mo><mfrac><mn>1</mn><mi>n</mi></mfrac><msub><mo>∑</mo><mi>t</mi></msub><msubsup><mi>x</mi><mi>t</mi><mn>2</mn></msubsup><mo>−</mo><msup><mover><mi>x</mi><mo accent="true">‾</mo></mover><mn>2</mn></msup></mrow><annotation encoding="application/x-tex">\sigma^{2}=\frac1n\sum_t x_t^{2}-\bar x^{2}</annotation></semantics></math>. Comme les <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>x</mi><mi>t</mi></msub><annotation encoding="application/x-tex">x_t</annotation></semantics></math> sont positifs ou nuls, <math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><munder><mo>∑</mo><mi>t</mi></munder><msubsup><mi>x</mi><mi>t</mi><mn>2</mn></msubsup><mo>≤</mo><msup><mrow><mo stretchy="true" form="prefix">(</mo><munder><mo>∑</mo><mi>t</mi></munder><msub><mi>x</mi><mi>t</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow><mn>2</mn></msup><mo>=</mo><msup><mi>n</mi><mn>2</mn></msup><msup><mover><mi>x</mi><mo accent="true">‾</mo></mover><mn>2</mn></msup><mo>,</mo></mrow><annotation encoding="application/x-tex">\sum_t x_t^{2}\le\left(\sum_t x_t\right)^{2}=n^{2}\bar x^{2},</annotation></semantics></math> car le carré de la somme contient en plus les doubles produits <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><msub><mi>x</mi><mi>t</mi></msub><msub><mi>x</mi><mi>s</mi></msub><mo>≥</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">2x_tx_s\ge0</annotation></semantics></math>. Donc <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>σ</mi><mn>2</mn></msup><mo>≤</mo><mi>n</mi><msup><mover><mi>x</mi><mo accent="true">‾</mo></mover><mn>2</mn></msup><mo>−</mo><msup><mover><mi>x</mi><mo accent="true">‾</mo></mover><mn>2</mn></msup><mo>=</mo><mo stretchy="false" form="prefix">(</mo><mi>n</mi><mo>−</mo><mn>1</mn><mo stretchy="false" form="postfix">)</mo><mspace width="0.167em"></mspace><msup><mover><mi>x</mi><mo accent="true">‾</mo></mover><mn>2</mn></msup></mrow><annotation encoding="application/x-tex">\sigma^{2}\le n\bar x^{2}-\bar x^{2}=(n-1)\,\bar x^{2}</annotation></semantics></math>. L’égalité a lieu si tous les doubles produits sont nuls, donc si une seule vente au plus n’est pas nulle.</p>
+</div>
+<p>Sur douze mois, le coefficient ne dépasse donc jamais <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msqrt><mn>11</mn></msqrt><mo>≈</mo><mn>3</mn><mo>,</mo><mn>32</mn></mrow><annotation encoding="application/x-tex">\sqrt{11}\approx3{,}32</annotation></semantics></math>, soit 332&nbsp;%.</p>
+<figure id="dessin-regularite" class="figure"><svg xmlns="http://www.w3.org/2000/svg" class="fig" viewbox="0 0 760 290" role="img" aria-label="Le ciment se vend régulièrement, la peinture surtout en été, le carrelage en trois gros chantiers"><rect x="30.0" y="90.5" width="13" height="129.5" fill="var(--domaine)"></rect><rect x="47.5" y="76.8" width="13" height="143.2" fill="var(--domaine)"></rect><rect x="65.0" y="83.6" width="13" height="136.4" fill="var(--domaine)"></rect><rect x="82.5" y="70.0" width="13" height="150.0" fill="var(--domaine)"></rect><rect x="100.0" y="83.6" width="13" height="136.4" fill="var(--domaine)"></rect><rect x="117.5" y="97.3" width="13" height="122.7" fill="var(--domaine)"></rect><rect x="135.0" y="76.8" width="13" height="143.2" fill="var(--domaine)"></rect><rect x="152.5" y="90.5" width="13" height="129.5" fill="var(--domaine)"></rect><rect x="170.0" y="83.6" width="13" height="136.4" fill="var(--domaine)"></rect><rect x="187.5" y="70.0" width="13" height="150.0" fill="var(--domaine)"></rect><rect x="205.0" y="97.3" width="13" height="122.7" fill="var(--domaine)"></rect><rect x="222.5" y="83.6" width="13" height="136.4" fill="var(--domaine)"></rect><polyline points="26.0,220.0 240.0,220.0" fill="none" stroke="var(--texte)" stroke-width="1.5" stroke-linejoin="round"></polyline><polyline points="26.0,83.6 240.0,83.6" fill="none" stroke="var(--texte)" stroke-width="1.6" stroke-dasharray="6 4" stroke-linejoin="round"></polyline><text x="133.0" y="30.0" text-anchor="middle" style="font:600 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">Ciment</text><text x="133.0" y="272.0" text-anchor="middle" style="font:400 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">CV = 6 %, classe X</text><text x="35.0" y="240.0" text-anchor="middle" style="font:400 13px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">janv.</text><text x="230.0" y="240.0" text-anchor="middle" style="font:400 13px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">déc.</text><rect x="275.0" y="200.0" width="13" height="20.0" fill="var(--domaine)"></rect><rect x="292.5" y="190.0" width="13" height="30.0" fill="var(--domaine)"></rect><rect x="310.0" y="160.0" width="13" height="60.0" fill="var(--domaine)"></rect><rect x="327.5" y="120.0" width="13" height="100.0" fill="var(--domaine)"></rect><rect x="345.0" y="80.0" width="13" height="140.0" fill="var(--domaine)"></rect><rect x="362.5" y="70.0" width="13" height="150.0" fill="var(--domaine)"></rect><rect x="380.0" y="100.0" width="13" height="120.0" fill="var(--domaine)"></rect><rect x="397.5" y="130.0" width="13" height="90.0" fill="var(--domaine)"></rect><rect x="415.0" y="140.0" width="13" height="80.0" fill="var(--domaine)"></rect><rect x="432.5" y="170.0" width="13" height="50.0" fill="var(--domaine)"></rect><rect x="450.0" y="180.0" width="13" height="40.0" fill="var(--domaine)"></rect><rect x="467.5" y="200.0" width="13" height="20.0" fill="var(--domaine)"></rect><polyline points="271.0,220.0 485.0,220.0" fill="none" stroke="var(--texte)" stroke-width="1.5" stroke-linejoin="round"></polyline><polyline points="271.0,145.0 485.0,145.0" fill="none" stroke="var(--texte)" stroke-width="1.6" stroke-dasharray="6 4" stroke-linejoin="round"></polyline><text x="378.0" y="30.0" text-anchor="middle" style="font:600 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">Peinture</text><text x="378.0" y="272.0" text-anchor="middle" style="font:400 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">CV = 58 %, classe Y</text><text x="280.0" y="240.0" text-anchor="middle" style="font:400 13px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">janv.</text><text x="475.0" y="240.0" text-anchor="middle" style="font:400 13px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">déc.</text><rect x="555.0" y="86.7" width="13" height="133.3" fill="var(--domaine)"></rect><rect x="590.0" y="203.3" width="13" height="16.7" fill="var(--domaine)"></rect><rect x="642.5" y="70.0" width="13" height="150.0" fill="var(--domaine)"></rect><rect x="695.0" y="103.3" width="13" height="116.7" fill="var(--domaine)"></rect><polyline points="516.0,220.0 730.0,220.0" fill="none" stroke="var(--texte)" stroke-width="1.5" stroke-linejoin="round"></polyline><polyline points="516.0,185.3 730.0,185.3" fill="none" stroke="var(--texte)" stroke-width="1.6" stroke-dasharray="6 4" stroke-linejoin="round"></polyline><text x="623.0" y="30.0" text-anchor="middle" style="font:600 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">Carrelage</text><text x="623.0" y="272.0" text-anchor="middle" style="font:400 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">CV = 166 %, classe Z</text><text x="525.0" y="240.0" text-anchor="middle" style="font:400 13px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">janv.</text><text x="720.0" y="240.0" text-anchor="middle" style="font:400 13px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">déc.</text></svg><figcaption>
+<strong>Figure&nbsp;5.3.</strong> Les ventes mensuelles de trois articles. Le trait pointillé marque la moyenne.
+</figcaption></figure>
+<div id="defi-xyz" class="definition enonce">
+<p>Définition 5.15 <em>Classes XYZ</em></p>
+<p>On choisit deux seuils, ici 25&nbsp;% et 75&nbsp;%. Un article est dans la classe <strong>X</strong> si son coefficient de variation est inférieur à 25&nbsp;%, dans la classe <strong>Y</strong> s’il est compris entre 25&nbsp;% et 75&nbsp;%, dans la classe <strong>Z</strong> au-delà.</p>
+</div>
+</section>
+<section id="irrégulier-ne-veut-pas-dire-imprévisible" class="level2">
+<h2 class="anchored" data-anchor-id="irrégulier-ne-veut-pas-dire-imprévisible">Irrégulier ne veut pas dire imprévisible</h2>
+<p>La peinture se vend surtout en été. Son coefficient est élevé, mais le gérant le sait d’avance. Ce qui compte pour le stock n’est pas la variation des ventes&nbsp;: c’est ce que l’on n’a <strong>pas</strong> prévu.</p>
+<div id="ex-prevision" class="exemple enonce">
+<p>Exemple 5.16 <em>La peinture, mois par mois</em></p>
+<p>Le gérant avait prévu 2, 3, 6, 9, 14, 16, 12, 9, 8, 5, 4 et 2 pots. Il se trompe d’un pot en avril et d’un pot en juin. L’erreur quadratique moyenne est <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msqrt><mfrac><mrow><mn>1</mn><mo>+</mo><mn>1</mn></mrow><mn>12</mn></mfrac></msqrt><mo>≈</mo><mn>0</mn><mo>,</mo><mn>41</mn></mrow><annotation encoding="application/x-tex">\sqrt{\frac{1+1}{12}}\approx0{,}41</annotation></semantics></math> pot. Rapportée à la moyenne de 7,5 pots, elle vaut 5,4&nbsp;%. Avec sa prévision, la peinture se comporte comme un article X.</p>
+</div>
+<div class="attention enonce">
+<p>Attention <em>Mesurer l'erreur, non la saison</em></p>
+<p>Quand une prévision existe, on calcule le coefficient sur les erreurs de prévision. Sinon, on classe comme «&nbsp;irréguliers&nbsp;» des produits seulement saisonniers.</p>
+</div>
+</section>
+</section>
+<section id="croiser" class="level1">
+<h1>Croiser les deux classements</h1>
+<p>ABC dit ce qui coûte cher. XYZ dit ce qui surprend. Le tableau suivant donne le coefficient de variation des dix articles, sans prévision.</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th style="text-align: left;">Article</th>
+<th style="text-align: center;">Classe ABC</th>
+<th style="text-align: right;">CV</th>
+<th style="text-align: center;">Classe XYZ</th>
+<th style="text-align: center;">Case</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Ciment</td>
+<td style="text-align: center;">A</td>
+<td style="text-align: right;">6&nbsp;%</td>
+<td style="text-align: center;">X</td>
+<td style="text-align: center;">AX</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Fer à béton</td>
+<td style="text-align: center;">A</td>
+<td style="text-align: right;">30&nbsp;%</td>
+<td style="text-align: center;">Y</td>
+<td style="text-align: center;">AY</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Carrelage</td>
+<td style="text-align: center;">A</td>
+<td style="text-align: right;">166&nbsp;%</td>
+<td style="text-align: center;">Z</td>
+<td style="text-align: center;">AZ</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Peinture</td>
+<td style="text-align: center;">B</td>
+<td style="text-align: right;">58&nbsp;%</td>
+<td style="text-align: center;">Y</td>
+<td style="text-align: center;">BY</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Briques</td>
+<td style="text-align: center;">B</td>
+<td style="text-align: right;">90&nbsp;%</td>
+<td style="text-align: center;">Z</td>
+<td style="text-align: center;">BZ</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Robinets</td>
+<td style="text-align: center;">C</td>
+<td style="text-align: right;">20&nbsp;%</td>
+<td style="text-align: center;">X</td>
+<td style="text-align: center;">CX</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Clous</td>
+<td style="text-align: center;">C</td>
+<td style="text-align: right;">12&nbsp;%</td>
+<td style="text-align: center;">X</td>
+<td style="text-align: center;">CX</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Colle</td>
+<td style="text-align: center;">C</td>
+<td style="text-align: right;">40&nbsp;%</td>
+<td style="text-align: center;">Y</td>
+<td style="text-align: center;">CY</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Pinceaux</td>
+<td style="text-align: center;">C</td>
+<td style="text-align: right;">18&nbsp;%</td>
+<td style="text-align: center;">X</td>
+<td style="text-align: center;">CX</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Joints</td>
+<td style="text-align: center;">C</td>
+<td style="text-align: right;">110&nbsp;%</td>
+<td style="text-align: center;">Z</td>
+<td style="text-align: center;">CZ</td>
+</tr>
+</tbody>
+</table>
+<p>Chaque case appelle une façon de gérer. Ce ne sont pas des théorèmes, mais des conseils cohérents avec les chapitres précédents.</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 4%">
+<col style="width: 31%">
+<col style="width: 31%">
+<col style="width: 31%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;"></th>
+<th style="text-align: left;">X, régulier</th>
+<th style="text-align: left;">Y, variable</th>
+<th style="text-align: left;">Z, irrégulier</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;"><strong>A</strong></td>
+<td style="text-align: left;">commandes fréquentes, point de commande précis</td>
+<td style="text-align: left;">suivi serré, prévision</td>
+<td style="text-align: left;">commander à la demande du client</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><strong>B</strong></td>
+<td style="text-align: left;">quantité économique</td>
+<td style="text-align: left;">prévision simple, petite réserve</td>
+<td style="text-align: left;">réserve, ou à la demande</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><strong>C</strong></td>
+<td style="text-align: left;">gros lots, règle automatique</td>
+<td style="text-align: left;">gros lots</td>
+<td style="text-align: left;">gros lots, ou retirer l’article</td>
+</tr>
+</tbody>
+</table>
+<p>Les deux cases extrêmes méritent une phrase. En <strong>CX</strong>, l’article est bon marché et régulier&nbsp;: on commande beaucoup à la fois et on n’y pense plus. En <strong>AZ</strong>, il est cher et imprévisible&nbsp;: le garder en stock est risqué, et il vaut mieux le commander quand le client s’engage. C’est le cas du carrelage.</p>
+<div class="essai" id="essai"><p class="essai-t">Essayez : changez le nombre de commandes de l’année</p><label for="es-q">Commandes : <output id="es-v">60</output> par an<input type="range" id="es-q" min="10" max="150" step="1" value="60"></label><svg id="es-svg" role="img" aria-label="Nombre de commandes donné à chaque article"></svg><p id="es-lu" aria-live="polite"></p></div>
+<script src="../../_commun/essai-partage.js"></script>
+</section>
+<section id="limites" class="level1">
+<h1>Les limites du classement</h1>
+<p><strong>La valeur n’est pas l’importance.</strong> Un joint coûte 20 dinars. S’il manque, un robinet à 1&nbsp;600 dinars ne se vend pas. Dans une usine, une pièce de classe C peut arrêter une chaîne entière. On ajoute donc un critère, la <strong>criticité</strong>&nbsp;: que perd-on, par jour, si l’article manque&nbsp;? Flores et Whybark ont proposé de croiser plusieurs critères dans un même tableau <span class="citation" data-cites="flores1986">(<a href="#ref-flores1986" role="doc-biblioref">Flores et Whybark, 1986</a>)</span>. Le volume Décision multicritère traite cette question en général.</p>
+<p><strong>Les classes ne donnent pas la réserve de sécurité.</strong> Une habitude consiste à fixer un niveau de service par classe. Sur trois grands jeux de données réels, Teunter, Babai et Syntetos montrent que ce procédé, avec un classement par valeur, est loin du coût optimal <span class="citation" data-cites="teunter2010">(<a href="#ref-teunter2010" role="doc-biblioref">Teunter et al., 2010</a>)</span>. Le chapitre 6 calcule la réserve article par article.</p>
+<p><strong>Le classement vieillit.</strong> Un produit nouveau n’a pas d’histoire. Un produit en fin de vie garde longtemps une bonne place. Il faut refaire le calcul au moins une fois par an.</p>
+<p><strong>Un classement par quantité trompe.</strong> Rangées par nombre d’unités, les briques seraient au premier rang, devant le ciment. Leur valeur est pourtant dix-huit fois plus petite.</p>
+</section>
+<section id="calcul" class="level1">
+<h1>Vérifier par le calcul</h1>
+<p>Le raisonnement est terminé. L’ordinateur sert maintenant à le contrôler.</p>
+<section id="avec-r" class="level2">
+<h2 class="anchored" data-anchor-id="avec-r">Avec R</h2>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a>v <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="at">ciment =</span> <span class="dv">1800</span>, <span class="at">fer =</span> <span class="dv">900</span>, <span class="at">carrelage =</span> <span class="dv">360</span>, <span class="at">peinture =</span> <span class="dv">225</span>,</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>       <span class="at">briques =</span> <span class="dv">100</span>, <span class="at">robinets =</span> <span class="dv">64</span>, <span class="at">clous =</span> <span class="dv">36</span>, <span class="at">colle =</span> <span class="dv">16</span>,</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>       <span class="at">pinceaux =</span> <span class="dv">9</span>, <span class="at">joints =</span> <span class="dv">4</span>) <span class="sc">*</span> <span class="dv">1000</span></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>part <span class="ot">&lt;-</span> <span class="fu">cumsum</span>(v) <span class="sc">/</span> <span class="fu">sum</span>(v)</span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>avant <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="dv">0</span>, part[<span class="sc">-</span><span class="fu">length</span>(v)])</span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>classe <span class="ot">&lt;-</span> <span class="fu">cut</span>(avant, <span class="fu">c</span>(<span class="sc">-</span><span class="dv">1</span>, <span class="fl">0.80</span>, <span class="fl">0.95</span>, <span class="dv">1</span>), <span class="at">labels =</span> <span class="fu">c</span>(<span class="st">"A"</span>, <span class="st">"B"</span>, <span class="st">"C"</span>))</span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a><span class="fu">data.frame</span>(<span class="at">part =</span> <span class="fu">round</span>(<span class="dv">100</span> <span class="sc">*</span> part, <span class="dv">1</span>), classe)</span></code></pre></div><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></div>
+<pre class="sortie">           part classe
+ciment     51.2      A
+fer        76.8      A
+carrelage  87.1      A
+peinture   93.5      B
+briques    96.3      B
+robinets   98.2      C
+clous      99.2      C
+colle      99.6      C
+pinceaux   99.9      C
+joints    100.0      C</pre>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>carrelage <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="dv">0</span>, <span class="dv">0</span>, <span class="dv">80</span>, <span class="dv">0</span>, <span class="dv">10</span>, <span class="dv">0</span>, <span class="dv">0</span>, <span class="dv">90</span>, <span class="dv">0</span>, <span class="dv">0</span>, <span class="dv">70</span>, <span class="dv">0</span>)</span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>cv <span class="ot">&lt;-</span> <span class="cf">function</span>(x) <span class="fu">sqrt</span>(<span class="fu">mean</span>((x <span class="sc">-</span> <span class="fu">mean</span>(x))<span class="sc">^</span><span class="dv">2</span>)) <span class="sc">/</span> <span class="fu">mean</span>(x)</span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(<span class="dv">100</span> <span class="sc">*</span> <span class="fu">cv</span>(carrelage))</span></code></pre></div><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></div>
+<pre class="sortie">[1] 166</pre>
+</section>
+<section id="avec-python" class="level2">
+<h2 class="anchored" data-anchor-id="avec-python">Avec Python</h2>
+<p>On répartit les 60 commandes une par une, puis on compare avec la borne du théorème.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> math <span class="im">import</span> sqrt</span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>v <span class="op">=</span> [<span class="dv">1800</span>, <span class="dv">900</span>, <span class="dv">360</span>, <span class="dv">225</span>, <span class="dv">100</span>, <span class="dv">64</span>, <span class="dv">36</span>, <span class="dv">16</span>, <span class="dv">9</span>, <span class="dv">4</span>]   <span class="co"># milliers de DA</span></span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>N <span class="op">=</span> <span class="dv">60</span></span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>n <span class="op">=</span> [<span class="dv">1</span>] <span class="op">*</span> <span class="bu">len</span>(v)</span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a><span class="cf">while</span> <span class="bu">sum</span>(n) <span class="op">&lt;</span> N:</span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a>    gains <span class="op">=</span> [x <span class="op">/</span> (<span class="dv">2</span> <span class="op">*</span> k <span class="op">*</span> (k <span class="op">+</span> <span class="dv">1</span>)) <span class="cf">for</span> x, k <span class="kw">in</span> <span class="bu">zip</span>(v, n)]</span>
+<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a>    n[gains.index(<span class="bu">max</span>(gains))] <span class="op">+=</span> <span class="dv">1</span></span>
+<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a>stock <span class="op">=</span> <span class="kw">lambda</span> n: <span class="dv">1000</span> <span class="op">*</span> <span class="bu">sum</span>(x <span class="op">/</span> (<span class="dv">2</span> <span class="op">*</span> k) <span class="cf">for</span> x, k <span class="kw">in</span> <span class="bu">zip</span>(v, n))</span>
+<span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1"></a>borne <span class="op">=</span> <span class="dv">1000</span> <span class="op">*</span> <span class="bu">sum</span>(<span class="bu">map</span>(sqrt, v)) <span class="op">**</span> <span class="dv">2</span> <span class="op">/</span> (<span class="dv">2</span> <span class="op">*</span> N)</span>
+<span id="cb3-10"><a href="#cb3-10" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(n)</span>
+<span id="cb3-11"><a href="#cb3-11" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="bu">round</span>(stock(n)), <span class="bu">round</span>(borne), <span class="bu">round</span>(stock([<span class="dv">6</span>] <span class="op">*</span> <span class="dv">10</span>)))</span></code></pre></div><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></div>
+<pre class="sortie">[18, 13, 8, 7, 4, 3, 3, 2, 1, 1]
+162853 161937 292833</pre>
+</section>
+</section>
+<section id="synthese" class="level1">
+<h1>Synthèse</h1>
+<div class="retenir enonce">
+<p>À retenir</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 39%">
+<col style="width: 40%">
+<col style="width: 20%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Notion</th>
+<th style="text-align: center;">Formule</th>
+<th style="text-align: right;">Magasin</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Valeur annuelle</td>
+<td style="text-align: center;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>v</mi><mi>j</mi></msub><mo>=</mo><msub><mi>D</mi><mi>j</mi></msub><mspace width="0.167em"></mspace><msub><mi>c</mi><mi>j</mi></msub></mrow><annotation encoding="application/x-tex">v_j=D_j\,c_j</annotation></semantics></math></td>
+<td style="text-align: right;"></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Meilleure répartition</td>
+<td style="text-align: center;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>n</mi><mi>j</mi></msub><annotation encoding="application/x-tex">n_j</annotation></semantics></math> proportionnel à <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msqrt><msub><mi>v</mi><mi>j</mi></msub></msqrt><annotation encoding="application/x-tex">\sqrt{v_j}</annotation></semantics></math></td>
+<td style="text-align: right;">de 18 à 1</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Stock moyen minimal</td>
+<td style="text-align: center;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo minsize="120%" maxsize="120%" stretchy="true" form="prefix">(</mo><mo>∑</mo><msqrt><msub><mi>v</mi><mi>j</mi></msub></msqrt><msup><mo minsize="120%" maxsize="120%" stretchy="true" form="postfix">)</mo><mn>2</mn></msup><mi>/</mi><mo stretchy="false" form="prefix">(</mo><mn>2</mn><mi>N</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\bigl(\sum\sqrt{v_j}\bigr)^{2}/(2N)</annotation></semantics></math></td>
+<td style="text-align: right;">161&nbsp;937&nbsp;DA</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Courbe d’échange</td>
+<td style="text-align: center;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mover><mi>S</mi><mo accent="true">‾</mo></mover><mo>×</mo><mi>N</mi></mrow><annotation encoding="application/x-tex">\bar S\times N</annotation></semantics></math> constant</td>
+<td style="text-align: right;"></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Régularité</td>
+<td style="text-align: center;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mi mathvariant="normal">C</mi><mi mathvariant="normal">V</mi></mrow><mo>=</mo><mi>σ</mi><mi>/</mi><mover><mi>x</mi><mo accent="true">‾</mo></mover></mrow><annotation encoding="application/x-tex">\mathrm{CV}=\sigma/\bar x</annotation></semantics></math></td>
+<td style="text-align: right;">ciment, 6&nbsp;%</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>Le classement dit où regarder. Il reste à calculer combien garder pour se protéger des surprises. C’est l’objet du chapitre 6, où le hasard entre enfin dans les modèles.</p>
+</section>
+<section id="exercices" class="level1">
+<h1>Questions et exercices</h1>
+<section id="questions-de-compréhension" class="level2">
+<h2 class="anchored" data-anchor-id="questions-de-compréhension">Questions de compréhension</h2>
+<ol type="1">
+<li>Pourquoi utilise-t-on le prix d’achat, et non le prix de vente, pour calculer la valeur annuelle&nbsp;?</li>
+<li>À quoi ressemble la courbe ABC si un seul article porte toute la valeur&nbsp;?</li>
+<li>Un article vaut neuf fois plus qu’un autre. Combien de fois plus souvent faut-il le commander&nbsp;?</li>
+<li>Un vendeur de glaces a un coefficient de variation de 90&nbsp;%. Est-ce grave&nbsp;?</li>
+<li>Donnez un exemple d’article de classe C dont l’absence coûte très cher.</li>
+</ol>
+</section>
+<section id="exercices-1" class="level2">
+<h2 class="anchored" data-anchor-id="exercices-1">Exercices</h2>
+<div class="exercice enonce">
+<p>Exercice 5.1 <em>Facile</em></p>
+<p>Cinq articles ont les ventes annuelles et les prix d’achat suivants&nbsp;: <em>a</em>, 400 unités à 100 dinars&nbsp;; <em>b</em>, 50 à 1&nbsp;200&nbsp;; <em>c</em>, 1&nbsp;000 à 5&nbsp;; <em>d</em>, 200 à 60&nbsp;; <em>e</em>, 300 à 10. Calculez les valeurs annuelles, rangez les articles, puis donnez les parts cumulées et les classes, avec les seuils de 80&nbsp;% et 95&nbsp;%.</p>
+</div>
+<div class="exercice enonce">
+<p>Exercice 5.2 <em>Facile</em></p>
+<p>Sur six mois, un article se vend à 10, 12, 8, 10, 11 et 9 unités. Un autre se vend à 0, 30, 0, 0, 30 et 0 unités. Calculez les deux coefficients de variation et donnez les classes, avec les seuils du chapitre.</p>
+</div>
+<div class="exercice enonce">
+<p>Exercice 5.3 <em>Facile</em></p>
+<p>Deux articles valent 900&nbsp;000 et 100&nbsp;000 dinars par an. On peut passer 8 commandes en tout. Comparez le stock moyen avec 4 commandes chacun et avec la meilleure répartition.</p>
+</div>
+<div class="exercice enonce">
+<p>Exercice 5.4 <em>Facile</em></p>
+<p>Dans le magasin du chapitre, on utilise la meilleure répartition. Quel est le stock moyen avec 120 commandes par an&nbsp;? Combien de commandes faut-il pour descendre à 100&nbsp;000 dinars&nbsp;? On ne demande pas des nombres entiers par article.</p>
+</div>
+<div class="exercice enonce">
+<p>Exercice 5.5 <em>Moyen</em></p>
+<p>Une boutique a 4 articles de classe A, pour 1&nbsp;600&nbsp;000 dinars au total, et 16 articles de classe C, pour 400&nbsp;000 dinars. Elle passe 80 commandes par an, soit 4 par article. Calculez son stock moyen. Trouvez le meilleur rythme pour chaque classe et le stock obtenu. Comment appliquer 2,5 commandes par an&nbsp;?</p>
+</div>
+<div class="exercice enonce">
+<p>Exercice 5.6 <em>Moyen</em></p>
+<p>Trois articles valent 36&nbsp;000, 16&nbsp;000 et 4&nbsp;000 dinars par an. On dispose de 7 commandes. Appliquez la méthode «&nbsp;une commande à la fois&nbsp;», puis comparez le stock obtenu avec la borne du théorème.</p>
+</div>
+<div class="exercice enonce">
+<p>Exercice 5.7 <em>Moyen</em></p>
+<p>Le gérant range les dix articles du chapitre par nombre d’unités vendues, et suit de près les trois premiers. Quelle part de la valeur surveille-t-il&nbsp;? Comparez avec le classement ABC. Quel article important oublie-t-il&nbsp;?</p>
+</div>
+<div class="exercice enonce">
+<p>Exercice 5.8 <em>Moyen</em></p>
+<p>Les ventes trimestrielles d’un article sont 42, 10, 38 et 10. Le gérant avait prévu 40, 10, 40 et 10. Calculez le coefficient de variation des ventes, puis celui des erreurs, rapporté à la vente moyenne. Dans quelle classe mettre cet article&nbsp;?</p>
+</div>
+<div id="exo-couts" class="exercice enonce">
+<p>Exercice 5.9 <em>Avancé</em></p>
+<p>Les commandes n’ont pas toutes le même coût&nbsp;: une commande de l’article <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>j</mi><annotation encoding="application/x-tex">j</annotation></semantics></math> coûte <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>K</mi><mi>j</mi></msub><annotation encoding="application/x-tex">K_j</annotation></semantics></math>. Le budget annuel des commandes est <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>B</mi><annotation encoding="application/x-tex">B</annotation></semantics></math>, donc <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mo>∑</mo><mi>j</mi></msub><msub><mi>K</mi><mi>j</mi></msub><mspace width="0.167em"></mspace><msub><mi>n</mi><mi>j</mi></msub><mo>=</mo><mi>B</mi></mrow><annotation encoding="application/x-tex">\sum_j K_j\,n_j=B</annotation></semantics></math>.</p>
+<ol type="1">
+<li>Montrez que le stock moyen est au moins <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mstyle displaystyle="true"><mfrac><mn>1</mn><mrow><mn>2</mn><mi>B</mi></mrow></mfrac></mstyle><msup><mrow><mo stretchy="true" form="prefix">(</mo><msub><mo>∑</mo><mi>j</mi></msub><msqrt><mrow><msub><mi>v</mi><mi>j</mi></msub><msub><mi>K</mi><mi>j</mi></msub></mrow></msqrt><mo stretchy="true" form="postfix">)</mo></mrow><mn>2</mn></msup></mrow><annotation encoding="application/x-tex">\dfrac{1}{2B}\left(\sum_j\sqrt{v_jK_j}\right)^{2}</annotation></semantics></math>, et donnez les <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>n</mi><mi>j</mi></msub><annotation encoding="application/x-tex">n_j</annotation></semantics></math> optimaux.</li>
+<li>Application&nbsp;: <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>v</mi><mn>1</mn></msub><mo>=</mo><mn>900</mn><mspace width="0.167em"></mspace><mn>000</mn></mrow><annotation encoding="application/x-tex">v_1=900\,000</annotation></semantics></math>, <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>K</mi><mn>1</mn></msub><mo>=</mo><mn>1</mn><mspace width="0.167em"></mspace><mn>000</mn></mrow><annotation encoding="application/x-tex">K_1=1\,000</annotation></semantics></math>, <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>v</mi><mn>2</mn></msub><mo>=</mo><mn>100</mn><mspace width="0.167em"></mspace><mn>000</mn></mrow><annotation encoding="application/x-tex">v_2=100\,000</annotation></semantics></math>, <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>K</mi><mn>2</mn></msub><mo>=</mo><mn>4</mn><mspace width="0.167em"></mspace><mn>000</mn></mrow><annotation encoding="application/x-tex">K_2=4\,000</annotation></semantics></math> et <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>B</mi><mo>=</mo><mn>50</mn><mspace width="0.167em"></mspace><mn>000</mn></mrow><annotation encoding="application/x-tex">B=50\,000</annotation></semantics></math> dinars.</li>
+</ol>
+</div>
+<div id="exo-groupe" class="exercice enonce">
+<p>Exercice 5.10 <em>Avancé</em></p>
+<p>Deux magasins vendent le même article. Leurs ventes mensuelles sont <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>x</mi><mi>t</mi></msub><annotation encoding="application/x-tex">x_t</annotation></semantics></math> et <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>y</mi><mi>t</mi></msub><annotation encoding="application/x-tex">y_t</annotation></semantics></math>, de moyennes <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mover><mi>x</mi><mo accent="true">‾</mo></mover><annotation encoding="application/x-tex">\bar x</annotation></semantics></math> et <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mover><mi>y</mi><mo accent="true">‾</mo></mover><annotation encoding="application/x-tex">\bar y</annotation></semantics></math>, d’écarts-types <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>σ</mi><mi>x</mi></msub><annotation encoding="application/x-tex">\sigma_x</annotation></semantics></math> et <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>σ</mi><mi>y</mi></msub><annotation encoding="application/x-tex">\sigma_y</annotation></semantics></math>.</p>
+<ol type="1">
+<li>Montrez, avec l’inégalité de Cauchy-Schwarz, que l’écart-type de <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>x</mi><mi>t</mi></msub><mo>+</mo><msub><mi>y</mi><mi>t</mi></msub></mrow><annotation encoding="application/x-tex">x_t+y_t</annotation></semantics></math> est au plus <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>σ</mi><mi>x</mi></msub><mo>+</mo><msub><mi>σ</mi><mi>y</mi></msub></mrow><annotation encoding="application/x-tex">\sigma_x+\sigma_y</annotation></semantics></math>.</li>
+<li>Déduisez-en que le coefficient de variation du total ne dépasse pas le plus grand des deux.</li>
+<li>Donnez un exemple où chaque magasin a un coefficient de 100&nbsp;% et où le total est parfaitement régulier. Quel intérêt pour un dépôt commun&nbsp;?</li>
+</ol>
+</div>
+<div id="exo-puissance" class="exercice enonce">
+<p>Exercice 5.11 <em>Avancé</em></p>
+<p>On remplace la courbe ABC par la fonction <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>F</mi><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><msup><mi>x</mi><mi>β</mi></msup></mrow><annotation encoding="application/x-tex">F(x)=x^{\beta}</annotation></semantics></math>, où <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi><mo>∈</mo><mo stretchy="false" form="prefix">[</mo><mn>0</mn><mo>,</mo><mn>1</mn><mo stretchy="false" form="postfix">]</mo></mrow><annotation encoding="application/x-tex">x\in[0,1]</annotation></semantics></math> est la part des articles et <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0</mn><mo>&lt;</mo><mi>β</mi><mo>≤</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">0&lt;\beta\le1</annotation></semantics></math>.</p>
+<ol type="1">
+<li>Trouvez <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>β</mi><annotation encoding="application/x-tex">\beta</annotation></semantics></math> pour que 20&nbsp;% des articles portent 80&nbsp;% de la valeur.</li>
+<li>La valeur d’un article placé en <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>x</mi><annotation encoding="application/x-tex">x</annotation></semantics></math> est proportionnelle à <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>F</mi><mo>′</mo></msup><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">F'(x)</annotation></semantics></math>. Montrez que le rapport entre le stock moyen optimal et le stock moyen à répartition égale est <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mstyle displaystyle="true"><mfrac><mrow><mn>4</mn><mi>β</mi></mrow><mrow><mo stretchy="false" form="prefix">(</mo><mi>β</mi><mo>+</mo><mn>1</mn><msup><mo stretchy="false" form="postfix">)</mo><mn>2</mn></msup></mrow></mfrac></mstyle><annotation encoding="application/x-tex">\dfrac{4\beta}{(\beta+1)^{2}}</annotation></semantics></math>.</li>
+<li>Quel gain obtient-on dans le cas de la question 1&nbsp;? Et si toutes les valeurs sont égales&nbsp;?</li>
+</ol>
+</div>
+<div id="exo-implicite" class="exercice enonce">
+<p>Exercice 5.12 <em>Avancé</em></p>
+<p>Chaque commande coûte <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>K</mi><annotation encoding="application/x-tex">K</annotation></semantics></math>, le même pour tous les articles, et la garde coûte <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>i</mi><annotation encoding="application/x-tex">i</annotation></semantics></math> par dinar et par an.</p>
+<ol type="1">
+<li>Montrez que la quantité économique conduit à <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>n</mi><mi>j</mi></msub><mo>=</mo><msqrt><mstyle displaystyle="true"><mfrac><mrow><mi>i</mi><mspace width="0.167em"></mspace><msub><mi>v</mi><mi>j</mi></msub></mrow><mrow><mn>2</mn><mi>K</mi></mrow></mfrac></mstyle></msqrt></mrow><annotation encoding="application/x-tex">n_j=\sqrt{\dfrac{i\,v_j}{2K}}</annotation></semantics></math>, puis calculez le nombre total de commandes <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>N</mi><annotation encoding="application/x-tex">N</annotation></semantics></math>.</li>
+<li>Un gérant fixe <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>N</mi><annotation encoding="application/x-tex">N</annotation></semantics></math> sans connaître <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>K</mi><annotation encoding="application/x-tex">K</annotation></semantics></math>, et répartit au mieux. Montrez qu’il agit comme si une commande coûtait <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>K</mi><mo>=</mo><mstyle displaystyle="true"><mfrac><mi>i</mi><mn>2</mn></mfrac></mstyle><msup><mrow><mo stretchy="true" form="prefix">(</mo><mstyle displaystyle="true"><mfrac><mrow><msub><mo>∑</mo><mi>j</mi></msub><msqrt><msub><mi>v</mi><mi>j</mi></msub></msqrt></mrow><mi>N</mi></mfrac></mstyle><mo stretchy="true" form="postfix">)</mo></mrow><mn>2</mn></msup></mrow><annotation encoding="application/x-tex">K=\dfrac i2\left(\dfrac{\sum_j\sqrt{v_j}}{N}\right)^{2}</annotation></semantics></math>.</li>
+<li>Application au magasin, avec <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>N</mi><mo>=</mo><mn>60</mn></mrow><annotation encoding="application/x-tex">N=60</annotation></semantics></math> et <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>i</mi><mo>=</mo><mn>20</mn><mspace width="0.167em"></mspace><mi>%</mi></mrow><annotation encoding="application/x-tex">i=20\,\%</annotation></semantics></math>. Que conclure si une commande coûte en réalité 2&nbsp;000 dinars&nbsp;?</li>
+</ol>
+</div>
+<p>Les solutions détaillées sont dans <a href="../../documents/stk-05-cor.html">un document séparé</a>.</p>
+</section>
+</section>
+<section id="références" class="level1">
+<h1>Références</h1>
+<div id="refs" class="references csl-bib-body hanging-indent" data-entry-spacing="0" data-line-spacing="2" role="list">
+<div id="ref-flores1986" class="csl-entry" role="listitem">
+Flores, B. E., et Whybark, D. C. (1986). Multiple Criteria ABC Analysis. <em>International Journal of Operations &amp; Production Management</em>, <em>6</em>(3), 38‑46. <a href="https://doi.org/10.1108/eb054765">https://doi.org/10.1108/eb054765</a>
+</div>
+<div id="ref-juran1974" class="csl-entry" role="listitem">
+Juran, J. M. (1974). <em>The Non-Pareto Principle; Mea Culpa</em>. Juran Institute. <a href="https://www.juran.com/wp-content/uploads/2021/03/The-Non-Pareto-Principle-1974.pdf">https://www.juran.com/wp-content/uploads/2021/03/The-Non-Pareto-Principle-1974.pdf</a>
+</div>
+<div id="ref-teunter2010" class="csl-entry" role="listitem">
+Teunter, R. H., Babai, M. Z., et Syntetos, A. A. (2010). ABC Classification: Service Levels and Inventory Costs. <em>Production and Operations Management</em>, <em>19</em>(3), 343‑352. <a href="https://doi.org/10.1111/j.1937-5956.2009.01098.x">https://doi.org/10.1111/j.1937-5956.2009.01098.x</a>
+</div>
+</div>
+<nav class="suite" aria-label="Chapitres voisins"><div><span>Chapitre précédent</span><a href="04-point-de-commande.html">Le point de commande</a></div><div><span>Chapitre suivant</span>Le stock de sécurité, prévu</div></nav>
+
+
+</section>
+
+</main> <!-- /main -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    // Ensure there is a toggle, if there isn't float one in the top right
+    if (window.document.querySelector('.quarto-color-scheme-toggle') === null) {
+      const toggle = window.document.createElement('button');
+      toggle.type = "button";
+      toggle.setAttribute("role", "switch");
+      toggle.setAttribute("aria-checked", "false");
+      toggle.classList.add('top-right');
+      toggle.classList.add('quarto-color-scheme-toggle');
+      toggle.setAttribute("aria-label", "Basculer le mode sombre");
+      toggle.onclick = function() { try { window.quartoToggleColorScheme(); } catch {} return false; };
+      const i = window.document.createElement("i");
+      i.classList.add('bi');
+      toggle.appendChild(i);
+      // Put the toggle in a landmark of its own, so that landmark navigation
+      // can reach it.
+      //
+      // The container is always a fresh direct child of body, and the toggle is
+      // never moved into page furniture that the theme or the author controls.
+      // The toggle is positioned against the page, so any ancestor that
+      // establishes a containing block captures it: a positioned element or a
+      // grid for position: absolute, and transform, filter, will-change or
+      // contain for position: fixed. A direct child of body has none of these
+      // to inherit, and the shift when one appears is silent and visual.
+      //
+      // ARIA says a document should have at most one banner, and axe reports a
+      // duplicate whether or not the banners carry distinct labels. So use a
+      // header when the page has no banner yet, and a named region otherwise.
+      //
+      // A header is a banner wherever it sits, unless it is inside sectioning
+      // content, so this cannot just look at the children of body: a custom
+      // page layout wraps the title block header in a plain div. An explicit
+      // role="banner" always counts.
+      const sectioning = 'article, aside, main, nav, section, [role="article"], [role="complementary"], [role="main"], [role="navigation"], [role="region"]';
+      const hasBanner = Array.from(
+        window.document.querySelectorAll('header:not([role]), [role="banner"]')
+      ).some(function(el) {
+        return el.hasAttribute("role") || el.closest(sectioning) === null;
+      });
+      const container = window.document.createElement(hasBanner ? "div" : "header");
+      if (hasBanner) {
+        container.setAttribute("role", "region");
+        container.setAttribute("aria-label", "Basculer le mode sombre");
+      }
+      container.classList.add('quarto-color-scheme-toggle-container');
+      container.appendChild(toggle);
+      window.document.body.appendChild(container);
+    }
+    setColorSchemeToggle(hasAlternateSentinel())
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copié");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copié");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp("https:\/\/kebhic\.github\.io\/optim\/");
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+      window.quartoDecorateExternalLinks = function (root) {
+     var links = (root || window.document).querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+          if (!link.classList.contains('no-external-icon')) {
+          }
+        }
+      }
+      };
+      window.quartoDecorateExternalLinks(window.document);
+    // Esc closes the popup (WCAG 1.4.13) and focus leaving both trigger and
+    // popup closes it (WCAG 2.4.11); tippy handles neither for interactive popups.
+    const hideOnEscAndFocusOut = {
+      name: 'hideOnEscAndFocusOut',
+      defaultValue: true,
+      fn(instance) {
+        const dismiss = () => {
+          // A show scheduled by the trigger delay would otherwise reopen it
+          instance.clearDelayTimeouts();
+          instance.hide();
+        };
+        const onKeyDown = (event) => {
+          if (event.key !== 'Escape') {
+            return;
+          }
+          // Keep Esc from also reaching page handlers (e.g. reveal.js overview),
+          // except an open reveal.js slide menu, which Esc should close too.
+          // The menu handles keys only when its keyboard option is on.
+          const menuHandlesEsc = window.Reveal?.getPlugin?.('menu')?.isOpen() &&
+            window.Reveal.getConfig().menu?.keyboard !== false;
+          if (!menuHandlesEsc) {
+            event.stopPropagation();
+          }
+          if (instance.popper.contains(window.document.activeElement)) {
+            // Disabled while refocusing so the focus trigger does not reopen it
+            instance.disable();
+            instance.reference.focus();
+            instance.enable();
+          }
+          dismiss();
+        };
+        const onFocusOut = (event) => {
+          const target = event.relatedTarget;
+          if (target && !instance.reference.contains(target) &&
+              !instance.popper.contains(target)) {
+            dismiss();
+          }
+        };
+        // On the trigger too: a click trigger (code-annotations: select) has no
+        // blur handling. Attached for the instance's lifetime so leaving the
+        // trigger also cancels a show still pending on the trigger delay.
+        instance.reference.addEventListener('focusout', onFocusOut);
+        return {
+          onShow() {
+            window.document.addEventListener('keydown', onKeyDown, true);
+            instance.popper.addEventListener('focusout', onFocusOut);
+          },
+          onHide() {
+            window.document.removeEventListener('keydown', onKeyDown, true);
+            instance.popper.removeEventListener('focusout', onFocusOut);
+          },
+          onDestroy() {
+            instance.reference.removeEventListener('focusout', onFocusOut);
+          },
+        };
+      },
+    };
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+        plugins: [hideOnEscAndFocusOut],
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          // Each band is positioned against its own containing block, which is
+          // not the offsetParent of the lines, so place it from client rects.
+          const placeBand = (band, firstEl, lastEl, codeBlock) => {
+            const container = band.offsetParent;
+            if (container === null) {
+              return;
+            }
+            const containerRect = container.getBoundingClientRect();
+            // Reveal.js scales slides with a transform, so convert client
+            // pixels back to the CSS pixels of the container.
+            const scale = containerRect.height / container.offsetHeight || 1;
+            const firstRect = firstEl.getBoundingClientRect();
+            const lastRect = lastEl.getBoundingClientRect();
+            const top = (firstRect.top - containerRect.top) / scale - container.clientTop + container.scrollTop;
+            const height = (lastRect.bottom - firstRect.top) / scale;
+            band.style.top = top - 2 + "px";
+            band.style.height = height + 4 + "px";
+            if (codeBlock) {
+              // Without the copy button wrapper, the containing block is wider
+              // than the code block, so span the code block explicitly.
+              const blockRect = codeBlock.getBoundingClientRect();
+              band.style.left = (blockRect.left - containerRect.left) / scale - container.clientLeft + container.scrollLeft + "px";
+              band.style.width = blockRect.width / scale + "px";
+            }
+          };
+          if (lineIds.length > 0) {
+            const el = window.document.getElementById(lineIds[0]);
+            const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+            const parent = el.parentElement.parentElement;
+            // cook up a div (if necessary) and position it
+            let div = window.document.getElementById("code-annotation-line-highlight");
+            if (div === null) {
+              div = window.document.createElement("div");
+              div.setAttribute("id", "code-annotation-line-highlight");
+              div.style.position = 'absolute';
+              parent.appendChild(div);
+            }
+            placeBand(div, el, lastEl, parent.closest("div.sourceCode") || parent);
+            let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+            if (gutterDiv === null) {
+              gutterDiv = window.document.createElement("div");
+              gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+              gutterDiv.style.position = 'absolute';
+              const codeCell = window.document.getElementById(targetCell);
+              const gutter = codeCell.querySelector('.code-annotation-gutter');
+              gutter.appendChild(gutterDiv);
+            }
+            placeBand(gutterDiv, el, lastEl);
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+  <script type="application/javascript">
+  window.quartoScrollableRegionsLabels = {"code":"Code défilable","output":"Sortie défilable"};
+  </script>
+</div> <!-- /content -->
+<footer class="footer">
+  <div class="nav-footer">
+    <div class="nav-footer-left">
+      &nbsp;
+    </div>   
+    <div class="nav-footer-center">
+<div class="pied">
+<div>
+<p>
+<strong>OPTIM</strong>
+</p>
+<p>
+Hicham Kebieche, Université Abderrahmane Mira de Béjaïa
+</p>
+<p>
+Textes&nbsp;: <a class="ligne" href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.fr">CC BY-NC-SA 4.0</a>. Programmes&nbsp;: MIT.
+</p>
+</div>
+<div>
+<a href="../../projet/index.html">Le projet</a><a href="../../projet/avancement.html">Avancement</a><a href="https://github.com/kebhic/optim">Sources du site</a>
+</div>
+<div>
+<a href="https://kebhic.github.io/mathematics/">Mathématiques</a><a href="https://kebhic.github.io/micro/">Microéconomie</a><a href="https://kebhic.github.io/macro/">Macroéconomie</a><a href="https://kebhic.github.io/stat_proba/">Statistique et probabilités</a><a href="https://kebhic.github.io/econometrics/">Econometrics</a>
+</div>
+</div>
+</div>
+    <div class="nav-footer-right">
+      &nbsp;
+    </div>
+  </div>
+</footer>
+
+
+
+
+</body></html>
