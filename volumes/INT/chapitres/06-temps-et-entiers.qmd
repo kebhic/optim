@@ -1,0 +1,326 @@
+---
+title: "Le temps et les quantités entières"
+chapitre: 6
+metadata-files: [../../../commun/latex/pdf.yml]
+include-before-body:
+  text: '\ouverture{Introduction à la recherche opérationnelle, chapitre 6}{Le temps et\newline les quantités entières}{Licence 2}{Introduction à la recherche opérationnelle, chapitre 6}'
+---
+
+::: {.objectifs}
+Après ce chapitre, vous saurez :
+
+- écrire un modèle sur plusieurs périodes, avec un stock ;
+- dire si une suite de commandes peut être livrée ;
+- expliquer pourquoi arrondir une solution peut tromper ;
+- traduire une décision « oui ou non » par une variable 0 ou 1 ;
+- résoudre à la main un petit problème en nombres entiers.
+
+Il faut avoir lu les chapitres 3 et 4.
+:::
+
+# Deux questions de la directrice {#probleme}
+
+« J'ai deux soucis, dit la directrice de la laiterie. Dans quatre semaines, j'ai une très grosse commande de fromage. Je ne pourrai pas tout fabriquer cette semaine-là. Et je veux acheter des camions. Votre calcul me dit d'en acheter quatre et demi. »
+
+Nos modèles avaient deux défauts. Ils décidaient pour **un seul jour**, comme si demain n'existait pas. Et ils acceptaient des quantités **fractionnaires**. Ce chapitre corrige les deux. Tous les nombres sont fictifs.
+
+# Quand le temps entre dans le modèle {#temps}
+
+::: {#defi-dynamique .definition titre="Statique ou dynamique"}
+Un modèle est **statique** s'il décide pour une seule période. Il est **dynamique** s'il décide pour plusieurs périodes liées entre elles, de sorte qu'une décision d'aujourd'hui change ce que l'on pourra faire demain.
+:::
+
+Répéter le même calcul chaque jour ne fait pas un modèle dynamique. Il faut un **lien** entre les jours. Le plus fréquent est un stock : ce que l'on garde aujourd'hui servira demain.
+
+Voici la demande de fromage, en caisses.
+
+| Semaine $t$ | 1 | 2 | 3 | 4 |
+|:------------|---:|---:|---:|---:|
+| Demande $d_t$ | 10 | 20 | 15 | 35 |
+
+La laiterie peut fabriquer 25 caisses par semaine. Garder une caisse d'une semaine à la suivante coûte 10 dinars. Le stock est nul au départ. On livre toute la demande, chaque semaine.
+
+**Les variables.** Il en faut une par semaine : $p_t$ est la production de la semaine $t$, et $s_t$ le stock à la fin de la semaine $t$.
+
+**Le lien.** Le stock de fin est le stock de début, plus ce que l'on fabrique, moins ce que l'on livre :
+$$s_t=s_{t-1}+p_t-d_t,\qquad t=1,\dots,4,\qquad s_0=0 .$$
+
+**Le modèle complet** est un programme linéaire :
+$$\text{minimiser}\ 10\,(s_1+s_2+s_3+s_4)\quad\text{avec ces équilibres,}\quad0\le p_t\le25,\quad s_t\ge0 .$$
+
+La condition $s_t\ge0$ est essentielle. Sans elle, on livrerait des caisses qui n'existent pas encore.
+
+# Peut-on tout livrer ? {#livrer}
+
+Le chef d'atelier travaille au jour le jour. Il fabrique 10, 20, puis 15 caisses. La quatrième semaine, on lui en demande 35 et il ne peut en faire que 25. Il en manque 10.
+
+Pourtant, la capacité totale est de $4\times25=100$ caisses, pour une demande totale de 80. Le problème n'est pas la quantité. C'est la **date**.
+
+::: {#th-livraison .theoreme titre="Quand peut-on tout livrer ?"}
+Avec une capacité $C$ par semaine et un stock nul au départ, on peut livrer toute la demande à temps si et seulement si, pour chaque semaine $t$,
+$$d_1+d_2+\dots+d_t\le t\,C .$$
+:::
+
+::: {.preuve}
+*C'est nécessaire.* Tout ce que l'on livre avant la fin de la semaine $t$ a été fabriqué avant la fin de la semaine $t$. Or on a fabriqué au plus $t\,C$ caisses.
+
+*C'est suffisant.* Fabriquons $C$ caisses chaque semaine. Le stock à la fin de la semaine $t$ est $t\,C-(d_1+\dots+d_t)$. Il n'est jamais négatif : on livre donc tout.
+:::
+
+Ici, les demandes cumulées sont 10, 30, 45 et 80. Les capacités cumulées sont 25, 50, 75 et 100. On peut tout livrer, à condition de **préparer** la quatrième semaine.
+
+# Fabriquer le plus tard possible {#tard}
+
+Fabriquer 25 caisses chaque semaine livre tout, mais remplit l'entrepôt. Pour stocker le moins possible, on part de la **fin** et l'on remonte le temps.
+
+- *Semaine 4* : il faut 35 caisses, on en fabrique 25. Il faut donc 10 caisses en stock à la fin de la semaine 3.
+- *Semaine 3* : il faut $15+10=25$ caisses. On les fabrique toutes. Aucun stock n'est nécessaire à la fin de la semaine 2.
+- *Semaines 2 et 1* : on fabrique la demande, 20 puis 10.
+
+Le plan est **10, 20, 25, 25**. Il garde 10 caisses pendant une semaine, pour 100 dinars.
+
+::: {#th-tard .theoreme titre="Le stock le plus petit"}
+On pose $r_4=0$, puis, en remontant, $r_{t-1}=\max(0,\ d_t+r_t-C)$. Si l'on peut tout livrer, le plan $p_t=d_t+r_t-r_{t-1}$ est réalisable. À chaque date, son stock $r_t$ est le plus petit possible. Son coût de stockage est donc minimal.
+:::
+
+::: {.preuve}
+*Aucun plan ne stocke moins.* Soit un plan qui livre tout, de stocks $s_t$. À la fin, $s_4\ge0=r_4$. Supposons $s_t\ge r_t$. L'équilibre donne $s_{t-1}=s_t+d_t-p_t\ge r_t+d_t-C$, car $p_t\le C$. On a aussi $s_{t-1}\ge0$. Donc $s_{t-1}\ge r_{t-1}$. On remonte ainsi jusqu'à la première semaine. En particulier, comme $s_0=0$, on a $r_0=0$.
+
+*Le plan est réalisable.* Si $r_{t-1}=0$, alors $d_t+r_t\le C$, et $p_t=d_t+r_t$ est entre 0 et $C$. Sinon, $r_{t-1}=d_t+r_t-C$, et $p_t=C$. Ses stocks sont les $r_t$, qui ne sont jamais négatifs.
+:::
+
+![À gauche, le jour le jour : il manque 10 caisses. À droite, on prépare la quatrième semaine dès la troisième.](../figures/semaines.svg){#dessin-semaines}
+
+Une grosse commande lointaine change donc la décision d'une semaine calme. C'est tout l'intérêt d'un modèle dynamique.
+
+# Quand les quantités sont entières {#entiers}
+
+Passons aux camions. On achète $x$ petits et $y$ grands camions. Le parking a 6 places. Le budget est de 36 unités : un petit camion en coûte 5, un grand en coûte 9. Un petit rapporte 4 unités par an, un grand en rapporte 7.
+$$\text{maximiser}\ 4x+7y\quad\text{avec}\quad x+y\le6,\quad5x+9y\le36,\quad x,y\ge0 .$$
+
+La méthode graphique donne le sommet $(4{,}5\,;1{,}5)$, pour un gain de 28,5. On ne peut pas acheter ce plan.
+
+::: {#defi-entier .definition titre="Continu ou discret"}
+Une variable est **continue** si elle peut prendre toutes les valeurs d'un intervalle, comme des litres ou des heures. Elle est **discrète** si ses valeurs sont séparées, comme un nombre de camions. Un **programme linéaire en nombres entiers** est un programme linéaire dont certaines variables doivent être entières.
+:::
+
+Faut-il toujours s'inquiéter ? Non.
+
+::: {#prop-arrondi .proposition titre="Quand l'arrondi est sans danger"}
+On rend maximal $g_1x_1+\dots+g_nx_n$, avec des gains positifs, et des contraintes « au plus » dont les coefficients sont positifs ou nuls. Si l'on arrondit la solution optimale **vers le bas**, on obtient une solution réalisable, et l'on perd moins de $g_1+\dots+g_n$.
+:::
+
+::: {.preuve}
+Diminuer une variable diminue le côté gauche de chaque contrainte, ou ne le change pas. Les contraintes restent donc respectées. Chaque variable diminue de moins de 1, donc le gain baisse de moins de $g_1+\dots+g_n$.
+:::
+
+Si l'on fabrique 2 804,6 bouteilles, on en fabrique 2 804, et la perte est ridicule. Si l'on achète 1,5 avion, l'arrondi change tout. **L'arrondi est dangereux quand les nombres sont petits.**
+
+# Le piège de l'arrondi {#arrondi}
+
+Autour de $(4{,}5\,;1{,}5)$, il y a quatre plans entiers.
+
+| Plan $(x,y)$ | Places | Budget | Réalisable ? | Gain |
+|:------------|----:|----:|:------------------|----:|
+| $(4,1)$ | 5 | 29 | oui | 23 |
+| $(5,1)$ | 6 | 34 | oui | 27 |
+| $(4,2)$ | 6 | 38 | non, trop cher | |
+| $(5,2)$ | 7 | 43 | non | |
+
+Le meilleur arrondi est $(5,1)$, avec un gain de 27. Est-ce le meilleur plan ? Non. Le plan $(0,4)$ coûte $4\times9=36$ et rapporte **28**. Il est très loin du sommet, et ne contient aucun petit camion.
+
+![Les 20 plans entiers réalisables. Le meilleur n'est pas près du sommet.](../figures/arrondi.svg){#dessin-arrondi}
+
+Comment être sûr qu'il n'y a pas mieux que 28 ? La solution sans entiers va nous servir, mais autrement.
+
+::: {#prop-borne .proposition titre="Le problème sans entiers donne une limite"}
+Le meilleur gain avec des variables entières ne dépasse jamais le meilleur gain sans cette condition. Si tous les gains sont des nombres entiers, il ne dépasse pas non plus sa partie entière.
+:::
+
+::: {.preuve}
+Une solution entière est aussi une solution du problème sans entiers. Elle ne peut donc pas faire mieux que la meilleure de celui-ci. Si les gains sont entiers et les variables aussi, le gain total est entier. Un entier qui ne dépasse pas un nombre ne dépasse pas sa partie entière.
+:::
+
+Ici, le gain entier ne dépasse pas 28,5, donc il ne dépasse pas 28. Le plan $(0,4)$ atteint 28 : il est optimal. Encore un certificat, en une ligne.
+
+# Oui ou non {#oui-non}
+
+Une variable qui ne vaut que 0 ou 1 permet d'écrire des décisions : ouvrir ou non, acheter ou non, commencer ou non. On note $z=1$ pour oui et $z=0$ pour non.
+
+| Ce que l'on dit | Ce que l'on écrit |
+|:------------------------------------------|:-------------------------|
+| Au plus deux projets sur trois | $z_1+z_2+z_3\le2$ |
+| Si l'on fait A, alors on fait B | $z_A\le z_B$ |
+| A ou B, mais pas les deux | $z_A+z_B=1$ |
+| On ne fabrique que si l'on a lancé la machine | $p\le C\,z$ |
+
+Vérifions la deuxième ligne. Si $z_A=1$, il faut $z_B\ge1$, donc $z_B=1$. Si $z_A=0$, il n'y a aucune condition sur B. C'est bien le sens de la phrase.
+
+## Le temps et les entiers ensemble
+
+La laiterie achète une nouvelle machine. Elle fabrique jusqu'à 40 caisses par semaine. Mais chaque semaine où on l'utilise, il faut la nettoyer et la régler : cela coûte 500 dinars, pour une caisse comme pour quarante. La demande est toujours 10, 20, 15 et 35.
+
+On ajoute une variable $z_t$ par semaine, et l'on écrit :
+$$\begin{aligned}\text{minimiser}\quad&500\,(z_1+z_2+z_3+z_4)+10\,(s_1+s_2+s_3+s_4)\\\text{avec}\quad&s_t=s_{t-1}+p_t-d_t,\qquad s_t\ge0,\\&0\le p_t\le40\,z_t,\qquad z_t\in\{0,1\} .\end{aligned}$$
+
+Fabriquer chaque semaine évite le stock, mais coûte 2 000 dinars de lancements. Fabriquer rarement fait l'inverse.
+
+| Plan | Lancements | Stock de fin | Coût (DA) |
+|:------------------|:-----:|:------------------|------:|
+| 10, 20, 15, 35 | 4 | 0, 0, 0, 0 | 2 000 |
+| 40, 0, 40, 0 | 2 | 30, 10, 35, 0 | 1 750 |
+| **10, 35, 0, 35** | 3 | 0, 15, 0, 0 | **1 650** |
+
+::: {#prop-lancement .proposition titre="Le meilleur plan coûte 1 650 dinars"}
+Aucun plan qui livre toute la demande ne coûte moins de 1 650 dinars.
+:::
+
+::: {.preuve}
+On compte les lancements. Il y en a au moins deux, car il faut 80 caisses et la machine en fait 40. La première semaine en est toujours une.
+
+*Quatre lancements* : ils coûtent déjà 2 000 dinars.
+
+*Trois lancements* : ils coûtent 1 500 dinars. Une semaine est sans production : la 2, la 3 ou la 4. Sa demande de 20, 15 ou 35 caisses a été gardée au moins une semaine. Cela coûte au moins 150 dinars. Le total est au moins 1 650.
+
+*Deux lancements* : ils coûtent 1 000 dinars, et chacun doit fabriquer 40 caisses. Après la première semaine, il reste 30 caisses. Le deuxième lancement a lieu en semaine 2 ou 3, car il ne resterait pas assez pour livrer la semaine 3. S'il a lieu en semaine 3, les stocks sont 30, 10 et 35, soit 750 dinars. S'il a lieu en semaine 2, ils sont 30, 50 et 35, donc plus chers. Le total est au moins 1 750.
+:::
+
+![Peu de lancements ou peu de stock : le meilleur plan est entre les deux.](../figures/lancements.svg){#dessin-lancements}
+
+::: {.content-visible when-format="html"}
+```{=html}
+<div class="essai" id="essai"><p class="essai-t">Essayez : livrez tout pour le plus petit coût</p><div class="arrivees"><label for="es-q">Semaine 1 : <output>10</output><input type="range" id="es-q" min="0" max="40" step="5" value="10"></label><label for="es-2">Semaine 2 : <output>20</output><input type="range" id="es-2" min="0" max="40" step="5" value="20"></label><label for="es-3">Semaine 3 : <output>15</output><input type="range" id="es-3" min="0" max="40" step="5" value="15"></label><label for="es-4">Semaine 4 : <output>35</output><input type="range" id="es-4" min="0" max="40" step="5" value="35"></label></div><svg id="es-svg" role="img" aria-label="Production, demande et stock de chaque semaine"></svg><p id="es-lu" aria-live="polite"></p><p>En vert, la production. En pointillé, la demande. En gris, le stock à la fin de la semaine.</p></div>
+<script src="../../_commun/essai-semaines.js"></script>
+```
+:::
+
+# Couper en deux {#couper}
+
+Avec quatre semaines, il y a $2^4=16$ choix de lancements. On peut tous les essayer. Avec 52 semaines, il y en a plus de $4\times10^{15}$. Il faut être plus adroit.
+
+Prenons un problème plus simple. Une ville a 180 millions de dinars pour des projets. Chaque projet se fait en entier, ou pas du tout.
+
+| Projet | A | B | C | D |
+|:------------------------|---:|---:|---:|---:|
+| Coût, en millions | 30 | 40 | 70 | 80 |
+| Bénéfice, en points | 22 | 19 | 28 | 30 |
+| Points par million | 0,73 | 0,48 | 0,40 | 0,38 |
+
+L'idée naturelle est de prendre d'abord les meilleurs rapports : A, puis B, puis C. Il reste 40 millions, et D en coûte 80. On obtient 69 points.
+
+::: {.methode titre="Séparation et évaluation"}
+1. **Évaluer** : résoudre sans la condition 0 ou 1. On obtient une limite.
+2. **Séparer** : choisir une variable fractionnaire et créer deux problèmes, un où elle vaut 1, un où elle vaut 0.
+3. **Fermer** une branche si elle est impossible, si sa solution est entière, ou si sa limite ne dépasse pas la meilleure solution déjà trouvée.
+4. Recommencer jusqu'à ce que toutes les branches soient fermées.
+:::
+
+Sans la condition 0 ou 1, on remplit le budget dans l'ordre des rapports, et l'on coupe le dernier projet.
+
+- **Départ** : A, B, C et la moitié de D. La limite est $69+15=84$ points. On sépare sur D.
+- **Sans D** : A, B et C entiers, pour **69** points. Branche fermée.
+- **Avec D** : il reste 100 millions. On prend A, B et $\frac37$ de C. La limite est $30+22+19+12=83$. On sépare sur C.
+- **Avec D, sans C** : A, B et D entiers, pour **71** points. Branche fermée.
+- **Avec D et C** : il reste 30 millions, juste assez pour A. On obtient **80** points. Branche fermée.
+
+Tout est fermé. Le meilleur choix est **A, C et D**, avec 80 points. On a résolu 5 petits problèmes, au lieu d'essayer 16 choix.
+
+![L'arbre des calculs. Une branche fermée n'est plus jamais ouverte.](../figures/arbre.svg){#dessin-arbre}
+
+Pourquoi est-on sûr du résultat ? Parce que les deux branches contiennent ensemble **tous** les choix possibles. Rien n'est oublié quand on sépare. Et une branche fermée ne peut rien donner de mieux que ce que l'on a.
+
+::: {.reperes titre="Une méthode de 1960"}
+Ailsa Land et Alison Doig publient en 1960 un algorithme pour les problèmes où certaines variables ne prennent que des valeurs discrètes. Il n'utilise que des calculs de programmation linéaire ordinaire, et se prête au calcul automatique [@land1960].
+:::
+
+::: {.attention titre="Entier ne veut pas dire facile"}
+On pourrait croire qu'un problème entier est plus simple, car il a moins de solutions. C'est souvent l'inverse. On perd les droites que l'on pousse et les sommets que l'on compare. Certains problèmes entiers, avec quelques centaines de variables, restent très longs à résoudre. On n'impose donc des entiers que si c'est utile.
+:::
+
+Pour les problèmes qui avancent dans le temps, il existe une autre méthode, la **programmation dynamique**. Elle remonte le temps, comme nous l'avons fait pour le stock. Un volume de la collection lui est réservé.
+
+# Vérifier par le calcul {#calcul}
+
+## Avec R
+
+Il n'y a que 20 achats de camions possibles. On les essaie tous.
+
+```r
+plans <- expand.grid(x = 0:6, y = 0:4)
+plans <- subset(plans, x + y <= 6 & 5 * x + 9 * y <= 36)
+plans$gain <- 4 * plans$x + 7 * plans$y
+nrow(plans)
+head(plans[order(-plans$gain), ], 3)
+```
+
+::: {.sortie}
+```
+[1] 20
+   x y gain
+29 0 4   28
+13 5 1   27
+18 3 2   26
+```
+:::
+
+## Avec Python
+
+On donne au solveur les quatre semaines avec coût de lancement. Les variables sont $p_1,\dots,p_4$, puis $s_1,\dots,s_4$, puis $z_1,\dots,z_4$. L'option `integrality` indique les variables entières.
+
+```python
+from scipy.optimize import linprog
+d, n = [10, 20, 15, 35], 4
+c = [0] * n + [10] * n + [500] * n
+eg = [[0] * 12 for _ in d]  # s[t] = s[t-1] + p[t] - d[t]
+ma = [[0] * 12 for _ in d]  # p[t] <= 40 z[t]
+for t in range(n):
+    eg[t][t], eg[t][n + t] = 1, -1
+    if t: eg[t][n + t - 1] = 1
+    ma[t][t], ma[t][2 * n + t] = 1, -40
+r = linprog(c, ma, [0] * n, eg, d, integrality=[0] * 8 + [1] * 4,
+            bounds=[(0, None)] * 8 + [(0, 1)] * 4)
+print("production :", r.x[:4].round(), " coût :", round(r.fun))
+```
+
+::: {.sortie}
+```
+production : [10. 35.  0. 35.]  coût : 1650
+```
+:::
+
+# Synthèse {#synthese}
+
+::: {.retenir}
+| Question | Réponse |
+|:------------------------------|:------------------------------------|
+| Comment relier deux semaines ? | $s_t=s_{t-1}+p_t-d_t$ |
+| Peut-on tout livrer ? | comparer les cumuls |
+| Comment stocker peu ? | partir de la fin, fabriquer tard |
+| Peut-on arrondir ? | oui, si les nombres sont grands |
+| À quoi sert la solution fractionnaire ? | elle donne une limite |
+| Comment écrire oui ou non ? | une variable 0 ou 1 |
+| Comment éviter d'essayer tous les choix ? | séparer, évaluer, fermer |
+:::
+
+Nous savons écrire beaucoup de modèles. Mais un modèle oublie toujours une partie de la réalité. Quelles hypothèses faisons-nous sans le dire ? C'est le sujet du chapitre 7.
+
+# Questions et exercices {#exercices}
+
+## Questions de compréhension
+
+1. Pourquoi la condition $s_t\ge0$ est-elle nécessaire ?
+2. La capacité totale dépasse la demande totale. Peut-on toujours livrer à temps ?
+3. Pourquoi est-il plus dangereux d'arrondir 1,5 avion que 2 804,6 bouteilles ?
+4. Que signifie $z_A\le z_B$ quand $z_A=0$ ?
+5. Pourquoi peut-on fermer une branche dont la limite est plus petite que la meilleure solution connue ?
+
+## Exercices
+
+{{< include ../exercices/_06-enonces.qmd >}}
+
+Les solutions détaillées sont dans un document séparé.
+
+# Références {.unnumbered}
+
+::: {#refs}
+:::
