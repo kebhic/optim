@@ -2,6 +2,7 @@
 Pour chaque document, un dossier autonome est assemblé dans _travail/pdf/ : il se compile seul, avec quarto render."""
 import shutil, subprocess, sys
 from registre import *
+from design import rayon
 T = RACINE / "_travail" / "pdf"
 DOCS = {"STK": [("chapitres/01-pourquoi-un-stock", "STK-01-NOT"), ("exercices/01-enonces", "STK-01-EXE"), ("exercices/01-corriges", "STK-01-COR"), ("chapitres/02-quantite-economique", "STK-02-NOT"), ("exercices/02-enonces", "STK-02-EXE"), ("exercices/02-corriges", "STK-02-COR"),
                 ("chapitres/03-remises-ruptures-livraison", "STK-03-NOT"), ("exercices/03-enonces", "STK-03-EXE"), ("exercices/03-corriges", "STK-03-COR"),
@@ -11,7 +12,8 @@ DOCS = {"STK": [("chapitres/01-pourquoi-un-stock", "STK-01-NOT"), ("exercices/01
                 ("chapitres/07-vendeur-de-journaux", "STK-07-NOT"), ("exercices/07-enonces", "STK-07-EXE"), ("exercices/07-corriges", "STK-07-COR"),
                 ("chapitres/08-suivi-continu-periodique", "STK-08-NOT"), ("exercices/08-enonces", "STK-08-EXE"), ("exercices/08-corriges", "STK-08-COR"),
                 ("chapitres/09-plusieurs-produits", "STK-09-NOT"), ("exercices/09-enonces", "STK-09-EXE"), ("exercices/09-corriges", "STK-09-COR"),
-                ("chapitres/10-juste-a-temps", "STK-10-NOT"), ("exercices/10-enonces", "STK-10-EXE"), ("exercices/10-corriges", "STK-10-COR")]}
+                ("chapitres/10-juste-a-temps", "STK-10-NOT"), ("exercices/10-enonces", "STK-10-EXE"), ("exercices/10-corriges", "STK-10-COR")],
+        "INT": [("chapitres/01-decider-sous-contraintes", "INT-01-NOT"), ("exercices/01-enonces", "INT-01-EXE"), ("exercices/01-corriges", "INT-01-COR")]}
 def court(s): return s.replace("../../../", "").replace("../figures/", "figures/").replace("../exercices/", "")
 def assembler(v, src, nom):
     d = T / nom; shutil.rmtree(d, ignore_errors=True); d.mkdir(parents=True); V_ = RACINE / "volumes" / v
@@ -20,10 +22,14 @@ def assembler(v, src, nom):
     shutil.copytree(V_ / "figures" / "pdf", d / "figures" / "pdf")
     for f in ("commun/latex/pdf.yml", "commun/latex/entete.tex", "commun/filtres/optim.lua", "commun/apa.csl", "bibliographie/references.bib"):
         (d / f).parent.mkdir(parents=True, exist_ok=True); (d / f).write_text(court((RACINE / f).read_text(encoding="utf8")), encoding="utf8")
-    shutil.copytree(RACINE / "commun/polices/pdf", d / "commun/polices/pdf"); return d
+    habiller(v, d / "commun/latex/entete.tex"); shutil.copytree(RACINE / "commun/polices/pdf", d / "commun/polices/pdf"); return d
+def habiller(v, f):
+    """Ajoute à un fichier de style la couleur et le motif du rayon du volume, s'ils diffèrent de ceux de Gérer."""
+    x = RACINE / "commun/latex" / f"rayon-{rayon(v)}.tex"
+    if x.is_file(): f.write_text(f.read_text(encoding="utf8") + "\n" + x.read_text(encoding="utf8"), encoding="utf8")
 def beamer(v, nom, sortie):
     """Une source, deux versions : claire et sombre."""
-    d = assembler(v, None, nom); shutil.copy(RACINE / "commun/latex/optim-beamer.sty", d / "commun/latex"); shutil.copy(RACINE / "volumes" / v / "beamer" / f"{nom}.tex", d); mal = 0
+    d = assembler(v, None, nom); shutil.copy(RACINE / "commun/latex/optim-beamer.sty", d / "commun/latex"); habiller(v, d / "commun/latex/optim-beamer.sty"); shutil.copy(RACINE / "volumes" / v / "beamer" / f"{nom}.tex", d); mal = 0
     for m in ("clair", "sombre"):
         (d / f"{nom}-{m}.tex").write_text(("\\def\\OptimSombre{}\n" if m == "sombre" else "") + f"\\input{{{nom}.tex}}\n", encoding="utf8")
         for _ in range(2): r = subprocess.run(["lualatex", "-interaction=nonstopmode", "-halt-on-error", f"{nom}-{m}.tex"], cwd=d, capture_output=True, text=True, encoding="utf8", errors="replace")

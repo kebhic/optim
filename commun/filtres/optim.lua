@@ -28,7 +28,9 @@ local function enonce(d)
   d.attributes.titre = nil
   if tex() then
     local t = TRAIT[g] or {"1", "texte"}
-    local o = pandoc.List{R(string.format("\\begin{enonce}{%s}{%s}{%s}{%s}%s", t[1], t[2], lab, (tit or ""):gsub(" %%", "\u{a0}\\%%") .. "", d.identifier ~= "" and "\\hypertarget{" .. d.identifier .. "}{}" or ""))}
+    local avant = "" -- un énoncé et son tableau restent sur la même page
+    if g == "exercice" and d.content[2] and d.content[2].t == "Table" then avant = "\\needspace{" .. (#d.content[2].bodies[1].body * 7 + 72) .. "mm}" end
+    local o = pandoc.List{R(avant .. string.format("\\begin{enonce}{%s}{%s}{%s}{%s}%s", t[1], t[2], lab, (tit or ""):gsub(" %%", "\u{a0}\\%%") .. "", d.identifier ~= "" and "\\hypertarget{" .. d.identifier .. "}{}" or ""))}
     if g == "preuve" then local z = d.content[#d.content]; if z.t == "Para" then z.content:insert(pandoc.RawInline("latex", "\\finpreuve{}")) end end
     o:extend(d.content); o:insert(R("\\end{enonce}")); return o
   end
@@ -88,6 +90,7 @@ return {{Pandoc = function(doc)
       local z = doc.blocks[i + 2] -- deux titres qui se suivent, puis un énoncé
       if x.t == "Header" and y and y.t == "Para" and z and z.t == "CodeBlock" then b:insert(R("\\needspace{70mm}")) end
       if x.t == "Header" and y and y.t == "Header" and z and z.t == "Div" and genre(z) then b:insert(R("\\needspace{80mm}")) end
+      if x.t == "Header" and y and y.t == "Para" and z and z.t == "Table" then b:insert(R("\\needspace{" .. (#z.bodies[1].body * 8 + 45) .. "mm}")) end
       if x.t == "Header" and y and y.t == "Div" then
         if y.content[1] and y.content[1].t == "Table" then y = y.content[1] elseif genre(y) then b:insert(R("\\needspace{65mm}")) end end
       if x.t == "Header" and y and y.t == "Table" then b:insert(R("\\needspace{" .. (#y.bodies[1].body * 9 + 30) .. "mm}")) end; b:insert(x) end

@@ -10,11 +10,12 @@ CH = [("STK", "chapitres/01-pourquoi-un-stock.qmd", "STK-01-COD", "chapitre 1 : 
       ("STK", "chapitres/07-vendeur-de-journaux.qmd", "STK-07-COD", "chapitre 7 : le vendeur de journaux"),
       ("STK", "chapitres/08-suivi-continu-periodique.qmd", "STK-08-COD", "chapitre 8 : suivi continu, suivi périodique"),
       ("STK", "chapitres/09-plusieurs-produits.qmd", "STK-09-COD", "chapitre 9 : plusieurs produits sous contrainte"),
-      ("STK", "chapitres/10-juste-a-temps.qmd", "STK-10-COD", "chapitre 10 : le juste-à-temps")]
+      ("STK", "chapitres/10-juste-a-temps.qmd", "STK-10-COD", "chapitre 10 : le juste-à-temps"),
+      ("INT", "chapitres/01-decider-sous-contraintes.qmd", "INT-01-COD", "chapitre 1 : décider sous contraintes")]
 def main():
     for v, src, nom, sujet in CH:
         t = (RACINE / "volumes" / v / src).read_text(encoding="utf8")
         for lang, x in (("r", "R"), ("python", "py")):
             b = re.findall(rf"```{lang}\n(.*?)```", t, re.S)
-            (RACINE / "telechargements" / f"{nom}.{x}").write_text(f"# OPTIM, Gestion des stocks, {sujet}. Données fictives.\n\n" + "\n".join(b), encoding="utf8")
+            (RACINE / "telechargements" / f"{nom}.{x}").write_text(f"# OPTIM, {V[v]['titre']}, {sujet}. Données fictives.\n\n" + "\n".join(b), encoding="utf8")
 if __name__ == "__main__": main()

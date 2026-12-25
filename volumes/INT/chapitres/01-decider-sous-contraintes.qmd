@@ -1,0 +1,336 @@
+---
+title: "Décider sous contraintes"
+chapitre: 1
+metadata-files: [../../../commun/latex/pdf.yml]
+include-before-body:
+  text: '\ouverture{Introduction à la recherche opérationnelle, chapitre 1}{Décider \mbox{sous contraintes}}{Licence 2}{Introduction à la recherche opérationnelle, chapitre 1}'
+---
+
+::: {.objectifs}
+Après ce chapitre, vous saurez :
+
+- décrire une décision par ce que l'on choisit, ce que l'on veut et ce qui limite ;
+- dire si un plan est possible, et ce qu'il rapporte ;
+- expliquer pourquoi une règle de bon sens peut échouer ;
+- démontrer qu'un plan est le meilleur, sans essayer tous les autres ;
+- calculer ce que vaut un peu plus d'une ressource.
+
+Il suffit de savoir additionner des inégalités et résoudre deux équations à deux inconnues.
+:::
+
+# Une décision difficile {#probleme}
+
+Une petite laiterie fabrique deux produits : du yaourt et du fromage. Chaque matin, elle reçoit 240 litres de lait. Ses ouvriers donnent 14 heures de travail par jour. Tout est vendu.
+
+| | Une caisse de yaourt | Une caisse de fromage | Disponible |
+|:---------|----------:|----------:|----------:|
+| Lait | 6 litres | 12 litres | 240 litres |
+| Travail | 15 minutes | 1 heure | 14 heures |
+| Gain | 300 DA | 800 DA | |
+
+Le gain est ce qui reste quand on a payé le lait et les autres dépenses de la caisse. La directrice pose une question simple : **combien de caisses de chaque produit faut-il fabriquer aujourd'hui ?**
+
+Trois employés répondent.
+
+- *Le vendeur* : « Du fromage ! Une caisse rapporte 800 dinars, et chaque litre de lait rapporte plus en fromage. »
+- *Le chef d'atelier* : « Du yaourt ! Il va vite. Chaque heure de travail rapporte plus en yaourt. »
+- *Le comptable* : « Un mélange. Mais je ne sais pas lequel. »
+
+Chacun a un bon argument. Ce chapitre montre qui a raison, et surtout **comment en être sûr**. Tous les nombres sont fictifs.
+
+# Trois mots pour une décision {#mots}
+
+## Choisir, vouloir, pouvoir
+
+::: {#defi-decision .definition titre="Décision, objectif, contraintes"}
+Un problème de décision réunit trois éléments.
+
+1. La **décision** est ce que l'on choisit. Ici, ce sont deux nombres : $x$ caisses de yaourt et $y$ caisses de fromage. Un couple $(x,y)$ s'appelle un **plan**.
+2. L'**objectif** est ce que l'on veut rendre le plus grand ou le plus petit possible. Ici, c'est le gain de la journée.
+3. Les **contraintes** sont les limites à respecter. Ici, ce sont le lait et le travail.
+:::
+
+On traduit chaque élément. Le gain du plan $(x,y)$ est
+$$G=300\,x+800\,y .$$
+Le lait utilisé est $6x+12y$ litres, et il y en a 240. Le travail utilisé est $15x+60y$ minutes, et il y en a $14\times60=840$. Enfin, on ne fabrique pas un nombre négatif de caisses. Il faut donc
+$$6x+12y\le240,\qquad15x+60y\le840,\qquad x\ge0,\ y\ge0 .$$
+
+Les nombres seront plus simples si l'on divise la première inégalité par 6 et la seconde par 15 :
+$$x+2y\le40\quad\text{(lait)},\qquad x+4y\le56\quad\text{(travail)}.$$
+On compte alors le lait par bidons de 6 litres, et le travail par quarts d'heure. Le problème est le même.
+
+## Les plans possibles
+
+::: {#defi-possible .definition titre="Plan possible, meilleur plan"}
+Un plan est **possible** s'il respecte toutes les contraintes. Il est **le meilleur** s'il est possible et si aucun autre plan possible ne donne un objectif plus favorable.
+:::
+
+::: {#ex-possible .exemple titre="Trois plans"}
+| Plan $(x,y)$ | Lait $x+2y$ | Travail $x+4y$ | Possible ? | Gain |
+|:--|--:|--:|:--|--:|
+| $(20,5)$ | 30 | 40 | oui | 10 000 DA |
+| $(20,9)$ | 38 | 56 | oui | 13 200 DA |
+| $(20,10)$ | 40 | 60 | non, travail | |
+
+Le troisième plan rapporterait 14 000 dinars, mais il demande une heure de trop. Un gain impossible n'est pas un gain.
+:::
+
+Combien de plans possibles y a-t-il, en caisses entières ? Si l'on fixe $y$, le nombre $x$ va de 0 au plus petit des deux nombres $40-2y$ et $56-4y$. On additionne pour $y=0,1,\dots,14$ et on trouve **363 plans**. On ne peut pas les comparer tous à la main. Et une vraie laiterie a dix produits, et non deux.
+
+![Les 363 plans possibles, rangés selon leur gain. Très peu sont proches du meilleur.](../figures/plans.svg){#dessin-plans}
+
+# Le bon sens, et ses pertes {#regles}
+
+## Une seule limite : la règle du rapport
+
+Imaginons d'abord que le travail ne manque jamais. Seul le lait est limité. Le bon sens propose de comparer ce que rapporte un litre de lait dans chaque produit.
+
+::: {#th-rapport .theoreme titre="Une seule ressource"}
+On fabrique plusieurs produits avec une seule ressource, disponible en quantité $M>0$. Une unité du produit $j$ utilise $a_j>0$ et rapporte $g_j>0$. Les quantités peuvent être fractionnaires. Le meilleur plan met toute la ressource dans un produit dont le **rapport** $g_j/a_j$ est le plus grand.
+:::
+
+::: {.preuve}
+Soit $\rho$ le plus grand des rapports. Pour tout $j$, $g_j\le\rho\,a_j$. Un plan possible de quantités $x_j\ge0$ rapporte donc
+$$\sum_jg_jx_j\le\rho\sum_ja_jx_j\le\rho\,M .$$
+Avec toute la ressource dans un produit de rapport $\rho$, on obtient exactement $\rho\,M$. Aucun plan ne fait mieux.
+:::
+
+La règle du rapport est donc juste, avec **une seule** limite.
+
+## Deux limites : la règle échoue
+
+La laiterie a deux limites. Elle a donc deux rapports, et ils ne sont pas d'accord.
+
+| Rapport | Yaourt | Fromage | Le meilleur |
+|:-------------------|-------:|-------:|:------|
+| Gain par litre de lait | 50 DA | 66,7 DA | fromage |
+| Gain par heure de travail | 1 200 DA | 800 DA | yaourt |
+
+::: {#ex-regles .exemple titre="Les deux règles à l'essai"}
+*Le vendeur* ne fait que du fromage. Le travail le limite à $56/4=14$ caisses. Le gain est de 11 200 dinars. Il reste 72 litres de lait, sans personne pour les travailler.
+
+*Le chef d'atelier* ne fait que du yaourt. Le lait le limite à 40 caisses. Le gain est de 12 000 dinars. Il reste 4 heures de travail, sans lait.
+:::
+
+Chaque règle épuise une ressource et gaspille l'autre. Un mélange peut utiliser les deux. Cherchons le plan qui n'en laisse rien :
+$$\begin{cases}x+2y=40\\x+4y=56\end{cases}\qquad\text{donne}\qquad2y=16,\quad y=8,\quad x=24 .$$
+Il rapporte $300\times24+800\times8=13\,600$ dinars.
+
+| Plan | Yaourt | Fromage | Reste | Gain |
+|:-----------------|-----:|-----:|:----------|-------:|
+| Le vendeur | 0 | 14 | 72 litres | 11 200 DA |
+| Le chef d'atelier | 40 | 0 | 4 heures | 12 000 DA |
+| Le mélange | 24 | 8 | rien | [13 600 DA]{.optimum} |
+
+![Ce que chaque plan utilise. Seul le mélange épuise les deux ressources.](../figures/ressources.svg){#dessin-ressources}
+
+::: {.attention titre="Tout utiliser n'est pas une preuve"}
+Le mélange est meilleur que les deux autres plans. Cela ne prouve pas qu'il est le meilleur de tous. Il reste 360 plans que nous n'avons pas essayés. De plus, « tout utiliser » n'est pas toujours une bonne idée : l'[](#exo-prix) en donne un exemple.
+:::
+
+# Comment être sûr ? {#preuve}
+
+## Une démonstration en deux lignes
+
+L'idée est de comparer le gain aux ressources. On cherche deux nombres $u$ et $v$ tels que, pour tous $x$ et $y$,
+$$300\,x+800\,y=u\,(x+2y)+v\,(x+4y).$$
+Il faut $u+v=300$ et $2u+4v=800$. On trouve $v=100$ et $u=200$.
+
+::: {#th-meilleur .theoreme titre="Le meilleur plan de la laiterie"}
+Aucun plan possible ne rapporte plus de 13 600 dinars. Le plan $(24,8)$ est le seul qui les rapporte.
+:::
+
+::: {.preuve}
+Soit $(x,y)$ un plan possible. Alors
+$$300\,x+800\,y=200\,(x+2y)+100\,(x+4y)\le200\times40+100\times56=13\,600 .$$
+Il y a égalité seulement si les deux inégalités sont des égalités, donc si $x+2y=40$ et $x+4y=56$. Ces deux équations ont une seule solution, $(24,8)$.
+:::
+
+Arrêtons-nous sur cette démonstration. Elle n'essaie aucun plan. Elle est valable pour les 363 plans entiers, et aussi pour les plans fractionnaires. Et n'importe qui peut la vérifier en une minute. On appelle ces deux nombres, 200 et 100, un **certificat**.
+
+## Des prix pour les ressources
+
+Que veulent dire 200 et 100 ? Ce sont des **prix**. Imaginons qu'un voisin propose de racheter les ressources : 200 dinars par bidon de 6 litres, et 100 dinars par quart d'heure.
+
+| | Ressources utilisées | Leur valeur | Gain |
+|:--------------|:---------------------|:--------------------|------:|
+| Une caisse de yaourt | 1 bidon, 1 quart d'heure | $200+100=300$ | 300 |
+| Une caisse de fromage | 2 bidons, 4 quarts d'heure | $400+400=800$ | 800 |
+
+À ces prix, fabriquer ou vendre ses ressources revient au même. Toutes les ressources valent $200\times40+100\times56=13\,600$ dinars. Aucun plan ne peut en tirer davantage.
+
+::: {#prop-certificat .proposition titre="Des prix donnent toujours une limite"}
+Deux ressources sont disponibles en quantités $M$ et $H$. Une unité du produit $j$ en utilise $a_j\ge0$ et $b_j\ge0$, et rapporte $g_j$. Si deux prix $u\ge0$ et $v\ge0$ vérifient $a_ju+b_jv\ge g_j$ pour chaque produit, alors aucun plan possible ne rapporte plus de $u\,M+v\,H$.
+:::
+
+::: {.preuve}
+Soit un plan possible, de quantités $x_j\ge0$. On multiplie chaque inégalité par $x_j$ et on additionne :
+$$\sum_jg_jx_j\le u\sum_ja_jx_j+v\sum_jb_jx_j\le u\,M+v\,H .$$
+La dernière inégalité utilise $u\ge0$ et $v\ge0$.
+:::
+
+::: {.methode titre="Prouver qu'un plan est le meilleur"}
+1. Trouver un bon plan, par n'importe quel moyen.
+2. Chercher des prix positifs ou nuls, tels que les ressources d'un produit valent au moins son gain.
+3. Calculer la valeur de toutes les ressources.
+4. Si elle est égale au gain du plan, le plan est le meilleur.
+:::
+
+Cette idée s'appelle la **dualité**. Elle vaut pour des milliers de produits et de ressources. Le volume *Programmation linéaire* montrera comment trouver le plan et les prix en même temps.
+
+::: {.reperes titre="Deux pionniers"}
+En 1939, le mathématicien soviétique Leonid Kantorovitch publie une méthode pour organiser et planifier la production. Le texte, en russe, n'est traduit en anglais qu'en 1960 [@kantorovich1960].
+
+En 1945, l'économiste américain George Stigler cherche l'alimentation la moins chère qui apporte assez de calories, de protéines et de vitamines [@stigler1945]. C'est encore une décision sous contraintes, mais il faut rendre le coût le plus **petit** possible. L'[](#exo-ration) traite un problème de ce type.
+:::
+
+# Que vaut un peu plus de lait ? {#valeur}
+
+Un éleveur propose 12 litres de plus. Un ouvrier propose une heure de plus. Combien peut-on les payer ?
+
+::: {#ex-valeur .exemple titre="Une ressource à la fois"}
+*Douze litres de plus.* La contrainte du lait devient $x+2y\le42$. Le plan qui utilise tout est $(28,7)$. Il rapporte 14 000 dinars, soit **400 de plus**, ou environ 33 dinars par litre. C'est le prix du certificat : deux bidons à 200 dinars.
+
+*Une heure de plus.* La contrainte du travail devient $x+4y\le60$. Le plan est $(20,10)$. Il rapporte aussi 14 000 dinars, donc **400 de plus**. C'est encore le prix du certificat : quatre quarts d'heure à 100 dinars.
+:::
+
+Les mêmes prix servent donc deux fois : ils prouvent que le plan est le meilleur, et ils disent ce que vaut une ressource. La démonstration le montre. Avec $m$ bidons et $q$ quarts d'heure, le gain ne dépasse jamais $200\,m+100\,q$, et cette valeur est atteinte tant que le plan qui utilise tout est possible.
+
+::: {#prop-domaine .proposition titre="Jusqu'où ces prix sont valables"}
+On accepte des caisses fractionnaires. Avec $m$ bidons et $q$ quarts d'heure, le meilleur gain est $200\,m+100\,q$ si $m\le q\le2m$.
+:::
+
+::: {.preuve}
+La démonstration du [](#th-meilleur) donne la limite $200\,m+100\,q$. Elle est atteinte si le système $x+2y=m$, $x+4y=q$ a une solution positive ou nulle. Cette solution est $y=\dfrac{q-m}2$ et $x=2m-q$. Elles sont positives ou nulles si et seulement si $m\le q\le2m$.
+:::
+
+Avec 40 bidons, le travail peut aller de 40 à 80 quarts d'heure, soit de 10 à 20 heures. **Au-delà de 20 heures, une heure de plus ne vaut plus rien** : la laiterie ne fait que du fromage et n'a plus de lait.
+
+![Le meilleur gain selon les heures de travail, avec 240 litres de lait. La pente est la valeur d'une heure.](../figures/heure.svg){#dessin-heure}
+
+::: {.content-visible when-format="html"}
+```{=html}
+<div class="essai" id="essai"><p class="essai-t">Essayez : composez votre plan</p><label for="es-q">Yaourt : <output id="es-v">20</output> caisses<input type="range" id="es-q" min="0" max="56" step="1" value="20"></label><label for="es-f">Fromage : <output id="es-w">5</output> caisses<input type="range" id="es-f" min="0" max="20" step="1" value="5"></label><svg id="es-svg" role="img" aria-label="Lait et travail utilisés par le plan choisi"></svg><p id="es-lu" aria-live="polite"></p></div>
+<script src="../../_commun/essai-laiterie.js"></script>
+```
+:::
+
+# La même question, partout {#ailleurs}
+
+Changez les mots, et vous retrouverez la même forme.
+
+| Problème | On choisit | On veut | On est limité par |
+|:-----------|:-----------------|:--------------|:-----------------|
+| Agriculture | la surface de chaque culture | gagner plus | l'eau, la terre |
+| Hôpital | qui travaille, et quand | bien soigner, à moindre coût | les repos, les diplômes |
+| Transport | le trajet du camion | rouler moins | les heures de livraison |
+| Ménage | les achats du mois | bien vivre | le budget |
+| Université | les horaires et les salles | peu de trous | les salles, les enseignants |
+
+Les outils changent selon le problème. Le trajet d'un camion ne se calcule pas comme un mélange. Mais on commence toujours par les trois mêmes questions : **que choisit-on, que veut-on, qu'est-ce qui limite ?**
+
+La **recherche opérationnelle** est la discipline qui traduit ces questions en modèles, et qui calcule de bonnes décisions.
+
+# Ce que le calcul ne dit pas {#limites}
+
+**Un modèle oublie toujours quelque chose.** Nous avons supposé que tout se vend. Si les clients ne prennent que 20 caisses de yaourt, le plan $(24,8)$ n'est plus possible ; l'[](#exo-demande) trouve le nouveau.
+
+**L'objectif est un choix.** Nous avons retenu le gain d'une journée. Une directrice peut aussi vouloir garder ses clients, ménager ses ouvriers ou réduire ses déchets. Le calcul ne dit pas ce qu'il faut vouloir.
+
+**Les nombres sont incertains.** Si la machine tombe en panne, il n'y a plus 14 heures de travail. Il faut regarder si la décision change quand les données changent un peu.
+
+**Les caisses sont entières.** Ici, le meilleur plan tombe juste. C'est un hasard heureux, que nous avons choisi. L'[](#exo-entier) montre ce qui arrive autrement.
+
+La recherche opérationnelle **éclaire** une décision. Elle dit ce que chaque choix coûte et rapporte. La décision reste à la personne qui en répond.
+
+# Vérifier par le calcul {#calcul}
+
+Le raisonnement est terminé. L'ordinateur sert maintenant à le contrôler.
+
+## Avec R
+
+On calcule les prix, puis le plan. Ce sont deux systèmes de deux équations. Les deux gains doivent être égaux.
+
+```r
+A <- rbind(lait = c(1, 2), travail = c(1, 4))   # par caisse
+gain <- c(yaourt = 300, fromage = 800)
+dispo <- c(lait = 40, travail = 56)
+plan <- solve(A, dispo)
+prix <- solve(t(A), gain)
+plan; prix
+c(gain_du_plan = sum(gain * plan),
+  valeur_des_ressources = sum(prix * dispo))
+```
+
+::: {.sortie}
+```
+[1] 24  8
+   lait travail 
+    200     100 
+         gain_du_plan valeur_des_ressources 
+                13600                 13600 
+```
+:::
+
+## Avec Python
+
+Cette fois, on n'utilise aucun théorème. On essaie tous les plans en caisses entières.
+
+```python
+plans = [(300 * x + 800 * y, x, y)
+         for x in range(41) for y in range(15)
+         if x + 2 * y <= 40 and x + 4 * y <= 56]
+print(len(plans), "plans possibles")
+for g, x, y in sorted(plans, reverse=True)[:4]:
+    print(g, "DA :", x, "yaourt,", y, "fromage")
+```
+
+::: {.sortie}
+```
+363 plans possibles
+13600 DA : 24 yaourt, 8 fromage
+13400 DA : 26 yaourt, 7 fromage
+13300 DA : 23 yaourt, 8 fromage
+13200 DA : 28 yaourt, 6 fromage
+```
+:::
+
+Les deux méthodes donnent le même plan. Mais essayer tous les plans devient vite impossible. Avec dix produits et 21 quantités pour chacun, il y a $21^{10}$ plans, soit plus de 16 000 milliards.
+
+# Synthèse {#synthese}
+
+::: {.retenir}
+| Idée | Dans la laiterie |
+|:---------------------------|:-------------------------------|
+| Décision | $x$ yaourt, $y$ fromage |
+| Objectif | gain $300x+800y$ |
+| Contraintes | $x+2y\le40$ et $x+4y\le56$ |
+| Une seule limite | la règle du rapport suffit |
+| Deux limites | elle peut perdre 2 400 DA |
+| Meilleur plan | $(24,8)$, 13 600 DA |
+| Certificat | prix 200 et 100 |
+| Valeur d'une heure de plus | 400 DA, jusqu'à 20 heures |
+:::
+
+Nous avons traduit un problème, puis nous l'avons résolu. Dans la réalité, la traduction est souvent la partie la plus difficile. Le chapitre 2 montre comment s'y prendre, de la première discussion à la décision.
+
+# Questions et exercices {#exercices}
+
+## Questions de compréhension
+
+1. Le plan $(24,8)$ est meilleur que tous les plans essayés par le comptable. Est-ce une preuve ?
+2. Pourquoi la règle du rapport fonctionne-t-elle avec une seule limite, et pas toujours avec deux ?
+3. Un plan impossible rapporterait 15 000 dinars. Que faut-il en faire ?
+4. Avec 25 heures de travail, combien peut-on payer une heure de plus ?
+5. La directrice refuse de faire du fromage, car l'odeur gêne les voisins. Où cette information entre-t-elle dans le modèle ?
+
+## Exercices
+
+{{< include ../exercices/_01-enonces.qmd >}}
+
+Les solutions détaillées sont dans un document séparé.
+
+# Références {.unnumbered}
+
+::: {#refs}
+:::
