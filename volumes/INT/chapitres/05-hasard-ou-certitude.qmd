@@ -1,0 +1,304 @@
+---
+title: "Hasard ou certitude"
+chapitre: 5
+metadata-files: [../../../commun/latex/pdf.yml]
+include-before-body:
+  text: '\ouverture{Introduction à la recherche opérationnelle, chapitre 5}{Hasard ou certitude}{Licence 2}{Introduction à la recherche opérationnelle, chapitre 5}'
+---
+
+::: {.objectifs}
+Après ce chapitre, vous saurez :
+
+- distinguer un modèle déterministe et un modèle stochastique ;
+- décrire une incertitude avec quelques scénarios ;
+- expliquer pourquoi remplacer une donnée par sa moyenne peut tromper ;
+- trouver le meilleur plan en moyenne ;
+- calculer ce que vaut une information.
+
+Il faut avoir lu les chapitres 3 et 4, et savoir calculer une moyenne avec des probabilités.
+:::
+
+# La demande de demain {#probleme}
+
+La laiterie fabrique $x$ caisses de yaourt et $y$ caisses de fromage :
+$$x+2y\le40\ \text{(lait)},\qquad3x+14y\le168\ \text{(travail)}.$$
+Le gain est de 300 dinars par caisse de yaourt et de 800 par caisse de fromage. Le meilleur plan est $(28,6)$, pour 13 200 dinars.
+
+Ce calcul suppose que **tout se vend**. C'est vrai pour le yaourt. Mais la directrice regarde ses carnets : la demande de fromage est tantôt de 2 caisses, tantôt de 6, tantôt de 10. Les trois cas sont aussi fréquents. On fabrique le matin, on connaît la demande le soir, et le fromage non vendu ne rapporte rien.
+
+« Ce n'est pas grave, dit le comptable. La demande moyenne est de 6. Votre plan fabrique 6 caisses. Il est parfait. »
+
+A-t-il raison ? Tous les nombres sont fictifs. On accepte des caisses fractionnaires.
+
+# Deux sortes de modèles {#modeles}
+
+::: {#defi-stochastique .definition titre="Déterministe ou stochastique"}
+Un modèle est **déterministe** si toutes ses données sont supposées connues au moment de décider. Il est **stochastique** si certaines données sont incertaines, et décrites par des probabilités.
+:::
+
+La même entreprise peut utiliser les deux. Le lait livré chaque matin est mesuré : c'est une certitude. La demande du soir est une incertitude.
+
+Dans un modèle stochastique, l'**ordre** des événements compte autant que les nombres :
+
+1. on **décide**, sans savoir : combien fabriquer ;
+2. le hasard **répond** : la demande apparaît ;
+3. on **constate**, ou l'on corrige : combien vendre.
+
+La faute la plus fréquente est d'utiliser, à l'étape 1, un nombre que l'on ne connaîtra qu'à l'étape 2.
+
+::: {.reperes titre="Décider en deux temps"}
+George Dantzig propose en 1955 de couper les activités en étapes. Seules les quantités de la première étape doivent être fixées d'avance. Les suivantes dépendent des premières décisions et des demandes observées entre-temps [@dantzig1955].
+:::
+
+# Décrire l'incertitude {#scenarios}
+
+::: {#defi-scenario .definition titre="Scénario"}
+Un **scénario** est une valeur possible des données incertaines. On lui donne une probabilité. La somme des probabilités vaut 1.
+:::
+
+Ici, il y a trois scénarios, de probabilité $\frac13$ chacun. On note $D$ la demande. Sa **moyenne**, ou espérance, est
+$$E(D)=\tfrac13\times2+\tfrac13\times6+\tfrac13\times10=6 .$$
+
+Les ventes de fromage sont le plus petit des deux nombres : ce que l'on a fabriqué, et ce que l'on demande. Le gain d'un plan dépend donc du scénario :
+$$G=300\,x+800\min(y,D).$$
+
+# Le piège de la moyenne {#piege}
+
+Calculons le gain du plan $(28,6)$ dans chaque scénario.
+
+- Si $D=2$, on vend 2 caisses et l'on en jette 4 : $8\,400+1\,600=10\,000$ dinars.
+- Si $D=6$, tout se vend : 13 200 dinars.
+- Si $D=10$, on vend 6 caisses, et 4 clients repartent : 13 200 dinars.
+
+En moyenne, on gagne $\frac{10\,000+13\,200+13\,200}3\approx12\,133$ dinars. Le comptable en annonçait 13 200. Les mauvais jours font perdre, mais les bons jours ne font **pas gagner plus** : on n'a que 6 caisses à vendre.
+
+![Le plan $(28,6)$ jette du fromage un jour sur trois. Le plan $(36,2)$ vend toujours tout, mais refuse des clients.](../figures/demande.svg){#dessin-demande}
+
+::: {#prop-piege .proposition titre="La moyenne est trop optimiste"}
+Pour toute quantité $y$ et toute demande $D$, $E\bigl(\min(y,D)\bigr)\le\min\bigl(y,E(D)\bigr)$.
+:::
+
+::: {.preuve}
+Dans chaque scénario, $\min(y,D)\le y$. La moyenne des ventes est donc au plus $y$. Dans chaque scénario, on a aussi $\min(y,D)\le D$. La moyenne des ventes est donc au plus $E(D)$. Elle est au plus égale au plus petit de ces deux nombres.
+:::
+
+Le gain calculé avec la demande moyenne n'est donc jamais inférieur au vrai gain moyen. Il promet trop.
+
+Mais il y a plus grave. Essayons le plan $(36,2)$. Il vend toujours tout, et rapporte $10\,800+1\,600=12\,400$ dinars **dans chaque scénario**. C'est mieux que 12 133. Le plan du comptable promet trop, et ce n'est même pas le bon plan.
+
+# Le meilleur plan en moyenne {#regle}
+
+Fabriquons le fromage caisse par caisse. Jusqu'à 6 caisses, c'est le lait qui limite : une caisse de fromage prend la place de deux caisses de yaourt. Elle coûte donc toujours 600 dinars. Elle rapporte 800 dinars, mais seulement **si elle se vend**.
+
+::: {#th-regle .theoreme titre="Jusqu'où fabriquer"}
+On suppose que la demande est un nombre entier. Pour $y=1,\dots,6$, la $y$-ième caisse de fromage change le gain moyen de
+$$800\,P(D\ge y)-600 .$$
+On gagne à la fabriquer si et seulement si la probabilité de la vendre dépasse $\frac34$. Au-delà de 6 caisses, on perd toujours.
+:::
+
+::: {.preuve}
+*Jusqu'à 6 caisses.* Avec $y\le6$, le meilleur choix est $x=40-2y$. La $y$-ième caisse retire deux caisses de yaourt, soit 600 dinars. Elle se vend exactement quand la demande est au moins $y$. Elle ajoute donc en moyenne $800\,P(D\ge y)$.
+
+*Au-delà de 6 caisses.* C'est le travail qui limite : $x=\frac{168-14y}3$. Une caisse de fromage de plus retire $\frac{14}3$ caisses de yaourt, soit 1 400 dinars. Elle en rapporte au plus 800.
+:::
+
+Quand $y$ augmente, $P(D\ge y)$ ne peut que diminuer. On fabrique donc tant que cette probabilité dépasse $\frac34$, puis on s'arrête.
+
+Ici, les deux premières caisses se vendent toujours : $P(D\ge2)=1$. La troisième se vend si la demande est de 6 ou de 10, donc deux fois sur trois. Or $\frac23<\frac34$. On s'arrête à **2 caisses**.
+
+| Fromage $y$ | Yaourt $x$ | $P(D\ge y)$ | Effet de cette caisse | Gain moyen (DA) |
+|:---:|:---:|:---:|------:|------:|
+| 0 | 40 | | | 12 000 |
+| 1 | 38 | 1 | +200 | 12 200 |
+| 2 | 36 | 1 | +200 | **12 400** |
+| 3 | 34 | 2/3 | −67 | 12 333 |
+| 4 | 32 | 2/3 | −67 | 12 267 |
+| 5 | 30 | 2/3 | −67 | 12 200 |
+| 6 | 28 | 2/3 | −67 | 12 133 |
+
+![Le gain annoncé monte jusqu'à 6 caisses. Le gain moyen réel redescend après 2.](../figures/moyenne.svg){#dessin-moyenne}
+
+La règle ne demande pas la moyenne de $D$. Elle demande la probabilité de vendre la prochaine caisse. C'est la bonne question à poser à la directrice.
+
+Le volume *Gestion des stocks* étudie cette règle en détail, sous le nom de problème du vendeur de journaux.
+
+::: {.content-visible when-format="html"}
+```{=html}
+<div class="essai" id="essai"><p class="essai-t">Essayez : changez la probabilité d'une petite demande</p><label for="es-q">Demande de 2 caisses : <output id="es-v">33</output> chances sur 100<input type="range" id="es-q" min="0" max="100" value="33"></label><svg id="es-svg" role="img" aria-label="Gain moyen selon le nombre de caisses de fromage"></svg><p id="es-lu" aria-live="polite"></p><p>Les demandes de 6 et de 10 se partagent le reste, à égalité. L'échelle des barres commence à 8&nbsp;000&nbsp;dinars.</p></div>
+<script src="../../_commun/essai-hasard.js"></script>
+```
+:::
+
+# Un seul modèle pour tous les scénarios {#programme}
+
+La règle précédente marche parce que le problème est petit. Avec beaucoup de produits, on écrit un programme linéaire. L'idée est simple : les décisions du matin sont les **mêmes** dans tous les scénarios. Celles du soir ont **une variable par scénario**.
+
+Le matin, on choisit $x$ et $y$. Le soir, on vend $v_1$, $v_2$ ou $v_3$ caisses de fromage :
+$$\begin{aligned}\text{maximiser}\quad&300x+\tfrac{800}3\,(v_1+v_2+v_3)\\\text{avec}\quad&x+2y\le40,\qquad3x+14y\le168,\\&v_1\le y,\quad v_2\le y,\quad v_3\le y,\\&v_1\le2,\quad v_2\le6,\quad v_3\le10,\\&\text{et toutes les variables positives ou nulles.}\end{aligned}$$
+
+L'objectif pousse chaque $v_s$ vers le haut. Il s'arrête à la plus petite de ses deux limites, donc à $\min(y,D_s)$. C'est la transformation du chapitre 3, « rendre le minimum maximal ».
+
+::: {.methode titre="Écrire un modèle avec des scénarios"}
+1. Séparer ce que l'on décide avant de savoir et ce que l'on fait après.
+2. Garder une seule variable pour chaque décision prise avant.
+3. Créer une variable par scénario pour chaque action faite après.
+4. Écrire les contraintes de chaque scénario.
+5. Prendre pour objectif la moyenne des gains, avec les probabilités.
+:::
+
+Avec 100 scénarios, il y aurait 102 variables et 202 contraintes. C'est encore très facile pour un solveur.
+
+# Combien vaut l'information ? {#information}
+
+Un institut vend des prévisions. Supposons qu'elles soient **parfaites** : chaque matin, on connaît la demande du soir. On adapterait le plan :
+
+| Demande annoncée | 2 | 6 | 10 |
+|:------------------|:------:|:------:|:------:|
+| Meilleur plan | $(36,2)$ | $(28,6)$ | $(28,6)$ |
+| Gain (DA) | 12 400 | 13 200 | 13 200 |
+
+En moyenne, on gagnerait $\frac{12\,400+13\,200+13\,200}3\approx12\,933$ dinars. Sans prévision, on en gagne 12 400. La prévision parfaite vaut donc 533 dinars par jour. Une prévision réelle, qui se trompe parfois, ne peut pas valoir davantage. Si l'institut demande 1 000 dinars par jour, on refuse sans discuter.
+
+Nous avons maintenant quatre nombres. Leur ordre n'est pas un hasard.
+
+::: {#th-ordre .theoreme titre="Quatre gains, toujours dans cet ordre"}
+On note, pour la laiterie :
+
+- $G_1$, le gain moyen du plan du comptable ;
+- $G_2$, le meilleur gain moyen sans information ;
+- $G_3$, le gain moyen avec une information parfaite ;
+- $G_4$, le gain annoncé avec la demande moyenne.
+
+Quelle que soit la loi de la demande de fromage, $G_1\le G_2\le G_3\le G_4$.
+:::
+
+::: {.preuve}
+*Première inégalité.* Le plan du comptable est l'un des plans possibles. Le meilleur en moyenne fait au moins aussi bien.
+
+*Deuxième inégalité.* Dans chaque scénario, le plan adapté à ce scénario fait au moins aussi bien que tout autre plan. C'est donc vrai aussi en moyenne.
+
+*Troisième inégalité.* Notons $(x_s,y_s)$ le plan adapté au scénario $s$, et $(\bar x,\bar y)$ la moyenne de ces plans. Elle est réalisable, car le domaine est convexe. D'après la preuve de la proposition précédente, la moyenne des ventes $\min(y_s,D_s)$ est au plus $\bar y$ et au plus $E(D)$. Le gain moyen avec information est donc au plus $300\bar x+800\min\bigl(\bar y,E(D)\bigr)$. C'est le gain annoncé du plan $(\bar x,\bar y)$ pour la demande moyenne. Il ne dépasse pas celui du meilleur plan pour cette demande.
+:::
+
+Ici, on retrouve $12\,133\le12\,400\le12\,933\le13\,200$.
+
+![Les quatre gains. L'écart de 267 est le bénéfice d'un bon modèle. L'écart de 533 est le prix maximal d'une prévision.](../figures/ordre.svg){#dessin-ordre}
+
+Les deux écarts ont un nom. Le premier, $12\,400-12\,133\approx267$ dinars, est la **valeur de la solution stochastique** : ce que l'on gagne à ne pas remplacer le hasard par sa moyenne. Le second, 533 dinars, est la **valeur de l'information parfaite**. John Birge a consacré un article à la première, en 1982 [@birge1982].
+
+# La moyenne ne suffit pas toujours {#criteres}
+
+Le « meilleur en moyenne » est un choix. Il est naturel quand la décision se **répète** : après beaucoup de jours, on gagne à peu près la moyenne par jour.
+
+Changeons les probabilités : la demande de 2 n'arrive plus qu'un jour sur cinq. Alors $P(D\ge6)=\frac45>\frac34$, et le plan $(28,6)$ redevient le meilleur en moyenne, avec 12 560 dinars. Mais un jour sur cinq, il ne rapporte que 10 000 dinars, contre 12 400 pour le plan $(36,2)$. Si l'on ne joue qu'une fois, ou si une mauvaise journée met l'entreprise en danger, on peut préférer la sécurité.
+
+::: {#defi-criteres .definition titre="Deux autres critères"}
+- **Le pire cas** : choisir le plan dont le plus petit gain est le plus grand.
+- **Le regret** : dans chaque scénario, compter ce que l'on perd par rapport au meilleur plan de ce scénario. Choisir le plan dont le plus grand regret est le plus petit.
+:::
+
+| Plan | Regret si $D=2$ | Regret si $D=6$ ou $10$ | Plus grand regret |
+|:---------|------:|------:|------:|
+| $(36,2)$ | 0 | 800 | 800 |
+| $(34,3)$ | 600 | 600 | **600** |
+| $(28,6)$ | 2 400 | 0 | 2 400 |
+
+Le pire cas choisit $(36,2)$. Le regret choisit $(34,3)$. Ces deux critères n'utilisent pas les probabilités. C'est utile quand on ne les connaît pas, mais c'est dommage quand on les connaît. Aucun critère n'est le bon pour tout le monde : c'est à la personne qui décide de dire ce qu'elle craint.
+
+# Quand la certitude suffit {#suffit}
+
+Un modèle stochastique demande plus de données et plus d'explications. Souvent, un modèle déterministe suffit. Voici trois cas.
+
+- **L'incertitude ne touche pas la décision.** La demande de yaourt varie entre 45 et 70 caisses. Mais on ne peut pas en fabriquer plus de 40. Tout se vendra, quoi qu'il arrive.
+- **L'incertitude est petite.** Si la demande de fromage est de 6, 7 ou 8 caisses, alors $P(D\ge6)=1$. Le plan $(28,6)$ reste le meilleur.
+- **La décision se corrige.** Si l'on peut fabriquer le fromage **après** avoir reçu les commandes, il n'y a plus de pari.
+
+::: {.attention titre="Le mot « moyenne » dans un rapport"}
+Quand un calcul remplace une donnée incertaine par sa moyenne, il faut le dire. Puis il faut essayer le plan dans plusieurs scénarios. C'est un petit travail, et il montre tout de suite si la moyenne a trompé.
+:::
+
+# Vérifier par le calcul {#calcul}
+
+## Avec R
+
+On imite le hasard : on tire la demande de 10 000 journées, et l'on calcule le gain des deux plans. C'est une **simulation**.
+
+```r
+set.seed(5)
+demande <- sample(c(2, 6, 10), 10000, replace = TRUE)
+gain <- function(x, y) 300 * x + 800 * pmin(y, demande)
+for (n in c(10, 100, 10000))
+  cat(n, "jours :", round(mean(gain(28, 6)[1:n])), "et",
+      round(mean(gain(36, 2)[1:n])), "\n")
+```
+
+::: {.sortie}
+```
+10 jours : 11920 et 12400 
+100 jours : 12112 et 12400 
+10000 jours : 12142 et 12400 
+```
+:::
+
+Après 10 000 jours, la moyenne du premier plan est proche des 12 133 dinars calculés. Après 10 jours, elle en est encore loin. Une simulation donne une valeur approchée, et il faut beaucoup de tirages pour qu'elle soit précise.
+
+![Une autre série de 1 000 journées. Au début, le hasard cache la différence entre les deux plans.](../figures/simulation.svg){#dessin-simulation}
+
+## Avec Python
+
+On donne au solveur le programme à trois scénarios. Les variables sont, dans l'ordre, $x$, $y$, $v_1$, $v_2$ et $v_3$.
+
+```python
+from scipy.optimize import linprog
+D, p = [2, 6, 10], [1/3, 1/3, 1/3]
+c = [-300, 0] + [-800 * q for q in p]
+A = [[1, 2, 0, 0, 0], [3, 14, 0, 0, 0],
+     [0, -1, 1, 0, 0], [0, -1, 0, 1, 0], [0, -1, 0, 0, 1]]
+bornes = [(0, None), (0, None)] + [(0, d) for d in D]
+r = linprog(c, A, [40, 168, 0, 0, 0], bounds=bornes)
+print("yaourt, fromage :", r.x[:2].round(3))
+print("ventes :", r.x[2:].round(3), " gain moyen :", round(-r.fun))
+```
+
+::: {.sortie}
+```
+yaourt, fromage : [36.  2.]
+ventes : [2. 2. 2.]  gain moyen : 12400
+```
+:::
+
+# Synthèse {#synthese}
+
+::: {.retenir}
+| Question | Réponse du chapitre |
+|:-----------------------------|:------------------------------------|
+| Que sait-on au moment de décider ? | séparer avant et après |
+| Comment décrire le hasard ? | des scénarios et des probabilités |
+| Peut-on prendre la moyenne ? | elle promet trop |
+| Faut-il une caisse de plus ? | si $P(\text{vendre})>\frac34$, ici |
+| Que vaut une prévision ? | au plus 533 dinars par jour |
+| Et si l'on ne joue qu'une fois ? | regarder aussi le pire cas et le regret |
+:::
+
+Nous avons décidé pour une seule journée, avec des caisses que l'on peut couper. Mais aujourd'hui prépare demain, et l'on n'achète pas un demi-camion. Le chapitre 6 parle du temps et des quantités entières.
+
+# Questions et exercices {#exercices}
+
+## Questions de compréhension
+
+1. Pourquoi les bonnes journées ne compensent-elles pas les mauvaises, avec le plan $(28,6)$ ?
+2. Pourquoi y a-t-il une seule variable $y$, mais trois variables $v_1$, $v_2$ et $v_3$ ?
+3. Une prévision peut-elle avoir une valeur nulle ? Donnez un exemple.
+4. Le plan le meilleur en moyenne est-il toujours le meilleur chaque jour ?
+5. Le critère du regret utilise-t-il les probabilités ?
+
+## Exercices
+
+{{< include ../exercices/_05-enonces.qmd >}}
+
+Les solutions détaillées sont dans un document séparé.
+
+# Références {.unnumbered}
+
+::: {#refs}
+:::

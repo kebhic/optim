@@ -18,7 +18,7 @@ Il faut Python 3.11 ou plus récent, sans module à installer, et Quarto.
 | rejouer les calculs | `python volumes/STK/code/controler_01.py` (chapitre 1), `controler.py` (chapitre 2), `controler_03.py` à `controler_10.py` (chapitres 3 à 10) |
 | refaire les animations | `manim -qh --fps 30 STK_01_ANI.py Depart`, `STK_02_ANI.py Stock`, `STK_03_ANI.py Remise`, `STK_04_ANI.py Position`, `STK_05_ANI.py Courbe`, `STK_06_ANI.py Cloche`, `STK_07_ANI.py Journal`, `STK_08_ANI.py Suivis`, `STK_09_ANI.py Place`, `STK_10_ANI.py Jat` |
 
-Chaque volume a ses propres dossiers `figures`, `code` et `animation`. Pour l'introduction à la recherche opérationnelle : `python volumes/INT/figures/figures_01.py`, `python volumes/INT/code/controler_01.py` (et `_02`, `_03`, `_04`), `manim -qh --fps 30 INT_01_ANI.py Laiterie`, `INT_02_ANI.py Demarche`, `INT_03_ANI.py Equipes`, `INT_04_ANI.py Droite`.
+Chaque volume a ses propres dossiers `figures`, `code` et `animation`. Pour l'introduction à la recherche opérationnelle : `python volumes/INT/figures/figures_01.py`, `python volumes/INT/code/controler_01.py` (et `_02`, `_03`, `_04`, `_05`), `manim -qh --fps 30 INT_01_ANI.py Laiterie`, `INT_02_ANI.py Demarche`, `INT_03_ANI.py Equipes`, `INT_04_ANI.py Droite`, `INT_05_ANI.py Hasard`.
 
 Les PDF demandent LuaLaTeX. Chaque document est assemblé dans `_travail/pdf/`, dans un dossier complet qui se compile seul. Les calculs demandent R, et Python avec SciPy. Refaire les figures en PDF demande `rsvg-convert` ; sans lui, les PDF fournis servent.
 

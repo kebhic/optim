@@ -14,7 +14,8 @@ CH = [("STK", "chapitres/01-pourquoi-un-stock.qmd", "STK-01-COD", "chapitre 1 : 
       ("INT", "chapitres/01-decider-sous-contraintes.qmd", "INT-01-COD", "chapitre 1 : décider sous contraintes"),
       ("INT", "chapitres/02-demarche.qmd", "INT-02-COD", "chapitre 2 : la démarche de la recherche opérationnelle"),
       ("INT", "chapitres/03-variables-objectif-contraintes.qmd", "INT-03-COD", "chapitre 3 : variables, objectif, contraintes"),
-      ("INT", "chapitres/04-methode-graphique.qmd", "INT-04-COD", "chapitre 4 : le domaine réalisable et la méthode graphique")]
+      ("INT", "chapitres/04-methode-graphique.qmd", "INT-04-COD", "chapitre 4 : le domaine réalisable et la méthode graphique"),
+      ("INT", "chapitres/05-hasard-ou-certitude.qmd", "INT-05-COD", "chapitre 5 : hasard ou certitude")]
 def main():
     for v, src, nom, sujet in CH:
         t = (RACINE / "volumes" / v / src).read_text(encoding="utf8")
