@@ -1,0 +1,318 @@
+---
+title: "Le domaine réalisable et la méthode graphique"
+chapitre: 4
+metadata-files: [../../../commun/latex/pdf.yml]
+include-before-body:
+  text: '\ouverture{Introduction à la recherche opérationnelle, chapitre 4}{Le domaine réalisable\newline et la méthode graphique}{Licence 2}{Introduction à la recherche opérationnelle, chapitre 4}'
+---
+
+::: {.objectifs}
+Après ce chapitre, vous saurez :
+
+- dessiner les solutions réalisables d'un problème à deux variables ;
+- trouver la meilleure en déplaçant une droite ;
+- calculer exactement un sommet ;
+- expliquer pourquoi il suffit de regarder les sommets ;
+- reconnaître les cas particuliers.
+
+Il faut avoir lu les chapitres 1 et 3, et savoir résoudre deux équations à deux inconnues.
+:::
+
+# Un plan tombé du ciel {#probleme}
+
+Au chapitre 2, nous avons donné le meilleur plan de la laiterie : 28 caisses de yaourt et 6 de fromage, pour 13 200 dinars. Nous avons **prouvé** qu'il est le meilleur. Mais nous n'avons pas dit comment le **trouver**.
+
+Rappelons le modèle. On note $x$ les caisses de yaourt et $y$ les caisses de fromage :
+$$\begin{aligned}\text{maximiser}\quad&300x+800y\\\text{avec}\quad&x+2y\le40&&\text{(lait)}\\&3x+14y\le168&&\text{(travail)}\\&x\ge0,\ y\ge0 .\end{aligned}$$
+La deuxième ligne est $15x+70y\le840$, divisée par 5. Dans ce chapitre, on accepte des caisses fractionnaires. Tous les nombres sont fictifs.
+
+Il y a deux variables. Un plan est donc un **point** sur une feuille de papier. Nous allons voir tous les plans d'un seul coup d'œil.
+
+# Dessiner une contrainte {#contrainte}
+
+La droite $x+2y=40$ passe par $(40,0)$ et $(0,20)$. Elle coupe la feuille en deux. D'un côté, le lait suffit. De l'autre, il manque.
+
+::: {.methode titre="Dessiner une inégalité"}
+1. Remplacer l'inégalité par une égalité : on obtient une droite.
+2. Trouver deux points de cette droite, par exemple avec $x=0$, puis $y=0$.
+3. Essayer un point hors de la droite. Le plus simple est $(0,0)$.
+4. S'il respecte l'inégalité, garder son côté. Sinon, garder l'autre.
+:::
+
+Avec $(0,0)$, on trouve $0\le40$ : c'est vrai. On garde le côté de l'origine. Avec $(30,12)$, on trouve $54\le40$ : c'est faux. Ce plan est de l'autre côté.
+
+L'ensemble des points gardés s'appelle un **demi-plan**. La droite en fait partie, car l'inégalité est « inférieur **ou égal** ».
+
+# Le domaine réalisable {#domaine}
+
+::: {#defi-domaine .definition titre="Domaine réalisable"}
+Le **domaine réalisable** est l'ensemble des solutions réalisables, c'est-à-dire des points qui respectent **toutes** les contraintes.
+:::
+
+On dessine chaque contrainte, et l'on garde la partie commune. Les contraintes $x\ge0$ et $y\ge0$ gardent le quart de feuille en haut à droite.
+
+![À gauche, une seule contrainte. À droite, toutes les contraintes : le domaine a quatre sommets.](../figures/domaine.svg){#dessin-domaine}
+
+Ce domaine contient une infinité de plans. On ne peut pas les essayer un par un. Il faut une idée.
+
+# Déplacer la droite de gain {#gain}
+
+Quels plans rapportent 4 800 dinars ? Ceux qui vérifient $300x+800y=4\,800$. C'est une droite. Elle passe par $(16,0)$ et $(0,6)$.
+
+Quels plans rapportent 9 600 dinars ? C'est une autre droite, par $(32,0)$ et $(0,12)$. Elle est **parallèle** à la première, et plus loin de l'origine.
+
+Pour gagner plus, on pousse donc la droite, sans la tourner. On s'arrête juste avant qu'elle quitte le domaine.
+
+![On pousse la droite de gain. Le dernier point touché est $(28,6)$.](../figures/gain.svg){#dessin-gain}
+
+::: {.methode titre="La méthode graphique"}
+1. Dessiner le domaine réalisable.
+2. Tracer une droite de gain, pour une valeur facile.
+3. La pousser dans le sens où le gain augmente.
+4. Noter le dernier sommet touché, et **les deux droites qui s'y croisent**.
+5. Calculer ce sommet en résolvant leurs deux équations.
+6. Vérifier toutes les contraintes, puis calculer le gain.
+:::
+
+::: {.exemple titre="Calculer le sommet"}
+Le dernier sommet touché est le croisement du lait et du travail :
+$$x+2y=40\qquad\text{et}\qquad3x+14y=168 .$$
+On multiplie la première équation par 3 et on la retire de la seconde : $8y=48$, donc $y=6$. Puis $x=40-12=28$. Le gain est $300\times28+800\times6=13\,200$ dinars.
+:::
+
+Pourquoi calculer, si l'on voit le point sur le dessin ? Parce qu'un trait de crayon a une épaisseur. Le dessin dit **quelles** droites se croisent. Le calcul dit **où**.
+
+::: {.content-visible when-format="html"}
+```{=html}
+<div class="essai" id="essai"><p class="essai-t">Essayez : poussez la droite, puis changez le gain du yaourt</p><label for="es-q">Gain total cherché : <output id="es-v">4 800</output> DA<input type="range" id="es-q" min="0" max="20000" step="100" value="4800"></label><label for="es-g">Gain d'une caisse de yaourt : <output id="es-w">300</output> DA<input type="range" id="es-g" min="100" max="500" step="50" value="300"></label><svg id="es-svg" role="img" aria-label="Domaine de la laiterie et droite de gain"></svg><p id="es-lu" aria-live="polite"></p></div>
+<script src="../../_commun/essai-graphique.js"></script>
+```
+:::
+
+# Pourquoi un sommet ? {#sommet}
+
+Le dernier point touché est un coin du domaine. Est-ce un hasard ? Non.
+
+::: {#defi-sommet .definition titre="Sommet"}
+Un **sommet** est un point réalisable où se croisent au moins deux droites de contraintes non parallèles. Les droites $x=0$ et $y=0$ comptent aussi.
+:::
+
+::: {#th-sommet .theoreme titre="Un sommet est optimal"}
+Si le domaine réalisable d'un programme linéaire à deux variables est **non vide et borné**, alors l'un des sommets est une solution optimale.
+:::
+
+« Borné » veut dire que le domaine tient dans un cercle assez grand.
+
+::: {.preuve}
+On part d'un point réalisable $P$ quelconque, et l'on marche vers un sommet sans jamais perdre de gain.
+
+*Premier pas.* Si $P$ n'est sur aucune droite de contrainte, on choisit une direction. Si le gain baisse dans cette direction, on prend la direction opposée : comme le gain est linéaire, il ne baisse pas dans l'autre sens. On avance en ligne droite. Le domaine est borné, donc une contrainte finit par nous arrêter. On est maintenant sur une droite de contrainte.
+
+*Deuxième pas.* On marche le long de cette droite, dans le sens où le gain ne baisse pas. Les contraintes parallèles à cette droite restent respectées. Une autre contrainte nous arrête, et sa droite n'est pas parallèle à la nôtre. On est donc sur un sommet.
+
+*Conclusion.* Pour chaque point réalisable, il existe un sommet qui rapporte au moins autant. Or il n'y a qu'un nombre fini de sommets, car il n'y a qu'un nombre fini de croisements. Le meilleur des sommets rapporte donc au moins autant que tous les points du domaine.
+:::
+
+On passe ainsi d'une infinité de plans à quelques points. Le résultat reste vrai avec plus de deux variables. Le volume *Programmation linéaire* le démontrera.
+
+# Comparer les sommets {#comparer}
+
+Le théorème donne une deuxième méthode, sans déplacer de droite : on calcule tous les croisements, on garde ceux qui sont réalisables, et l'on compare leurs gains.
+
+La laiterie a quatre droites, donc six paires de droites.
+
+| Droites qui se croisent | Point | Réalisable ? | Gain (DA) |
+|:-----------------------|:----------|:--------------------|------:|
+| $x=0$ et $y=0$ | $(0,0)$ | oui | 0 |
+| $x=0$ et lait | $(0,20)$ | non, trop de travail | |
+| $x=0$ et travail | $(0,12)$ | oui | 9 600 |
+| $y=0$ et lait | $(40,0)$ | oui | 12 000 |
+| $y=0$ et travail | $(56,0)$ | non, trop de lait | |
+| lait et travail | $(28,6)$ | oui | **13 200** |
+
+Un croisement n'est pas toujours un sommet : il doit aussi respecter les autres contraintes. C'est l'oubli le plus fréquent.
+
+Cette méthode est sûre, mais elle devient vite trop longue. Avec 10 variables positives et 10 contraintes, il y a jusqu'à 184 756 croisements. Avec 50 et 50, il y en a jusqu'à $10^{29}$ environ. Aucun ordinateur ne peut les examiner tous. Il existe une méthode plus adroite, qui va de sommet en sommet sans jamais perdre de gain : l'**algorithme du simplexe**.
+
+# Rendre un coût minimal {#minimiser}
+
+Une cantine compose un plat avec deux aliments. On note $x$ et $y$ leurs quantités, en kilogrammes. Le plat doit apporter assez de trois éléments nutritifs, comptés en unités.
+
+| | Aliment 1 | Aliment 2 | Besoin |
+|:--------------------|----:|----:|----:|
+| Premier élément, par kg | 2 | 1 | 8 |
+| Deuxième élément, par kg | 1 | 2 | 10 |
+| Troisième élément, par kg | 1 | 6 | 18 |
+| Prix du kg, en dinars | 30 | 40 | |
+
+Le modèle est
+$$\text{minimiser}\ 30x+40y\quad\text{avec}\quad2x+y\ge8,\quad x+2y\ge10,\quad x+6y\ge18,\quad x,y\ge0 .$$
+Cette fois, $(0,0)$ ne respecte pas les contraintes : on garde l'**autre** côté de chaque droite. Le domaine n'a pas de limite vers le haut, car on peut toujours acheter trop. On pousse la droite de coût vers l'origine, et non plus vers le haut.
+
+![Le domaine est ouvert vers le haut. La droite de coût descend jusqu'à $(2,4)$.](../figures/menu.svg){#dessin-menu}
+
+Le dernier sommet touché est le croisement de $2x+y=8$ et de $x+2y=10$. On trouve $x=2$ et $y=4$, pour $60+160=220$ dinars. Les autres sommets coûtent plus : 320 pour $(0,8)$, 260 pour $(6,2)$ et 540 pour $(18,0)$.
+
+Le théorème demandait un domaine borné. Ici, il ne l'est pas. Le résultat reste pourtant vrai :
+
+::: {#coro-minimum .corollaire titre="Un coût à rendre minimal"}
+Si le domaine est non vide, si $x\ge0$ et $y\ge0$, et si les deux prix sont strictement positifs, alors l'un des sommets a le coût minimal.
+:::
+
+::: {.preuve}
+On refait la même marche, sans jamais augmenter le coût. Les points de coût au plus égal à celui de départ, avec $x\ge0$ et $y\ge0$, forment un triangle : ils sont dans une région bornée. Une contrainte finit donc toujours par nous arrêter.
+:::
+
+::: {.reperes titre="Neuf personnes et 120 journées de calcul"}
+En 1945, George Stigler cherche le régime le moins cher parmi 77 aliments, avec neuf besoins nutritifs [@stigler1945]. Il n'a pas de méthode sûre. Par une suite d'essais habiles, il trouve 39,93 dollars par an. En 1947, on reprend son problème avec l'algorithme du simplexe. Neuf personnes, avec des machines de bureau, y passent environ 120 journées de travail. Le minimum est 39,69 dollars : Stigler ne s'était trompé que de 24 cents [@dantzig1990].
+:::
+
+# Les cas particuliers {#cas}
+
+Le dessin montre aussi ce qui peut mal se passer.
+
+![Trois cas particuliers : plusieurs solutions, aucune solution, gain sans limite.](../figures/cas.svg){#dessin-cas}
+
+## Plusieurs solutions optimales
+
+Supposons que le yaourt rapporte 400 dinars par caisse, au lieu de 300. La droite de gain $400x+800y=c$ devient parallèle à la droite du lait. Le dernier contact n'est plus un point, mais tout un côté : de $(28,6)$ à $(40,0)$, chaque plan rapporte 16 000 dinars.
+
+::: {#prop-convexe .proposition titre="Le segment entre deux solutions"}
+1. Si deux points sont réalisables, tous les points du segment qui les relie le sont aussi. On dit que le domaine est **convexe**.
+2. Si ces deux points sont optimaux, tous les points du segment le sont aussi.
+:::
+
+::: {.preuve}
+Un point du segment s'écrit $R=(1-\lambda)P+\lambda Q$, avec $0\le\lambda\le1$.
+
+*Point 1.* Prenons une contrainte $ax+by\le c$. Sa valeur en $R$ est $1-\lambda$ fois sa valeur en $P$, plus $\lambda$ fois sa valeur en $Q$. Elle est donc au plus $(1-\lambda)c+\lambda c=c$.
+
+*Point 2.* Le même calcul montre que le gain en $R$ est égal au gain commun de $P$ et de $Q$.
+:::
+
+Avoir plusieurs solutions est une chance. La personne qui décide peut choisir selon un autre critère : garder un client, ou reposer une équipe.
+
+## Aucune solution
+
+L'hôtel demande maintenant 13 caisses de fromage. Or 13 caisses demandent $13\times70=910$ minutes, et l'on en a 840. Le domaine est **vide**. Ce n'est pas une erreur de calcul : le modèle dit que les demandes se contredisent. Il faut renoncer à quelque chose, et le chapitre 2 a montré comment en parler.
+
+## Un gain sans limite
+
+Oublions le lait et le travail, et gardons seulement « une caisse de fromage pour trois de yaourt », $3y\ge x$. On peut alors gagner autant que l'on veut. Dans la réalité, cela n'arrive jamais. Un gain sans limite signale presque toujours une **contrainte oubliée**.
+
+## Une contrainte inutile
+
+Si le magasin refuse plus de 45 caisses de yaourt, rien ne change : le lait limite déjà à 40. La contrainte $x\le45$ ne coupe pas le domaine. On peut la retirer du calcul, mais il est prudent de la garder dans le modèle : demain, il y aura peut-être plus de lait.
+
+::: {.attention titre="Domaine sans limite, gain sans limite"}
+Ce ne sont pas les mêmes choses. Le domaine de la cantine n'a pas de limite, et pourtant le coût minimal existe. Tout dépend du sens dans lequel on pousse la droite.
+:::
+
+# Quand les données changent {#changer}
+
+**Le gain d'une caisse change.** La droite de gain tourne, mais le domaine ne bouge pas. Le même sommet reste le meilleur, tant que la droite n'a pas trop tourné.
+
+| Gain du yaourt | $(0,12)$ | $(28,6)$ | $(40,0)$ |
+|:--------------|-------:|-------:|-------:|
+| 150 DA | **9 600** | 9 000 | 6 000 |
+| 300 DA | 9 600 | **13 200** | 12 000 |
+| 500 DA | 9 600 | 18 800 | **20 000** |
+
+::: {#prop-marge .proposition titre="La marge du plan $(28,6)$"}
+Si une caisse de fromage rapporte 800 dinars, le plan $(28,6)$ est optimal si et seulement si une caisse de yaourt rapporte entre $\frac{1\,200}{7}\approx171$ et 400 dinars.
+:::
+
+::: {.preuve}
+Notons $g$ le gain d'une caisse de yaourt, avec $g\ge0$. D'après le théorème, il suffit de comparer les sommets. Le plan $(28,6)$ rapporte $28g+4\,800$. Il fait au moins aussi bien que $(0,12)$ si $28g+4\,800\ge9\,600$, donc si $g\ge\frac{1\,200}7$. Il fait au moins aussi bien que $(40,0)$ si $28g+4\,800\ge40g$, donc si $g\le400$. Enfin, $(0,0)$ ne rapporte rien.
+:::
+
+**Une ressource change.** Cette fois, une droite se déplace, et le sommet avec elle. Avec 6 litres de lait de plus, la première contrainte devient $x+2y\le41$. Le croisement passe à $(29{,}75\,;5{,}625)$, et le gain à 13 425 dinars. Les 6 litres ont rapporté 225 dinars. C'est exactement le prix du certificat, trouvé autrement au chapitre 2.
+
+# Vérifier par le calcul {#calcul}
+
+## Avec R
+
+Le programme suit la méthode des sommets : il croise les droites deux à deux, puis garde les points réalisables. Les contraintes $x\ge0$ et $y\ge0$ s'écrivent $-x\le0$ et $-y\le0$.
+
+```r
+A <- rbind(c(1, 2), c(3, 14), c(-1, 0), c(0, -1))
+b <- c(40, 168, 0, 0)
+gain <- c(300, 800)
+for (k in combn(4, 2, simplify = FALSE)) {
+  if (abs(det(A[k, ])) < 1e-9) next         # droites parallèles
+  p <- solve(A[k, ], b[k])
+  if (all(A %*% p <= b + 1e-9))
+    cat("sommet", round(p, 3), " gain", sum(gain * p), "\n")
+}
+```
+
+::: {.sortie}
+```
+sommet 28 6  gain 13200 
+sommet 40 0  gain 12000 
+sommet 0 12  gain 9600 
+sommet 0 0  gain 0 
+```
+:::
+
+## Avec Python
+
+Un solveur donne la réponse sans visiter tous les sommets. Pour la laiterie, on change le signe du gain, car `linprog` cherche un minimum. Pour la cantine, on change le signe des contraintes.
+
+```python
+from scipy.optimize import linprog
+r = linprog([-300, -800], [[1, 2], [3, 14]], [40, 168])
+print("laiterie :", r.x.round(3), "gain", round(-r.fun))
+r = linprog([30, 40], [[-2, -1], [-1, -2], [-1, -6]],
+            [-8, -10, -18])
+print("cantine  :", r.x.round(3), "coût", round(r.fun))
+r = linprog([-300, -800], [[1, 2], [3, 14], [0, -1]],
+            [40, 168, -13])
+print("13 fromages, solution trouvée :", r.success)
+```
+
+::: {.sortie}
+```
+laiterie : [28.  6.] gain 13200
+cantine  : [2. 4.] coût 220
+13 fromages, solution trouvée : False
+```
+:::
+
+# Synthèse {#synthese}
+
+::: {.retenir}
+| Sur le dessin | Dans le modèle |
+|:-----------------------------|:------------------------------------|
+| un point | un plan |
+| un demi-plan | une contrainte |
+| la partie commune | le domaine réalisable |
+| des droites parallèles | des gains différents |
+| le dernier sommet touché | une solution optimale |
+| tout un côté touché | plusieurs solutions optimales |
+| aucune partie commune | des demandes qui se contredisent |
+| la droite avance sans fin | une contrainte oubliée |
+:::
+
+Nous savons maintenant trouver le meilleur plan, avec deux variables. Mais nous avons supposé que toutes les données sont connues d'avance. Que faire si la demande de demain est incertaine ? C'est le sujet du chapitre 5.
+
+# Questions et exercices {#exercices}
+
+## Questions de compréhension
+
+1. Pourquoi essaie-t-on souvent le point $(0,0)$ ? Quand ne peut-on pas l'utiliser ?
+2. Pourquoi les droites de gain sont-elles parallèles ?
+3. Un croisement de deux droites est-il toujours un sommet ?
+4. Le solveur répond : « aucune solution ». Est-ce une panne ?
+5. Pourquoi ne peut-on pas utiliser le dessin avec dix variables ?
+
+## Exercices
+
+{{< include ../exercices/_04-enonces.qmd >}}
+
+Les solutions détaillées sont dans un document séparé.
+
+# Références {.unnumbered}
+
+::: {#refs}
+:::
