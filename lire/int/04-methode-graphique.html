@@ -1,0 +1,1498 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="fr" xml:lang="fr"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.11.10">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+<meta name="description" content="Introduction à la recherche opérationnelle, chapitre 4.">
+
+<title>Le domaine réalisable et la méthode graphique – OPTIM</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+/* CSS for citations */
+div.csl-bib-body { }
+div.csl-entry {
+  clear: both;
+  margin-bottom: 0em;
+}
+.hanging-indent div.csl-entry {
+  margin-left:2em;
+  text-indent:-2em;
+}
+div.csl-left-margin {
+  min-width:2em;
+  float:left;
+}
+div.csl-right-inline {
+  margin-left:2em;
+  padding-left:1em;
+}
+div.csl-indent {
+  margin-left: 2em;
+}</style>
+
+
+<script src="../../site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="../../site_libs/quarto-nav/headroom.min.js"></script>
+<script src="../../site_libs/clipboard/clipboard.min.js"></script>
+<script src="../../site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="../../site_libs/quarto-search/fuse.min.js"></script>
+<script src="../../site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="../../">
+<script src="../../site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="../../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="../../site_libs/quarto-html/scrollable-regions/scrollable-regions.js" type="module"></script>
+<script src="../../site_libs/quarto-html/popper.min.js"></script>
+<script src="../../site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="../../site_libs/quarto-html/anchor.min.js"></script>
+<link href="../../site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="../../site_libs/quarto-html/quarto-syntax-highlighting-f464d875ff700da5945df5f7ee5c383a.css" rel="stylesheet" class="quarto-color-scheme" id="quarto-text-highlighting-styles">
+<link href="../../site_libs/quarto-html/quarto-syntax-highlighting-dark-415d9d4835c8cb3f7f86b86795a7156b.css" rel="stylesheet" class="quarto-color-scheme quarto-color-alternate" id="quarto-text-highlighting-styles">
+<link href="../../site_libs/quarto-html/quarto-syntax-highlighting-f464d875ff700da5945df5f7ee5c383a.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
+<script src="../../site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="../../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="../../site_libs/bootstrap/bootstrap-3a33d8d969700d01769455d857638825.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="../../site_libs/bootstrap/bootstrap-dark-b1ff1ba9860619438314f42559710dbe.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<link href="../../site_libs/bootstrap/bootstrap-3a33d8d969700d01769455d857638825.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "navbar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "end",
+  "type": "overlay",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "language": {
+    "search-no-results-text": "Pas de résultats",
+    "search-matching-documents-text": "documents trouvés",
+    "search-copy-link-title": "Copier le lien vers la recherche",
+    "search-hide-matches-text": "Cacher les correspondances additionnelles",
+    "search-more-match-text": "correspondance de plus dans ce document",
+    "search-more-matches-text": "correspondances de plus dans ce document",
+    "search-clear-button-title": "Effacer",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Annuler",
+    "search-submit-button-title": "Envoyer",
+    "search-label": "Recherche"
+  }
+}</script>
+
+
+<link rel="stylesheet" href="../../_commun/jetons.css">
+<link rel="stylesheet" href="../../_commun/site.css">
+<link rel="canonical" href="https://kebhic.github.io/optim/lire/int/04-methode-graphique.html">
+</head>
+
+<body class="nav-fixed chapitre lecture quarto-light"><a id="quarto-skip-link" class="visually-hidden-focusable" href="#quarto-document-content">Aller au contenu principal</a><script id="quarto-html-before-body" type="application/javascript">
+    const toggleBodyColorMode = (bsSheetEl) => {
+      const mode = bsSheetEl.getAttribute("data-mode");
+      const bodyEl = window.document.querySelector("body");
+      if (mode === "dark") {
+        bodyEl.classList.add("quarto-dark");
+        bodyEl.classList.remove("quarto-light");
+      } else {
+        bodyEl.classList.add("quarto-light");
+        bodyEl.classList.remove("quarto-dark");
+      }
+    }
+    const toggleBodyColorPrimary = () => {
+      const bsSheetEl = window.document.querySelector("link#quarto-bootstrap:not([rel=disabled-stylesheet])");
+      if (bsSheetEl) {
+        toggleBodyColorMode(bsSheetEl);
+      }
+    }
+    const setColorSchemeToggle = (alternate) => {
+      const toggles = window.document.querySelectorAll('.quarto-color-scheme-toggle');
+      for (let i=0; i < toggles.length; i++) {
+        const toggle = toggles[i];
+        if (toggle) {
+          toggle.setAttribute("aria-checked", alternate ? "true" : "false");
+          if (alternate) {
+            toggle.classList.add("alternate");
+          } else {
+            toggle.classList.remove("alternate");
+          }
+        }
+      }
+    };
+    const toggleColorMode = (alternate) => {
+      // Switch the stylesheets
+      const primaryStylesheets = window.document.querySelectorAll('link.quarto-color-scheme:not(.quarto-color-alternate)');
+      const alternateStylesheets = window.document.querySelectorAll('link.quarto-color-scheme.quarto-color-alternate');
+      manageTransitions('#quarto-margin-sidebar .nav-link', false);
+      if (alternate) {
+        // note: dark is layered on light, we don't disable primary!
+        enableStylesheet(alternateStylesheets);
+        for (const sheetNode of alternateStylesheets) {
+          if (sheetNode.id === "quarto-bootstrap") {
+            toggleBodyColorMode(sheetNode);
+          }
+        }
+      } else {
+        disableStylesheet(alternateStylesheets);
+        enableStylesheet(primaryStylesheets)
+        toggleBodyColorPrimary();
+      }
+      manageTransitions('#quarto-margin-sidebar .nav-link', true);
+      // Switch the toggles
+      setColorSchemeToggle(alternate)
+    }
+    // Hack to workaround the fact that safari doesn't
+    // properly recolor the scrollbar when toggling (#1455).
+    // Not run on load: stylesheets are set before first paint there, and
+    // scrolling would undo the scroll to a URL fragment (#14973).
+    // The one pixel nudge keeps the reader where they were.
+    const refreshSafariScrollbar = () => {
+      if (navigator.userAgent.indexOf('Safari') > 0 && navigator.userAgent.indexOf('Chrome') == -1) {
+        manageTransitions("body", false);
+        const scrollY = window.scrollY;
+        window.scrollTo(0, scrollY > 0 ? scrollY - 1 : 1);
+        setTimeout(() => {
+          window.scrollTo(0, scrollY);
+          manageTransitions("body", true);
+        }, 40);
+      }
+    }
+    const disableStylesheet = (stylesheets) => {
+      for (let i=0; i < stylesheets.length; i++) {
+        const stylesheet = stylesheets[i];
+        stylesheet.rel = 'disabled-stylesheet';
+      }
+    }
+    const enableStylesheet = (stylesheets) => {
+      for (let i=0; i < stylesheets.length; i++) {
+        const stylesheet = stylesheets[i];
+        if(stylesheet.rel !== 'stylesheet') { // for Chrome, which will still FOUC without this check
+          stylesheet.rel = 'stylesheet';
+        }
+      }
+    }
+    const manageTransitions = (selector, allowTransitions) => {
+      const els = window.document.querySelectorAll(selector);
+      for (let i=0; i < els.length; i++) {
+        const el = els[i];
+        if (allowTransitions) {
+          el.classList.remove('notransition');
+        } else {
+          el.classList.add('notransition');
+        }
+      }
+    }
+    const isFileUrl = () => {
+      return window.location.protocol === 'file:';
+    }
+    const hasAlternateSentinel = () => {
+      let styleSentinel = getColorSchemeSentinel();
+      if (styleSentinel !== null) {
+        return styleSentinel === "alternate";
+      } else {
+        return false;
+      }
+    }
+    const setStyleSentinel = (alternate) => {
+      const value = alternate ? "alternate" : "default";
+      if (!isFileUrl()) {
+        window.localStorage.setItem("quarto-color-scheme", value);
+      } else {
+        localAlternateSentinel = value;
+      }
+    }
+    const getColorSchemeSentinel = () => {
+      if (!isFileUrl()) {
+        const storageValue = window.localStorage.getItem("quarto-color-scheme");
+        return storageValue != null ? storageValue : localAlternateSentinel;
+      } else {
+        return localAlternateSentinel;
+      }
+    }
+    const toggleGiscusIfUsed = (isAlternate, darkModeDefault) => {
+      const baseTheme = document.querySelector('#giscus-base-theme')?.value ?? 'light';
+      const alternateTheme = document.querySelector('#giscus-alt-theme')?.value ?? 'dark';
+      let newTheme = '';
+      if(authorPrefersDark) {
+        newTheme = isAlternate ? baseTheme : alternateTheme;
+      } else {
+        newTheme = isAlternate ? alternateTheme : baseTheme;
+      }
+      const changeGiscusTheme = () => {
+        // From: https://github.com/giscus/giscus/issues/336
+        const sendMessage = (message) => {
+          const iframe = document.querySelector('iframe.giscus-frame');
+          if (!iframe) return;
+          iframe.contentWindow.postMessage({ giscus: message }, 'https://giscus.app');
+        }
+        sendMessage({
+          setConfig: {
+            theme: newTheme
+          }
+        });
+      }
+      const isGiscussLoaded = window.document.querySelector('iframe.giscus-frame') !== null;
+      if (isGiscussLoaded) {
+        changeGiscusTheme();
+      }
+    };
+    const authorPrefersDark = false;
+    const queryPrefersDark = window.matchMedia('(prefers-color-scheme: dark)');
+    const darkModeDefault = queryPrefersDark.matches;
+      document.querySelector('link#quarto-text-highlighting-styles.quarto-color-scheme-extra').rel = 'disabled-stylesheet';
+      document.querySelector('link#quarto-bootstrap.quarto-color-scheme-extra').rel = 'disabled-stylesheet';
+    let localAlternateSentinel = darkModeDefault ? 'alternate' : 'default';
+    // Dark / light mode switch
+    window.quartoToggleColorScheme = () => {
+      // Read the current dark / light value
+      let toAlternate = !hasAlternateSentinel();
+      toggleColorMode(toAlternate);
+      refreshSafariScrollbar();
+      setStyleSentinel(toAlternate);
+      toggleGiscusIfUsed(toAlternate, darkModeDefault);
+      window.dispatchEvent(new Event('resize'));
+    };
+    queryPrefersDark.addEventListener("change", e => {
+      if(window.localStorage.getItem("quarto-color-scheme") !== null)
+        return;
+      const alternate = e.matches
+      toggleColorMode(alternate);
+      refreshSafariScrollbar();
+      localAlternateSentinel = e.matches ? 'alternate' : 'default'; // this is used alongside local storage!
+      toggleGiscusIfUsed(alternate, darkModeDefault);
+    });
+    // Switch to dark mode if need be
+    if (hasAlternateSentinel()) {
+      toggleColorMode(true);
+    } else {
+      toggleColorMode(false);
+    }
+  </script>
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+    <nav class="navbar navbar-expand-lg " data-bs-theme="dark" aria-label="Site web">
+      <div class="navbar-container container-fluid">
+      <div class="navbar-brand-container mx-auto">
+    <a class="navbar-brand" href="../../index.html">
+    <span class="navbar-title">OPTIM</span>
+    </a>
+  </div>
+          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" aria-expanded="false" aria-label="Basculer la navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+  <span class="navbar-toggler-icon"></span>
+</button>
+          <div class="collapse navbar-collapse" id="navbarCollapse">
+            <ul class="navbar-nav navbar-nav-scroll me-auto">
+  <li class="nav-item">
+    <a class="nav-link" href="../../collections/index.html"> 
+<span class="menu-text">Collections</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../parcours.html"> 
+<span class="menu-text">Parcours</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../applications.html"> 
+<span class="menu-text">Applications</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../logiciels.html"> 
+<span class="menu-text">Logiciels</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../documents.html"> 
+<span class="menu-text">Documents</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../projet/index.html"> 
+<span class="menu-text">Le projet</span></a>
+  </li>  
+</ul>
+          </div> <!-- /navcollapse -->
+            <div class="quarto-navbar-tools">
+  <button type="button" role="switch" aria-checked="false" class="quarto-color-scheme-toggle quarto-navigation-tool  px-1" onclick="window.quartoToggleColorScheme(); return false;" title="Basculer le mode sombre" aria-label="Basculer le mode sombre"><i class="bi"></i></button>
+</div>
+            <div id="quarto-search" class="" title="Recherche"></div>
+      </div> <!-- /container-fluid -->
+    </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article page-navbar">
+<!-- sidebar -->
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" aria-labelledby="toc-title" class="toc-active">
+    <h2 id="toc-title">Dans ce chapitre</h2>
+   
+  <ul class="collapse">
+  <li><a href="#probleme" id="toc-probleme" class="nav-link active" data-scroll-target="#probleme">Un plan tombé du ciel</a></li>
+  <li><a href="#contrainte" id="toc-contrainte" class="nav-link" data-scroll-target="#contrainte">Dessiner une contrainte</a></li>
+  <li><a href="#domaine" id="toc-domaine" class="nav-link" data-scroll-target="#domaine">Le domaine réalisable</a></li>
+  <li><a href="#gain" id="toc-gain" class="nav-link" data-scroll-target="#gain">Déplacer la droite de gain</a></li>
+  <li><a href="#sommet" id="toc-sommet" class="nav-link" data-scroll-target="#sommet">Pourquoi un sommet&nbsp;?</a></li>
+  <li><a href="#comparer" id="toc-comparer" class="nav-link" data-scroll-target="#comparer">Comparer les sommets</a></li>
+  <li><a href="#minimiser" id="toc-minimiser" class="nav-link" data-scroll-target="#minimiser">Rendre un coût minimal</a></li>
+  <li><a href="#cas" id="toc-cas" class="nav-link" data-scroll-target="#cas">Les cas particuliers</a>
+  <ul class="collapse">
+  <li><a href="#plusieurs-solutions-optimales" id="toc-plusieurs-solutions-optimales" class="nav-link" data-scroll-target="#plusieurs-solutions-optimales">Plusieurs solutions optimales</a></li>
+  <li><a href="#aucune-solution" id="toc-aucune-solution" class="nav-link" data-scroll-target="#aucune-solution">Aucune solution</a></li>
+  <li><a href="#un-gain-sans-limite" id="toc-un-gain-sans-limite" class="nav-link" data-scroll-target="#un-gain-sans-limite">Un gain sans limite</a></li>
+  <li><a href="#une-contrainte-inutile" id="toc-une-contrainte-inutile" class="nav-link" data-scroll-target="#une-contrainte-inutile">Une contrainte inutile</a></li>
+  </ul></li>
+  <li><a href="#changer" id="toc-changer" class="nav-link" data-scroll-target="#changer">Quand les données changent</a></li>
+  <li><a href="#calcul" id="toc-calcul" class="nav-link" data-scroll-target="#calcul">Vérifier par le calcul</a>
+  <ul class="collapse">
+  <li><a href="#avec-r" id="toc-avec-r" class="nav-link" data-scroll-target="#avec-r">Avec R</a></li>
+  <li><a href="#avec-python" id="toc-avec-python" class="nav-link" data-scroll-target="#avec-python">Avec Python</a></li>
+  </ul></li>
+  <li><a href="#synthese" id="toc-synthese" class="nav-link" data-scroll-target="#synthese">Synthèse</a></li>
+  <li><a href="#exercices" id="toc-exercices" class="nav-link" data-scroll-target="#exercices">Questions et exercices</a>
+  <ul class="collapse">
+  <li><a href="#questions-de-compréhension" id="toc-questions-de-compréhension" class="nav-link" data-scroll-target="#questions-de-compréhension">Questions de compréhension</a></li>
+  <li><a href="#exercices-1" id="toc-exercices-1" class="nav-link" data-scroll-target="#exercices-1">Exercices</a></li>
+  </ul></li>
+  <li><a href="#références" id="toc-références" class="nav-link" data-scroll-target="#références">Références</a></li>
+  </ul>
+</nav>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content" tabindex="-1">
+
+
+<header id="title-block-header" class="quarto-title-block default">
+<div class="quarto-title">
+<h1 class="title">Le domaine réalisable et la méthode graphique</h1>
+</div>
+
+<div>
+  <div class="description">
+    Introduction à la recherche opérationnelle, chapitre 4.
+  </div>
+</div>
+
+
+<div class="quarto-title-meta">
+
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<nav class="langues" aria-label="Langue"><ul><li><span aria-current="true" lang="fr">FR</span></li><li><a href="../../en/index.html" lang="en" hreflang="en" title="English">EN</a></li></ul></nav><nav class="fil" aria-label="Fil d’Ariane"><ol><li><a href="../../volumes/int.html">Introduction à la recherche opérationnelle</a></li><li aria-current="page">Le domaine réalisable et la méthode graphique</li></ol></nav><script defer="" src="../../_commun/site.js"></script>
+<div class="autour"><a class="bt bt-1" href="../../telechargements/INT-04-NOT.pdf">Télécharger le PDF</a><a href="../../documents/int-04-bea.html">Beamer</a><a href="../../documents/int-04-ani.html">Animation</a><a href="../../documents/int-04-exe.html">Exercices</a><a href="../../documents/int-04-cor.html">Corrigés</a><a href="../../documents/int-04-cod.html">Code</a></div>
+<div class="objectifs enonce">
+<p>Objectifs</p>
+<p>Après ce chapitre, vous saurez&nbsp;:</p>
+<ul>
+<li>dessiner les solutions réalisables d’un problème à deux variables&nbsp;;</li>
+<li>trouver la meilleure en déplaçant une droite&nbsp;;</li>
+<li>calculer exactement un sommet&nbsp;;</li>
+<li>expliquer pourquoi il suffit de regarder les sommets&nbsp;;</li>
+<li>reconnaître les cas particuliers.</li>
+</ul>
+<p>Il faut avoir lu les chapitres 1 et 3, et savoir résoudre deux équations à deux inconnues.</p>
+</div>
+<section id="probleme" class="level1">
+<h1>Un plan tombé du ciel</h1>
+<p>Au chapitre 2, nous avons donné le meilleur plan de la laiterie&nbsp;: 28 caisses de yaourt et 6 de fromage, pour 13&nbsp;200 dinars. Nous avons <strong>prouvé</strong> qu’il est le meilleur. Mais nous n’avons pas dit comment le <strong>trouver</strong>.</p>
+<p>Rappelons le modèle. On note <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>x</mi><annotation encoding="application/x-tex">x</annotation></semantics></math> les caisses de yaourt et <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>y</mi><annotation encoding="application/x-tex">y</annotation></semantics></math> les caisses de fromage&nbsp;: <math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mtable><mtr><mtd columnalign="right" style="text-align: right; padding-right: 0"><mtext mathvariant="normal">maximiser</mtext><mspace width="1.0em"></mspace></mtd><mtd columnalign="left" style="text-align: left; padding-left: 0"><mn>300</mn><mi>x</mi><mo>+</mo><mn>800</mn><mi>y</mi></mtd></mtr><mtr><mtd columnalign="right" style="text-align: right; padding-right: 0"><mtext mathvariant="normal">avec</mtext><mspace width="1.0em"></mspace></mtd><mtd columnalign="left" style="text-align: left; padding-left: 0"><mi>x</mi><mo>+</mo><mn>2</mn><mi>y</mi><mo>≤</mo><mn>40</mn></mtd><mtd columnalign="right" style="text-align: right; padding-right: 0"></mtd><mtd columnalign="left" style="text-align: left; padding-left: 0"><mtext mathvariant="normal">(lait)</mtext></mtd></mtr><mtr><mtd columnalign="right" style="text-align: right; padding-right: 0"></mtd><mtd columnalign="left" style="text-align: left; padding-left: 0"><mn>3</mn><mi>x</mi><mo>+</mo><mn>14</mn><mi>y</mi><mo>≤</mo><mn>168</mn></mtd><mtd columnalign="right" style="text-align: right; padding-right: 0"></mtd><mtd columnalign="left" style="text-align: left; padding-left: 0"><mtext mathvariant="normal">(travail)</mtext></mtd></mtr><mtr><mtd columnalign="right" style="text-align: right; padding-right: 0"></mtd><mtd columnalign="left" style="text-align: left; padding-left: 0"><mi>x</mi><mo>≥</mo><mn>0</mn><mo>,</mo><mspace width="0.222em"></mspace><mi>y</mi><mo>≥</mo><mn>0</mn><mi>.</mi></mtd></mtr></mtable><annotation encoding="application/x-tex">\begin{aligned}\text{maximiser}\quad&amp;300x+800y\\\text{avec}\quad&amp;x+2y\le40&amp;&amp;\text{(lait)}\\&amp;3x+14y\le168&amp;&amp;\text{(travail)}\\&amp;x\ge0,\ y\ge0 .\end{aligned}</annotation></semantics></math> La deuxième ligne est <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>15</mn><mi>x</mi><mo>+</mo><mn>70</mn><mi>y</mi><mo>≤</mo><mn>840</mn></mrow><annotation encoding="application/x-tex">15x+70y\le840</annotation></semantics></math>, divisée par 5. Dans ce chapitre, on accepte des caisses fractionnaires. Tous les nombres sont fictifs.</p>
+<p>Il y a deux variables. Un plan est donc un <strong>point</strong> sur une feuille de papier. Nous allons voir tous les plans d’un seul coup d’œil.</p>
+</section>
+<section id="contrainte" class="level1">
+<h1>Dessiner une contrainte</h1>
+<p>La droite <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi><mo>+</mo><mn>2</mn><mi>y</mi><mo>=</mo><mn>40</mn></mrow><annotation encoding="application/x-tex">x+2y=40</annotation></semantics></math> passe par <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mn>40</mn><mo>,</mo><mn>0</mn><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(40,0)</annotation></semantics></math> et <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mn>0</mn><mo>,</mo><mn>20</mn><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(0,20)</annotation></semantics></math>. Elle coupe la feuille en deux. D’un côté, le lait suffit. De l’autre, il manque.</p>
+<div class="methode enonce">
+<p>Méthode <em>Dessiner une inégalité</em></p>
+<ol type="1">
+<li>Remplacer l’inégalité par une égalité&nbsp;: on obtient une droite.</li>
+<li>Trouver deux points de cette droite, par exemple avec <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">x=0</annotation></semantics></math>, puis <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>y</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">y=0</annotation></semantics></math>.</li>
+<li>Essayer un point hors de la droite. Le plus simple est <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mn>0</mn><mo>,</mo><mn>0</mn><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(0,0)</annotation></semantics></math>.</li>
+<li>S’il respecte l’inégalité, garder son côté. Sinon, garder l’autre.</li>
+</ol>
+</div>
+<p>Avec <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mn>0</mn><mo>,</mo><mn>0</mn><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(0,0)</annotation></semantics></math>, on trouve <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0</mn><mo>≤</mo><mn>40</mn></mrow><annotation encoding="application/x-tex">0\le40</annotation></semantics></math>&nbsp;: c’est vrai. On garde le côté de l’origine. Avec <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mn>30</mn><mo>,</mo><mn>12</mn><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(30,12)</annotation></semantics></math>, on trouve <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>54</mn><mo>≤</mo><mn>40</mn></mrow><annotation encoding="application/x-tex">54\le40</annotation></semantics></math>&nbsp;: c’est faux. Ce plan est de l’autre côté.</p>
+<p>L’ensemble des points gardés s’appelle un <strong>demi-plan</strong>. La droite en fait partie, car l’inégalité est «&nbsp;inférieur <strong>ou égal</strong>&nbsp;».</p>
+</section>
+<section id="domaine" class="level1">
+<h1>Le domaine réalisable</h1>
+<div id="defi-domaine" class="definition enonce">
+<p>Définition 4.1 <em>Domaine réalisable</em></p>
+<p>Le <strong>domaine réalisable</strong> est l’ensemble des solutions réalisables, c’est-à-dire des points qui respectent <strong>toutes</strong> les contraintes.</p>
+</div>
+<p>On dessine chaque contrainte, et l’on garde la partie commune. Les contraintes <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi><mo>≥</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">x\ge0</annotation></semantics></math> et <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>y</mi><mo>≥</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">y\ge0</annotation></semantics></math> gardent le quart de feuille en haut à droite.</p>
+<figure id="dessin-domaine" class="figure"><svg xmlns="http://www.w3.org/2000/svg" class="fig" viewbox="0 0 760 296" role="img" aria-label="Le lait seul donne un triangle ; toutes les contraintes donnent un domaine à quatre sommets"><text x="40.0" y="20.0" text-anchor="start" style="font:600 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">Le lait seul</text><polygon points="40.0,262.0 304.0,262.0 40.0,62.0" fill="var(--domaine)" fill-opacity="0.28"></polygon><polyline points="40.0,42.0 40.0,262.0 350.2,262.0" fill="none" stroke="var(--texte)" stroke-width="1.5" stroke-linejoin="round"></polyline><text x="40.0" y="280.0" text-anchor="middle" style="font:400 13px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">0</text><text x="172.0" y="280.0" text-anchor="middle" style="font:400 13px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">20</text><text x="304.0" y="280.0" text-anchor="middle" style="font:400 13px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">40</text><text x="33.0" y="167.0" text-anchor="end" style="font:400 13px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">10</text><text x="33.0" y="67.0" text-anchor="end" style="font:400 13px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">20</text><polyline points="40.0,62.0 304.0,262.0" fill="none" stroke="var(--domaine)" stroke-width="3" stroke-linejoin="round"></polyline><circle cx="238.0" cy="142.0" r="5" fill="var(--erreur)"></circle><text x="238.0" y="130.0" text-anchor="middle" style="font:400 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--erreur)">(30, 12) : non</text><circle cx="92.8" cy="202.0" r="5" fill="var(--texte)"></circle><text x="101.8" y="207.0" text-anchor="start" style="font:400 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">(8, 6) : oui</text><text x="73.0" y="72.0" text-anchor="start" style="font:400 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--domaine)">x + 2y = 40</text><text x="426.0" y="20.0" text-anchor="start" style="font:600 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">Toutes les contraintes</text><polygon points="426.0,262.0 690.0,262.0 610.8,202.0 426.0,142.0" fill="var(--domaine)" fill-opacity="0.28"></polygon><polyline points="426.0,42.0 426.0,262.0 736.2,262.0" fill="none" stroke="var(--texte)" stroke-width="1.5" stroke-linejoin="round"></polyline><text x="426.0" y="280.0" text-anchor="middle" style="font:400 13px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">0</text><text x="558.0" y="280.0" text-anchor="middle" style="font:400 13px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">20</text><text x="690.0" y="280.0" text-anchor="middle" style="font:400 13px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">40</text><text x="419.0" y="167.0" text-anchor="end" style="font:400 13px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">10</text><text x="419.0" y="67.0" text-anchor="end" style="font:400 13px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">20</text><polyline points="426.0,62.0 690.0,262.0" fill="none" stroke="var(--domaine)" stroke-width="2" stroke-dasharray="6 4" stroke-linejoin="round"></polyline><polyline points="426.0,142.0 703.2,232.0" fill="none" stroke="var(--domaine)" stroke-width="2" stroke-dasharray="6 4" stroke-linejoin="round"></polyline><polyline points="426.0,142.0 610.8,202.0 690.0,262.0" fill="none" stroke="var(--domaine)" stroke-width="3" stroke-linejoin="round"></polyline><circle cx="426.0" cy="262.0" r="5" fill="var(--texte)"></circle><circle cx="690.0" cy="262.0" r="5" fill="var(--texte)"></circle><circle cx="610.8" cy="202.0" r="5" fill="var(--texte)"></circle><circle cx="426.0" cy="142.0" r="5" fill="var(--texte)"></circle><text x="620.8" y="194.0" text-anchor="start" style="font:600 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">(28, 6)</text><text x="438.0" y="134.0" text-anchor="start" style="font:400 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">(0, 12)</text><text x="697.0" y="255.0" text-anchor="start" style="font:400 13px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">(40, 0)</text><text x="478.8" y="95.0" text-anchor="start" style="font:400 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--domaine)">lait</text><text x="723.0" y="219.0" text-anchor="middle" style="font:400 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--domaine)">travail</text></svg><figcaption>
+<strong>Figure&nbsp;4.1.</strong> À gauche, une seule contrainte. À droite, toutes les contraintes&nbsp;: le domaine a quatre sommets.
+</figcaption></figure>
+<p>Ce domaine contient une infinité de plans. On ne peut pas les essayer un par un. Il faut une idée.</p>
+</section>
+<section id="gain" class="level1">
+<h1>Déplacer la droite de gain</h1>
+<p>Quels plans rapportent 4&nbsp;800 dinars&nbsp;? Ceux qui vérifient <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>300</mn><mi>x</mi><mo>+</mo><mn>800</mn><mi>y</mi><mo>=</mo><mn>4</mn><mspace width="0.167em"></mspace><mn>800</mn></mrow><annotation encoding="application/x-tex">300x+800y=4\,800</annotation></semantics></math>. C’est une droite. Elle passe par <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mn>16</mn><mo>,</mo><mn>0</mn><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(16,0)</annotation></semantics></math> et <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mn>0</mn><mo>,</mo><mn>6</mn><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(0,6)</annotation></semantics></math>.</p>
+<p>Quels plans rapportent 9&nbsp;600 dinars&nbsp;? C’est une autre droite, par <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mn>32</mn><mo>,</mo><mn>0</mn><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(32,0)</annotation></semantics></math> et <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mn>0</mn><mo>,</mo><mn>12</mn><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(0,12)</annotation></semantics></math>. Elle est <strong>parallèle</strong> à la première, et plus loin de l’origine.</p>
+<p>Pour gagner plus, on pousse donc la droite, sans la tourner. On s’arrête juste avant qu’elle quitte le domaine.</p>
+<figure id="dessin-gain" class="figure"><svg xmlns="http://www.w3.org/2000/svg" class="fig" viewbox="0 0 760 296" role="img" aria-label="Trois droites de gain parallèles ; la dernière touche le domaine en (28, 6)"><polygon points="70.0,268.0 630.0,268.0 462.0,184.0 70.0,100.0" fill="var(--domaine)" fill-opacity="0.28"></polygon><polyline points="70.0,16.0 70.0,268.0 728.0,268.0" fill="none" stroke="var(--texte)" stroke-width="1.5" stroke-linejoin="round"></polyline><text x="70.0" y="286.0" text-anchor="middle" style="font:400 13px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">0</text><text x="210.0" y="286.0" text-anchor="middle" style="font:400 13px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">10</text><text x="350.0" y="286.0" text-anchor="middle" style="font:400 13px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">20</text><text x="490.0" y="286.0" text-anchor="middle" style="font:400 13px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">30</text><text x="630.0" y="286.0" text-anchor="middle" style="font:400 13px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">40</text><text x="63.0" y="189.0" text-anchor="end" style="font:400 13px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">6</text><text x="63.0" y="105.0" text-anchor="end" style="font:400 13px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">12</text><polyline points="70.0,100.0 462.0,184.0 630.0,268.0" fill="none" stroke="var(--domaine)" stroke-width="3" stroke-linejoin="round"></polyline><polyline points="70.0,184.0 294.0,268.0" fill="none" stroke="var(--texte)" stroke-width="1.6" stroke-dasharray="7 5" stroke-linejoin="round"></polyline><polyline points="70.0,100.0 518.0,268.0" fill="none" stroke="var(--texte)" stroke-width="1.6" stroke-dasharray="7 5" stroke-linejoin="round"></polyline><polyline points="70.0,37.0 686.0,268.0" fill="none" stroke="var(--texte)" stroke-width="3" stroke-linejoin="round"></polyline><text x="147.0" y="252.0" text-anchor="start" style="font:400 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">4 800</text><text x="280.0" y="212.2" text-anchor="start" style="font:400 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">9 600</text><text x="126.0" y="52.4" text-anchor="start" style="font:600 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">droite des 13 200 DA</text><rect x="481.1" y="136.0" width="177.7" height="28" fill="var(--optimum)"></rect><text x="570.0" y="155.0" text-anchor="middle" style="font:600 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--suropt)">(28, 6) : 13 200 DA</text><circle cx="462.0" cy="184.0" r="7.5" fill="var(--optimum)" stroke="var(--suropt)" stroke-width="2"></circle><text x="728.0" y="242.0" text-anchor="end" style="font:400 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">yaourt</text><text x="80.0" y="24.0" text-anchor="start" style="font:400 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">fromage</text></svg><figcaption>
+<strong>Figure&nbsp;4.2.</strong> On pousse la droite de gain. Le dernier point touché est <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mn>28</mn><mo>,</mo><mn>6</mn><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(28,6)</annotation></semantics></math>.
+</figcaption></figure>
+<div class="methode enonce">
+<p>Méthode <em>La méthode graphique</em></p>
+<ol type="1">
+<li>Dessiner le domaine réalisable.</li>
+<li>Tracer une droite de gain, pour une valeur facile.</li>
+<li>La pousser dans le sens où le gain augmente.</li>
+<li>Noter le dernier sommet touché, et <strong>les deux droites qui s’y croisent</strong>.</li>
+<li>Calculer ce sommet en résolvant leurs deux équations.</li>
+<li>Vérifier toutes les contraintes, puis calculer le gain.</li>
+</ol>
+</div>
+<div class="exemple enonce">
+<p>Exemple 4.2 <em>Calculer le sommet</em></p>
+<p>Le dernier sommet touché est le croisement du lait et du travail&nbsp;: <math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi><mo>+</mo><mn>2</mn><mi>y</mi><mo>=</mo><mn>40</mn><mspace width="2.0em"></mspace><mtext mathvariant="normal">et</mtext><mspace width="2.0em"></mspace><mn>3</mn><mi>x</mi><mo>+</mo><mn>14</mn><mi>y</mi><mo>=</mo><mn>168</mn><mi>.</mi></mrow><annotation encoding="application/x-tex">x+2y=40\qquad\text{et}\qquad3x+14y=168 .</annotation></semantics></math> On multiplie la première équation par 3 et on la retire de la seconde&nbsp;: <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>8</mn><mi>y</mi><mo>=</mo><mn>48</mn></mrow><annotation encoding="application/x-tex">8y=48</annotation></semantics></math>, donc <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>y</mi><mo>=</mo><mn>6</mn></mrow><annotation encoding="application/x-tex">y=6</annotation></semantics></math>. Puis <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi><mo>=</mo><mn>40</mn><mo>−</mo><mn>12</mn><mo>=</mo><mn>28</mn></mrow><annotation encoding="application/x-tex">x=40-12=28</annotation></semantics></math>. Le gain est <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>300</mn><mo>×</mo><mn>28</mn><mo>+</mo><mn>800</mn><mo>×</mo><mn>6</mn><mo>=</mo><mn>13</mn><mspace width="0.167em"></mspace><mn>200</mn></mrow><annotation encoding="application/x-tex">300\times28+800\times6=13\,200</annotation></semantics></math> dinars.</p>
+</div>
+<p>Pourquoi calculer, si l’on voit le point sur le dessin&nbsp;? Parce qu’un trait de crayon a une épaisseur. Le dessin dit <strong>quelles</strong> droites se croisent. Le calcul dit <strong>où</strong>.</p>
+<div class="essai" id="essai"><p class="essai-t">Essayez : poussez la droite, puis changez le gain du yaourt</p><label for="es-q">Gain total cherché : <output id="es-v">4 800</output> DA<input type="range" id="es-q" min="0" max="20000" step="100" value="4800"></label><label for="es-g">Gain d'une caisse de yaourt : <output id="es-w">300</output> DA<input type="range" id="es-g" min="100" max="500" step="50" value="300"></label><svg id="es-svg" role="img" aria-label="Domaine de la laiterie et droite de gain"></svg><p id="es-lu" aria-live="polite"></p></div>
+<script src="../../_commun/essai-graphique.js"></script>
+</section>
+<section id="sommet" class="level1">
+<h1>Pourquoi un sommet&nbsp;?</h1>
+<p>Le dernier point touché est un coin du domaine. Est-ce un hasard&nbsp;? Non.</p>
+<div id="defi-sommet" class="definition enonce">
+<p>Définition 4.3 <em>Sommet</em></p>
+<p>Un <strong>sommet</strong> est un point réalisable où se croisent au moins deux droites de contraintes non parallèles. Les droites <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">x=0</annotation></semantics></math> et <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>y</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">y=0</annotation></semantics></math> comptent aussi.</p>
+</div>
+<div id="th-sommet" class="theoreme enonce">
+<p>Théorème 4.4 <em>Un sommet est optimal</em></p>
+<p>Si le domaine réalisable d’un programme linéaire à deux variables est <strong>non vide et borné</strong>, alors l’un des sommets est une solution optimale.</p>
+</div>
+<p>«&nbsp;Borné&nbsp;» veut dire que le domaine tient dans un cercle assez grand.</p>
+<div class="preuve enonce">
+<p>Démonstration</p>
+<p>On part d’un point réalisable <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>P</mi><annotation encoding="application/x-tex">P</annotation></semantics></math> quelconque, et l’on marche vers un sommet sans jamais perdre de gain.</p>
+<p><em>Premier pas.</em> Si <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>P</mi><annotation encoding="application/x-tex">P</annotation></semantics></math> n’est sur aucune droite de contrainte, on choisit une direction. Si le gain baisse dans cette direction, on prend la direction opposée&nbsp;: comme le gain est linéaire, il ne baisse pas dans l’autre sens. On avance en ligne droite. Le domaine est borné, donc une contrainte finit par nous arrêter. On est maintenant sur une droite de contrainte.</p>
+<p><em>Deuxième pas.</em> On marche le long de cette droite, dans le sens où le gain ne baisse pas. Les contraintes parallèles à cette droite restent respectées. Une autre contrainte nous arrête, et sa droite n’est pas parallèle à la nôtre. On est donc sur un sommet.</p>
+<p><em>Conclusion.</em> Pour chaque point réalisable, il existe un sommet qui rapporte au moins autant. Or il n’y a qu’un nombre fini de sommets, car il n’y a qu’un nombre fini de croisements. Le meilleur des sommets rapporte donc au moins autant que tous les points du domaine.</p>
+</div>
+<p>On passe ainsi d’une infinité de plans à quelques points. Le résultat reste vrai avec plus de deux variables. Le volume <em>Programmation linéaire</em> le démontrera.</p>
+</section>
+<section id="comparer" class="level1">
+<h1>Comparer les sommets</h1>
+<p>Le théorème donne une deuxième méthode, sans déplacer de droite&nbsp;: on calcule tous les croisements, on garde ceux qui sont réalisables, et l’on compare leurs gains.</p>
+<p>La laiterie a quatre droites, donc six paires de droites.</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th style="text-align: left;">Droites qui se croisent</th>
+<th style="text-align: left;">Point</th>
+<th style="text-align: left;">Réalisable&nbsp;?</th>
+<th style="text-align: right;">Gain (DA)</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">x=0</annotation></semantics></math> et <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>y</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">y=0</annotation></semantics></math></td>
+<td style="text-align: left;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mn>0</mn><mo>,</mo><mn>0</mn><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(0,0)</annotation></semantics></math></td>
+<td style="text-align: left;">oui</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">x=0</annotation></semantics></math> et lait</td>
+<td style="text-align: left;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mn>0</mn><mo>,</mo><mn>20</mn><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(0,20)</annotation></semantics></math></td>
+<td style="text-align: left;">non, trop de travail</td>
+<td style="text-align: right;"></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">x=0</annotation></semantics></math> et travail</td>
+<td style="text-align: left;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mn>0</mn><mo>,</mo><mn>12</mn><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(0,12)</annotation></semantics></math></td>
+<td style="text-align: left;">oui</td>
+<td style="text-align: right;">9&nbsp;600</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>y</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">y=0</annotation></semantics></math> et lait</td>
+<td style="text-align: left;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mn>40</mn><mo>,</mo><mn>0</mn><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(40,0)</annotation></semantics></math></td>
+<td style="text-align: left;">oui</td>
+<td style="text-align: right;">12&nbsp;000</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>y</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">y=0</annotation></semantics></math> et travail</td>
+<td style="text-align: left;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mn>56</mn><mo>,</mo><mn>0</mn><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(56,0)</annotation></semantics></math></td>
+<td style="text-align: left;">non, trop de lait</td>
+<td style="text-align: right;"></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">lait et travail</td>
+<td style="text-align: left;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mn>28</mn><mo>,</mo><mn>6</mn><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(28,6)</annotation></semantics></math></td>
+<td style="text-align: left;">oui</td>
+<td style="text-align: right;"><strong>13&nbsp;200</strong></td>
+</tr>
+</tbody>
+</table>
+<p>Un croisement n’est pas toujours un sommet&nbsp;: il doit aussi respecter les autres contraintes. C’est l’oubli le plus fréquent.</p>
+<p>Cette méthode est sûre, mais elle devient vite trop longue. Avec 10 variables positives et 10 contraintes, il y a jusqu’à 184&nbsp;756 croisements. Avec 50 et 50, il y en a jusqu’à <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mn>10</mn><mn>29</mn></msup><annotation encoding="application/x-tex">10^{29}</annotation></semantics></math> environ. Aucun ordinateur ne peut les examiner tous. Il existe une méthode plus adroite, qui va de sommet en sommet sans jamais perdre de gain&nbsp;: l’<strong>algorithme du simplexe</strong>.</p>
+</section>
+<section id="minimiser" class="level1">
+<h1>Rendre un coût minimal</h1>
+<p>Une cantine compose un plat avec deux aliments. On note <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>x</mi><annotation encoding="application/x-tex">x</annotation></semantics></math> et <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>y</mi><annotation encoding="application/x-tex">y</annotation></semantics></math> leurs quantités, en kilogrammes. Le plat doit apporter assez de trois éléments nutritifs, comptés en unités.</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th style="text-align: left;"></th>
+<th style="text-align: right;">Aliment 1</th>
+<th style="text-align: right;">Aliment 2</th>
+<th style="text-align: right;">Besoin</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Premier élément, par kg</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">8</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Deuxième élément, par kg</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">10</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Troisième élément, par kg</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">6</td>
+<td style="text-align: right;">18</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Prix du kg, en dinars</td>
+<td style="text-align: right;">30</td>
+<td style="text-align: right;">40</td>
+<td style="text-align: right;"></td>
+</tr>
+</tbody>
+</table>
+<p>Le modèle est <math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mtext mathvariant="normal">minimiser</mtext><mspace width="0.222em"></mspace><mn>30</mn><mi>x</mi><mo>+</mo><mn>40</mn><mi>y</mi><mspace width="1.0em"></mspace><mtext mathvariant="normal">avec</mtext><mspace width="1.0em"></mspace><mn>2</mn><mi>x</mi><mo>+</mo><mi>y</mi><mo>≥</mo><mn>8</mn><mo>,</mo><mspace width="1.0em"></mspace><mi>x</mi><mo>+</mo><mn>2</mn><mi>y</mi><mo>≥</mo><mn>10</mn><mo>,</mo><mspace width="1.0em"></mspace><mi>x</mi><mo>+</mo><mn>6</mn><mi>y</mi><mo>≥</mo><mn>18</mn><mo>,</mo><mspace width="1.0em"></mspace><mi>x</mi><mo>,</mo><mi>y</mi><mo>≥</mo><mn>0</mn><mi>.</mi></mrow><annotation encoding="application/x-tex">\text{minimiser}\ 30x+40y\quad\text{avec}\quad2x+y\ge8,\quad x+2y\ge10,\quad x+6y\ge18,\quad x,y\ge0 .</annotation></semantics></math> Cette fois, <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mn>0</mn><mo>,</mo><mn>0</mn><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(0,0)</annotation></semantics></math> ne respecte pas les contraintes&nbsp;: on garde l’<strong>autre</strong> côté de chaque droite. Le domaine n’a pas de limite vers le haut, car on peut toujours acheter trop. On pousse la droite de coût vers l’origine, et non plus vers le haut.</p>
+<figure id="dessin-menu" class="figure"><svg xmlns="http://www.w3.org/2000/svg" class="fig" viewbox="0 0 760 296" role="img" aria-label="Domaine ouvert vers le haut ; la droite de coût 220 le touche en (2, 4)"><polygon points="70.0,28.0 70.0,76.0 130.0,172.0 250.0,220.0 610.0,268.0 691.0,268.0 691.0,28.0" fill="var(--domaine)" fill-opacity="0.28"></polygon><polyline points="70.0,20.8 70.0,268.0 700.0,268.0" fill="none" stroke="var(--texte)" stroke-width="1.5" stroke-linejoin="round"></polyline><text x="70.0" y="286.0" text-anchor="middle" style="font:400 13px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">0</text><text x="220.0" y="286.0" text-anchor="middle" style="font:400 13px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">5</text><text x="370.0" y="286.0" text-anchor="middle" style="font:400 13px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">10</text><text x="520.0" y="286.0" text-anchor="middle" style="font:400 13px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">15</text><text x="670.0" y="286.0" text-anchor="middle" style="font:400 13px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">20</text><text x="63.0" y="177.0" text-anchor="end" style="font:400 13px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">4</text><text x="63.0" y="81.0" text-anchor="end" style="font:400 13px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">8</text><polyline points="70.0,76.0 130.0,172.0 250.0,220.0 610.0,268.0" fill="none" stroke="var(--domaine)" stroke-width="3" stroke-linejoin="round"></polyline><polyline points="70.0,76.0 390.0,268.0" fill="none" stroke="var(--texte)" stroke-width="1.6" stroke-dasharray="7 5" stroke-linejoin="round"></polyline><polyline points="70.0,136.0 290.0,268.0" fill="none" stroke="var(--texte)" stroke-width="3" stroke-linejoin="round"></polyline><rect x="153.8" y="116.0" width="144.5" height="28" fill="var(--optimum)"></rect><text x="226.0" y="135.0" text-anchor="middle" style="font:600 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--suropt)">(2, 4) : 220 DA</text><circle cx="130.0" cy="172.0" r="7.5" fill="var(--optimum)" stroke="var(--suropt)" stroke-width="2"></circle><text x="277.0" y="193.6" text-anchor="start" style="font:400 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">320 DA</text><text x="460.0" y="124.0" text-anchor="middle" style="font:600 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--domaine)">domaine réalisable</text><circle cx="250.0" cy="220.0" r="5" fill="var(--texte)"></circle><circle cx="70.0" cy="76.0" r="5" fill="var(--texte)"></circle><circle cx="610.0" cy="268.0" r="5" fill="var(--texte)"></circle><text x="700.0" y="258.0" text-anchor="end" style="font:400 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">aliment 1</text><text x="80.0" y="20.0" text-anchor="start" style="font:400 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">aliment 2</text></svg><figcaption>
+<strong>Figure&nbsp;4.3.</strong> Le domaine est ouvert vers le haut. La droite de coût descend jusqu’à <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mn>2</mn><mo>,</mo><mn>4</mn><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(2,4)</annotation></semantics></math>.
+</figcaption></figure>
+<p>Le dernier sommet touché est le croisement de <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><mi>x</mi><mo>+</mo><mi>y</mi><mo>=</mo><mn>8</mn></mrow><annotation encoding="application/x-tex">2x+y=8</annotation></semantics></math> et de <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi><mo>+</mo><mn>2</mn><mi>y</mi><mo>=</mo><mn>10</mn></mrow><annotation encoding="application/x-tex">x+2y=10</annotation></semantics></math>. On trouve <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi><mo>=</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">x=2</annotation></semantics></math> et <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>y</mi><mo>=</mo><mn>4</mn></mrow><annotation encoding="application/x-tex">y=4</annotation></semantics></math>, pour <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>60</mn><mo>+</mo><mn>160</mn><mo>=</mo><mn>220</mn></mrow><annotation encoding="application/x-tex">60+160=220</annotation></semantics></math> dinars. Les autres sommets coûtent plus&nbsp;: 320 pour <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mn>0</mn><mo>,</mo><mn>8</mn><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(0,8)</annotation></semantics></math>, 260 pour <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mn>6</mn><mo>,</mo><mn>2</mn><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(6,2)</annotation></semantics></math> et 540 pour <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mn>18</mn><mo>,</mo><mn>0</mn><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(18,0)</annotation></semantics></math>.</p>
+<p>Le théorème demandait un domaine borné. Ici, il ne l’est pas. Le résultat reste pourtant vrai&nbsp;:</p>
+<div id="coro-minimum" class="corollaire enonce">
+<p>Corollaire 4.5 <em>Un coût à rendre minimal</em></p>
+<p>Si le domaine est non vide, si <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi><mo>≥</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">x\ge0</annotation></semantics></math> et <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>y</mi><mo>≥</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">y\ge0</annotation></semantics></math>, et si les deux prix sont strictement positifs, alors l’un des sommets a le coût minimal.</p>
+</div>
+<div class="preuve enonce">
+<p>Démonstration</p>
+<p>On refait la même marche, sans jamais augmenter le coût. Les points de coût au plus égal à celui de départ, avec <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi><mo>≥</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">x\ge0</annotation></semantics></math> et <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>y</mi><mo>≥</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">y\ge0</annotation></semantics></math>, forment un triangle&nbsp;: ils sont dans une région bornée. Une contrainte finit donc toujours par nous arrêter.</p>
+</div>
+<div class="reperes enonce">
+<p>Repères <em>Neuf personnes et 120 journées de calcul</em></p>
+<p>En 1945, George Stigler cherche le régime le moins cher parmi 77 aliments, avec neuf besoins nutritifs <span class="citation" data-cites="stigler1945">(<a href="#ref-stigler1945" role="doc-biblioref">Stigler, 1945</a>)</span>. Il n’a pas de méthode sûre. Par une suite d’essais habiles, il trouve 39,93 dollars par an. En 1947, on reprend son problème avec l’algorithme du simplexe. Neuf personnes, avec des machines de bureau, y passent environ 120 journées de travail. Le minimum est 39,69 dollars&nbsp;: Stigler ne s’était trompé que de 24 cents <span class="citation" data-cites="dantzig1990">(<a href="#ref-dantzig1990" role="doc-biblioref">Dantzig, 1990</a>)</span>.</p>
+</div>
+</section>
+<section id="cas" class="level1">
+<h1>Les cas particuliers</h1>
+<p>Le dessin montre aussi ce qui peut mal se passer.</p>
+<figure id="dessin-cas" class="figure"><svg xmlns="http://www.w3.org/2000/svg" class="fig" viewbox="0 0 760 262" role="img" aria-label="Un côté entier optimal, un domaine vide, un domaine où le gain n'a pas de limite"><text x="20.0" y="22.0" text-anchor="start" style="font:600 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">Plusieurs solutions</text><polygon points="20.0,222.0 200.0,222.0 146.0,165.0 20.0,108.0" fill="var(--domaine)" fill-opacity="0.28"></polygon><polyline points="20.0,60.5 20.0,222.0 227.0,222.0" fill="none" stroke="var(--texte)" stroke-width="1.5" stroke-linejoin="round"></polyline><polyline points="74.0,89.0 146.0,165.0" fill="none" stroke="var(--texte)" stroke-width="1.6" stroke-dasharray="7 5" stroke-linejoin="round"></polyline><polyline points="146.0,165.0 200.0,222.0" fill="none" stroke="var(--optimum)" stroke-width="9" stroke-linejoin="round"></polyline><polyline points="146.0,165.0 200.0,222.0" fill="none" stroke="var(--texte)" stroke-width="2" stroke-linejoin="round"></polyline><circle cx="146.0" cy="165.0" r="5" fill="var(--texte)"></circle><circle cx="200.0" cy="222.0" r="5" fill="var(--texte)"></circle><text x="20.0" y="250.0" text-anchor="start" style="font:400 14px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">tout un côté : 16 000 DA</text><text x="275.0" y="22.0" text-anchor="start" style="font:600 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">Aucune solution</text><polygon points="275.0,222.0 455.0,222.0 401.0,165.0 275.0,108.0" fill="var(--domaine)" fill-opacity="0.28"></polygon><polygon points="275.0,98.5 477.5,98.5 477.5,60.5 275.0,60.5" fill="var(--erreur)" fill-opacity="0.35"></polygon><polyline points="275.0,60.5 275.0,222.0 482.0,222.0" fill="none" stroke="var(--texte)" stroke-width="1.5" stroke-linejoin="round"></polyline><text x="374.0" y="85.2" text-anchor="middle" style="font:400 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">au moins 13</text><text x="275.0" y="250.0" text-anchor="start" style="font:400 14px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">rien de commun</text><text x="530.0" y="22.0" text-anchor="start" style="font:600 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">Gain sans limite</text><polygon points="530.0,222.0 732.5,79.5 732.5,60.5 530.0,60.5" fill="var(--domaine)" fill-opacity="0.28"></polygon><polyline points="530.0,60.5 530.0,222.0 737.0,222.0" fill="none" stroke="var(--texte)" stroke-width="1.5" stroke-linejoin="round"></polyline><polyline points="530.0,222.0 732.5,79.5" fill="none" stroke="var(--domaine)" stroke-width="3" stroke-linejoin="round"></polyline><polyline points="530.0,174.5 590.0,222.0" fill="none" stroke="var(--texte)" stroke-width="1.6" stroke-dasharray="7 5" stroke-linejoin="round"></polyline><polyline points="530.0,127.0 650.0,222.0" fill="none" stroke="var(--texte)" stroke-width="1.6" stroke-dasharray="7 5" stroke-linejoin="round"></polyline><polyline points="530.0,79.5 710.0,222.0" fill="none" stroke="var(--texte)" stroke-width="1.6" stroke-dasharray="7 5" stroke-linejoin="round"></polyline><text x="530.0" y="250.0" text-anchor="start" style="font:400 14px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">la droite avance sans fin</text></svg><figcaption>
+<strong>Figure&nbsp;4.4.</strong> Trois cas particuliers&nbsp;: plusieurs solutions, aucune solution, gain sans limite.
+</figcaption></figure>
+<section id="plusieurs-solutions-optimales" class="level2">
+<h2 class="anchored" data-anchor-id="plusieurs-solutions-optimales">Plusieurs solutions optimales</h2>
+<p>Supposons que le yaourt rapporte 400 dinars par caisse, au lieu de 300. La droite de gain <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>400</mn><mi>x</mi><mo>+</mo><mn>800</mn><mi>y</mi><mo>=</mo><mi>c</mi></mrow><annotation encoding="application/x-tex">400x+800y=c</annotation></semantics></math> devient parallèle à la droite du lait. Le dernier contact n’est plus un point, mais tout un côté&nbsp;: de <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mn>28</mn><mo>,</mo><mn>6</mn><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(28,6)</annotation></semantics></math> à <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mn>40</mn><mo>,</mo><mn>0</mn><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(40,0)</annotation></semantics></math>, chaque plan rapporte 16&nbsp;000 dinars.</p>
+<div id="prop-convexe" class="proposition enonce">
+<p>Proposition 4.6 <em>Le segment entre deux solutions</em></p>
+<ol type="1">
+<li>Si deux points sont réalisables, tous les points du segment qui les relie le sont aussi. On dit que le domaine est <strong>convexe</strong>.</li>
+<li>Si ces deux points sont optimaux, tous les points du segment le sont aussi.</li>
+</ol>
+</div>
+<div class="preuve enonce">
+<p>Démonstration</p>
+<p>Un point du segment s’écrit <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>R</mi><mo>=</mo><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo>−</mo><mi>λ</mi><mo stretchy="false" form="postfix">)</mo><mi>P</mi><mo>+</mo><mi>λ</mi><mi>Q</mi></mrow><annotation encoding="application/x-tex">R=(1-\lambda)P+\lambda Q</annotation></semantics></math>, avec <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0</mn><mo>≤</mo><mi>λ</mi><mo>≤</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">0\le\lambda\le1</annotation></semantics></math>.</p>
+<p><em>Point 1.</em> Prenons une contrainte <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>a</mi><mi>x</mi><mo>+</mo><mi>b</mi><mi>y</mi><mo>≤</mo><mi>c</mi></mrow><annotation encoding="application/x-tex">ax+by\le c</annotation></semantics></math>. Sa valeur en <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>R</mi><annotation encoding="application/x-tex">R</annotation></semantics></math> est <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mo>−</mo><mi>λ</mi></mrow><annotation encoding="application/x-tex">1-\lambda</annotation></semantics></math> fois sa valeur en <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>P</mi><annotation encoding="application/x-tex">P</annotation></semantics></math>, plus <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>λ</mi><annotation encoding="application/x-tex">\lambda</annotation></semantics></math> fois sa valeur en <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>Q</mi><annotation encoding="application/x-tex">Q</annotation></semantics></math>. Elle est donc au plus <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo>−</mo><mi>λ</mi><mo stretchy="false" form="postfix">)</mo><mi>c</mi><mo>+</mo><mi>λ</mi><mi>c</mi><mo>=</mo><mi>c</mi></mrow><annotation encoding="application/x-tex">(1-\lambda)c+\lambda c=c</annotation></semantics></math>.</p>
+<p><em>Point 2.</em> Le même calcul montre que le gain en <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>R</mi><annotation encoding="application/x-tex">R</annotation></semantics></math> est égal au gain commun de <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>P</mi><annotation encoding="application/x-tex">P</annotation></semantics></math> et de <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>Q</mi><annotation encoding="application/x-tex">Q</annotation></semantics></math>.</p>
+</div>
+<p>Avoir plusieurs solutions est une chance. La personne qui décide peut choisir selon un autre critère&nbsp;: garder un client, ou reposer une équipe.</p>
+</section>
+<section id="aucune-solution" class="level2">
+<h2 class="anchored" data-anchor-id="aucune-solution">Aucune solution</h2>
+<p>L’hôtel demande maintenant 13 caisses de fromage. Or 13 caisses demandent <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>13</mn><mo>×</mo><mn>70</mn><mo>=</mo><mn>910</mn></mrow><annotation encoding="application/x-tex">13\times70=910</annotation></semantics></math> minutes, et l’on en a 840. Le domaine est <strong>vide</strong>. Ce n’est pas une erreur de calcul&nbsp;: le modèle dit que les demandes se contredisent. Il faut renoncer à quelque chose, et le chapitre 2 a montré comment en parler.</p>
+</section>
+<section id="un-gain-sans-limite" class="level2">
+<h2 class="anchored" data-anchor-id="un-gain-sans-limite">Un gain sans limite</h2>
+<p>Oublions le lait et le travail, et gardons seulement «&nbsp;une caisse de fromage pour trois de yaourt&nbsp;», <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>3</mn><mi>y</mi><mo>≥</mo><mi>x</mi></mrow><annotation encoding="application/x-tex">3y\ge x</annotation></semantics></math>. On peut alors gagner autant que l’on veut. Dans la réalité, cela n’arrive jamais. Un gain sans limite signale presque toujours une <strong>contrainte oubliée</strong>.</p>
+</section>
+<section id="une-contrainte-inutile" class="level2">
+<h2 class="anchored" data-anchor-id="une-contrainte-inutile">Une contrainte inutile</h2>
+<p>Si le magasin refuse plus de 45 caisses de yaourt, rien ne change&nbsp;: le lait limite déjà à 40. La contrainte <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi><mo>≤</mo><mn>45</mn></mrow><annotation encoding="application/x-tex">x\le45</annotation></semantics></math> ne coupe pas le domaine. On peut la retirer du calcul, mais il est prudent de la garder dans le modèle&nbsp;: demain, il y aura peut-être plus de lait.</p>
+<div class="attention enonce">
+<p>Attention <em>Domaine sans limite, gain sans limite</em></p>
+<p>Ce ne sont pas les mêmes choses. Le domaine de la cantine n’a pas de limite, et pourtant le coût minimal existe. Tout dépend du sens dans lequel on pousse la droite.</p>
+</div>
+</section>
+</section>
+<section id="changer" class="level1">
+<h1>Quand les données changent</h1>
+<p><strong>Le gain d’une caisse change.</strong> La droite de gain tourne, mais le domaine ne bouge pas. Le même sommet reste le meilleur, tant que la droite n’a pas trop tourné.</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th style="text-align: left;">Gain du yaourt</th>
+<th style="text-align: right;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mn>0</mn><mo>,</mo><mn>12</mn><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(0,12)</annotation></semantics></math></th>
+<th style="text-align: right;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mn>28</mn><mo>,</mo><mn>6</mn><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(28,6)</annotation></semantics></math></th>
+<th style="text-align: right;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mn>40</mn><mo>,</mo><mn>0</mn><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(40,0)</annotation></semantics></math></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">150&nbsp;DA</td>
+<td style="text-align: right;"><strong>9&nbsp;600</strong></td>
+<td style="text-align: right;">9&nbsp;000</td>
+<td style="text-align: right;">6&nbsp;000</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">300&nbsp;DA</td>
+<td style="text-align: right;">9&nbsp;600</td>
+<td style="text-align: right;"><strong>13&nbsp;200</strong></td>
+<td style="text-align: right;">12&nbsp;000</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">500&nbsp;DA</td>
+<td style="text-align: right;">9&nbsp;600</td>
+<td style="text-align: right;">18&nbsp;800</td>
+<td style="text-align: right;"><strong>20&nbsp;000</strong></td>
+</tr>
+</tbody>
+</table>
+<div id="prop-marge" class="proposition enonce">
+<p>Proposition 4.7 <em>La marge du plan $(28,6)$</em></p>
+<p>Si une caisse de fromage rapporte 800 dinars, le plan <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mn>28</mn><mo>,</mo><mn>6</mn><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(28,6)</annotation></semantics></math> est optimal si et seulement si une caisse de yaourt rapporte entre <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mfrac><mrow><mn>1</mn><mspace width="0.167em"></mspace><mn>200</mn></mrow><mn>7</mn></mfrac><mo>≈</mo><mn>171</mn></mrow><annotation encoding="application/x-tex">\frac{1\,200}{7}\approx171</annotation></semantics></math> et 400 dinars.</p>
+</div>
+<div class="preuve enonce">
+<p>Démonstration</p>
+<p>Notons <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>g</mi><annotation encoding="application/x-tex">g</annotation></semantics></math> le gain d’une caisse de yaourt, avec <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>g</mi><mo>≥</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">g\ge0</annotation></semantics></math>. D’après le théorème, il suffit de comparer les sommets. Le plan <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mn>28</mn><mo>,</mo><mn>6</mn><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(28,6)</annotation></semantics></math> rapporte <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>28</mn><mi>g</mi><mo>+</mo><mn>4</mn><mspace width="0.167em"></mspace><mn>800</mn></mrow><annotation encoding="application/x-tex">28g+4\,800</annotation></semantics></math>. Il fait au moins aussi bien que <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mn>0</mn><mo>,</mo><mn>12</mn><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(0,12)</annotation></semantics></math> si <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>28</mn><mi>g</mi><mo>+</mo><mn>4</mn><mspace width="0.167em"></mspace><mn>800</mn><mo>≥</mo><mn>9</mn><mspace width="0.167em"></mspace><mn>600</mn></mrow><annotation encoding="application/x-tex">28g+4\,800\ge9\,600</annotation></semantics></math>, donc si <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>g</mi><mo>≥</mo><mfrac><mrow><mn>1</mn><mspace width="0.167em"></mspace><mn>200</mn></mrow><mn>7</mn></mfrac></mrow><annotation encoding="application/x-tex">g\ge\frac{1\,200}7</annotation></semantics></math>. Il fait au moins aussi bien que <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mn>40</mn><mo>,</mo><mn>0</mn><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(40,0)</annotation></semantics></math> si <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>28</mn><mi>g</mi><mo>+</mo><mn>4</mn><mspace width="0.167em"></mspace><mn>800</mn><mo>≥</mo><mn>40</mn><mi>g</mi></mrow><annotation encoding="application/x-tex">28g+4\,800\ge40g</annotation></semantics></math>, donc si <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>g</mi><mo>≤</mo><mn>400</mn></mrow><annotation encoding="application/x-tex">g\le400</annotation></semantics></math>. Enfin, <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mn>0</mn><mo>,</mo><mn>0</mn><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(0,0)</annotation></semantics></math> ne rapporte rien.</p>
+</div>
+<p><strong>Une ressource change.</strong> Cette fois, une droite se déplace, et le sommet avec elle. Avec 6 litres de lait de plus, la première contrainte devient <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi><mo>+</mo><mn>2</mn><mi>y</mi><mo>≤</mo><mn>41</mn></mrow><annotation encoding="application/x-tex">x+2y\le41</annotation></semantics></math>. Le croisement passe à <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mn>29</mn><mo>,</mo><mn>75</mn><mspace width="0.167em"></mspace><mo>;</mo><mn>5</mn><mo>,</mo><mn>625</mn><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(29{,}75\,;5{,}625)</annotation></semantics></math>, et le gain à 13&nbsp;425 dinars. Les 6 litres ont rapporté 225 dinars. C’est exactement le prix du certificat, trouvé autrement au chapitre 2.</p>
+</section>
+<section id="calcul" class="level1">
+<h1>Vérifier par le calcul</h1>
+<section id="avec-r" class="level2">
+<h2 class="anchored" data-anchor-id="avec-r">Avec R</h2>
+<p>Le programme suit la méthode des sommets&nbsp;: il croise les droites deux à deux, puis garde les points réalisables. Les contraintes <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi><mo>≥</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">x\ge0</annotation></semantics></math> et <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>y</mi><mo>≥</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">y\ge0</annotation></semantics></math> s’écrivent <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><mi>x</mi><mo>≤</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">-x\le0</annotation></semantics></math> et <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><mi>y</mi><mo>≤</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">-y\le0</annotation></semantics></math>.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a>A <span class="ot">&lt;-</span> <span class="fu">rbind</span>(<span class="fu">c</span>(<span class="dv">1</span>, <span class="dv">2</span>), <span class="fu">c</span>(<span class="dv">3</span>, <span class="dv">14</span>), <span class="fu">c</span>(<span class="sc">-</span><span class="dv">1</span>, <span class="dv">0</span>), <span class="fu">c</span>(<span class="dv">0</span>, <span class="sc">-</span><span class="dv">1</span>))</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>b <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="dv">40</span>, <span class="dv">168</span>, <span class="dv">0</span>, <span class="dv">0</span>)</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>gain <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="dv">300</span>, <span class="dv">800</span>)</span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> (k <span class="cf">in</span> <span class="fu">combn</span>(<span class="dv">4</span>, <span class="dv">2</span>, <span class="at">simplify =</span> <span class="cn">FALSE</span>)) {</span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>  <span class="cf">if</span> (<span class="fu">abs</span>(<span class="fu">det</span>(A[k, ])) <span class="sc">&lt;</span> <span class="fl">1e-9</span>) <span class="cf">next</span>         <span class="co"># droites parallèles</span></span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>  p <span class="ot">&lt;-</span> <span class="fu">solve</span>(A[k, ], b[k])</span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>  <span class="cf">if</span> (<span class="fu">all</span>(A <span class="sc">%*%</span> p <span class="sc">&lt;=</span> b <span class="sc">+</span> <span class="fl">1e-9</span>))</span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>    <span class="fu">cat</span>(<span class="st">"sommet"</span>, <span class="fu">round</span>(p, <span class="dv">3</span>), <span class="st">" gain"</span>, <span class="fu">sum</span>(gain <span class="sc">*</span> p), <span class="st">"</span><span class="sc">\n</span><span class="st">"</span>)</span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a>}</span></code></pre></div><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></div>
+<pre class="sortie">sommet 28 6  gain 13200 
+sommet 40 0  gain 12000 
+sommet 0 12  gain 9600 
+sommet 0 0  gain 0 </pre>
+</section>
+<section id="avec-python" class="level2">
+<h2 class="anchored" data-anchor-id="avec-python">Avec Python</h2>
+<p>Un solveur donne la réponse sans visiter tous les sommets. Pour la laiterie, on change le signe du gain, car <code>linprog</code> cherche un minimum. Pour la cantine, on change le signe des contraintes.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> scipy.optimize <span class="im">import</span> linprog</span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>r <span class="op">=</span> linprog([<span class="op">-</span><span class="dv">300</span>, <span class="op">-</span><span class="dv">800</span>], [[<span class="dv">1</span>, <span class="dv">2</span>], [<span class="dv">3</span>, <span class="dv">14</span>]], [<span class="dv">40</span>, <span class="dv">168</span>])</span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"laiterie :"</span>, r.x.<span class="bu">round</span>(<span class="dv">3</span>), <span class="st">"gain"</span>, <span class="bu">round</span>(<span class="op">-</span>r.fun))</span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a>r <span class="op">=</span> linprog([<span class="dv">30</span>, <span class="dv">40</span>], [[<span class="op">-</span><span class="dv">2</span>, <span class="op">-</span><span class="dv">1</span>], [<span class="op">-</span><span class="dv">1</span>, <span class="op">-</span><span class="dv">2</span>], [<span class="op">-</span><span class="dv">1</span>, <span class="op">-</span><span class="dv">6</span>]],</span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a>            [<span class="op">-</span><span class="dv">8</span>, <span class="op">-</span><span class="dv">10</span>, <span class="op">-</span><span class="dv">18</span>])</span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"cantine  :"</span>, r.x.<span class="bu">round</span>(<span class="dv">3</span>), <span class="st">"coût"</span>, <span class="bu">round</span>(r.fun))</span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a>r <span class="op">=</span> linprog([<span class="op">-</span><span class="dv">300</span>, <span class="op">-</span><span class="dv">800</span>], [[<span class="dv">1</span>, <span class="dv">2</span>], [<span class="dv">3</span>, <span class="dv">14</span>], [<span class="dv">0</span>, <span class="op">-</span><span class="dv">1</span>]],</span>
+<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a>            [<span class="dv">40</span>, <span class="dv">168</span>, <span class="op">-</span><span class="dv">13</span>])</span>
+<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"13 fromages, solution trouvée :"</span>, r.success)</span></code></pre></div><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></div>
+<pre class="sortie">laiterie : [28.  6.] gain 13200
+cantine  : [2. 4.] coût 220
+13 fromages, solution trouvée : False</pre>
+</section>
+</section>
+<section id="synthese" class="level1">
+<h1>Synthèse</h1>
+<div class="retenir enonce">
+<p>À retenir</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th style="text-align: left;">Sur le dessin</th>
+<th style="text-align: left;">Dans le modèle</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">un point</td>
+<td style="text-align: left;">un plan</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">un demi-plan</td>
+<td style="text-align: left;">une contrainte</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">la partie commune</td>
+<td style="text-align: left;">le domaine réalisable</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">des droites parallèles</td>
+<td style="text-align: left;">des gains différents</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">le dernier sommet touché</td>
+<td style="text-align: left;">une solution optimale</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">tout un côté touché</td>
+<td style="text-align: left;">plusieurs solutions optimales</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">aucune partie commune</td>
+<td style="text-align: left;">des demandes qui se contredisent</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">la droite avance sans fin</td>
+<td style="text-align: left;">une contrainte oubliée</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>Nous savons maintenant trouver le meilleur plan, avec deux variables. Mais nous avons supposé que toutes les données sont connues d’avance. Que faire si la demande de demain est incertaine&nbsp;? C’est le sujet du chapitre 5.</p>
+</section>
+<section id="exercices" class="level1">
+<h1>Questions et exercices</h1>
+<section id="questions-de-compréhension" class="level2">
+<h2 class="anchored" data-anchor-id="questions-de-compréhension">Questions de compréhension</h2>
+<ol type="1">
+<li>Pourquoi essaie-t-on souvent le point <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mn>0</mn><mo>,</mo><mn>0</mn><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(0,0)</annotation></semantics></math>&nbsp;? Quand ne peut-on pas l’utiliser&nbsp;?</li>
+<li>Pourquoi les droites de gain sont-elles parallèles&nbsp;?</li>
+<li>Un croisement de deux droites est-il toujours un sommet&nbsp;?</li>
+<li>Le solveur répond&nbsp;: «&nbsp;aucune solution&nbsp;». Est-ce une panne&nbsp;?</li>
+<li>Pourquoi ne peut-on pas utiliser le dessin avec dix variables&nbsp;?</li>
+</ol>
+</section>
+<section id="exercices-1" class="level2">
+<h2 class="anchored" data-anchor-id="exercices-1">Exercices</h2>
+<div class="exercice enonce">
+<p>Exercice 4.1 <em>Facile</em></p>
+<p>On considère la contrainte <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi><mo>+</mo><mn>2</mn><mi>y</mi><mo>≤</mo><mn>40</mn></mrow><annotation encoding="application/x-tex">x+2y\le40</annotation></semantics></math>.</p>
+<ol type="1">
+<li>Donnez deux points de la droite.</li>
+<li>Dites, pour chacun des points <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mn>10</mn><mo>,</mo><mn>10</mn><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(10,10)</annotation></semantics></math>, <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mn>20</mn><mo>,</mo><mn>12</mn><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(20,12)</annotation></semantics></math> et <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mn>40</mn><mo>,</mo><mn>0</mn><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(40,0)</annotation></semantics></math>, s’il respecte la contrainte.</li>
+<li>Lequel est exactement sur la droite&nbsp;?</li>
+</ol>
+</div>
+<div class="exercice enonce">
+<p>Exercice 4.2 <em>Facile</em></p>
+<p>Résolvez par la méthode graphique&nbsp;: maximiser <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>5</mn><mi>x</mi><mo>+</mo><mn>4</mn><mi>y</mi></mrow><annotation encoding="application/x-tex">5x+4y</annotation></semantics></math>, avec <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi><mo>+</mo><mi>y</mi><mo>≤</mo><mn>10</mn></mrow><annotation encoding="application/x-tex">x+y\le10</annotation></semantics></math>, <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><mi>x</mi><mo>+</mo><mi>y</mi><mo>≤</mo><mn>16</mn></mrow><annotation encoding="application/x-tex">2x+y\le16</annotation></semantics></math>, <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi><mo>≥</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">x\ge0</annotation></semantics></math> et <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>y</mi><mo>≥</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">y\ge0</annotation></semantics></math>. Donnez les quatre sommets et leur gain.</p>
+</div>
+<div class="exercice enonce">
+<p>Exercice 4.3 <em>Facile</em></p>
+<p>On ajoute à la laiterie, une à la fois, les contraintes <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi><mo>≤</mo><mn>45</mn></mrow><annotation encoding="application/x-tex">x\le45</annotation></semantics></math>, <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>y</mi><mo>≤</mo><mn>10</mn></mrow><annotation encoding="application/x-tex">y\le10</annotation></semantics></math> et <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi><mo>≤</mo><mn>30</mn></mrow><annotation encoding="application/x-tex">x\le30</annotation></semantics></math>. Dites pour chacune si elle coupe le domaine, et si elle change la solution optimale <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mn>28</mn><mo>,</mo><mn>6</mn><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(28,6)</annotation></semantics></math>.</p>
+</div>
+<div class="exercice enonce">
+<p>Exercice 4.4 <em>Facile</em></p>
+<p>Tracez la droite des plans de la laiterie qui rapportent 12&nbsp;000 dinars. Trouvez deux plans réalisables, en caisses entières, qui rapportent cette somme, en plus de <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mn>40</mn><mo>,</mo><mn>0</mn><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(40,0)</annotation></semantics></math>.</p>
+</div>
+<div class="exercice enonce">
+<p>Exercice 4.5 <em>Moyen</em></p>
+<p>Un transporteur loue des petits et des grands camions. Un petit camion porte 1 tonne de produits frais et 1 tonne de produits secs, pour 20&nbsp;000 dinars. Un grand porte 1 tonne de produits frais et 3 tonnes de produits secs, pour 30&nbsp;000 dinars. Il faut livrer au moins 6 tonnes de frais et 12 tonnes de sec.</p>
+<ol type="1">
+<li>Écrivez le modèle et dessinez le domaine.</li>
+<li>Trouvez la solution optimale et son coût.</li>
+</ol>
+</div>
+<div class="exercice enonce">
+<p>Exercice 4.6 <em>Moyen</em></p>
+<p>Une caisse de fromage rapporte maintenant 1&nbsp;000 dinars.</p>
+<ol type="1">
+<li>Pour quels gains du yaourt le plan <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mn>28</mn><mo>,</mo><mn>6</mn><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(28,6)</annotation></semantics></math> reste-t-il optimal&nbsp;?</li>
+<li>Que se passe-t-il à la limite supérieure&nbsp;?</li>
+</ol>
+</div>
+<div class="exercice enonce">
+<p>Exercice 4.7 <em>Moyen</em></p>
+<p>La laiterie reçoit deux demandes&nbsp;: au moins 15 caisses de yaourt et au moins 10 de fromage.</p>
+<ol type="1">
+<li>Montrez que le domaine est vide.</li>
+<li>Quelle ressource manque&nbsp;? Combien de caisses de fromage entières peut-on promettre, si l’on garde les 15 de yaourt&nbsp;?</li>
+</ol>
+</div>
+<div class="exercice enonce">
+<p>Exercice 4.8 <em>Moyen</em></p>
+<p>La contrainte de lait de la laiterie devient <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi><mo>+</mo><mn>2</mn><mi>y</mi><mo>≤</mo><mi>m</mi></mrow><annotation encoding="application/x-tex">x+2y\le m</annotation></semantics></math>.</p>
+<ol type="1">
+<li>Calculez le croisement des droites du lait et du travail en fonction de <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>m</mi><annotation encoding="application/x-tex">m</annotation></semantics></math>.</li>
+<li>Pour quelles valeurs de <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>m</mi><annotation encoding="application/x-tex">m</annotation></semantics></math> ce croisement est-il réalisable&nbsp;?</li>
+<li>Calculez alors le gain, et retrouvez le prix de 225 dinars.</li>
+</ol>
+</div>
+<div class="exercice enonce">
+<p>Exercice 4.9 <em>Avancé</em></p>
+<p>Le domaine est défini par <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi><mo>−</mo><mi>y</mi><mo>≤</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">x-y\le2</annotation></semantics></math>, <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi><mo>≥</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">x\ge0</annotation></semantics></math> et <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>y</mi><mo>≥</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">y\ge0</annotation></semantics></math>.</p>
+<ol type="1">
+<li>Montrez qu’il n’est pas borné.</li>
+<li>Le maximum de <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi><mo>+</mo><mi>y</mi></mrow><annotation encoding="application/x-tex">x+y</annotation></semantics></math> existe-t-il&nbsp;?</li>
+<li>Montrez que le maximum de <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi><mo>−</mo><mn>2</mn><mi>y</mi></mrow><annotation encoding="application/x-tex">x-2y</annotation></semantics></math> existe, et calculez-le. Que faut-il en conclure&nbsp;?</li>
+</ol>
+</div>
+<div class="exercice enonce">
+<p>Exercice 4.10 <em>Avancé</em></p>
+<ol type="1">
+<li>Montrez que la partie commune de deux ensembles convexes est convexe.</li>
+<li>Un fournisseur accepte la commande si <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi><mo>≤</mo><mn>10</mn></mrow><annotation encoding="application/x-tex">x\le10</annotation></semantics></math> <strong>ou</strong> si <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>y</mi><mo>≤</mo><mn>5</mn></mrow><annotation encoding="application/x-tex">y\le5</annotation></semantics></math>. Montrez que l’ensemble des commandes acceptées n’est pas convexe.</li>
+<li>Peut-on le décrire par des contraintes linéaires seulement&nbsp;?</li>
+</ol>
+</div>
+<div class="exercice enonce">
+<p>Exercice 4.11 <em>Avancé</em></p>
+<p>Un problème à deux variables positives a <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>m</mi><annotation encoding="application/x-tex">m</annotation></semantics></math> contraintes, dont les droites sont toutes différentes, et différentes des axes.</p>
+<ol type="1">
+<li>Combien y a-t-il au plus de croisements, en comptant les droites <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">x=0</annotation></semantics></math> et <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>y</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">y=0</annotation></semantics></math>&nbsp;?</li>
+<li>Montrez qu’une droite de contrainte porte au plus deux sommets.</li>
+<li>Déduisez-en qu’il y a au plus <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>m</mi><mo>+</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">m+2</annotation></semantics></math> sommets. Comparez les deux nombres pour <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>m</mi><mo>=</mo><mn>20</mn></mrow><annotation encoding="application/x-tex">m=20</annotation></semantics></math>.</li>
+</ol>
+</div>
+<div class="exercice enonce">
+<p>Exercice 4.12 <em>Avancé</em></p>
+<p>On note <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>g</mi><mn>1</mn></msub><annotation encoding="application/x-tex">g_1</annotation></semantics></math> et <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>g</mi><mn>2</mn></msub><annotation encoding="application/x-tex">g_2</annotation></semantics></math> les gains du yaourt et du fromage, tous deux strictement positifs.</p>
+<ol type="1">
+<li>Trouvez <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>p</mi><annotation encoding="application/x-tex">p</annotation></semantics></math> et <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>q</mi><annotation encoding="application/x-tex">q</annotation></semantics></math> tels que, pour tous <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>x</mi><annotation encoding="application/x-tex">x</annotation></semantics></math> et <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>y</mi><annotation encoding="application/x-tex">y</annotation></semantics></math>, le gain <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>g</mi><mn>1</mn></msub><mi>x</mi><mo>+</mo><msub><mi>g</mi><mn>2</mn></msub><mi>y</mi></mrow><annotation encoding="application/x-tex">g_1x+g_2y</annotation></semantics></math> soit égal à <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mspace width="0.167em"></mspace><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo>+</mo><mn>2</mn><mi>y</mi><mo stretchy="false" form="postfix">)</mo><mo>+</mo><mi>q</mi><mspace width="0.167em"></mspace><mo stretchy="false" form="prefix">(</mo><mn>3</mn><mi>x</mi><mo>+</mo><mn>14</mn><mi>y</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">p\,(x+2y)+q\,(3x+14y)</annotation></semantics></math>.</li>
+<li>Montrez que si <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo>≥</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">p\ge0</annotation></semantics></math> et <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>q</mi><mo>≥</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">q\ge0</annotation></semantics></math>, alors <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mn>28</mn><mo>,</mo><mn>6</mn><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(28,6)</annotation></semantics></math> est optimal.</li>
+<li>À quelle condition sur <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mstyle displaystyle="true"><mfrac><msub><mi>g</mi><mn>1</mn></msub><msub><mi>g</mi><mn>2</mn></msub></mfrac></mstyle><annotation encoding="application/x-tex">\dfrac{g_1}{g_2}</annotation></semantics></math> a-t-on <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo>≥</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">p\ge0</annotation></semantics></math> et <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>q</mi><mo>≥</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">q\ge0</annotation></semantics></math>&nbsp;? Reliez cette condition aux pentes des droites.</li>
+</ol>
+</div>
+<p>Les solutions détaillées sont dans <a href="../../documents/int-04-cor.html">un document séparé</a>.</p>
+</section>
+</section>
+<section id="références" class="level1">
+<h1>Références</h1>
+<div id="refs" class="references csl-bib-body hanging-indent" data-entry-spacing="0" data-line-spacing="2" role="list">
+<div id="ref-dantzig1990" class="csl-entry" role="listitem">
+Dantzig, G. B. (1990). The Diet Problem. <em>Interfaces</em>, <em>20</em>(4), 43‑47. <a href="https://doi.org/10.1287/inte.20.4.43">https://doi.org/10.1287/inte.20.4.43</a>
+</div>
+<div id="ref-stigler1945" class="csl-entry" role="listitem">
+Stigler, G. J. (1945). The Cost of Subsistence. <em>Journal of Farm Economics</em>, <em>27</em>(2), 303‑314. <a href="https://doi.org/10.2307/1231810">https://doi.org/10.2307/1231810</a>
+</div>
+</div>
+<nav class="suite" aria-label="Chapitres voisins"><div><span>Chapitre précédent</span><a href="03-variables-objectif-contraintes.html">Variables, objectif, contraintes</a></div><div><span>Chapitre suivant</span>Hasard ou certitude, prévu</div></nav>
+
+
+</section>
+
+</main> <!-- /main -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    // Ensure there is a toggle, if there isn't float one in the top right
+    if (window.document.querySelector('.quarto-color-scheme-toggle') === null) {
+      const toggle = window.document.createElement('button');
+      toggle.type = "button";
+      toggle.setAttribute("role", "switch");
+      toggle.setAttribute("aria-checked", "false");
+      toggle.classList.add('top-right');
+      toggle.classList.add('quarto-color-scheme-toggle');
+      toggle.setAttribute("aria-label", "Basculer le mode sombre");
+      toggle.onclick = function() { try { window.quartoToggleColorScheme(); } catch {} return false; };
+      const i = window.document.createElement("i");
+      i.classList.add('bi');
+      toggle.appendChild(i);
+      // Put the toggle in a landmark of its own, so that landmark navigation
+      // can reach it.
+      //
+      // The container is always a fresh direct child of body, and the toggle is
+      // never moved into page furniture that the theme or the author controls.
+      // The toggle is positioned against the page, so any ancestor that
+      // establishes a containing block captures it: a positioned element or a
+      // grid for position: absolute, and transform, filter, will-change or
+      // contain for position: fixed. A direct child of body has none of these
+      // to inherit, and the shift when one appears is silent and visual.
+      //
+      // ARIA says a document should have at most one banner, and axe reports a
+      // duplicate whether or not the banners carry distinct labels. So use a
+      // header when the page has no banner yet, and a named region otherwise.
+      //
+      // A header is a banner wherever it sits, unless it is inside sectioning
+      // content, so this cannot just look at the children of body: a custom
+      // page layout wraps the title block header in a plain div. An explicit
+      // role="banner" always counts.
+      const sectioning = 'article, aside, main, nav, section, [role="article"], [role="complementary"], [role="main"], [role="navigation"], [role="region"]';
+      const hasBanner = Array.from(
+        window.document.querySelectorAll('header:not([role]), [role="banner"]')
+      ).some(function(el) {
+        return el.hasAttribute("role") || el.closest(sectioning) === null;
+      });
+      const container = window.document.createElement(hasBanner ? "div" : "header");
+      if (hasBanner) {
+        container.setAttribute("role", "region");
+        container.setAttribute("aria-label", "Basculer le mode sombre");
+      }
+      container.classList.add('quarto-color-scheme-toggle-container');
+      container.appendChild(toggle);
+      window.document.body.appendChild(container);
+    }
+    setColorSchemeToggle(hasAlternateSentinel())
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copié");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copié");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp("https:\/\/kebhic\.github\.io\/optim\/");
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+      window.quartoDecorateExternalLinks = function (root) {
+     var links = (root || window.document).querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+          if (!link.classList.contains('no-external-icon')) {
+          }
+        }
+      }
+      };
+      window.quartoDecorateExternalLinks(window.document);
+    // Esc closes the popup (WCAG 1.4.13) and focus leaving both trigger and
+    // popup closes it (WCAG 2.4.11); tippy handles neither for interactive popups.
+    const hideOnEscAndFocusOut = {
+      name: 'hideOnEscAndFocusOut',
+      defaultValue: true,
+      fn(instance) {
+        const dismiss = () => {
+          // A show scheduled by the trigger delay would otherwise reopen it
+          instance.clearDelayTimeouts();
+          instance.hide();
+        };
+        const onKeyDown = (event) => {
+          if (event.key !== 'Escape') {
+            return;
+          }
+          // Keep Esc from also reaching page handlers (e.g. reveal.js overview),
+          // except an open reveal.js slide menu, which Esc should close too.
+          // The menu handles keys only when its keyboard option is on.
+          const menuHandlesEsc = window.Reveal?.getPlugin?.('menu')?.isOpen() &&
+            window.Reveal.getConfig().menu?.keyboard !== false;
+          if (!menuHandlesEsc) {
+            event.stopPropagation();
+          }
+          if (instance.popper.contains(window.document.activeElement)) {
+            // Disabled while refocusing so the focus trigger does not reopen it
+            instance.disable();
+            instance.reference.focus();
+            instance.enable();
+          }
+          dismiss();
+        };
+        const onFocusOut = (event) => {
+          const target = event.relatedTarget;
+          if (target && !instance.reference.contains(target) &&
+              !instance.popper.contains(target)) {
+            dismiss();
+          }
+        };
+        // On the trigger too: a click trigger (code-annotations: select) has no
+        // blur handling. Attached for the instance's lifetime so leaving the
+        // trigger also cancels a show still pending on the trigger delay.
+        instance.reference.addEventListener('focusout', onFocusOut);
+        return {
+          onShow() {
+            window.document.addEventListener('keydown', onKeyDown, true);
+            instance.popper.addEventListener('focusout', onFocusOut);
+          },
+          onHide() {
+            window.document.removeEventListener('keydown', onKeyDown, true);
+            instance.popper.removeEventListener('focusout', onFocusOut);
+          },
+          onDestroy() {
+            instance.reference.removeEventListener('focusout', onFocusOut);
+          },
+        };
+      },
+    };
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+        plugins: [hideOnEscAndFocusOut],
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          // Each band is positioned against its own containing block, which is
+          // not the offsetParent of the lines, so place it from client rects.
+          const placeBand = (band, firstEl, lastEl, codeBlock) => {
+            const container = band.offsetParent;
+            if (container === null) {
+              return;
+            }
+            const containerRect = container.getBoundingClientRect();
+            // Reveal.js scales slides with a transform, so convert client
+            // pixels back to the CSS pixels of the container.
+            const scale = containerRect.height / container.offsetHeight || 1;
+            const firstRect = firstEl.getBoundingClientRect();
+            const lastRect = lastEl.getBoundingClientRect();
+            const top = (firstRect.top - containerRect.top) / scale - container.clientTop + container.scrollTop;
+            const height = (lastRect.bottom - firstRect.top) / scale;
+            band.style.top = top - 2 + "px";
+            band.style.height = height + 4 + "px";
+            if (codeBlock) {
+              // Without the copy button wrapper, the containing block is wider
+              // than the code block, so span the code block explicitly.
+              const blockRect = codeBlock.getBoundingClientRect();
+              band.style.left = (blockRect.left - containerRect.left) / scale - container.clientLeft + container.scrollLeft + "px";
+              band.style.width = blockRect.width / scale + "px";
+            }
+          };
+          if (lineIds.length > 0) {
+            const el = window.document.getElementById(lineIds[0]);
+            const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+            const parent = el.parentElement.parentElement;
+            // cook up a div (if necessary) and position it
+            let div = window.document.getElementById("code-annotation-line-highlight");
+            if (div === null) {
+              div = window.document.createElement("div");
+              div.setAttribute("id", "code-annotation-line-highlight");
+              div.style.position = 'absolute';
+              parent.appendChild(div);
+            }
+            placeBand(div, el, lastEl, parent.closest("div.sourceCode") || parent);
+            let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+            if (gutterDiv === null) {
+              gutterDiv = window.document.createElement("div");
+              gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+              gutterDiv.style.position = 'absolute';
+              const codeCell = window.document.getElementById(targetCell);
+              const gutter = codeCell.querySelector('.code-annotation-gutter');
+              gutter.appendChild(gutterDiv);
+            }
+            placeBand(gutterDiv, el, lastEl);
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+  <script type="application/javascript">
+  window.quartoScrollableRegionsLabels = {"code":"Code défilable","output":"Sortie défilable"};
+  </script>
+</div> <!-- /content -->
+<footer class="footer">
+  <div class="nav-footer">
+    <div class="nav-footer-left">
+      &nbsp;
+    </div>   
+    <div class="nav-footer-center">
+<div class="pied">
+<div>
+<p>
+<strong>OPTIM</strong>
+</p>
+<p>
+Hicham Kebieche, Université Abderrahmane Mira de Béjaïa
+</p>
+<p>
+Textes&nbsp;: <a class="ligne" href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.fr">CC BY-NC-SA 4.0</a>. Programmes&nbsp;: MIT.
+</p>
+</div>
+<div>
+<a href="../../projet/index.html">Le projet</a><a href="../../projet/avancement.html">Avancement</a><a href="https://github.com/kebhic/optim">Sources du site</a>
+</div>
+<div>
+<a href="https://kebhic.github.io/mathematics/">Mathématiques</a><a href="https://kebhic.github.io/micro/">Microéconomie</a><a href="https://kebhic.github.io/macro/">Macroéconomie</a><a href="https://kebhic.github.io/stat_proba/">Statistique et probabilités</a><a href="https://kebhic.github.io/econometrics/">Econometrics</a>
+</div>
+</div>
+</div>
+    <div class="nav-footer-right">
+      &nbsp;
+    </div>
+  </div>
+</footer>
+
+
+
+
+</body></html>
