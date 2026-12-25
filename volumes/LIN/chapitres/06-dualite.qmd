@@ -1,0 +1,424 @@
+---
+title: "Dualité et prix fictifs"
+chapitre: 6
+metadata-files: [../../../commun/latex/pdf.yml]
+include-before-body:
+  text: '\ouverture{Programmation linéaire, chapitre 6}{Dualité\newline et prix fictifs}{Licence 3}{Programmation linéaire, chapitre 6}'
+---
+
+::: {.objectifs}
+Après ce chapitre, vous saurez :
+
+- écrire le dual d'un programme linéaire ;
+- démontrer que les deux problèmes ont la même valeur ;
+- retrouver un plan à partir des prix, et des prix à partir d'un plan ;
+- dire ce que vaut une ressource de plus, et jusqu'où ;
+- corriger un plan quand une contrainte arrive trop tard.
+
+Il faut avoir lu les chapitres 1 à 5.
+:::
+
+# Un acheteur se présente {#probleme}
+
+On connaît la conserverie. Son meilleur plan est $(10,0,30)$, avec un gain de 220. Les nombres sont fictifs.
+$$\begin{aligned}\text{maximiser}\quad&4x_1+9x_2+6x_3\\\text{avec}\quad&x_1+2x_2+x_3\le40&&\text{(tomates)}\\&x_1+3x_2+2x_3\le70&&\text{(cuisson)}\\&x_1+3x_2+x_3\le80&&\text{(mise en boîte)}\\&x_1,x_2,x_3\ge0 .\end{aligned}$$
+
+Un acheteur vient voir la directrice. « Ne fabriquez rien. Vendez-moi toutes vos ressources : les tomates, la cuisson et la mise en boîte. Je propose un prix pour chacune. »
+
+La directrice réfléchit produit par produit. « Un lot de jus me rapporte 4. Il prend une unité de chaque ressource. Si vos trois prix font moins de 4 ensemble, je garde mes ressources, et je fais du jus. »
+
+L'acheteur veut que l'offre soit acceptée. Mais il veut payer **le moins possible**. Quels prix doit-il proposer ?
+
+# Le problème de l'acheteur {#dual}
+
+## Trois règles et un total
+
+Notons $y_1$, $y_2$ et $y_3$ les prix d'une tonne de tomates, d'une heure de cuisson et d'une heure de mise en boîte. Pour chaque produit, les ressources d'un lot doivent valoir **au moins** ce que rapporte le lot. Le total à payer est $40y_1+70y_2+80y_3$.
+$$\begin{aligned}\text{minimiser}\quad&40y_1+70y_2+80y_3\\\text{avec}\quad&y_1+y_2+y_3\ge4&&\text{(jus)}\\&2y_1+3y_2+3y_3\ge9&&\text{(concentré)}\\&y_1+2y_2+y_3\ge6&&\text{(sauce)}\\&y_1,y_2,y_3\ge0 .\end{aligned}$$
+
+C'est encore un programme linéaire. On l'appelle le **dual**. Le problème de l'usine s'appelle alors le **primal**.
+
+Essayons quelques offres.
+
+| Prix | Jus | Concentré | Sauce | Réponse | Total |
+|:-:|:-:|:-:|:-:|:--|--:|
+| (0, 3, 0) | 3 | 9 | 6 | refusée | |
+| (6, 0, 0) | 6 | 12 | 6 | acceptée | 240 |
+| (1, 3, 0) | 4 | 11 | 7 | acceptée | 250 |
+| (2, 2, 0) | 4 | 10 | 6 | acceptée | **220** |
+
+La première offre est refusée à cause du jus : 3 est plus petit que 4. La dernière est la meilleure des quatre. Son total est 220, exactement le gain de l'usine. Est-ce un hasard ?
+
+## La recette
+
+::: {#defi-dual .definition titre="Le dual"}
+Le dual du problème « maximiser $c\,x$, avec $Ax\le b$ et $x\ge0$ » est le problème
+$$\text{minimiser}\ y\,b,\qquad\text{avec}\quad y\,A\ge c\quad\text{et}\quad y\ge0 .$$
+Ici, $x$ et $b$ sont des colonnes, et $c$ et $y$ sont des lignes.
+:::
+
+Chaque **ressource** du primal devient un **prix** du dual. Chaque **produit** du primal devient une **contrainte** du dual. Le tableau de nombres $A$ est le même. L'usine le lit par lignes, et l'acheteur par colonnes.
+
+Les autres formes se ramènent à celle-ci. Voici le résultat, pour un primal où l'on **maximise**.
+
+| Dans le primal | Dans le dual |
+|:-----------------------|:-----------------------|
+| contrainte $\le$ | prix $y_i\ge0$ |
+| contrainte $\ge$ | prix $y_i\le0$ |
+| contrainte $=$ | prix $y_i$ sans signe |
+| inconnue $x_j\ge0$ | contrainte $\ge c_j$ |
+| inconnue $x_j$ sans signe | contrainte $=c_j$ |
+
+Prenons la deuxième ligne. Une contrainte $a\,x\ge d$ s'écrit $-a\,x\le-d$. Elle reçoit un prix $z\ge0$, qui apparaît partout avec un signe moins. On pose $y=-z$ : c'est un nombre négatif ou nul. Un contrat, qui oblige, a donc un prix négatif : il coûte. C'est ce que nous avons vu au chapitre 4.
+
+Pour la troisième ligne, on remplace une égalité par deux inégalités, $\le$ et $\ge$. Leurs prix s'ajoutent, l'un positif, l'autre négatif : le résultat a un signe quelconque.
+
+::: {#prop-bidual .proposition titre="Le dual du dual"}
+Le dual du dual est le primal.
+:::
+
+::: {.preuve}
+Écrivons le dual comme une maximisation : maximiser $-y\,b$, avec $-y\,A\le-c$ et $y\ge0$. Appliquons la définition, avec des prix $x\ge0$. On obtient : minimiser $-c\,x$, avec $-Ax\ge-b$. C'est-à-dire : maximiser $c\,x$, avec $Ax\le b$ et $x\ge0$.
+:::
+
+# L'acheteur ne paie jamais moins {#faible}
+
+::: {#th-faible .theoreme titre="Dualité faible"}
+Pour tout plan réalisable $x$ et toute offre acceptée $y$, on a $c\,x\le y\,b$.
+:::
+
+::: {.preuve}
+Comme $c\le y\,A$ et $x\ge0$, on a $c\,x\le(y\,A)\,x$. Comme $Ax\le b$ et $y\ge0$, on a $y\,(Ax)\le y\,b$. Les deux nombres du milieu sont égaux.
+:::
+
+C'est la preuve du chapitre 1, avec un nouveau sens. Au milieu, on trouve $y\,Ax$ : la valeur des ressources utilisées. Le gain ne la dépasse pas, et elle ne dépasse pas la valeur de toutes les ressources.
+
+![Chaque point vert est un plan, chaque point rouge est une offre. Ils se rejoignent en 220.](../figures/rencontre.svg){#dessin-rencontre}
+
+Trois conséquences sont immédiates.
+
+- Si un plan et une offre donnent le **même** nombre, tous les deux sont les meilleurs.
+- Si le gain n'a pas de limite, aucune offre n'est acceptée.
+- Une offre acceptée donne tout de suite une limite au gain, même sans connaître le meilleur plan. Avec les prix $(6,0,0)$, on sait que l'usine ne dépassera jamais 240.
+
+# Les deux valeurs sont égales {#forte}
+
+La dualité faible laisse peut-être un trou entre les deux côtés. Le simplexe montre qu'il n'y en a pas.
+
+::: {#th-forte .theoreme titre="Dualité forte"}
+Si le primal a un meilleur plan, alors le dual a une meilleure offre, et les deux valeurs sont égales.
+:::
+
+::: {.preuve}
+On écrit le primal avec ses écarts : $Ax+e=b$. Les deux phases du chapitre 4, avec la règle de Bland, s'arrêtent sur une base réalisable. Aucun gain net n'y est positif. Soit $B$ sa matrice, et $y=c_BB^{-1}$ ses prix. Utilisons les formules du chapitre 5.
+
+- Pour le produit $j$, le gain net est $c_j-y\,a_j\le0$. Donc $y\,a_j\ge c_j$ : l'offre convient pour chaque produit.
+- Pour l'écart $i$, le gain net est $-y_i\le0$. Donc $y_i\ge0$.
+
+Les prix $y$ forment donc une offre acceptée. Et le gain du plan est $y\,b$ : c'est le total de cette offre. D'après la dualité faible, le plan et l'offre sont les meilleurs.
+:::
+
+Le simplexe résout donc les deux problèmes **en même temps**. L'usine lit son plan dans la colonne de droite. L'acheteur lit ses prix sous les écarts.
+
+::: {.reperes titre="Une leçon inattendue"}
+Le 3 octobre 1947, George Dantzig présente son problème à John von Neumann, à Princeton. Celui-ci s'impatiente, puis lui explique longuement la dualité. Il pense que ce problème et la théorie des jeux sont deux faces d'une même idée [@dantzig1982]. David Gale, Harold Kuhn et Albert Tucker publient une démonstration en 1951 [@gale1951]. Elle s'appuie sur le théorème de Farkas, vu au chapitre 4.
+:::
+
+## Quatre cas, et pas un de plus
+
+Un programme linéaire a un meilleur plan, ou un gain sans limite, ou aucun plan. En combinant les deux problèmes, on pourrait imaginer neuf cas. Il n'en reste que quatre.
+
+| Primal | Dual | Exemple |
+|:-------------|:-------------|:-------------------------------|
+| meilleur plan | meilleure offre | la conserverie |
+| sans limite | aucune offre | maximiser $x$, avec $-x\le1$ |
+| aucun plan | sans limite | maximiser $x$, avec $x\le-1$ |
+| aucun plan | aucune offre | l'exemple ci-dessous |
+
+Pourquoi pas d'autres cas ? La dualité faible interdit qu'un problème soit sans limite quand l'autre a une solution. La dualité forte dit que si l'un a une meilleure solution, l'autre aussi. Elle marche dans les deux sens, car le dual du dual est le primal.
+
+Le dernier cas surprend. Maximisons $x_1+x_2$, avec $x_1-x_2\le-1$ et $-x_1+x_2\le-1$. En additionnant, on trouve $0\le-2$ : aucun plan. Le dual demande $y_1-y_2\ge1$ et $-y_1+y_2\ge1$. En additionnant, $0\ge2$ : aucune offre non plus.
+
+# Ce qui reste ne vaut rien {#complementaires}
+
+::: {#th-ecarts .theoreme titre="Écarts complémentaires"}
+Soit $x$ un plan réalisable, et $y$ une offre acceptée. Ils sont **tous les deux** les meilleurs si et seulement si :
+
+1. pour chaque ressource, il n'en reste rien, ou son prix est nul ;
+2. pour chaque produit, ses ressources valent juste son gain, ou l'on n'en fabrique pas.
+:::
+
+::: {.preuve}
+Soit $e_i\ge0$ ce qui reste de la ressource $i$. Soit $t_j=y\,a_j-c_j\ge0$ le **surcoût** du produit $j$. On calcule la différence entre les deux valeurs :
+$$y\,b-c\,x=y\,(Ax+e)-c\,x=\sum_iy_ie_i+\sum_jt_jx_j .$$
+Tous les termes sont positifs ou nuls. D'après les deux théorèmes de dualité, $x$ et $y$ sont les meilleurs si et seulement si cette différence est nulle. Cela arrive si et seulement si chaque terme est nul.
+:::
+
+![Dans chaque ligne, au moins l'un des deux nombres est nul.](../figures/complementaires.svg){#dessin-complementaires}
+
+En mots : une ressource dont il reste une partie ne vaut rien de plus. Et un produit qui coûte plus que son gain ne se fabrique pas.
+
+## Des prix vers le plan
+
+L'acheteur connaît ses prix $(2,2,0)$. Peut-il deviner le plan de l'usine ?
+
+- Un lot de concentré vaut $4+6=10$, et ne rapporte que 9. Donc $x_2=0$.
+- Le prix des tomates n'est pas nul : tout est utilisé, et $x_1+x_3=40$.
+- Le prix de la cuisson non plus : $x_1+2x_3=70$.
+
+On trouve $x_3=30$ et $x_1=10$. C'est le bon plan, sans aucun simplexe.
+
+## D'un plan vers les prix
+
+Le vendeur du chapitre 1 proposait 20 lots de concentré. Est-ce un meilleur plan ? Il reste 10 heures de cuisson et 20 heures de mise en boîte. Donc $y_2=y_3=0$. On fabrique du concentré, donc $2y_1=9$, et $y_1=4{,}5$. Vérifions les autres produits. Le jus vaut $4{,}5\ge4$ : bien. La sauce vaut $4{,}5$, et rapporte **6** : l'offre est refusée.
+
+Aucun prix ne peut donc justifier ce plan : il n'est pas le meilleur. Et l'on sait quoi changer : il faut faire de la sauce.
+
+# Ce que vaut une tonne de plus {#fictif}
+
+## Un prix qui n'est pas un prix de marché
+
+Le nombre $y_1=2$ s'appelle un **prix fictif**. Personne ne l'affiche. Il vient de l'atelier lui-même : de ses recettes, de ses ressources, de ses gains.
+
+::: {#prop-limite .proposition titre="Ce que rapporte une ressource"}
+Soit $y$ une meilleure offre pour les ressources $b$. Si les ressources deviennent $b'$, le meilleur gain est **au plus** $y\,b'$. Il est **égal** à $y\,b'$ tant que l'ancienne base reste réalisable.
+:::
+
+::: {.preuve}
+Les contraintes du dual ne contiennent pas $b$. L'offre $y$ est donc encore acceptée. D'après la dualité faible, aucun plan ne rapporte plus que $y\,b'$.
+
+Les prix $c_BB^{-1}$ et les gains nets ne contiennent pas $b$ non plus. Si la base est encore réalisable, elle donne donc encore un meilleur plan, avec le gain $y\,b'$.
+:::
+
+Avec 45 tonnes de tomates, le gain est au plus $2\times45+2\times70=230$. Il l'est vraiment, car la base convient de 35 à 70 tonnes : l'exercice 8 du chapitre 5 l'a montré.
+
+## Le prix change avec la quantité
+
+L'acheteur a, au fond, trois offres intéressantes quand la quantité $t$ de tomates change : $(6,0,0)$, $(2,2,0)$ et $(0,4,0)$. Il choisit chaque fois la moins chère :
+$$\text{gain}(t)=\min\big(6t,\ \ 140+2t,\ \ 280\big).$$
+
+![Le meilleur gain, selon la quantité de tomates. Chaque droite en tirets est une offre de l'acheteur.](../figures/valeur.svg){#dessin-valeur}
+
+- Jusqu'à 35 tonnes, les tomates manquent. Une tonne de plus vaut 6 : elle fait un lot de sauce.
+- De 35 à 70 tonnes, il faut partager avec la cuisson. Une tonne vaut 2.
+- Après 70 tonnes, la cuisson manque. Une tonne de plus ne vaut plus rien.
+
+La même chose arrive à la cuisson. Avec 40 tonnes de tomates, une heure vaut 4 jusqu'à 40 heures, 2 de 40 à 80 heures, puis 0.
+
+::: {.attention titre="Trois erreurs à éviter"}
+- *« Le prix fictif est 2, donc 100 tonnes de plus rapportent 200. »* Non : ici, 100 tonnes de plus ne rapportent que 60. Le prix fictif est exact près du plan actuel. Plus loin, c'est seulement une limite.
+- *« Je peux payer les tomates 2. »* Attention à ce que les gains comptent déjà. Si le gain d'un lot est calculé après l'achat des tomates, alors 2 est ce que l'on peut payer **en plus** du prix habituel.
+- *« Il n'y a qu'un prix. »* À 35 ou à 70 tonnes exactement, la courbe fait un angle. Une tonne de plus et une tonne de moins n'ont pas la même valeur, et plusieurs offres sont les meilleures.
+:::
+
+::: {.content-visible when-format="html"}
+```{=html}
+<div class="essai" id="essai"><p class="essai-t">Essayez : faites une offre à la directrice</p><div class="arrivees"><label for="es-1">Une tonne de tomates : <output id="es-1o">3</output><input type="range" id="es-1" min="0" max="8" step="0.5" value="3"></label><label for="es-2">Une heure de cuisson : <output id="es-2o">1</output><input type="range" id="es-2" min="0" max="8" step="0.5" value="1"></label><label for="es-3">Une heure de mise en boîte : <output id="es-3o">0</output><input type="range" id="es-3" min="0" max="8" step="0.5" value="0"></label></div><svg id="es-svg" role="img" aria-label="Valeur des ressources d'un lot et gain du lot, pour chaque produit"></svg><p id="es-lu" aria-live="polite"></p></div>
+<script src="../../_commun/essai-offre.js"></script>
+```
+:::
+
+# Un contrat arrive trop tard {#simplexe-dual}
+
+## Le plan devient impossible, les prix restent bons
+
+Le plan est prêt : $(10,0,30)$. Un contrat arrive alors : **au moins 5 lots de concentré**. Faut-il tout refaire, avec les deux phases ?
+
+Non. Écrivons le contrat avec un surplus : $x_2-s=5$, c'est-à-dire $-x_2+s=-5$. On ajoute cette ligne au dernier tableau, avec $s$ dans la base :
+
+:::: {.tableau}
+$$\begin{array}{c|ccccccc|c}&x_1&x_2&x_3&e_1&e_2&e_3&s&\\\hline x_1&1&1&0&2&-1&0&0&10\\x_3&0&1&1&-1&1&0&0&30\\e_3&0&1&0&-1&0&1&0&40\\s&0&\mathbf{-1}&0&0&0&0&1&-5\\\hline&0&-1&0&-2&-2&0&0&-220\end{array}$$
+::::
+
+La situation est l'inverse de celle du simplexe ordinaire. Les gains nets sont tous négatifs ou nuls : les prix sont bons. Mais une valeur de la colonne de droite est négative : le plan est interdit. On va donc corriger le plan, **sans abîmer les prix**.
+
+::: {.methode titre="Un pas du simplexe dual"}
+1. **Sortir** : choisir une ligne dont la valeur, à droite, est négative. S'il n'y en a pas, c'est fini.
+2. **Entrer** : dans cette ligne, regarder les nombres **négatifs**. Pour chacun, diviser le gain net de la colonne par ce nombre. Le plus petit quotient dit qui entre. S'il n'y a aucun nombre négatif, aucun plan n'existe.
+3. **Pivoter**, comme d'habitude.
+:::
+
+Ici, la ligne $s$ a une valeur de $-5$ : $s$ sort. Un seul nombre est négatif, sous $x_2$ : le concentré entre. Le pivot est $-1$.
+
+:::: {.tableau}
+$$\begin{array}{c|ccccccc|c}&x_1&x_2&x_3&e_1&e_2&e_3&s&\\\hline x_1&1&0&0&2&-1&0&1&5\\x_3&0&0&1&-1&1&0&1&25\\e_3&0&0&0&-1&0&1&1&35\\x_2&0&1&0&0&0&0&-1&5\\\hline&0&0&0&-2&-2&0&-1&-215\end{array}$$
+::::
+
+Un pas a suffi. Le nouveau plan est $(5,5,25)$, avec un gain de 215. Le prix du contrat est lisible sous $s$ : un lot promis de plus coûterait 1.
+
+![Le contrat interdit l'ancien sommet. Un pas mène au nouveau.](../figures/contrat-dual.svg){#dessin-contrat}
+
+## Quand il faut choisir
+
+Prenons une autre limite : **au plus 24 lots de sauce**. On écrit $x_3+f=24$. Le tableau donne $x_3=30-x_2+e_1-e_2$. La nouvelle ligne est donc
+$$-x_2+e_1-e_2+f=-6 .$$
+
+Deux nombres sont négatifs, sous $x_2$ et sous $e_2$. Les quotients sont $\frac{-1}{-1}=1$ et $\frac{-2}{-1}=2$. Le plus petit est 1 : le concentré entre. On arrive à $(4,6,24)$, avec un gain de 214.
+
+## Pourquoi cela marche
+
+::: {#th-pas-dual .theoreme titre="Un pas du simplexe dual"}
+On part d'un tableau dont tous les gains nets $r_j$ sont négatifs ou nuls. Soit $s$ une ligne de valeur $b_s<0$, et $\alpha_j$ ses nombres.
+
+1. Si aucun $\alpha_j$ n'est négatif, aucun plan n'existe.
+2. Sinon, soit $k$ la colonne du plus petit quotient $\theta=\dfrac{r_k}{\alpha_k}\ge0$, avec $\alpha_k<0$. Après le pivot, tous les gains nets sont encore négatifs ou nuls, et le gain affiché baisse de $\theta\,|b_s|$.
+:::
+
+::: {.preuve}
+*1.* La ligne dit que $\sum_j\alpha_jx_j=b_s$. Pour un plan, les $x_j$ sont positifs ou nuls. Si tous les $\alpha_j$ le sont aussi, la somme ne peut pas être négative.
+
+*2.* Le pivot retire $\theta$ fois la ligne $s$ à la dernière ligne. Le nouveau gain net est $r_j-\theta\,\alpha_j$. Si $\alpha_j\ge0$, il est au plus $r_j\le0$. Si $\alpha_j<0$, on a $\theta\le\frac{r_j}{\alpha_j}$. On multiplie par $\alpha_j<0$, et l'inégalité se retourne : $\theta\,\alpha_j\ge r_j$. Le gain net est donc encore négatif ou nul.
+
+Dans le coin, qui contient l'opposé du gain, on retire $\theta\,b_s$. L'opposé du gain augmente de $\theta\,|b_s|$ : le gain baisse d'autant.
+:::
+
+Le simplexe ordinaire garde un plan possible, et améliore le gain. Le simplexe dual garde de bons prix, et **baisse** un gain trop beau pour être vrai. Il s'arrête quand le plan devient possible. Comme pour le simplexe, une règle de choix évite de tourner en rond quand un quotient est nul.
+
+::: {.reperes titre="Le simplexe dual, en 1954"}
+Carlton Lemke publie cette méthode en 1954 [@lemke1954]. E. M. L. Beale y arrive de son côté la même année. Elle sert surtout quand on ajoute une contrainte, ou quand les ressources changent, après un premier calcul.
+:::
+
+# Vérifier par le calcul {#calcul}
+
+## Avec R
+
+On cherche toutes les offres « de coin » de l'acheteur : trois contraintes sont des égalités. Puis on calcule le gain pour plusieurs quantités de tomates.
+
+```r
+A <- rbind(c(1, 2, 1), c(1, 3, 2), c(1, 3, 1))
+b <- c(40, 70, 80); gain <- c(4, 9, 6)
+# les contraintes de l'acheteur : M y >= g
+M <- rbind(t(A), diag(3)); g <- c(gain, 0, 0, 0)
+offres <- NULL
+choix <- combn(6, 3)
+for (k in seq_len(ncol(choix))) {
+  i <- choix[, k]
+  if (abs(det(M[i, ])) < 1e-9) next
+  y <- solve(M[i, ], g[i])
+  if (all(M %*% y >= g - 1e-9)) offres <- rbind(offres, y)
+}
+offres <- unique(round(offres, 9))
+colnames(offres) <- c("tomates", "cuisson", "mise")
+rownames(offres) <- paste("offre", seq_len(nrow(offres)))
+print(cbind(offres, total = drop(offres %*% b)))
+# le meilleur gain, selon la quantité de tomates
+valeur <- function(t) min(offres %*% c(t, 70, 80))
+print(sapply(c(0, 20, 35, 40, 60, 70, 90), valeur))
+```
+
+::: {.sortie}
+```
+        tomates cuisson mise total
+offre 1       0       2    2   300
+offre 2       2       2    0   220
+offre 3       0       4    0   280
+offre 4       0       0    6   480
+offre 5       6       0    0   240
+[1]   0 120 210 220 260 280 280
+```
+:::
+
+Il y a cinq offres de coin. La moins chère coûte 220. Et le gain, selon la quantité de tomates, est bien celui de la figure.
+
+## Avec Python
+
+On résout les deux problèmes, et l'on vérifie les écarts complémentaires. Puis on programme le simplexe dual, avec trois contraintes tardives.
+
+```python
+from fractions import Fraction as F
+import numpy as np
+from scipy.optimize import linprog
+A = np.array([[1, 2, 1], [1, 3, 2], [1, 3, 1]])
+b, c = np.array([40, 70, 80]), np.array([4, 9, 6])
+usine = linprog(-c, A, b)
+acheteur = linprog(b, -A.T, -c)
+x, y = usine.x.round(6) + 0.0, acheteur.x.round(6) + 0.0
+print("plan", x, "gain", c @ x)
+print("prix", y, "total", b @ y)
+print("reste x prix ", (b - A @ x) * y + 0.0)
+print("surcoût x lots", (y @ A - c) * x + 0.0)
+
+def simplexe_dual(T, base, noms):
+    T = [[F(v) for v in ligne] for ligne in T]
+    while min(ligne[-1] for ligne in T[:-1]) < 0:
+        s = min(range(len(base)), key=lambda i: T[i][-1])
+        N = [j for j in range(len(noms)) if T[s][j] < 0]
+        if not N:
+            return "aucun plan"
+        k = min(N, key=lambda j: T[-1][j] / T[s][j])
+        print("  sort", noms[base[s]], " entre", noms[k], end="")
+        T[s] = [v / T[s][k] for v in T[s]]
+        for i in set(range(len(T))) - {s}:
+            T[i] = [u - T[i][k] * v for u, v in zip(T[i], T[s])]
+        base[s] = k
+        print("  gain", -T[-1][-1])
+    return {noms[j]: str(T[i][-1]) for i, j in enumerate(base)}
+noms = ["x1", "x2", "x3", "e1", "e2", "e3", "s"]
+def avec(nouvelle):         # dernier tableau, une ligne de plus
+    return [[1, 1, 0, 2, -1, 0, 0, 10], [0, 1, 1, -1, 1, 0, 0, 30],
+            [0, 1, 0, -1, 0, 1, 0, 40], nouvelle,
+            [0, -1, 0, -2, -2, 0, 0, -220]]
+for texte, ligne in (
+        ("au moins 5 de concentré", [0, -1, 0, 0, 0, 0, 1, -5]),
+        ("au plus 24 de sauce", [0, -1, 0, 1, -1, 0, 1, -6]),
+        ("au moins 25 de concentré", [0, -1, 0, 0, 0, 0, 1, -25])):
+    print(texte)
+    print("  ", simplexe_dual(avec(ligne), [0, 2, 5, 6], noms))
+```
+
+::: {.sortie}
+```
+plan [10.  0. 30.] gain 220.0
+prix [2. 2. 0.] total 220.0
+reste x prix  [0. 0. 0.]
+surcoût x lots [0. 0. 0.]
+au moins 5 de concentré
+  sort s  entre x2  gain 215
+   {'x1': '5', 'x3': '25', 'e3': '35', 'x2': '5'}
+au plus 24 de sauce
+  sort s  entre x2  gain 214
+   {'x1': '4', 'x3': '24', 'e3': '34', 'x2': '6'}
+au moins 25 de concentré
+  sort s  entre x2  gain 195
+  sort x1  entre e2  gain 165
+   aucun plan
+```
+:::
+
+Pour 25 lots de concentré, le simplexe dual fait deux pas, puis il s'arrête : une ligne négative n'a plus aucun nombre négatif. Le contrat est impossible, comme au chapitre 4.
+
+# Synthèse {#synthese}
+
+::: {.retenir}
+| Idée | Pour l'usine | Pour l'acheteur |
+|:--------------------|:--------------------------|:--------------------------|
+| Le but | le plan qui gagne le plus | l'offre qui coûte le moins |
+| Dualité faible | gain au plus égal | total au moins égal |
+| Dualité forte | même nombre | même nombre |
+| Il en reste | on n'en veut pas plus | son prix est nul |
+| Produit trop cher | on n'en fait pas | il offre plus que son gain |
+| Contrainte tardive | plan à corriger | prix déjà bons |
+:::
+
+Le prix fictif répond à une question : que vaut **un peu** plus ? La figure du gain montre qu'il a des limites. Jusqu'où un plan reste-t-il bon, quand un gain ou une ressource change ? C'est l'analyse de sensibilité, le sujet du chapitre 7.
+
+# Questions et exercices {#exercices}
+
+## Questions de compréhension
+
+1. Pourquoi l'acheteur doit-il vérifier une règle par produit ?
+2. Une offre acceptée coûte 260. Que sait-on du gain de l'usine ?
+3. Une ressource n'est pas épuisée. Que vaut son prix fictif, et pourquoi ?
+4. Pourquoi un prix fictif peut-il tromper pour une grande quantité ?
+5. Que garde le simplexe dual à chaque pas ? Que corrige-t-il ?
+
+## Exercices
+
+{{< include ../exercices/_06-enonces.qmd >}}
+
+Les solutions détaillées sont dans un document séparé.
+
+# Références {.unnumbered}
+
+::: {#refs}
+:::
