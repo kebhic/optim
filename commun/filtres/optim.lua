@@ -98,5 +98,9 @@ return {{Pandoc = function(doc)
       if x.t == "Header" and y and y.t == "Table" then b:insert(R("\\needspace{" .. (#y.bodies[1].body * 9 + 30) .. "mm}")) end; b:insert(x) end
     doc.blocks = b
   end
+  if not FORMAT:match("latex") then -- à l'écran, la virgule décimale reste collée au nombre
+    doc = doc:walk({Math = function(m)
+      m.text = m.text:gsub("\\mathbf{(%d+){,}(%d+)}", "\\textbf{%1,%2}"):gsub("(%d+){,}(%d+)", "\\text{%1,%2}"); return m end})
+  end
   return doc:walk({traverse = "topdown", Div = div, Figure = figure}):walk({Table = tableau}):walk({Link = lien, Span = span, Inlines = insecable})
 end}}

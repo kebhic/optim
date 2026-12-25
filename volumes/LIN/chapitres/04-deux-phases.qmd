@@ -1,0 +1,441 @@
+---
+title: "Deux phases et grand M"
+chapitre: 4
+metadata-files: [../../../commun/latex/pdf.yml]
+include-before-body:
+  text: '\ouverture{Programmation linéaire, chapitre 4}{Deux phases\newline et grand M}{Licence 3}{Programmation linéaire, chapitre 4}'
+---
+
+::: {.objectifs}
+Après ce chapitre, vous saurez :
+
+- démarrer le simplexe quand « ne rien fabriquer » est interdit ;
+- mener les deux phases à la main ;
+- dire si un plan existe, et le démontrer ;
+- expliquer pourquoi un contrat est impossible ;
+- utiliser le grand M, et connaître ses deux pièges.
+
+Il faut avoir lu les chapitres 1 à 3.
+:::
+
+# Deux contrats, et plus de départ {#probleme}
+
+La conserverie signe deux contrats. Elle doit livrer **au moins 5 lots de concentré**, et **au moins 15 lots de jus et de concentré** réunis. Les nombres sont fictifs.
+$$\begin{aligned}\text{maximiser}\quad&4x_1+9x_2+6x_3\\\text{avec}\quad&x_1+2x_2+x_3\le40&&\text{(tomates)}\\&x_1+3x_2+2x_3\le70&&\text{(cuisson)}\\&x_1+3x_2+x_3\le80&&\text{(mise en boîte)}\\&x_2\ge5&&\text{(premier contrat)}\\&x_1+x_2\ge15&&\text{(second contrat)}\\&x_1,x_2,x_3\ge0 .\end{aligned}$$
+
+L'ancien meilleur plan, $(10,0,30)$, ne livre aucun lot de concentré. Il est interdit. Plus gênant : notre point de départ, $(0,0,0)$, est interdit lui aussi.
+
+Pour une contrainte « au moins », on retire ce qui dépasse. C'est un **surplus**, positif ou nul :
+$$x_2-s_1=5,\qquad x_1+x_2-s_2=15 .$$
+
+Si l'on ne fabrique rien, on trouve $s_1=-5$ et $s_2=-15$. Ces valeurs sont négatives. La base $e_1,e_2,e_3,s_1,s_2$ n'est pas réalisable, et le simplexe ne peut pas commencer.
+
+Il faut donc trouver un premier sommet. On pourrait chercher au hasard. Mais avec cent contrats, personne ne le devinerait. Et peut-être qu'aucun plan n'existe. Comment le saurait-on ?
+
+# Mesurer ce qui manque {#artificielles}
+
+L'idée est simple. On accepte de partir d'un plan interdit, mais on **mesure** ce qui lui manque. On ajoute à chaque contrat une inconnue qui bouche le trou :
+$$x_2-s_1+a_1=5,\qquad x_1+x_2-s_2+a_2=15 .$$
+
+::: {#defi-artificielle .definition titre="Inconnue artificielle"}
+Une **inconnue artificielle** est une inconnue positive ou nulle, ajoutée à une équation pour fournir un départ. Elle mesure ce qui manque à cette équation. Un vrai plan a toutes ses inconnues artificielles nulles.
+:::
+
+Avec $x_1=x_2=x_3=0$ et $s_1=s_2=0$, on a maintenant $a_1=5$ et $a_2=15$. La base $e_1,e_2,e_3,a_1,a_2$ est réalisable. Il manque 20 lots en tout.
+
+![Ce qui manque aux contrats, à chaque pas. Le but est d'arriver à zéro.](../figures/manque.svg){#dessin-manque}
+
+::: {.methode titre="Préparer le départ"}
+1. Si le nombre de droite est négatif, multiplier la ligne par $-1$ et retourner le signe.
+2. Contrainte $\le$ : ajouter un écart. Il entre dans la base.
+3. Contrainte $\ge$ : retirer un surplus, puis ajouter une inconnue artificielle. C'est elle qui entre dans la base.
+4. Contrainte $=$ : ajouter seulement une inconnue artificielle.
+:::
+
+# Phase 1 : réduire le manque {#phase1}
+
+## Un nouveau but
+
+On oublie le gain pour un moment. On cherche à rendre $a_1+a_2$ le plus petit possible. On tire $a_1$ et $a_2$ des équations :
+$$a_1+a_2=(5-x_2+s_1)+(15-x_1-x_2+s_2)=20-x_1-2x_2+s_1+s_2 .$$
+
+Un lot de concentré réduit le manque de 2, car il compte dans les deux contrats. Un lot de jus le réduit de 1. Un surplus l'augmente de 1. Ces nombres jouent le rôle des gains nets.
+
+On ajoute au tableau une ligne « manque ». Elle contient, pour chaque inconnue, la **baisse** du manque. Dans le coin, on lit le manque lui-même. On garde aussi la ligne du gain : elle suit les pivots, mais elle ne décide de rien.
+
+:::: {.tableau}
+$$\begin{array}{c|cccccccc|c}&x_1&x_2&x_3&e_1&e_2&e_3&s_1&s_2&\\\hline e_1&1&2&1&1&0&0&0&0&40\\e_2&1&3&2&0&1&0&0&0&70\\e_3&1&3&1&0&0&1&0&0&80\\a_1&0&\mathbf{1}&0&0&0&0&-1&0&5\\a_2&1&1&0&0&0&0&0&-1&15\\\hline \text{manque}&1&2&0&0&0&0&-1&-1&20\\\text{gain}&4&9&6&0&0&0&0&0&0\end{array}$$
+::::
+
+## Premier pas
+
+*Qui entre ?* Le concentré, qui réduit le manque de 2.
+
+*Qui sort ?* Les quotients sont $20$, $23{,}3$, $26{,}7$, $5$ et $15$. Le plus petit est 5 : $a_1$ sort. Le premier contrat est rempli.
+
+Une inconnue artificielle qui sort ne sert plus à rien. On ne la laisse jamais revenir. C'est pourquoi ses colonnes ne figurent pas dans nos tableaux.
+
+:::: {.tableau}
+$$\begin{array}{c|cccccccc|c}&x_1&x_2&x_3&e_1&e_2&e_3&s_1&s_2&\\\hline e_1&1&0&1&1&0&0&2&0&30\\e_2&1&0&2&0&1&0&3&0&55\\e_3&1&0&1&0&0&1&3&0&65\\x_2&0&1&0&0&0&0&-1&0&5\\a_2&\mathbf{1}&0&0&0&0&0&1&-1&10\\\hline \text{manque}&1&0&0&0&0&0&1&-1&10\\\text{gain}&4&0&6&0&0&0&9&0&-45\end{array}$$
+::::
+
+Il manque encore 10 lots. Regardez le surplus $s_1$ : sa baisse vaut maintenant 1. En effet, un lot de concentré au-delà du premier contrat aide aussi le second.
+
+## Deuxième pas
+
+Le jus et $s_1$ réduisent tous deux le manque de 1. On choisit le jus, qui vient en premier. Les quotients sont $30$, $55$, $65$ et $10$ : $a_2$ sort.
+
+:::: {.tableau}
+$$\begin{array}{c|cccccccc|c}&x_1&x_2&x_3&e_1&e_2&e_3&s_1&s_2&\\\hline e_1&0&0&\mathbf{1}&1&0&0&1&1&20\\e_2&0&0&2&0&1&0&2&1&45\\e_3&0&0&1&0&0&1&2&1&55\\x_2&0&1&0&0&0&0&-1&0&5\\x_1&1&0&0&0&0&0&1&-1&10\\\hline \text{manque}&0&0&0&0&0&0&0&0&0\\\text{gain}&0&0&6&0&0&0&5&4&-85\end{array}$$
+::::
+
+Le manque est nul. Le plan $(10,5,0)$ respecte les deux contrats. C'est un vrai sommet du nouveau solide, et la phase 1 est finie.
+
+# Phase 2 : reprendre le gain {#phase2}
+
+On supprime la ligne du manque, et l'on continue avec la ligne du gain. Elle est déjà prête, car elle a suivi tous les pivots. Le plan rapporte 85.
+
+La sauce a le plus grand gain net, 6. Les quotients sont $20$, $22{,}5$ et $55$ : les tomates s'épuisent, et $e_1$ sort.
+
+:::: {.tableau}
+$$\begin{array}{c|cccccccc|c}&x_1&x_2&x_3&e_1&e_2&e_3&s_1&s_2&\\\hline x_3&0&0&1&1&0&0&1&1&20\\e_2&0&0&0&-2&1&0&0&-1&5\\e_3&0&0&0&-1&0&1&1&0&35\\x_2&0&1&0&0&0&0&-1&0&5\\x_1&1&0&0&0&0&0&1&-1&10\\\hline \text{gain}&0&0&0&-6&0&0&-1&-2&-205\end{array}$$
+::::
+
+Aucun gain net n'est positif : c'est fini. Le meilleur plan est de 10 lots de jus, 5 lots de concentré et 20 lots de sauce, avec un gain de **205**.
+
+![Les contrats découpent le solide. En rouge, la phase 1 ; en noir, la phase 2.](../figures/contrats.svg){#dessin-contrats}
+
+La dernière ligne donne le gain de tout plan :
+$$\text{gain}=205-6e_1-s_1-2s_2 .$$
+
+Lisons-la.
+
+- Une tonne de tomates de plus vaut 6, tant que la base ne change pas. Sans contrats, elle valait 2. La cuisson, elle, n'est plus épuisée.
+- Un lot de plus au premier contrat **coûte** 1. Un lot de plus au second coûte 2.
+- On vérifie : $6\times40-1\times5-2\times15=205$.
+
+Les contrats font passer le gain de 220 à 205. La directrice sait donc qu'elle ne doit pas les signer pour moins de 15, c'est-à-dire 150 000 dinars.
+
+::: {.methode titre="Les deux phases"}
+**Phase 1.** Partir des écarts et des inconnues artificielles. Faire le simplexe avec la ligne du manque.
+
+- Si le manque final est positif, aucun plan n'existe. On s'arrête.
+- Si le manque final est nul, on a un sommet.
+
+**Phase 2.** Supprimer la ligne du manque. Continuer le simplexe avec la ligne du gain.
+:::
+
+![Trois fins possibles.](../figures/phases.svg){#dessin-phases}
+
+# Pourquoi cela marche {#preuves}
+
+::: {#th-existe .theoreme titre="Le test d'existence"}
+La phase 1, menée avec la règle de Bland, s'arrête toujours. Le programme linéaire a un plan réalisable **si et seulement si** le manque final est nul.
+:::
+
+::: {.preuve}
+*Elle s'arrête.* La base de départ est réalisable, car tous les nombres de droite sont positifs ou nuls. Avec la règle de Bland, le simplexe s'arrête (chapitre 3). Il ne peut pas répondre « sans limite », car le manque ne descend pas sous 0. Il donne donc le plus petit manque.
+
+*Si le manque final est nul*, toutes les inconnues artificielles sont nulles. Les équations sont alors celles du vrai problème. On a donc un plan.
+
+*Si un plan existe*, on le complète avec des inconnues artificielles nulles. Son manque est 0. Le plus petit manque est donc 0. Interdire le retour des inconnues artificielles ne change rien : ce plan n'en utilise aucune.
+:::
+
+::: {#prop-sommet .proposition titre="Un plan, donc un sommet"}
+Si un programme linéaire sous forme standard a un plan réalisable, il a au moins un sommet.
+:::
+
+::: {.preuve}
+Le manque final est nul. La phase 1 donne une solution de base du problème agrandi. Les inconnues non nulles de ce plan sont toutes dans la base : leurs colonnes sont indépendantes. Ce sont toutes de vraies inconnues, car les artificielles sont nulles. C'est donc un sommet, d'après le chapitre 2.
+:::
+
+## Une artificielle qui reste, avec la valeur 0
+
+À la fin de la phase 1, une inconnue artificielle peut rester dans la base avec la valeur 0. On ne peut pas la garder : elle pourrait redevenir positive pendant la phase 2. On regarde sa ligne.
+
+- **Un nombre de la ligne est non nul**, dans la colonne d'une vraie inconnue hors base. On pivote dessus, même s'il est négatif. La valeur de droite est 0 : aucune inconnue ne bouge. L'artificielle sort.
+- **Tous ces nombres sont nuls.** La ligne dit seulement $0=0$. L'équation de départ répétait les autres. On supprime la ligne.
+
+Le deuxième cas arrive avec des égalités écrites deux fois. L'exercice 8 en montre un.
+
+::: {.reperes titre="Deux phases en 1955"}
+George Dantzig, Alex Orden et Philip Wolfe décrivent les deux phases dans un article de 1955. La première cherche une solution, la seconde cherche la meilleure. Ils s'en servent aussi pour démontrer que, s'il existe une solution, il existe une solution de base [@dantzig1955gen].
+:::
+
+# Un contrat impossible {#impossible}
+
+## Le calcul
+
+Un client demande 25 lots de concentré. Il n'y a qu'un contrat, donc une inconnue artificielle. Le concentré entre. Les quotients sont $20$, $23{,}3$, $26{,}7$ et $25$. Cette fois, ce sont les **tomates** qui arrêtent le pas. On a $x_2=20$, et il manque 5 lots.
+
+La ligne du manque devient $-\frac12$ pour le jus, $-\frac12$ pour la sauce, $-\frac12$ pour $e_1$ et $-1$ pour $s_1$. Rien ne peut plus réduire le manque. La phase 1 s'arrête à 5 : aucun plan n'existe.
+
+## La raison
+
+Un ordinateur qui répond « impossible » n'aide pas beaucoup. La directrice veut savoir **pourquoi**. La dernière ligne le dit. Pour toutes les solutions des équations, elle s'écrit
+$$a_1=5+\tfrac12x_1+\tfrac12x_3+\tfrac12e_1+s_1 .$$
+
+Tout est positif à droite : il manque au moins 5 lots. Et les nombres $\frac12$ et $1$, sous $e_1$ et $s_1$, donnent la preuve. On prend la moitié de la règle des tomates, et une fois le contrat :
+$$\begin{aligned}\tfrac12x_1+x_2+\tfrac12x_3&\le20&&\text{(la moitié des tomates)}\\-x_2&\le-25&&\text{(le contrat)}\\\hline\tfrac12x_1+\tfrac12x_3&\le-5&&\text{(la somme)}\end{aligned}$$
+
+Une quantité positive serait plus petite que $-5$. C'est absurde. En mots : 40 tonnes de tomates donnent au plus 20 lots de concentré.
+
+## Le théorème
+
+Il existe **toujours** une preuve de ce genre. On écrit toutes les contraintes dans le sens $\le$, avec des nombres de droite de signe quelconque.
+
+::: {#th-farkas .theoreme titre="Farkas"}
+Le système $Ax\le b$, $x\ge0$ n'a **aucune** solution si et seulement s'il existe des multiplicateurs $y_1,\dots,y_m\ge0$ tels que
+$$\sum_iy_ia_{ij}\ge0\ \text{ pour chaque }j,\qquad\text{et}\qquad\sum_iy_ib_i<0 .$$
+:::
+
+::: {.preuve}
+*Si de tels multiplicateurs existent*, supposons que $x$ soit une solution. On multiplie chaque ligne par $y_i\ge0$ et l'on additionne : $\sum_j\big(\sum_iy_ia_{ij}\big)x_j\le\sum_iy_ib_i<0$. Mais la somme de gauche est positive ou nulle. C'est impossible : il n'y a pas de solution.
+
+*S'il n'y a pas de solution*, on écrit $Ax+e=b$. Dans les lignes où $b_i<0$, on change les signes et l'on ajoute une inconnue artificielle. La phase 1 s'arrête avec un manque $w>0$. Sa dernière ligne donne une égalité, vraie pour toutes les solutions des équations, sans condition de signe :
+$$\text{somme des artificielles}=w+\sum_jp_jx_j+\sum_iq_ie_i+\text{(des artificielles)},$$
+avec $p_j\ge0$ et $q_i\ge0$, car aucune vraie inconnue ne réduit plus le manque.
+
+Choisissons des $x_j$ **quelconques**, toutes les artificielles nulles, et $e_i=b_i-\sum_ja_{ij}x_j$. Les équations sont vérifiées. L'égalité devient
+$$0=w+\sum_iq_ib_i+\sum_j\Big(p_j-\sum_iq_ia_{ij}\Big)x_j .$$
+Elle est vraie pour tous les $x_j$. Donc $\sum_iq_ia_{ij}=p_j\ge0$ pour chaque $j$, et $\sum_iq_ib_i=-w<0$. On prend $y=q$.
+:::
+
+La phase 1 donne donc deux réponses possibles, et toujours avec une preuve : soit un plan, soit des multiplicateurs.
+
+::: {.reperes titre="Une question de mécanique"}
+Julius Farkas était un physicien et mathématicien hongrois. Il étudiait l'équilibre des systèmes mécaniques, quand les liaisons s'écrivent avec des inégalités. Sa théorie des inégalités linéaires paraît dans une grande revue en 1902 [@farkas1902], bien avant la programmation linéaire.
+:::
+
+# Le grand M : une seule phase {#grandM}
+
+## Une amende
+
+Peut-on éviter les deux phases ? On garde le vrai gain, mais on punit chaque lot manquant par une **amende** $M$ :
+$$\text{maximiser}\quad4x_1+9x_2+6x_3-M\,(a_1+a_2).$$
+
+Le départ est le même. Les gains nets de départ réunissent les deux lignes : le gain, plus $M$ fois la baisse du manque.
+$$x_1:\ 4+M,\qquad x_2:\ 9+2M,\qquad x_3:\ 6,\qquad s_1:\ -M,\qquad s_2:\ -M .$$
+
+Si $M$ est très grand, le manque décide d'abord, et le gain ensuite. Avec $M=1000$, le simplexe refait les mêmes trois pas, et arrive à $(10,5,20)$.
+
+## Premier piège : une amende trop petite
+
+Si l'amende est faible, l'usine préfère la payer.
+
+| Amende $M$ | Plan | Lots manquants | Gain sans l'amende |
+|:-:|:-:|:-:|:-:|
+| 0,5 | $(10,0,30)$ | 10 | 220 |
+| 1,5 | $(5,5,25)$ | 5 | 215 |
+| 3 | $(10,5,20)$ | 0 | 205 |
+
+![Le nombre de lots manquants, selon l'amende. Il faut dépasser 2.](../figures/amende.svg){#dessin-amende}
+
+Avec $M=1{,}5$, le second contrat n'est pas respecté. Il coûte 2 par lot : payer 1,5 est moins cher. Les seuils 1 et 2 sont exactement les coûts des deux contrats, lus dans le dernier tableau. Ce n'est pas un hasard.
+
+::: {#th-seuil .theoreme titre="Une amende suffisante"}
+Supposons qu'un meilleur plan existe, avec un gain $g$. Dans le dernier tableau de la phase 2, soit $z_k\ge0$ l'opposé du gain net du surplus $s_k$. Si $M>z_k$ pour **chaque** contrat $k$, alors les meilleurs plans avec amende respectent tous les contrats. Ce sont les meilleurs plans du vrai problème.
+:::
+
+::: {.preuve}
+La dernière ligne donne, pour toutes les solutions des équations, $\text{gain}=g+\sum_jr_jx_j-\sum_kz_ks_k$. La première somme réunit les produits et les écarts, avec $r_j\le0$. Cette égalité reste vraie si un surplus est négatif.
+
+Prenons un plan qui respecte les ressources, mais pas forcément les contrats. Notons $s_k$ ce qui dépasse le contrat $k$, avec un signe moins s'il manque des lots, et $u_k\ge0$ les lots manquants. Alors $s_k\ge-u_k$, donc
+$$\text{gain}\le g+\sum_kz_ku_k .$$
+On retire l'amende :
+$$\text{gain}-M\sum_ku_k\ \le\ g-\sum_k(M-z_k)\,u_k\ \le\ g .$$
+Le vrai meilleur plan atteint $g$ sans amende. Dès qu'un $u_k$ est positif, la dernière inégalité est stricte. Un plan qui viole un contrat n'est donc jamais le meilleur.
+:::
+
+Vérifions avec le gain écrit à la fin de la phase 2, $205-6e_1-s_1-2s_2$. Pour $(5,5,25)$, on a $e_1=0$, $s_1=0$ et $s_2=-5$. Le gain est $205+2\times5=215$. Avec une amende $M$, il reste $215-5M$. C'est plus que 205 tant que $M<2$.
+
+Le théorème ne dit pas comment choisir $M$ d'avance : les $z_k$ sont connus à la fin seulement.
+
+::: {.content-visible when-format="html"}
+```{=html}
+<div class="essai" id="essai"><p class="essai-t">Essayez : fixez l'amende et le premier contrat</p><div class="arrivees"><label for="es-m">Amende par lot manquant : <output id="es-mo">1,5</output><input type="range" id="es-m" min="0" max="4" step="0.1" value="1.5"></label><label for="es-c">Lots de concentré promis : <output id="es-co">5</output><input type="range" id="es-c" min="0" max="25" step="1" value="5"></label></div><svg id="es-svg" role="img" aria-label="Lots livrés et lots promis pour chaque contrat"></svg><p id="es-lu" aria-live="polite"></p></div>
+<script src="../../_commun/essai-amende.js"></script>
+```
+:::
+
+## Second piège : une amende trop grande
+
+On choisit alors un $M$ énorme ? À la main, aucun problème. Mais un ordinateur garde environ 16 chiffres par nombre. Si $M=10^{17}$, il calcule $3+M=M$ : **le gain disparaît**.
+
+Prenons un atelier plus petit : maximiser $2x_1+3x_2$, avec $x_1+2x_2\le10$, $x_1\le6$ et $x_1+x_2\ge4$. Le meilleur plan est $(6,2)$, avec un gain de 18. Avec $M=10^{17}$ et les nombres ordinaires de l'ordinateur, notre programme s'arrête à $(4,0)$ et annonce 8. Le contrat est respecté, mais le plan est mauvais. Et aucun message ne prévient.
+
+::: {.attention titre="Que choisir ?"}
+Les deux phases ne demandent aucun réglage. Elles séparent les deux questions : un plan existe-t-il, et quel est le meilleur ? Pour calculer, préférez-les. Le grand M reste utile pour raisonner, ou quand l'amende est **réelle** : un vrai contrat prévoit souvent une pénalité de retard. Alors $M$ est une donnée, et ne pas livrer est un choix possible.
+:::
+
+# Une égalité {#egalite}
+
+Un client loue tout l'atelier et veut **exactement 32 lots** en tout, sans contrat sur le détail :
+$$x_1+x_2+x_3+a_1=32 .$$
+
+Il n'y a pas de surplus : trop livrer est interdit aussi. Au départ, chaque produit réduit le manque de 1. Le jus entre, et $a_1$ sort : la phase 1 dure un seul pas, et donne $(32,0,0)$, avec un gain de 128.
+
+La phase 2 fait entrer le concentré, puis la sauce. Elle passe par $(24,8,0)$, qui rapporte 168, et finit à $(2,8,22)$, qui rapporte **212**. Les tomates et la cuisson sont épuisées.
+
+# Vérifier par le calcul {#calcul}
+
+## Avec R
+
+La première fonction fait le simplexe sur une ligne choisie : le manque, ou le gain. La seconde l'appelle deux fois.
+
+```r
+simplexe <- function(Tab, base, ligne, permis) {
+  m <- length(base); fin <- ncol(Tab)
+  repeat {
+    net <- Tab[ligne, permis]
+    if (max(net) <= 1e-9) break                   # fini
+    k <- permis[which.max(net)]                   # entre
+    d <- Tab[1:m, k]
+    q <- ifelse(d > 1e-9, Tab[1:m, fin] / d, Inf)
+    if (min(q) == Inf) stop("gain sans limite")
+    s <- which.min(q)                             # sort
+    cat("entre", colnames(Tab)[k])
+    cat("  sort", colnames(Tab)[base[s]])
+    Tab[s, ] <- Tab[s, ] / Tab[s, k]              # pivot
+    for (i in setdiff(1:nrow(Tab), s))
+      Tab[i, ] <- Tab[i, ] - Tab[i, k] * Tab[s, ]
+    base[s] <- k
+    cat("  manque", Tab[m + 1, fin])
+    cat("  gain", -Tab[m + 2, fin], "\n")
+  }
+  list(Tab = Tab, base = base)
+}
+deux_phases <- function(A, b, C, d, gain) {     # A x <= b, C x >= d
+  m <- nrow(A); p <- nrow(C); n <- ncol(A); Z <- matrix(0, m, p)
+  Tab <- rbind(cbind(A, diag(m), Z, Z, b),
+               cbind(C, t(Z), -diag(p), diag(p), d))
+  manque <- colSums(Tab[m + 1:p, , drop = FALSE])
+  manque[n + m + p + 1:p] <- 0
+  Tab <- rbind(Tab, manque, c(gain, rep(0, m + 2 * p + 1)))
+  colnames(Tab) <- c(paste0("x", 1:n), paste0("e", 1:m),
+                     paste0("s", 1:p), paste0("a", 1:p), "")
+  vrais <- 1:(n + m + p)
+  cat("Phase 1\n")
+  R <- simplexe(Tab, c(n + 1:m, n + m + p + 1:p), m + p + 1, vrais)
+  reste <- R$Tab[m + p + 1, ncol(Tab)]
+  if (reste > 1e-9)
+    return(cat("aucun plan, il manque", reste, "\n"))
+  cat("Phase 2\n")
+  R <- simplexe(R$Tab, R$base, m + p + 2, vrais)
+  setNames(R$Tab[1:(m + p), ncol(Tab)], colnames(Tab)[R$base])
+}
+A <- rbind(c(1, 2, 1), c(1, 3, 2), c(1, 3, 1)); b <- c(40, 70, 80)
+C <- rbind(c(0, 1, 0), c(1, 1, 0))
+deux_phases(A, b, C, c(5, 15), c(4, 9, 6))
+deux_phases(A, b, C[1, , drop = FALSE], 25, c(4, 9, 6))
+```
+
+::: {.sortie}
+```
+Phase 1
+entre x2  sort a1  manque 10  gain 45 
+entre x1  sort a2  manque 0  gain 85 
+Phase 2
+entre x3  sort e1  manque 0  gain 205 
+x3 e2 e3 x2 x1 
+20  5 35  5 10 
+Phase 1
+entre x2  sort e1  manque 5  gain 180 
+aucun plan, il manque 5
+```
+:::
+
+On retrouve les trois pas, le manque et le gain. Le contrat de 25 lots est refusé, avec 5 lots manquants.
+
+## Avec Python
+
+On programme le grand M. Le même code calcule avec des fractions exactes, ou avec les nombres arrondis de l'ordinateur.
+
+```python
+from fractions import Fraction
+def grand_M(A, b, C, d, c, M, nombre):   # A x <= b, C x >= d
+    m, p, n = len(A), len(C), len(c); L = m + p
+    T = []
+    for i, (a, v) in enumerate(zip(A + C, b + d)):
+        ecart = [(1 if i < m else -1) * (i == j) for j in range(L)]
+        artif = [int(i == m + j) for j in range(p)]
+        T.append([nombre(z) for z in a + ecart + artif + [v]])
+    M = nombre(M)                        # gain - M * manque
+    T.append([nombre(z) for z in c + [0] * (L + p + 1)])
+    for j in [*range(n + L), -1]:
+        T[L][j] += M * sum(T[i][j] for i in range(m, L))
+    base = [*range(n, n + m), *range(n + L, n + L + p)]
+    while max(T[L][:-1]) > 1e-9:
+        k = T[L].index(max(T[L][:-1]))
+        s = min((T[i][-1] / T[i][k], i)
+                for i in range(L) if T[i][k] > 1e-9)[1]
+        T[s] = [v / T[s][k] for v in T[s]]
+        for i in set(range(L + 1)) - {s}:
+            T[i] = [u - T[i][k] * v for u, v in zip(T[i], T[s])]
+        base[s] = k
+    x = [next((T[i][-1] for i in range(L) if base[i] == j), 0)
+         for j in range(n)]
+    gain = sum(u * v for u, v in zip(c, x))
+    manque = sum(max(0, v - sum(q * w for q, w in zip(a, x)))
+                 for a, v in zip(C, d))
+    return (*map(float, x), "gain", float(gain),
+            "manque", float(manque))
+usine = ([[1, 2, 1], [1, 3, 2], [1, 3, 1]], [40, 70, 80],
+         [[0, 1, 0], [1, 1, 0]], [5, 15], [4, 9, 6])
+for M in (Fraction(1, 2), Fraction(3, 2), 3, 1000):
+    print("M =", M, grand_M(*usine, M, Fraction))
+petit = ([[1, 2], [1, 0]], [10, 6], [[1, 1]], [4], [2, 3])
+print("exact", grand_M(*petit, 10**17, Fraction))
+for M in (1e3, 1e17):
+    print("arrondi, M =", M, grand_M(*petit, M, float))
+```
+
+::: {.sortie}
+```
+M = 1/2 (10.0, 0.0, 30.0, 'gain', 220.0, 'manque', 10.0)
+M = 3/2 (5.0, 5.0, 25.0, 'gain', 215.0, 'manque', 5.0)
+M = 3 (10.0, 5.0, 20.0, 'gain', 205.0, 'manque', 0.0)
+M = 1000 (10.0, 5.0, 20.0, 'gain', 205.0, 'manque', 0.0)
+exact (6.0, 2.0, 'gain', 18.0, 'manque', 0.0)
+arrondi, M = 1000.0 (6.0, 2.0, 'gain', 18.0, 'manque', 0.0)
+arrondi, M = 1e+17 (4.0, 0.0, 'gain', 8.0, 'manque', 0.0)
+```
+:::
+
+Les deux pièges sont là : une amende de 1,5 est trop petite, et une amende de $10^{17}$ est trop grande pour l'ordinateur.
+
+# Synthèse {#synthese}
+
+::: {.retenir}
+| Question | Réponse |
+|:-----------------------|:----------------------------------------|
+| Le départ est interdit ? | une inconnue artificielle par contrat |
+| Que fait la phase 1 ? | elle réduit le manque |
+| Le manque final est nul ? | on a un sommet : phase 2 |
+| Il reste positif ? | aucun plan, et la preuve est donnée |
+| Que fait le grand M ? | une amende par lot manquant |
+| Quelle amende ? | plus que le coût de chaque contrat |
+:::
+
+Dans tous ces calculs, nous avons recopié des tableaux entiers. Pourtant, à chaque pas, une seule colonne et une seule ligne servent à décider. Peut-on ne calculer que l'utile ? C'est le sujet du chapitre 5.
+
+# Questions et exercices {#exercices}
+
+## Questions de compréhension
+
+1. Pourquoi une contrainte $\le$ avec un nombre positif à droite n'a-t-elle pas besoin d'inconnue artificielle ?
+2. Quelle est la différence entre un surplus et une inconnue artificielle ?
+3. Pourquoi la phase 1 ne répond-elle jamais « gain sans limite » ?
+4. Que nous apprend la dernière ligne quand aucun plan n'existe ?
+5. Pourquoi le chapitre conseille-t-il les deux phases pour l'ordinateur ?
+
+## Exercices
+
+{{< include ../exercices/_04-enonces.qmd >}}
+
+Les solutions détaillées sont dans un document séparé.
+
+# Références {.unnumbered}
+
+::: {#refs}
+:::
