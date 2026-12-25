@@ -1,0 +1,401 @@
+---
+title: "Variables, objectif, contraintes"
+chapitre: 3
+metadata-files: [../../../commun/latex/pdf.yml]
+include-before-body:
+  text: '\ouverture{Introduction à la recherche opérationnelle, chapitre 3}{Variables, objectif,\newline contraintes}{Licence 2}{Introduction à la recherche opérationnelle, chapitre 3}'
+---
+
+::: {.objectifs}
+Après ce chapitre, vous saurez :
+
+- choisir les variables d'un problème, avec leur indice et leur unité ;
+- reconnaître cinq familles de contraintes ;
+- transformer une phrase en inégalités linéaires ;
+- comparer plusieurs objectifs pour une même situation ;
+- écrire un modèle sous une forme générale.
+
+Il faut avoir lu le chapitre 1. Aucun calcul difficile n'est nécessaire : l'effort est dans l'écriture.
+:::
+
+# La directrice ajoute des demandes {#probleme}
+
+La laiterie du chapitre 2 a un modèle : $x$ caisses de yaourt, $y$ caisses de fromage, et
+$$x+2y\le40\ \text{(lait)},\qquad15x+70y\le840\ \text{(travail)}.$$
+Le lendemain, la directrice appelle avec quatre demandes.
+
+| Ce qu'elle dit | Ce que l'on écrit |
+|:------------------------------------------|:-------------------|
+| Un hôtel veut au moins 5 caisses de fromage. | $y\ge5$ |
+| Les magasins ne prennent pas plus de 30 caisses de yaourt. | $x\le30$ |
+| Je veux au moins une caisse de fromage pour trois de yaourt. | $3y\ge x$ |
+| Il faut que les clients soient contents. | ? |
+
+Les trois premières phrases deviennent des inégalités. La quatrième ne se traduit pas. Il faut demander : contents de quoi ? Des prix, des délais, du choix ? Une phrase que l'on ne peut pas traduire est une phrase que l'on n'a pas encore comprise.
+
+Écrire un modèle est un travail de traduction. Ce chapitre l'apprend sur deux nouveaux problèmes : transporter, et organiser des équipes. Tous les nombres sont fictifs.
+
+# Choisir les variables {#variables}
+
+::: {#defi-variable .definition titre="Variable de décision"}
+Une **variable de décision** est un nombre que l'on peut choisir. Une **donnée** est un nombre que l'on subit. Écrire une variable, c'est dire trois choses : ce qu'elle compte, pour quel indice, et dans quelle unité.
+:::
+
+« $x$ = le fromage » n'est pas une variable. « $y$ = nombre de caisses de fromage fabriquées aujourd'hui » en est une.
+
+Quand il y a plusieurs objets semblables, on n'invente pas une lettre pour chacun. On utilise un **indice** : $x_1,x_2,\dots,x_6$, ou même deux, $x_{ij}$.
+
+::: {.methode titre="Trouver les bonnes variables"}
+1. Se demander : quand la décision sera prise, quelle liste de nombres faudra-t-il donner aux personnes qui l'appliquent ?
+2. Donner à chaque nombre une phrase complète et une unité.
+3. Vérifier que l'objectif et chaque contrainte s'écrivent avec ces nombres.
+4. Si une contrainte ne s'écrit pas, changer de variables.
+:::
+
+L'étape 4 est la plus instructive. Le deuxième problème en donnera un exemple.
+
+# Transporter {#transport}
+
+## Écrire le modèle
+
+La laiterie a maintenant deux ateliers, au nord et au sud. Ils livrent trois magasins. Le tableau donne le coût de transport d'une caisse, en dinars.
+
+| | Magasin 1 | Magasin 2 | Magasin 3 | Production |
+|:-------------|------:|------:|------:|------:|
+| Atelier nord | 4 | 6 | 9 | 30 caisses |
+| Atelier sud | 5 | 3 | 4 | 20 caisses |
+| Demande | 15 | 20 | 15 | 50 caisses |
+
+**La liste à donner au chauffeur** : combien de caisses sur chaque route. Il y a $2\times3=6$ routes, donc 6 variables. On note $x_{ij}$ le nombre de caisses envoyées de l'atelier $i$ au magasin $j$, et $c_{ij}$ le coût d'une caisse.
+
+**L'objectif** : rendre minimal le coût total
+$$4x_{11}+6x_{12}+9x_{13}+5x_{21}+3x_{22}+4x_{23}.$$
+
+**Les contraintes** : chaque atelier envoie au plus sa production, chaque magasin reçoit exactement sa demande.
+$$\begin{aligned}x_{11}+x_{12}+x_{13}&\le30, & x_{21}+x_{22}+x_{23}&\le20,\\x_{11}+x_{21}&=15, & x_{12}+x_{22}&=20,\qquad x_{13}+x_{23}=15 .\end{aligned}$$
+Et aucune quantité n'est négative.
+
+## Résoudre
+
+Le chauffeur propose de commencer par la route la moins chère : du sud vers le magasin 2, à 3 dinars.
+
+::: {#ex-transport .exemple titre="Deux plans de transport"}
+*Le plan du chauffeur.* Le sud envoie ses 20 caisses au magasin 2. Le nord doit alors servir le magasin 1, et surtout le magasin 3, à 9 dinars la caisse. Le coût est $20\times3+15\times4+15\times9=255$ dinars.
+
+*Un autre plan.* Le sud sert d'abord le magasin 3, que le nord atteint difficilement. Il envoie ses 5 dernières caisses au magasin 2. Le coût est
+$$15\times4+15\times6+5\times3+15\times4=225\ \text{dinars}.$$
+:::
+
+La route la moins chère n'est pas toujours celle qu'il faut remplir. Elle a privé le magasin 3 de sa seule bonne solution.
+
+![Le meilleur plan de transport. Les routes en pointillé ne servent pas.](../figures/transport.svg){#dessin-transport}
+
+::: {#prop-transport .proposition titre="Le plan à 225 dinars est le meilleur"}
+Tout plan qui respecte les contraintes coûte au moins 225 dinars.
+:::
+
+::: {.preuve}
+Donnons une valeur à une caisse rendue dans chaque magasin : $p_1=4$, $p_2=6$ et $p_3=7$ dinars. Donnons aussi une valeur à une caisse au départ : $q_1=0$ au nord et $q_2=3$ au sud. On vérifie que, pour chaque route, le coût est au moins égal à la valeur gagnée en chemin, $c_{ij}\ge p_j-q_i$ :
+
+| | Magasin 1 | Magasin 2 | Magasin 3 |
+|:-------|:------------|:------------|:------------|
+| Nord | $4\ge4-0$ | $6\ge6-0$ | $9\ge7-0$ |
+| Sud | $5\ge4-3$ | $3\ge6-3$ | $4\ge7-3$ |
+
+On multiplie chaque inégalité par $x_{ij}\ge0$ et on additionne. Le coût total est donc au moins
+$$\sum_jp_j\Bigl(\sum_ix_{ij}\Bigr)-\sum_iq_i\Bigl(\sum_jx_{ij}\Bigr)\ \ge\ 4\times15+6\times20+7\times15-3\times20=225 .$$
+On a utilisé que chaque magasin reçoit sa demande et que le sud envoie au plus 20 caisses.
+:::
+
+C'est encore un certificat, comme au chapitre 1. Les valeurs $q_1=0$ et $q_2=3$ ont un sens : une caisse produite au sud plutôt qu'au nord ferait économiser 3 dinars.
+
+::: {.reperes titre="Un problème de 1941"}
+Frank Hitchcock a étudié ce problème en 1941, dans un article dont le titre le résume : distribuer un produit depuis plusieurs sources vers de nombreuses localités [@hitchcock1941]. On l'appelle aujourd'hui le **problème de transport**.
+:::
+
+# Organiser des équipes {#equipes}
+
+## Un mauvais choix de variables
+
+Un service d'urgence est ouvert jour et nuit. La journée est coupée en six tranches de 4 heures. Pour chaque tranche, il faut un nombre minimal d'infirmiers.
+
+| Tranche | 1 | 2 | 3 | 4 | 5 | 6 |
+|:----------|:---:|:---:|:----:|:-----:|:-----:|:-----:|
+| Heures | 0–4 | 4–8 | 8–12 | 12–16 | 16–20 | 20–24 |
+| Besoin $n_k$ | 3 | 2 | 6 | 9 | 7 | 4 |
+
+Chacun travaille 8 heures de suite, donc deux tranches. Combien de personnes faut-il au moins ?
+
+Une première idée est de choisir $m_k$, le nombre de personnes **présentes** pendant la tranche $k$. Les besoins s'écrivent bien : $m_k\ge n_k$. Mais la règle des 8 heures ne s'écrit pas. Et si l'on affiche « 6 présents, puis 9 », personne ne sait à quelle heure il doit venir.
+
+La bonne liste est celle des **arrivées** : $x_k$ est le nombre de personnes qui commencent au début de la tranche $k$. Elles sont présentes pendant les tranches $k$ et $k+1$. Pendant la tranche $k$, on trouve donc celles qui arrivent et celles qui étaient déjà là : $x_{k-1}+x_k$. Le modèle est
+$$\text{minimiser}\ \sum_{k=1}^{6}x_k\qquad\text{avec}\qquad x_{k-1}+x_k\ge n_k\ \text{pour chaque}\ k,$$
+où $x_0$ désigne $x_6$, car la nuit suit le soir. Les $x_k$ sont des nombres entiers : on n'envoie pas une demi-personne.
+
+## Résoudre
+
+La solution habituelle est d'avoir trois équipes fixes : 0–8, 8–16 et 16–24 heures. Chacune doit couvrir le plus grand de ses deux besoins : $3+9+7=19$ personnes. Si l'on décale les équipes de 4 heures, on trouve $6+9+4=19$ encore.
+
+::: {#th-equipes .theoreme titre="Seize personnes suffisent, et il en faut seize"}
+Aucune organisation n'utilise moins de 16 personnes. Les arrivées $x=(0,2,4,5,2,3)$ en utilisent exactement 16.
+:::
+
+::: {.preuve}
+*Il en faut seize.* Chaque personne travaille deux tranches qui se suivent, donc exactement une tranche de numéro **impair** : 1, 3 ou 5. Or ces trois tranches demandent $3+6+7=16$ personnes, toutes différentes.
+
+*Seize suffisent.* On additionne les arrivées :
+
+| Tranche $k$ | 1 | 2 | 3 | 4 | 5 | 6 |
+|:-----------------|---:|---:|---:|---:|---:|---:|
+| Arrivées $x_k$ | 0 | 2 | 4 | 5 | 2 | 3 |
+| Présents $x_{k-1}+x_k$ | 3 | 2 | 6 | 9 | 7 | 5 |
+| Besoin $n_k$ | 3 | 2 | 6 | 9 | 7 | 4 |
+
+Chaque besoin est couvert.
+:::
+
+![Les présents et les besoins, avec trois équipes fixes puis avec cinq heures d'arrivée.](../figures/equipes.svg){#dessin-equipes}
+
+On passe de 19 à 16 personnes, sans travailler davantage. Ce résultat a aussi un prix : les horaires sont moins simples, et cinq heures d'arrivée demandent cinq passages de consignes. Le modèle ne le voit pas. Il faut le dire à la personne qui décide.
+
+::: {.reperes titre="Des guichets de péage"}
+En 1954, George Dantzig répond à un article de Leslie Edie sur l'attente aux postes de péage. Il y propose la programmation linéaire pour organiser les horaires des employés, une idée suggérée par E. W. Paxson [@dantzig1954].
+:::
+
+::: {.content-visible when-format="html"}
+```{=html}
+<div class="essai" id="essai"><p class="essai-t">Essayez : couvrez les besoins avec le moins de personnes possible</p><div class="arrivees"><label for="es-q">0 h : <output>3</output><input type="range" id="es-q" min="0" max="9" value="3"></label><label for="es-2">4 h : <output>0</output><input type="range" id="es-2" min="0" max="9" value="0"></label><label for="es-3">8 h : <output>9</output><input type="range" id="es-3" min="0" max="9" value="9"></label><label for="es-4">12 h : <output>0</output><input type="range" id="es-4" min="0" max="9" value="0"></label><label for="es-5">16 h : <output>7</output><input type="range" id="es-5" min="0" max="9" value="7"></label><label for="es-6">20 h : <output>0</output><input type="range" id="es-6" min="0" max="9" value="0"></label></div><svg id="es-svg" role="img" aria-label="Personnes présentes et besoins pour chaque tranche"></svg><p id="es-lu" aria-live="polite"></p><p>En gris, les présences en trop. En pointillé rouge, ce qui manque.</p></div>
+<script src="../../_commun/essai-equipes.js"></script>
+```
+:::
+
+# Cinq familles de contraintes {#familles}
+
+Les contraintes semblent toutes différentes. En réalité, on retrouve presque toujours les mêmes familles.
+
+| Famille | Exemple | Forme |
+|:-----------|:-----------------------------|:---------------------|
+| Ressource | le lait disponible | $\sum_ja_jx_j\le b$ |
+| Demande | le besoin d'une tranche | $\sum_ja_jx_j\ge b$ |
+| Équilibre | le stock d'un jour à l'autre | $s_t=s_{t-1}+p_t-v_t$ |
+| Proportion | un quart de fromage | $3y\ge x$ |
+| Lien | fabriquer seulement si l'on ouvre | $x\le M\,z$ |
+
+**L'équilibre** est une égalité : ce qui reste est ce qu'il y avait, plus ce qui entre, moins ce qui sort. Elle relie deux périodes. Le volume *Gestion des stocks* l'utilise sans cesse.
+
+**Le lien** relie une quantité $x$ à une décision oui ou non, notée $z=1$ ou $z=0$. Si $z=0$, alors $x=0$. Si $z=1$, alors $x$ peut aller jusqu'à $M$. Le chapitre 6 en parlera.
+
+# Rendre une phrase linéaire {#lineaire}
+
+::: {#defi-lineaire .definition titre="Expression linéaire"}
+Une expression est **linéaire** si c'est une somme de variables, chacune multipliée par une donnée : $a_1x_1+\dots+a_nx_n$. Une contrainte est linéaire si elle compare une expression linéaire à une donnée, avec $\le$, $\ge$ ou $=$.
+:::
+
+Les modèles linéaires sont importants, car on sait en résoudre de très grands. Certaines phrases ne semblent pas linéaires, mais on peut les transformer. Voici les trois transformations les plus utiles.
+
+## Une proportion
+
+« Le fromage doit faire au moins un quart des caisses » s'écrit $\dfrac{y}{x+y}\ge\dfrac14$. C'est un quotient de variables : ce n'est pas linéaire.
+
+::: {#prop-proportion .proposition titre="Une proportion"}
+Soient $x\ge0$ et $y\ge0$, non tous les deux nuls, et $0\le\theta\le1$. Alors
+$$\frac{y}{x+y}\ge\theta\qquad\text{si et seulement si}\qquad(1-\theta)\,y\ge\theta\,x .$$
+:::
+
+::: {.preuve}
+Comme $x+y>0$, on peut multiplier l'inégalité par $x+y$ sans changer son sens : $y\ge\theta x+\theta y$. On regroupe les termes en $y$.
+:::
+
+Avec $\theta=\frac14$, on retrouve $3y\ge x$. Le signe du nombre par lequel on multiplie est essentiel. Si l'on ne connaît pas le signe du dénominateur, on ne peut pas faire cette transformation.
+
+## Le moins bien servi
+
+« Le magasin le moins bien servi doit l'être le mieux possible » : on veut rendre maximal le plus **petit** de plusieurs nombres. Un minimum n'est pas une expression linéaire.
+
+::: {#th-maximin .theoreme titre="Rendre le minimum maximal"}
+Soient $f_1,\dots,f_m$ des fonctions des variables $x$. Rendre maximal $\min_kf_k(x)$ revient à rendre maximale une nouvelle variable $t$, avec les contraintes
+$$t\le f_k(x)\qquad\text{pour chaque}\ k .$$
+:::
+
+::: {.preuve}
+Fixons $x$. Les contraintes disent que $t$ ne dépasse aucun des $f_k(x)$, c'est-à-dire que $t\le\min_kf_k(x)$. La plus grande valeur permise est donc $t=\min_kf_k(x)$. Choisir ensuite le meilleur $x$ est le même problème des deux côtés.
+:::
+
+## Un écart
+
+« Ne pas trop s'éloigner du plan d'hier » : on veut rendre petit l'écart $|x-x_0|$. Une valeur absolue n'est pas linéaire.
+
+::: {#prop-ecart .proposition titre="Rendre un écart petit"}
+Rendre minimal $|e|$ revient à rendre minimale une nouvelle variable $z$, avec $z\ge e$ et $z\ge-e$.
+:::
+
+::: {.preuve}
+Les deux contraintes disent que $z$ est au moins égal au plus grand des nombres $e$ et $-e$, qui est $|e|$. La plus petite valeur permise est $z=|e|$.
+:::
+
+::: {.attention titre="Dans un seul sens"}
+Ces transformations marchent parce que l'objectif **pousse** la nouvelle variable vers la bonne valeur. Si l'on voulait rendre l'écart le plus **grand** possible, $z$ augmenterait sans limite : les contraintes $z\ge e$ et $z\ge-e$ ne l'arrêtent pas. Il faut alors d'autres outils.
+:::
+
+# Choisir l'objectif {#objectif}
+
+Une panne réduit la production de l'atelier nord à 20 caisses. Il n'y a plus que 40 caisses pour une demande de 50. Qui servir ?
+
+Chaque caisse vendue rapporte 10 dinars, moins le transport. Le tableau donne le gain par caisse.
+
+| | Magasin 1 | Magasin 2 | Magasin 3 |
+|:-------------|------:|------:|------:|
+| Atelier nord | 6 | 4 | 1 |
+| Atelier sud | 5 | 7 | 6 |
+
+::: {#ex-panne .exemple titre="Deux objectifs, deux décisions"}
+*Gagner le plus possible.* Le nord envoie 15 caisses au magasin 1 et 5 au magasin 2. Le sud envoie 15 caisses au magasin 2 et 5 au magasin 3. Le gain est $90+20+105+30=245$ dinars.
+
+*Servir au mieux le moins bien servi.* On cherche la plus grande part $t$ telle que chaque magasin reçoive au moins $t$ fois sa demande. Le total envoyé est de 40, donc $50\,t\le40$ et $t\le80\,\%$. En donnant 12, 16 et 12 caisses, on atteint 80 % partout. Le meilleur gain est alors de 232 dinars.
+:::
+
+| Objectif | Magasin 1 | Magasin 2 | Magasin 3 | Gain |
+|:----------------------|:------:|:------:|:------:|------:|
+| Gagner plus | 100 % | 100 % | 33 % | 245 DA |
+| Partager mieux | 80 % | 80 % | 80 % | 232 DA |
+
+![La même panne, deux objectifs. À gauche, le magasin 3 perd les deux tiers de sa commande.](../figures/objectifs.svg){#dessin-objectifs}
+
+Le partage coûte 13 dinars, environ 5 % du gain. Est-ce trop cher pour garder le client du magasin 3 ? Le calcul ne le dit pas. Mais il donne le **prix du partage**, et la discussion devient plus claire. L'[](#exo-compromis) cherche un compromis.
+
+::: {.methode titre="Quand il y a deux objectifs"}
+1. En choisir un comme objectif.
+2. Transformer l'autre en contrainte : « au moins 60 % pour chacun ».
+3. Changer ce niveau, et noter ce que l'on perd à chaque fois.
+4. Montrer le tableau à la personne qui décide.
+:::
+
+# Les erreurs fréquentes {#erreurs}
+
+| Erreur | Exemple | Comment la voir |
+|:---------------------|:--------------------------|:------------------------|
+| Unités mélangées | des minutes et des heures | écrire l'unité partout |
+| Inégalité à l'envers | $x_{k-1}+x_k\le n_k$ | essayer un plan connu |
+| Contrainte oubliée | rien n'interdit $x<0$ | la réponse est absurde |
+| Égalité trop stricte | « exactement 9 présents » | aucun plan possible |
+| Donnée prise pour une variable | choisir la demande | se demander qui décide |
+
+L'égalité trop stricte est la plus sournoise. Si l'on exige **exactement** les besoins du service d'urgence, il n'y a aucune solution. Chaque personne compte une fois dans les tranches impaires et une fois dans les tranches paires. Les deux totaux devraient être égaux, or ils valent 16 et 15.
+
+# La forme générale {#generale}
+
+::: {#defi-programme .definition titre="Programme linéaire"}
+Un **programme linéaire** cherche des nombres $x_1,\dots,x_n\ge0$ qui rendent maximale une **fonction objectif** linéaire, sous des contraintes linéaires :
+$$\text{maximiser}\ \sum_{j=1}^{n}g_jx_j\qquad\text{avec}\qquad\sum_{j=1}^{n}a_{ij}x_j\le b_i,\quad i=1,\dots,m .$$
+Un choix de $x$ qui respecte toutes les contraintes est une **solution réalisable**. S'il donne la meilleure valeur de l'objectif, c'est une **solution optimale**.
+:::
+
+Ce sont les mots techniques pour ce que nous appelions « plan possible » et « meilleur plan ». Avec des vecteurs et une matrice, on écrit plus court :
+$$\text{maximiser}\ g^{\top}x\qquad\text{avec}\qquad Ax\le b,\quad x\ge0 .$$
+Pour la laiterie,
+$$g=\begin{pmatrix}300\\800\end{pmatrix},\qquad A=\begin{pmatrix}6&12\\15&70\end{pmatrix},\qquad b=\begin{pmatrix}240\\840\end{pmatrix}.$$
+Une ligne de $A$ est une contrainte. Une colonne est une activité : ce qu'une caisse consomme.
+
+::: {#prop-forme .proposition titre="Tout ramener à cette forme"}
+Un problème linéaire peut toujours s'écrire sous cette forme :
+
+1. rendre minimal $f$ revient à rendre maximal $-f$ ;
+2. $a\cdot x\ge b$ équivaut à $-a\cdot x\le-b$ ;
+3. $a\cdot x=b$ équivaut à $a\cdot x\le b$ et $-a\cdot x\le-b$ ;
+4. une variable $x$ de signe quelconque s'écrit $x=x^{+}-x^{-}$, avec $x^{+}\ge0$ et $x^{-}\ge0$.
+:::
+
+::: {.preuve}
+*Points 1 et 2.* Multiplier par $-1$ inverse l'ordre. *Point 3.* Un nombre égal à $b$ est à la fois au plus $b$ et au moins $b$, et réciproquement. *Point 4.* Tout nombre réel est la différence de deux nombres positifs ou nuls, par exemple $\max(x,0)$ et $\max(-x,0)$.
+:::
+
+Une seule méthode suffit donc pour tous les problèmes linéaires. C'est ce qui permet d'écrire des **solveurs** : des programmes qui reçoivent $g$, $A$ et $b$, et qui rendent une solution optimale.
+
+# Vérifier par le calcul {#calcul}
+
+Les modèles sont écrits, et résolus à la main. On les donne maintenant à deux solveurs gratuits.
+
+## Avec R
+
+Le paquet `lpSolve` a une fonction pour les problèmes de transport. On lui donne les coûts, les productions et les demandes.
+
+```r
+library(lpSolve)   # install.packages("lpSolve") la première fois
+cout <- rbind(nord = c(4, 6, 9), sud = c(5, 3, 4))
+s <- lp.transport(cout, "min", rep("<=", 2), c(30, 20),
+                  rep("=", 3), c(15, 20, 15))
+s$solution
+s$objval
+```
+
+::: {.sortie}
+```
+     [,1] [,2] [,3]
+[1,]   15   15    0
+[2,]    0    5   15
+[1] 225
+```
+:::
+
+## Avec Python
+
+Pour les équipes, on utilise `linprog`, du paquet SciPy. Il attend des contraintes $\le$ : on change donc les signes, comme dans la proposition précédente.
+
+```python
+from scipy.optimize import linprog
+besoin = [3, 2, 6, 9, 7, 4]
+A = [[-1 if j in (k, (k - 1) % 6) else 0 for j in range(6)]
+     for k in range(6)]
+b = [-n for n in besoin]
+r = linprog([1] * 6, A_ub=A, b_ub=b, integrality=[1] * 6)
+print("personnes :", round(r.fun))
+x = [round(v) for v in r.x]
+print("couvert :",
+      all(x[k] + x[k - 1] >= besoin[k] for k in range(6)))
+```
+
+::: {.sortie}
+```
+personnes : 16
+couvert : True
+```
+:::
+
+Le solveur peut donner d'autres heures d'arrivée que les nôtres. Plusieurs organisations utilisent 16 personnes, et l'[](#exo-autre) en propose une. C'est une bonne nouvelle : la personne qui décide peut choisir la plus agréable.
+
+# Synthèse {#synthese}
+
+::: {.retenir}
+| Étape | Question | Exemple |
+|:-----------------|:------------------------------|:-------------------|
+| Variables | quelle liste donner ? | les arrivées $x_k$ |
+| Objectif | que veut-on améliorer ? | $\sum x_k$ minimal |
+| Contraintes | qu'est-ce qui limite ? | $x_{k-1}+x_k\ge n_k$ |
+| Nature | entier, positif ? | $x_k$ entier, $\ge0$ |
+| Proportion | dénominateur positif ? | $(1-\theta)y\ge\theta x$ |
+| Le moins bien servi | un minimum à augmenter | $t\le f_k(x)$ |
+| Écart | une distance à réduire | $z\ge e$ et $z\ge-e$ |
+:::
+
+Nous savons écrire un modèle, et prouver qu'un plan est le meilleur. Mais comment **trouver** ce plan ? Avec deux variables, on peut le voir sur un dessin. C'est le sujet du chapitre 4.
+
+# Questions et exercices {#exercices}
+
+## Questions de compréhension
+
+1. Quelle différence y a-t-il entre une variable et une donnée ? Le prix du fromage est-il l'une ou l'autre ?
+2. Pourquoi le nombre de personnes présentes était-il un mauvais choix de variable ?
+3. Pourquoi la route la moins chère n'est-elle pas toujours la meilleure à remplir ?
+4. Peut-on remplacer « exactement 9 présents » par « au moins 9 présents » ? Que risque-t-on ?
+5. Deux objectifs donnent deux décisions différentes. L'une des deux est-elle fausse ?
+
+## Exercices
+
+{{< include ../exercices/_03-enonces.qmd >}}
+
+Les solutions détaillées sont dans un document séparé.
+
+# Références {.unnumbered}
+
+::: {#refs}
+:::
