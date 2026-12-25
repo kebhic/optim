@@ -10,10 +10,12 @@ local tex = function() return quarto.doc.is_format("latex") end
 local function genre(d) for _, c in ipairs(d.classes) do if NOM[c] then return c end end end
 local R = function(s) return pandoc.RawBlock("latex", s) end
 
+-- Dans un livre, un bloc vide {.debut numero="3"} ouvre le chapitre 3 et remet les compteurs à zéro.
+local function debut(d) ch = d.attributes.numero .. "."; n = {e=0, x=0, f=0} end
 local function numeroter(doc)
   ch = doc.meta.chapitre and pandoc.utils.stringify(doc.meta.chapitre) .. "." or ""
   doc:walk{ traverse = "topdown",
-    Div = function(d) local g = genre(d)
+    Div = function(d) if d.classes:includes("debut") then debut(d) end; local g = genre(d)
       if g and COMPTE[g] then local k = COMPTE[g]; n[k] = n[k] + 1; local id = d.identifier ~= "" and d.identifier or (g .. n[k]); ref[id] = {NOM[g], ch .. n[k]} end end,
     Figure = function(f) n.f = n.f + 1; ref[f.identifier ~= "" and f.identifier or f.content[1].content[1].identifier] = {"Figure", ch .. n.f} end }
   n = {e=0, x=0, f=0}
@@ -73,6 +75,7 @@ local function tableau(t)
   return {R("\\needspace{" .. (n * 7 + 6) .. "mm}"), t}
 end
 local function div(d)
+  if d.classes:includes("debut") then debut(d); return {} end
   if d.classes:includes("sortie") and tex() then return {R("\\begin{sortie}\\mbox{}"), R((d.content[1].text:gsub("[%%&#_$]", "\\%0"):gsub(" ", "~"):gsub("\n", "\\\\\n\\mbox{}"))), R("\\end{sortie}")} end
   if d.classes:includes("sortie") then return pandoc.RawBlock("html", '<pre class="sortie">' .. d.content[1].text:gsub("&", "&amp;"):gsub("<", "&lt;") .. "</pre>") end
   return enonce(d)
