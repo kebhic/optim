@@ -1,0 +1,1526 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="fr" xml:lang="fr"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.11.10">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+<meta name="description" content="Programmation linéaire&nbsp;: méthodes et sensibilité, chapitre 3.">
+
+<title>L’algorithme du simplexe – OPTIM</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+/* CSS for citations */
+div.csl-bib-body { }
+div.csl-entry {
+  clear: both;
+  margin-bottom: 0em;
+}
+.hanging-indent div.csl-entry {
+  margin-left:2em;
+  text-indent:-2em;
+}
+div.csl-left-margin {
+  min-width:2em;
+  float:left;
+}
+div.csl-right-inline {
+  margin-left:2em;
+  padding-left:1em;
+}
+div.csl-indent {
+  margin-left: 2em;
+}</style>
+
+
+<script src="../../site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="../../site_libs/quarto-nav/headroom.min.js"></script>
+<script src="../../site_libs/clipboard/clipboard.min.js"></script>
+<script src="../../site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="../../site_libs/quarto-search/fuse.min.js"></script>
+<script src="../../site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="../../">
+<script src="../../site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="../../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="../../site_libs/quarto-html/scrollable-regions/scrollable-regions.js" type="module"></script>
+<script src="../../site_libs/quarto-html/popper.min.js"></script>
+<script src="../../site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="../../site_libs/quarto-html/anchor.min.js"></script>
+<link href="../../site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="../../site_libs/quarto-html/quarto-syntax-highlighting-f464d875ff700da5945df5f7ee5c383a.css" rel="stylesheet" class="quarto-color-scheme" id="quarto-text-highlighting-styles">
+<link href="../../site_libs/quarto-html/quarto-syntax-highlighting-dark-415d9d4835c8cb3f7f86b86795a7156b.css" rel="stylesheet" class="quarto-color-scheme quarto-color-alternate" id="quarto-text-highlighting-styles">
+<link href="../../site_libs/quarto-html/quarto-syntax-highlighting-f464d875ff700da5945df5f7ee5c383a.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
+<script src="../../site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="../../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="../../site_libs/bootstrap/bootstrap-3a33d8d969700d01769455d857638825.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="../../site_libs/bootstrap/bootstrap-dark-b1ff1ba9860619438314f42559710dbe.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<link href="../../site_libs/bootstrap/bootstrap-3a33d8d969700d01769455d857638825.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "navbar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "end",
+  "type": "overlay",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "language": {
+    "search-no-results-text": "Pas de résultats",
+    "search-matching-documents-text": "documents trouvés",
+    "search-copy-link-title": "Copier le lien vers la recherche",
+    "search-hide-matches-text": "Cacher les correspondances additionnelles",
+    "search-more-match-text": "correspondance de plus dans ce document",
+    "search-more-matches-text": "correspondances de plus dans ce document",
+    "search-clear-button-title": "Effacer",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Annuler",
+    "search-submit-button-title": "Envoyer",
+    "search-label": "Recherche"
+  }
+}</script>
+
+
+<link rel="stylesheet" href="../../_commun/jetons.css">
+<link rel="stylesheet" href="../../_commun/site.css">
+<link rel="canonical" href="https://kebhic.github.io/optim/lire/lin/03-simplexe.html">
+</head>
+
+<body class="nav-fixed chapitre lecture quarto-light"><a id="quarto-skip-link" class="visually-hidden-focusable" href="#quarto-document-content">Aller au contenu principal</a><script id="quarto-html-before-body" type="application/javascript">
+    const toggleBodyColorMode = (bsSheetEl) => {
+      const mode = bsSheetEl.getAttribute("data-mode");
+      const bodyEl = window.document.querySelector("body");
+      if (mode === "dark") {
+        bodyEl.classList.add("quarto-dark");
+        bodyEl.classList.remove("quarto-light");
+      } else {
+        bodyEl.classList.add("quarto-light");
+        bodyEl.classList.remove("quarto-dark");
+      }
+    }
+    const toggleBodyColorPrimary = () => {
+      const bsSheetEl = window.document.querySelector("link#quarto-bootstrap:not([rel=disabled-stylesheet])");
+      if (bsSheetEl) {
+        toggleBodyColorMode(bsSheetEl);
+      }
+    }
+    const setColorSchemeToggle = (alternate) => {
+      const toggles = window.document.querySelectorAll('.quarto-color-scheme-toggle');
+      for (let i=0; i < toggles.length; i++) {
+        const toggle = toggles[i];
+        if (toggle) {
+          toggle.setAttribute("aria-checked", alternate ? "true" : "false");
+          if (alternate) {
+            toggle.classList.add("alternate");
+          } else {
+            toggle.classList.remove("alternate");
+          }
+        }
+      }
+    };
+    const toggleColorMode = (alternate) => {
+      // Switch the stylesheets
+      const primaryStylesheets = window.document.querySelectorAll('link.quarto-color-scheme:not(.quarto-color-alternate)');
+      const alternateStylesheets = window.document.querySelectorAll('link.quarto-color-scheme.quarto-color-alternate');
+      manageTransitions('#quarto-margin-sidebar .nav-link', false);
+      if (alternate) {
+        // note: dark is layered on light, we don't disable primary!
+        enableStylesheet(alternateStylesheets);
+        for (const sheetNode of alternateStylesheets) {
+          if (sheetNode.id === "quarto-bootstrap") {
+            toggleBodyColorMode(sheetNode);
+          }
+        }
+      } else {
+        disableStylesheet(alternateStylesheets);
+        enableStylesheet(primaryStylesheets)
+        toggleBodyColorPrimary();
+      }
+      manageTransitions('#quarto-margin-sidebar .nav-link', true);
+      // Switch the toggles
+      setColorSchemeToggle(alternate)
+    }
+    // Hack to workaround the fact that safari doesn't
+    // properly recolor the scrollbar when toggling (#1455).
+    // Not run on load: stylesheets are set before first paint there, and
+    // scrolling would undo the scroll to a URL fragment (#14973).
+    // The one pixel nudge keeps the reader where they were.
+    const refreshSafariScrollbar = () => {
+      if (navigator.userAgent.indexOf('Safari') > 0 && navigator.userAgent.indexOf('Chrome') == -1) {
+        manageTransitions("body", false);
+        const scrollY = window.scrollY;
+        window.scrollTo(0, scrollY > 0 ? scrollY - 1 : 1);
+        setTimeout(() => {
+          window.scrollTo(0, scrollY);
+          manageTransitions("body", true);
+        }, 40);
+      }
+    }
+    const disableStylesheet = (stylesheets) => {
+      for (let i=0; i < stylesheets.length; i++) {
+        const stylesheet = stylesheets[i];
+        stylesheet.rel = 'disabled-stylesheet';
+      }
+    }
+    const enableStylesheet = (stylesheets) => {
+      for (let i=0; i < stylesheets.length; i++) {
+        const stylesheet = stylesheets[i];
+        if(stylesheet.rel !== 'stylesheet') { // for Chrome, which will still FOUC without this check
+          stylesheet.rel = 'stylesheet';
+        }
+      }
+    }
+    const manageTransitions = (selector, allowTransitions) => {
+      const els = window.document.querySelectorAll(selector);
+      for (let i=0; i < els.length; i++) {
+        const el = els[i];
+        if (allowTransitions) {
+          el.classList.remove('notransition');
+        } else {
+          el.classList.add('notransition');
+        }
+      }
+    }
+    const isFileUrl = () => {
+      return window.location.protocol === 'file:';
+    }
+    const hasAlternateSentinel = () => {
+      let styleSentinel = getColorSchemeSentinel();
+      if (styleSentinel !== null) {
+        return styleSentinel === "alternate";
+      } else {
+        return false;
+      }
+    }
+    const setStyleSentinel = (alternate) => {
+      const value = alternate ? "alternate" : "default";
+      if (!isFileUrl()) {
+        window.localStorage.setItem("quarto-color-scheme", value);
+      } else {
+        localAlternateSentinel = value;
+      }
+    }
+    const getColorSchemeSentinel = () => {
+      if (!isFileUrl()) {
+        const storageValue = window.localStorage.getItem("quarto-color-scheme");
+        return storageValue != null ? storageValue : localAlternateSentinel;
+      } else {
+        return localAlternateSentinel;
+      }
+    }
+    const toggleGiscusIfUsed = (isAlternate, darkModeDefault) => {
+      const baseTheme = document.querySelector('#giscus-base-theme')?.value ?? 'light';
+      const alternateTheme = document.querySelector('#giscus-alt-theme')?.value ?? 'dark';
+      let newTheme = '';
+      if(authorPrefersDark) {
+        newTheme = isAlternate ? baseTheme : alternateTheme;
+      } else {
+        newTheme = isAlternate ? alternateTheme : baseTheme;
+      }
+      const changeGiscusTheme = () => {
+        // From: https://github.com/giscus/giscus/issues/336
+        const sendMessage = (message) => {
+          const iframe = document.querySelector('iframe.giscus-frame');
+          if (!iframe) return;
+          iframe.contentWindow.postMessage({ giscus: message }, 'https://giscus.app');
+        }
+        sendMessage({
+          setConfig: {
+            theme: newTheme
+          }
+        });
+      }
+      const isGiscussLoaded = window.document.querySelector('iframe.giscus-frame') !== null;
+      if (isGiscussLoaded) {
+        changeGiscusTheme();
+      }
+    };
+    const authorPrefersDark = false;
+    const queryPrefersDark = window.matchMedia('(prefers-color-scheme: dark)');
+    const darkModeDefault = queryPrefersDark.matches;
+      document.querySelector('link#quarto-text-highlighting-styles.quarto-color-scheme-extra').rel = 'disabled-stylesheet';
+      document.querySelector('link#quarto-bootstrap.quarto-color-scheme-extra').rel = 'disabled-stylesheet';
+    let localAlternateSentinel = darkModeDefault ? 'alternate' : 'default';
+    // Dark / light mode switch
+    window.quartoToggleColorScheme = () => {
+      // Read the current dark / light value
+      let toAlternate = !hasAlternateSentinel();
+      toggleColorMode(toAlternate);
+      refreshSafariScrollbar();
+      setStyleSentinel(toAlternate);
+      toggleGiscusIfUsed(toAlternate, darkModeDefault);
+      window.dispatchEvent(new Event('resize'));
+    };
+    queryPrefersDark.addEventListener("change", e => {
+      if(window.localStorage.getItem("quarto-color-scheme") !== null)
+        return;
+      const alternate = e.matches
+      toggleColorMode(alternate);
+      refreshSafariScrollbar();
+      localAlternateSentinel = e.matches ? 'alternate' : 'default'; // this is used alongside local storage!
+      toggleGiscusIfUsed(alternate, darkModeDefault);
+    });
+    // Switch to dark mode if need be
+    if (hasAlternateSentinel()) {
+      toggleColorMode(true);
+    } else {
+      toggleColorMode(false);
+    }
+  </script>
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+    <nav class="navbar navbar-expand-lg " data-bs-theme="dark" aria-label="Site web">
+      <div class="navbar-container container-fluid">
+      <div class="navbar-brand-container mx-auto">
+    <a class="navbar-brand" href="../../index.html">
+    <span class="navbar-title">OPTIM</span>
+    </a>
+  </div>
+          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" aria-expanded="false" aria-label="Basculer la navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+  <span class="navbar-toggler-icon"></span>
+</button>
+          <div class="collapse navbar-collapse" id="navbarCollapse">
+            <ul class="navbar-nav navbar-nav-scroll me-auto">
+  <li class="nav-item">
+    <a class="nav-link" href="../../collections/index.html"> 
+<span class="menu-text">Collections</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../parcours.html"> 
+<span class="menu-text">Parcours</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../applications.html"> 
+<span class="menu-text">Applications</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../logiciels.html"> 
+<span class="menu-text">Logiciels</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../documents.html"> 
+<span class="menu-text">Documents</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../projet/index.html"> 
+<span class="menu-text">Le projet</span></a>
+  </li>  
+</ul>
+          </div> <!-- /navcollapse -->
+            <div class="quarto-navbar-tools">
+  <button type="button" role="switch" aria-checked="false" class="quarto-color-scheme-toggle quarto-navigation-tool  px-1" onclick="window.quartoToggleColorScheme(); return false;" title="Basculer le mode sombre" aria-label="Basculer le mode sombre"><i class="bi"></i></button>
+</div>
+            <div id="quarto-search" class="" title="Recherche"></div>
+      </div> <!-- /container-fluid -->
+    </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article page-navbar">
+<!-- sidebar -->
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" aria-labelledby="toc-title" class="toc-active">
+    <h2 id="toc-title">Dans ce chapitre</h2>
+   
+  <ul class="collapse">
+  <li><a href="#probleme" id="toc-probleme" class="nav-link active" data-scroll-target="#probleme">Choisir sa route</a></li>
+  <li><a href="#pas" id="toc-pas" class="nav-link" data-scroll-target="#pas">Trois pas à la main</a>
+  <ul class="collapse">
+  <li><a href="#le-départ" id="toc-le-départ" class="nav-link" data-scroll-target="#le-départ">Le départ</a></li>
+  <li><a href="#premier-pas-le-concentré-entre" id="toc-premier-pas-le-concentré-entre" class="nav-link" data-scroll-target="#premier-pas-le-concentré-entre">Premier pas&nbsp;: le concentré entre</a></li>
+  <li><a href="#deuxième-pas-la-sauce-entre" id="toc-deuxième-pas-la-sauce-entre" class="nav-link" data-scroll-target="#deuxième-pas-la-sauce-entre">Deuxième pas&nbsp;: la sauce entre</a></li>
+  <li><a href="#troisième-pas-le-jus-entre-le-concentré-sort" id="toc-troisième-pas-le-jus-entre-le-concentré-sort" class="nav-link" data-scroll-target="#troisième-pas-le-jus-entre-le-concentré-sort">Troisième pas&nbsp;: le jus entre, le concentré sort</a></li>
+  </ul></li>
+  <li><a href="#tableau" id="toc-tableau" class="nav-link" data-scroll-target="#tableau">Le tableau du simplexe</a>
+  <ul class="collapse">
+  <li><a href="#ranger-les-nombres" id="toc-ranger-les-nombres" class="nav-link" data-scroll-target="#ranger-les-nombres">Ranger les nombres</a></li>
+  <li><a href="#les-trois-tableaux-suivants" id="toc-les-trois-tableaux-suivants" class="nav-link" data-scroll-target="#les-trois-tableaux-suivants">Les trois tableaux suivants</a></li>
+  </ul></li>
+  <li><a href="#preuves" id="toc-preuves" class="nav-link" data-scroll-target="#preuves">Pourquoi cela marche</a>
+  <ul class="collapse">
+  <li><a href="#quand-on-sarrête-le-plan-est-le-meilleur" id="toc-quand-on-sarrête-le-plan-est-le-meilleur" class="nav-link" data-scroll-target="#quand-on-sarrête-le-plan-est-le-meilleur">Quand on s’arrête, le plan est le meilleur</a></li>
+  <li><a href="#le-dernier-tableau-donne-les-prix" id="toc-le-dernier-tableau-donne-les-prix" class="nav-link" data-scroll-target="#le-dernier-tableau-donne-les-prix">Le dernier tableau donne les prix</a></li>
+  <li><a href="#chaque-pas-mène-à-un-sommet" id="toc-chaque-pas-mène-à-un-sommet" class="nav-link" data-scroll-target="#chaque-pas-mène-à-un-sommet">Chaque pas mène à un sommet</a></li>
+  </ul></li>
+  <li><a href="#cycle" id="toc-cycle" class="nav-link" data-scroll-target="#cycle">Tourner en rond</a></li>
+  <li><a href="#nombre" id="toc-nombre" class="nav-link" data-scroll-target="#nombre">Combien de pas&nbsp;?</a>
+  <ul class="collapse">
+  <li><a href="#le-choix-compte" id="toc-le-choix-compte" class="nav-link" data-scroll-target="#le-choix-compte">Le choix compte</a></li>
+  <li><a href="#le-pire-cas" id="toc-le-pire-cas" class="nav-link" data-scroll-target="#le-pire-cas">Le pire cas</a></li>
+  <li><a href="#le-cas-ordinaire" id="toc-le-cas-ordinaire" class="nav-link" data-scroll-target="#le-cas-ordinaire">Le cas ordinaire</a></li>
+  </ul></li>
+  <li><a href="#calcul" id="toc-calcul" class="nav-link" data-scroll-target="#calcul">Vérifier par le calcul</a>
+  <ul class="collapse">
+  <li><a href="#avec-r" id="toc-avec-r" class="nav-link" data-scroll-target="#avec-r">Avec R</a></li>
+  <li><a href="#avec-python" id="toc-avec-python" class="nav-link" data-scroll-target="#avec-python">Avec Python</a></li>
+  </ul></li>
+  <li><a href="#synthese" id="toc-synthese" class="nav-link" data-scroll-target="#synthese">Synthèse</a></li>
+  <li><a href="#exercices" id="toc-exercices" class="nav-link" data-scroll-target="#exercices">Questions et exercices</a>
+  <ul class="collapse">
+  <li><a href="#questions-de-compréhension" id="toc-questions-de-compréhension" class="nav-link" data-scroll-target="#questions-de-compréhension">Questions de compréhension</a></li>
+  <li><a href="#exercices-1" id="toc-exercices-1" class="nav-link" data-scroll-target="#exercices-1">Exercices</a></li>
+  </ul></li>
+  <li><a href="#références" id="toc-références" class="nav-link" data-scroll-target="#références">Références</a></li>
+  </ul>
+</nav>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content" tabindex="-1">
+
+
+<header id="title-block-header" class="quarto-title-block default">
+<div class="quarto-title">
+<h1 class="title">L’algorithme du simplexe</h1>
+</div>
+
+<div>
+  <div class="description">
+    Programmation linéaire&nbsp;: méthodes et sensibilité, chapitre 3.
+  </div>
+</div>
+
+
+<div class="quarto-title-meta">
+
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<nav class="langues" aria-label="Langue"><ul><li><span aria-current="true" lang="fr">FR</span></li><li><a href="../../en/index.html" lang="en" hreflang="en" title="English">EN</a></li></ul></nav><nav class="fil" aria-label="Fil d’Ariane"><ol><li><a href="../../volumes/lin.html">Programmation linéaire : méthodes et sensibilité</a></li><li aria-current="page">L'algorithme du simplexe</li></ol></nav><script defer="" src="../../_commun/site.js"></script>
+<div class="autour"><a class="bt bt-1" href="../../telechargements/LIN-03-NOT.pdf">Télécharger le PDF</a><a href="../../documents/lin-03-bea.html">Beamer</a><a href="../../documents/lin-03-ani.html">Animation</a><a href="../../documents/lin-03-exe.html">Exercices</a><a href="../../documents/lin-03-cor.html">Corrigés</a><a href="../../documents/lin-03-cod.html">Code</a></div>
+<div class="objectifs enonce">
+<p>Objectifs</p>
+<p>Après ce chapitre, vous saurez&nbsp;:</p>
+<ul>
+<li>passer d’un sommet à un sommet voisin meilleur&nbsp;;</li>
+<li>choisir l’inconnue qui entre et celle qui sort&nbsp;;</li>
+<li>remplir et lire un tableau du simplexe&nbsp;;</li>
+<li>démontrer que le dernier plan est le meilleur&nbsp;;</li>
+<li>dire quand l’algorithme peut tourner en rond, et comment l’éviter.</li>
+</ul>
+<p>Il faut avoir lu les chapitres 1 et 2.</p>
+</div>
+<section id="probleme" class="level1">
+<h1>Choisir sa route</h1>
+<p>On connaît la conserverie&nbsp;: trois produits, trois ressources. <math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mtable><mtr><mtd columnalign="right" style="text-align: right; padding-right: 0"><mtext mathvariant="normal">maximiser</mtext><mspace width="1.0em"></mspace></mtd><mtd columnalign="left" style="text-align: left; padding-left: 0"><mn>4</mn><msub><mi>x</mi><mn>1</mn></msub><mo>+</mo><mn>9</mn><msub><mi>x</mi><mn>2</mn></msub><mo>+</mo><mn>6</mn><msub><mi>x</mi><mn>3</mn></msub></mtd></mtr><mtr><mtd columnalign="right" style="text-align: right; padding-right: 0"><mtext mathvariant="normal">avec</mtext><mspace width="1.0em"></mspace></mtd><mtd columnalign="left" style="text-align: left; padding-left: 0"><msub><mi>x</mi><mn>1</mn></msub><mo>+</mo><mn>2</mn><msub><mi>x</mi><mn>2</mn></msub><mo>+</mo><msub><mi>x</mi><mn>3</mn></msub><mo>+</mo><msub><mi>e</mi><mn>1</mn></msub><mo>=</mo><mn>40</mn></mtd><mtd columnalign="right" style="text-align: right; padding-right: 0"></mtd><mtd columnalign="left" style="text-align: left; padding-left: 0"><mtext mathvariant="normal">(tomates)</mtext></mtd></mtr><mtr><mtd columnalign="right" style="text-align: right; padding-right: 0"></mtd><mtd columnalign="left" style="text-align: left; padding-left: 0"><msub><mi>x</mi><mn>1</mn></msub><mo>+</mo><mn>3</mn><msub><mi>x</mi><mn>2</mn></msub><mo>+</mo><mn>2</mn><msub><mi>x</mi><mn>3</mn></msub><mo>+</mo><msub><mi>e</mi><mn>2</mn></msub><mo>=</mo><mn>70</mn></mtd><mtd columnalign="right" style="text-align: right; padding-right: 0"></mtd><mtd columnalign="left" style="text-align: left; padding-left: 0"><mtext mathvariant="normal">(cuisson)</mtext></mtd></mtr><mtr><mtd columnalign="right" style="text-align: right; padding-right: 0"></mtd><mtd columnalign="left" style="text-align: left; padding-left: 0"><msub><mi>x</mi><mn>1</mn></msub><mo>+</mo><mn>3</mn><msub><mi>x</mi><mn>2</mn></msub><mo>+</mo><msub><mi>x</mi><mn>3</mn></msub><mo>+</mo><msub><mi>e</mi><mn>3</mn></msub><mo>=</mo><mn>80</mn></mtd><mtd columnalign="right" style="text-align: right; padding-right: 0"></mtd><mtd columnalign="left" style="text-align: left; padding-left: 0"><mtext mathvariant="normal">(mise en boîte)</mtext></mtd></mtr><mtr><mtd columnalign="right" style="text-align: right; padding-right: 0"></mtd><mtd columnalign="left" style="text-align: left; padding-left: 0"><msub><mi>x</mi><mn>1</mn></msub><mo>,</mo><msub><mi>x</mi><mn>2</mn></msub><mo>,</mo><msub><mi>x</mi><mn>3</mn></msub><mo>,</mo><msub><mi>e</mi><mn>1</mn></msub><mo>,</mo><msub><mi>e</mi><mn>2</mn></msub><mo>,</mo><msub><mi>e</mi><mn>3</mn></msub><mo>≥</mo><mn>0</mn><mi>.</mi></mtd></mtr></mtable><annotation encoding="application/x-tex">\begin{aligned}\text{maximiser}\quad&amp;4x_1+9x_2+6x_3\\\text{avec}\quad&amp;x_1+2x_2+x_3+e_1=40&amp;&amp;\text{(tomates)}\\&amp;x_1+3x_2+2x_3+e_2=70&amp;&amp;\text{(cuisson)}\\&amp;x_1+3x_2+x_3+e_3=80&amp;&amp;\text{(mise en boîte)}\\&amp;x_1,x_2,x_3,e_1,e_2,e_3\ge0 .\end{aligned}</annotation></semantics></math></p>
+<p>Le chapitre 2 a montré que l’un des sommets est un meilleur plan. Mais il y a trop de sommets pour les calculer tous. La directrice a une autre idée&nbsp;: «&nbsp;Je suis à l’arrêt. Dites-moi seulement <strong>quoi faire ensuite</strong> pour gagner plus. Puis recommencez.&nbsp;»</p>
+<p>C’est exactement l’algorithme du simplexe. On part d’un sommet. On cherche une arête qui monte. On la suit jusqu’au bout, et l’on arrive à un autre sommet. On s’arrête quand plus aucune arête ne monte. Les nombres sont fictifs.</p>
+</section>
+<section id="pas" class="level1">
+<h1>Trois pas à la main</h1>
+<section id="le-départ" class="level2">
+<h2 class="anchored" data-anchor-id="le-départ">Le départ</h2>
+<p>On commence sans rien fabriquer&nbsp;: <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>x</mi><mn>1</mn></msub><mo>=</mo><msub><mi>x</mi><mn>2</mn></msub><mo>=</mo><msub><mi>x</mi><mn>3</mn></msub><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">x_1=x_2=x_3=0</annotation></semantics></math>. Tout reste en stock&nbsp;: <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>e</mi><mn>1</mn></msub><mo>=</mo><mn>40</mn></mrow><annotation encoding="application/x-tex">e_1=40</annotation></semantics></math>, <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>e</mi><mn>2</mn></msub><mo>=</mo><mn>70</mn></mrow><annotation encoding="application/x-tex">e_2=70</annotation></semantics></math> et <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>e</mi><mn>3</mn></msub><mo>=</mo><mn>80</mn></mrow><annotation encoding="application/x-tex">e_3=80</annotation></semantics></math>. C’est un sommet, avec la base <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>e</mi><mn>1</mn></msub><mo>,</mo><msub><mi>e</mi><mn>2</mn></msub><mo>,</mo><msub><mi>e</mi><mn>3</mn></msub></mrow><annotation encoding="application/x-tex">e_1,e_2,e_3</annotation></semantics></math> et un gain de 0.</p>
+<p>On écrit les inconnues de base, et le gain, à partir des autres&nbsp;: <math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mtable><mtr><mtd columnalign="right" style="text-align: right; padding-right: 0"><msub><mi>e</mi><mn>1</mn></msub></mtd><mtd columnalign="left" style="text-align: left; padding-left: 0"><mo>=</mo><mn>40</mn><mo>−</mo><msub><mi>x</mi><mn>1</mn></msub><mo>−</mo><mn>2</mn><msub><mi>x</mi><mn>2</mn></msub><mo>−</mo><msub><mi>x</mi><mn>3</mn></msub></mtd></mtr><mtr><mtd columnalign="right" style="text-align: right; padding-right: 0"><msub><mi>e</mi><mn>2</mn></msub></mtd><mtd columnalign="left" style="text-align: left; padding-left: 0"><mo>=</mo><mn>70</mn><mo>−</mo><msub><mi>x</mi><mn>1</mn></msub><mo>−</mo><mn>3</mn><msub><mi>x</mi><mn>2</mn></msub><mo>−</mo><mn>2</mn><msub><mi>x</mi><mn>3</mn></msub></mtd></mtr><mtr><mtd columnalign="right" style="text-align: right; padding-right: 0"><msub><mi>e</mi><mn>3</mn></msub></mtd><mtd columnalign="left" style="text-align: left; padding-left: 0"><mo>=</mo><mn>80</mn><mo>−</mo><msub><mi>x</mi><mn>1</mn></msub><mo>−</mo><mn>3</mn><msub><mi>x</mi><mn>2</mn></msub><mo>−</mo><msub><mi>x</mi><mn>3</mn></msub></mtd></mtr><mtr><mtd columnalign="right" style="text-align: right; padding-right: 0"><mtext mathvariant="normal">gain</mtext></mtd><mtd columnalign="left" style="text-align: left; padding-left: 0"><mo>=</mo><mn>0</mn><mo>+</mo><mn>4</mn><msub><mi>x</mi><mn>1</mn></msub><mo>+</mo><mn>9</mn><msub><mi>x</mi><mn>2</mn></msub><mo>+</mo><mn>6</mn><msub><mi>x</mi><mn>3</mn></msub><mi>.</mi></mtd></mtr></mtable><annotation encoding="application/x-tex">\begin{aligned}e_1&amp;=40-x_1-2x_2-x_3\\e_2&amp;=70-x_1-3x_2-2x_3\\e_3&amp;=80-x_1-3x_2-x_3\\\text{gain}&amp;=0+4x_1+9x_2+6x_3 .\end{aligned}</annotation></semantics></math></p>
+</section>
+<section id="premier-pas-le-concentré-entre" class="level2">
+<h2 class="anchored" data-anchor-id="premier-pas-le-concentré-entre">Premier pas&nbsp;: le concentré entre</h2>
+<p><em>Qui entre&nbsp;?</em> Un lot de jus rapporte 4, de concentré 9, de sauce 6. On choisit le plus grand&nbsp;: <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>x</mi><mn>2</mn></msub><annotation encoding="application/x-tex">x_2</annotation></semantics></math> entre.</p>
+<p><em>Jusqu’où&nbsp;?</em> On garde <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>x</mi><mn>1</mn></msub><mo>=</mo><msub><mi>x</mi><mn>3</mn></msub><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">x_1=x_3=0</annotation></semantics></math> et l’on augmente <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>x</mi><mn>2</mn></msub><annotation encoding="application/x-tex">x_2</annotation></semantics></math>. Chaque ressource finit par manquer.</p>
+<figure id="dessin-quotients" class="figure"><svg xmlns="http://www.w3.org/2000/svg" class="fig" viewbox="0 0 760 214" role="img" aria-label="Les tomates permettent 20 lots de concentré, la cuisson 23,3 et la mise en boîte 26,7 : on s'arrête à 20"><text x="138.0" y="37.0" text-anchor="end" style="font:400 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">Tomates</text><rect x="150" y="12" width="390.0" height="39" fill="var(--erreur)" fill-opacity="0.45"></rect><text x="162.0" y="37.0" text-anchor="start" style="font:600 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">40 ÷ 2 = 20 lots</text><text x="138.0" y="95.0" text-anchor="end" style="font:400 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">Cuisson</text><rect x="150" y="70" width="455.0" height="39" fill="var(--domaine)" fill-opacity="0.4"></rect><text x="162.0" y="95.0" text-anchor="start" style="font:600 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">70 ÷ 3 = 23,3 lots</text><text x="138.0" y="153.0" text-anchor="end" style="font:400 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">Mise en boîte</text><rect x="150" y="128" width="520.0" height="39" fill="var(--domaine)" fill-opacity="0.4"></rect><text x="162.0" y="153.0" text-anchor="start" style="font:600 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">80 ÷ 3 = 26,7 lots</text><polyline points="540.0,6.0 540.0,184.0" fill="none" stroke="var(--texte)" stroke-width="2" stroke-dasharray="6 5" stroke-linejoin="round"></polyline><text x="540.0" y="204.0" text-anchor="middle" style="font:600 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">on s'arrête à 20</text></svg><figcaption>
+<strong>Figure&nbsp;3.1.</strong> Une ressource est épuisée la première&nbsp;: c’est elle qui arrête le pas.
+</figcaption></figure>
+<p><em>Qui sort&nbsp;?</em> Les tomates sont épuisées les premières, à 20 lots. L’écart <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>e</mi><mn>1</mn></msub><annotation encoding="application/x-tex">e_1</annotation></semantics></math> devient nul&nbsp;: il sort de la base.</p>
+<p>On tire <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>x</mi><mn>2</mn></msub><annotation encoding="application/x-tex">x_2</annotation></semantics></math> de la première équation, et on le remplace partout&nbsp;: <math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mtable><mtr><mtd columnalign="right" style="text-align: right; padding-right: 0"><msub><mi>x</mi><mn>2</mn></msub></mtd><mtd columnalign="left" style="text-align: left; padding-left: 0"><mo>=</mo><mn>20</mn><mo>−</mo><mstyle displaystyle="false"><mfrac><mn>1</mn><mn>2</mn></mfrac></mstyle><msub><mi>x</mi><mn>1</mn></msub><mo>−</mo><mstyle displaystyle="false"><mfrac><mn>1</mn><mn>2</mn></mfrac></mstyle><msub><mi>x</mi><mn>3</mn></msub><mo>−</mo><mstyle displaystyle="false"><mfrac><mn>1</mn><mn>2</mn></mfrac></mstyle><msub><mi>e</mi><mn>1</mn></msub></mtd></mtr><mtr><mtd columnalign="right" style="text-align: right; padding-right: 0"><msub><mi>e</mi><mn>2</mn></msub></mtd><mtd columnalign="left" style="text-align: left; padding-left: 0"><mo>=</mo><mn>10</mn><mo>+</mo><mstyle displaystyle="false"><mfrac><mn>1</mn><mn>2</mn></mfrac></mstyle><msub><mi>x</mi><mn>1</mn></msub><mo>−</mo><mstyle displaystyle="false"><mfrac><mn>1</mn><mn>2</mn></mfrac></mstyle><msub><mi>x</mi><mn>3</mn></msub><mo>+</mo><mstyle displaystyle="false"><mfrac><mn>3</mn><mn>2</mn></mfrac></mstyle><msub><mi>e</mi><mn>1</mn></msub></mtd></mtr><mtr><mtd columnalign="right" style="text-align: right; padding-right: 0"><msub><mi>e</mi><mn>3</mn></msub></mtd><mtd columnalign="left" style="text-align: left; padding-left: 0"><mo>=</mo><mn>20</mn><mo>+</mo><mstyle displaystyle="false"><mfrac><mn>1</mn><mn>2</mn></mfrac></mstyle><msub><mi>x</mi><mn>1</mn></msub><mo>+</mo><mstyle displaystyle="false"><mfrac><mn>1</mn><mn>2</mn></mfrac></mstyle><msub><mi>x</mi><mn>3</mn></msub><mo>+</mo><mstyle displaystyle="false"><mfrac><mn>3</mn><mn>2</mn></mfrac></mstyle><msub><mi>e</mi><mn>1</mn></msub></mtd></mtr><mtr><mtd columnalign="right" style="text-align: right; padding-right: 0"><mtext mathvariant="normal">gain</mtext></mtd><mtd columnalign="left" style="text-align: left; padding-left: 0"><mo>=</mo><mn>180</mn><mo>−</mo><mstyle displaystyle="false"><mfrac><mn>1</mn><mn>2</mn></mfrac></mstyle><msub><mi>x</mi><mn>1</mn></msub><mo>+</mo><mstyle displaystyle="false"><mfrac><mn>3</mn><mn>2</mn></mfrac></mstyle><msub><mi>x</mi><mn>3</mn></msub><mo>−</mo><mstyle displaystyle="false"><mfrac><mn>9</mn><mn>2</mn></mfrac></mstyle><msub><mi>e</mi><mn>1</mn></msub><mi>.</mi></mtd></mtr></mtable><annotation encoding="application/x-tex">\begin{aligned}x_2&amp;=20-\tfrac12x_1-\tfrac12x_3-\tfrac12e_1\\e_2&amp;=10+\tfrac12x_1-\tfrac12x_3+\tfrac32e_1\\e_3&amp;=20+\tfrac12x_1+\tfrac12x_3+\tfrac32e_1\\\text{gain}&amp;=180-\tfrac12x_1+\tfrac32x_3-\tfrac92e_1 .\end{aligned}</annotation></semantics></math></p>
+<p>Le gain est de 180. Regardons les nouveaux coefficients. Un lot de sauce ne rapporte plus 6, mais <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mfrac><mn>3</mn><mn>2</mn></mfrac><annotation encoding="application/x-tex">\frac32</annotation></semantics></math>. Pourquoi&nbsp;? Il n’y a plus de tomates. Pour faire un lot de sauce, il faut renoncer à un demi-lot de concentré. On gagne 6 et on perd 4,5.</p>
+<div id="defi-net" class="definition enonce">
+<p>Définition 3.1 <em>Gain net</em></p>
+<p>Le <strong>gain net</strong> d’une inconnue hors base est ce que le gain total augmente quand on augmente cette inconnue de 1, <strong>après</strong> avoir ajusté les inconnues de base. On l’appelle aussi coût réduit.</p>
+</div>
+</section>
+<section id="deuxième-pas-la-sauce-entre" class="level2">
+<h2 class="anchored" data-anchor-id="deuxième-pas-la-sauce-entre">Deuxième pas&nbsp;: la sauce entre</h2>
+<p>Seule la sauce a un gain net positif&nbsp;: <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>x</mi><mn>3</mn></msub><annotation encoding="application/x-tex">x_3</annotation></semantics></math> entre. On augmente <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>x</mi><mn>3</mn></msub><annotation encoding="application/x-tex">x_3</annotation></semantics></math>, et l’on regarde qui diminue.</p>
+<ul>
+<li><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>x</mi><mn>2</mn></msub><mo>=</mo><mn>20</mn><mo>−</mo><mfrac><mn>1</mn><mn>2</mn></mfrac><msub><mi>x</mi><mn>3</mn></msub></mrow><annotation encoding="application/x-tex">x_2=20-\frac12x_3</annotation></semantics></math> devient nul pour <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>x</mi><mn>3</mn></msub><mo>=</mo><mn>40</mn></mrow><annotation encoding="application/x-tex">x_3=40</annotation></semantics></math>&nbsp;;</li>
+<li><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>e</mi><mn>2</mn></msub><mo>=</mo><mn>10</mn><mo>−</mo><mfrac><mn>1</mn><mn>2</mn></mfrac><msub><mi>x</mi><mn>3</mn></msub></mrow><annotation encoding="application/x-tex">e_2=10-\frac12x_3</annotation></semantics></math> devient nul pour <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>x</mi><mn>3</mn></msub><mo>=</mo><mn>20</mn></mrow><annotation encoding="application/x-tex">x_3=20</annotation></semantics></math>&nbsp;;</li>
+<li><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>e</mi><mn>3</mn></msub><mo>=</mo><mn>20</mn><mo>+</mo><mfrac><mn>1</mn><mn>2</mn></mfrac><msub><mi>x</mi><mn>3</mn></msub></mrow><annotation encoding="application/x-tex">e_3=20+\frac12x_3</annotation></semantics></math> augmente&nbsp;: elle n’arrête rien.</li>
+</ul>
+<p>Le plus petit est 20&nbsp;: la cuisson est épuisée, et <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>e</mi><mn>2</mn></msub><annotation encoding="application/x-tex">e_2</annotation></semantics></math> sort. On remplace&nbsp;: <math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mtable><mtr><mtd columnalign="right" style="text-align: right; padding-right: 0"><msub><mi>x</mi><mn>2</mn></msub></mtd><mtd columnalign="left" style="text-align: left; padding-left: 0"><mo>=</mo><mn>10</mn><mo>−</mo><msub><mi>x</mi><mn>1</mn></msub><mo>−</mo><mn>2</mn><msub><mi>e</mi><mn>1</mn></msub><mo>+</mo><msub><mi>e</mi><mn>2</mn></msub></mtd></mtr><mtr><mtd columnalign="right" style="text-align: right; padding-right: 0"><msub><mi>x</mi><mn>3</mn></msub></mtd><mtd columnalign="left" style="text-align: left; padding-left: 0"><mo>=</mo><mn>20</mn><mo>+</mo><msub><mi>x</mi><mn>1</mn></msub><mo>+</mo><mn>3</mn><msub><mi>e</mi><mn>1</mn></msub><mo>−</mo><mn>2</mn><msub><mi>e</mi><mn>2</mn></msub></mtd></mtr><mtr><mtd columnalign="right" style="text-align: right; padding-right: 0"><msub><mi>e</mi><mn>3</mn></msub></mtd><mtd columnalign="left" style="text-align: left; padding-left: 0"><mo>=</mo><mn>30</mn><mo>+</mo><msub><mi>x</mi><mn>1</mn></msub><mo>+</mo><mn>3</mn><msub><mi>e</mi><mn>1</mn></msub><mo>−</mo><msub><mi>e</mi><mn>2</mn></msub></mtd></mtr><mtr><mtd columnalign="right" style="text-align: right; padding-right: 0"><mtext mathvariant="normal">gain</mtext></mtd><mtd columnalign="left" style="text-align: left; padding-left: 0"><mo>=</mo><mn>210</mn><mo>+</mo><msub><mi>x</mi><mn>1</mn></msub><mo>−</mo><mn>3</mn><msub><mi>e</mi><mn>2</mn></msub><mi>.</mi></mtd></mtr></mtable><annotation encoding="application/x-tex">\begin{aligned}x_2&amp;=10-x_1-2e_1+e_2\\x_3&amp;=20+x_1+3e_1-2e_2\\e_3&amp;=30+x_1+3e_1-e_2\\\text{gain}&amp;=210+x_1-3e_2 .\end{aligned}</annotation></semantics></math></p>
+</section>
+<section id="troisième-pas-le-jus-entre-le-concentré-sort" class="level2">
+<h2 class="anchored" data-anchor-id="troisième-pas-le-jus-entre-le-concentré-sort">Troisième pas&nbsp;: le jus entre, le concentré sort</h2>
+<p>Le jus a maintenant un gain net de 1. Il était négatif à l’étape d’avant&nbsp;: les gains nets changent à chaque pas. On augmente <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>x</mi><mn>1</mn></msub><annotation encoding="application/x-tex">x_1</annotation></semantics></math>. Seul <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>x</mi><mn>2</mn></msub><annotation encoding="application/x-tex">x_2</annotation></semantics></math> diminue, et il s’annule pour <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>x</mi><mn>1</mn></msub><mo>=</mo><mn>10</mn></mrow><annotation encoding="application/x-tex">x_1=10</annotation></semantics></math>. <strong>Le concentré sort.</strong> <math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mtable><mtr><mtd columnalign="right" style="text-align: right; padding-right: 0"><msub><mi>x</mi><mn>1</mn></msub></mtd><mtd columnalign="left" style="text-align: left; padding-left: 0"><mo>=</mo><mn>10</mn><mo>−</mo><msub><mi>x</mi><mn>2</mn></msub><mo>−</mo><mn>2</mn><msub><mi>e</mi><mn>1</mn></msub><mo>+</mo><msub><mi>e</mi><mn>2</mn></msub></mtd></mtr><mtr><mtd columnalign="right" style="text-align: right; padding-right: 0"><msub><mi>x</mi><mn>3</mn></msub></mtd><mtd columnalign="left" style="text-align: left; padding-left: 0"><mo>=</mo><mn>30</mn><mo>−</mo><msub><mi>x</mi><mn>2</mn></msub><mo>+</mo><msub><mi>e</mi><mn>1</mn></msub><mo>−</mo><msub><mi>e</mi><mn>2</mn></msub></mtd></mtr><mtr><mtd columnalign="right" style="text-align: right; padding-right: 0"><msub><mi>e</mi><mn>3</mn></msub></mtd><mtd columnalign="left" style="text-align: left; padding-left: 0"><mo>=</mo><mn>40</mn><mo>−</mo><msub><mi>x</mi><mn>2</mn></msub><mo>+</mo><msub><mi>e</mi><mn>1</mn></msub></mtd></mtr><mtr><mtd columnalign="right" style="text-align: right; padding-right: 0"><mtext mathvariant="normal">gain</mtext></mtd><mtd columnalign="left" style="text-align: left; padding-left: 0"><mo>=</mo><mn>220</mn><mo>−</mo><msub><mi>x</mi><mn>2</mn></msub><mo>−</mo><mn>2</mn><msub><mi>e</mi><mn>1</mn></msub><mo>−</mo><mn>2</mn><msub><mi>e</mi><mn>2</mn></msub><mi>.</mi></mtd></mtr></mtable><annotation encoding="application/x-tex">\begin{aligned}x_1&amp;=10-x_2-2e_1+e_2\\x_3&amp;=30-x_2+e_1-e_2\\e_3&amp;=40-x_2+e_1\\\text{gain}&amp;=220-x_2-2e_1-2e_2 .\end{aligned}</annotation></semantics></math></p>
+<p>Tous les gains nets sont négatifs. Augmenter n’importe quelle inconnue hors base ferait baisser le gain. On s’arrête, avec 10 lots de jus et 30 lots de sauce.</p>
+<figure id="dessin-chemin" class="figure"><svg xmlns="http://www.w3.org/2000/svg" class="fig" viewbox="0 0 760 370" role="img" aria-label="Le chemin du simplexe passe par les gains 0, 180, 210 et 220 ; un chemin plus court passe par la sauce"><polygon points="158.0,352.0 574.0,292.0 452.0,150.0 287.0,94.0" fill="var(--domaine)" fill-opacity="0.3"></polygon><polygon points="330.0,38.5 287.0,94.0 452.0,150.0" fill="var(--domaine)" fill-opacity="0.55"></polygon><polyline points="330.0,252.0 158.0,352.0" fill="none" stroke="var(--texte2)" stroke-width="1.4" stroke-dasharray="6 5" stroke-linejoin="round"></polyline><polyline points="330.0,252.0 574.0,292.0" fill="none" stroke="var(--texte2)" stroke-width="1.4" stroke-dasharray="6 5" stroke-linejoin="round"></polyline><polyline points="330.0,252.0 330.0,38.5" fill="none" stroke="var(--texte2)" stroke-width="1.4" stroke-dasharray="6 5" stroke-linejoin="round"></polyline><polyline points="330.0,38.5 452.0,150.0" fill="none" stroke="var(--domaine)" stroke-width="3" stroke-linejoin="round"></polyline><polyline points="330.0,38.5 287.0,94.0" fill="none" stroke="var(--domaine)" stroke-width="3" stroke-linejoin="round"></polyline><polyline points="452.0,150.0 574.0,292.0" fill="none" stroke="var(--domaine)" stroke-width="3" stroke-linejoin="round"></polyline><polyline points="452.0,150.0 287.0,94.0" fill="none" stroke="var(--domaine)" stroke-width="3" stroke-linejoin="round"></polyline><polyline points="574.0,292.0 158.0,352.0" fill="none" stroke="var(--domaine)" stroke-width="3" stroke-linejoin="round"></polyline><polyline points="287.0,94.0 158.0,352.0" fill="none" stroke="var(--domaine)" stroke-width="3" stroke-linejoin="round"></polyline><polyline points="341.8,253.9 551.3,288.3" fill="none" stroke="var(--texte)" stroke-width="3.5" stroke-linejoin="round"></polyline><polygon points="562.2,290.1 550.3,294.7 552.4,281.9" fill="var(--texte)" fill-opacity="1"></polygon><polyline points="566.2,282.9 467.0,167.4" fill="none" stroke="var(--texte)" stroke-width="3.5" stroke-linejoin="round"></polyline><polygon points="459.8,159.1 471.9,163.2 462.1,171.7" fill="var(--texte)" fill-opacity="1"></polygon><polyline points="440.6,146.1 308.8,101.4" fill="none" stroke="var(--texte)" stroke-width="3.5" stroke-linejoin="round"></polyline><polygon points="298.4,97.9 310.9,95.2 306.7,107.5" fill="var(--texte)" fill-opacity="1"></polygon><polyline points="330.0,240.0 330.0,61.5" fill="none" stroke="var(--texte2)" stroke-width="2.5" stroke-linejoin="round"></polyline><polygon points="330.0,50.5 336.5,61.5 323.5,61.5" fill="var(--texte2)" fill-opacity="1"></polygon><polyline points="323.9,46.4 299.9,77.4" fill="none" stroke="var(--texte2)" stroke-width="2.5" stroke-linejoin="round"></polyline><polygon points="293.1,86.1 294.7,73.4 305.0,81.4" fill="var(--texte2)" fill-opacity="1"></polygon><circle cx="458.0" cy="296.0" r="13" fill="var(--texte)"></circle><text x="458.0" y="301.5" text-anchor="middle" style="font:600 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--fond)">1</text><circle cx="545.0" cy="217.0" r="13" fill="var(--texte)"></circle><text x="545.0" y="222.5" text-anchor="middle" style="font:600 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--fond)">2</text><circle cx="365.5" cy="146.0" r="13" fill="var(--texte)"></circle><text x="365.5" y="151.5" text-anchor="middle" style="font:600 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--fond)">3</text><circle cx="330.0" cy="252.0" r="6" fill="var(--texte)"></circle><circle cx="330.0" cy="38.5" r="6" fill="var(--texte)"></circle><circle cx="452.0" cy="150.0" r="6" fill="var(--texte)"></circle><circle cx="574.0" cy="292.0" r="6" fill="var(--texte)"></circle><text x="318.0" y="244.0" text-anchor="end" style="font:600 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">0</text><text x="588.0" y="297.0" text-anchor="start" style="font:600 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">180</text><text x="466.0" y="146.0" text-anchor="start" style="font:600 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">210</text><text x="330.0" y="24.5" text-anchor="middle" style="font:600 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">210</text><rect x="188.6" y="58.0" width="44.9" height="28" fill="var(--optimum)"></rect><text x="211.0" y="77.0" text-anchor="middle" style="font:600 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--suropt)">220</text><circle cx="287.0" cy="94.0" r="7.5" fill="var(--optimum)" stroke="var(--suropt)" stroke-width="2"></circle></svg><figcaption>
+<strong>Figure&nbsp;3.2.</strong> Le chemin du simplexe, en noir. En gris, un chemin plus court.
+</figcaption></figure>
+<p>Le concentré est entré le premier, car il semblait le meilleur. Puis il est ressorti. L’algorithme ne revient pas sur une erreur&nbsp;: il échange, à chaque pas, ce qui rapporte moins contre ce qui rapporte plus.</p>
+</section>
+</section>
+<section id="tableau" class="level1">
+<h1>Le tableau du simplexe</h1>
+<section id="ranger-les-nombres" class="level2">
+<h2 class="anchored" data-anchor-id="ranger-les-nombres">Ranger les nombres</h2>
+<p>Recopier les équations à chaque pas est long. On garde seulement les coefficients. Chaque ligne est une équation, et la dernière ligne contient les gains nets. Voici le départ&nbsp;:</p>
+<div class="tableau">
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mtable><mtr><mtd columnalign="center" style="text-align: center"></mtd><mtd columnalign="center" style="text-align: center"><msub><mi>x</mi><mn>1</mn></msub></mtd><mtd columnalign="center" style="text-align: center"><msub><mi>x</mi><mn>2</mn></msub></mtd><mtd columnalign="center" style="text-align: center"><msub><mi>x</mi><mn>3</mn></msub></mtd><mtd columnalign="center" style="text-align: center"><msub><mi>e</mi><mn>1</mn></msub></mtd><mtd columnalign="center" style="text-align: center"><msub><mi>e</mi><mn>2</mn></msub></mtd><mtd columnalign="center" style="text-align: center"><msub><mi>e</mi><mn>3</mn></msub></mtd><mtd columnalign="center" style="text-align: center"></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><msub><mi>e</mi><mn>1</mn></msub></mtd><mtd columnalign="center" style="text-align: center"><mn>1</mn></mtd><mtd columnalign="center" style="text-align: center"><mn mathvariant="bold">𝟐</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>1</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>1</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>0</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>0</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>40</mn></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><msub><mi>e</mi><mn>2</mn></msub></mtd><mtd columnalign="center" style="text-align: center"><mn>1</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>3</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>2</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>0</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>1</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>0</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>70</mn></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><msub><mi>e</mi><mn>3</mn></msub></mtd><mtd columnalign="center" style="text-align: center"><mn>1</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>3</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>1</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>0</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>0</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>1</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>80</mn></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"></mtd><mtd columnalign="center" style="text-align: center"><mn>4</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>9</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>6</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>0</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>0</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>0</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>0</mn></mtd></mtr></mtable><annotation encoding="application/x-tex">\begin{array}{c|cccccc|c}&amp;x_1&amp;x_2&amp;x_3&amp;e_1&amp;e_2&amp;e_3&amp;\\\hline e_1&amp;1&amp;\mathbf2&amp;1&amp;1&amp;0&amp;0&amp;40\\e_2&amp;1&amp;3&amp;2&amp;0&amp;1&amp;0&amp;70\\e_3&amp;1&amp;3&amp;1&amp;0&amp;0&amp;1&amp;80\\\hline&amp;4&amp;9&amp;6&amp;0&amp;0&amp;0&amp;0\end{array}</annotation></semantics></math></p>
+</div>
+<p>La colonne de gauche donne la base. La colonne de droite donne ses valeurs. Dans le coin en bas à droite, on lit l’<strong>opposé</strong> du gain. Le nombre en gras est le <strong>pivot</strong>&nbsp;: il est dans la colonne de l’inconnue qui entre et dans la ligne de celle qui sort.</p>
+<div class="methode enonce">
+<p>Méthode <em>Une étape du simplexe</em></p>
+<ol type="1">
+<li><strong>Entrer</strong>&nbsp;: choisir une colonne dont le gain net est positif, par exemple le plus grand.</li>
+<li><strong>S’arrêter</strong> si aucun gain net n’est positif&nbsp;: le plan est le meilleur.</li>
+<li><strong>Sortir</strong>&nbsp;: pour chaque nombre <strong>positif</strong> de cette colonne, diviser la colonne de droite par ce nombre. Le plus petit quotient donne la ligne qui sort.</li>
+<li><strong>Pivoter</strong>&nbsp;: diviser la ligne du pivot par le pivot. Puis retirer un multiple de cette ligne à toutes les autres, dernière ligne comprise, pour avoir des zéros dans la colonne.</li>
+</ol>
+</div>
+</section>
+<section id="les-trois-tableaux-suivants" class="level2">
+<h2 class="anchored" data-anchor-id="les-trois-tableaux-suivants">Les trois tableaux suivants</h2>
+<p><em>Après le premier pas.</em> On a divisé la première ligne par 2. On l’a retirée 3 fois à chacune des deux autres, et 9 fois à la dernière. Le prochain pivot est dans la ligne <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>e</mi><mn>2</mn></msub><annotation encoding="application/x-tex">e_2</annotation></semantics></math>.</p>
+<div class="tableau">
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mtable><mtr><mtd columnalign="center" style="text-align: center"></mtd><mtd columnalign="center" style="text-align: center"><msub><mi>x</mi><mn>1</mn></msub></mtd><mtd columnalign="center" style="text-align: center"><msub><mi>x</mi><mn>2</mn></msub></mtd><mtd columnalign="center" style="text-align: center"><msub><mi>x</mi><mn>3</mn></msub></mtd><mtd columnalign="center" style="text-align: center"><msub><mi>e</mi><mn>1</mn></msub></mtd><mtd columnalign="center" style="text-align: center"><msub><mi>e</mi><mn>2</mn></msub></mtd><mtd columnalign="center" style="text-align: center"><msub><mi>e</mi><mn>3</mn></msub></mtd><mtd columnalign="center" style="text-align: center"></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><msub><mi>x</mi><mn>2</mn></msub></mtd><mtd columnalign="center" style="text-align: center"><mn>0</mn><mo>,</mo><mn>5</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>1</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>0</mn><mo>,</mo><mn>5</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>0</mn><mo>,</mo><mn>5</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>0</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>0</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>20</mn></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><msub><mi>e</mi><mn>2</mn></msub></mtd><mtd columnalign="center" style="text-align: center"><mi>−</mi><mn>0</mn><mo>,</mo><mn>5</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>0</mn></mtd><mtd columnalign="center" style="text-align: center"><mrow><mn mathvariant="bold">𝟎</mn><mo mathvariant="bold">,</mo><mn mathvariant="bold">𝟓</mn></mrow></mtd><mtd columnalign="center" style="text-align: center"><mi>−</mi><mn>1</mn><mo>,</mo><mn>5</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>1</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>0</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>10</mn></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><msub><mi>e</mi><mn>3</mn></msub></mtd><mtd columnalign="center" style="text-align: center"><mi>−</mi><mn>0</mn><mo>,</mo><mn>5</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>0</mn></mtd><mtd columnalign="center" style="text-align: center"><mi>−</mi><mn>0</mn><mo>,</mo><mn>5</mn></mtd><mtd columnalign="center" style="text-align: center"><mi>−</mi><mn>1</mn><mo>,</mo><mn>5</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>0</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>1</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>20</mn></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"></mtd><mtd columnalign="center" style="text-align: center"><mi>−</mi><mn>0</mn><mo>,</mo><mn>5</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>0</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>1</mn><mo>,</mo><mn>5</mn></mtd><mtd columnalign="center" style="text-align: center"><mi>−</mi><mn>4</mn><mo>,</mo><mn>5</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>0</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>0</mn></mtd><mtd columnalign="center" style="text-align: center"><mi>−</mi><mn>180</mn></mtd></mtr></mtable><annotation encoding="application/x-tex">\begin{array}{c|cccccc|c}&amp;x_1&amp;x_2&amp;x_3&amp;e_1&amp;e_2&amp;e_3&amp;\\\hline x_2&amp;0{,}5&amp;1&amp;0{,}5&amp;0{,}5&amp;0&amp;0&amp;20\\e_2&amp;-0{,}5&amp;0&amp;\mathbf{0{,}5}&amp;-1{,}5&amp;1&amp;0&amp;10\\e_3&amp;-0{,}5&amp;0&amp;-0{,}5&amp;-1{,}5&amp;0&amp;1&amp;20\\\hline&amp;-0{,}5&amp;0&amp;1{,}5&amp;-4{,}5&amp;0&amp;0&amp;-180\end{array}</annotation></semantics></math></p>
+</div>
+<p><em>Après le deuxième pas.</em> Le prochain pivot est dans la ligne <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>x</mi><mn>2</mn></msub><annotation encoding="application/x-tex">x_2</annotation></semantics></math>.</p>
+<div class="tableau">
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mtable><mtr><mtd columnalign="center" style="text-align: center"></mtd><mtd columnalign="center" style="text-align: center"><msub><mi>x</mi><mn>1</mn></msub></mtd><mtd columnalign="center" style="text-align: center"><msub><mi>x</mi><mn>2</mn></msub></mtd><mtd columnalign="center" style="text-align: center"><msub><mi>x</mi><mn>3</mn></msub></mtd><mtd columnalign="center" style="text-align: center"><msub><mi>e</mi><mn>1</mn></msub></mtd><mtd columnalign="center" style="text-align: center"><msub><mi>e</mi><mn>2</mn></msub></mtd><mtd columnalign="center" style="text-align: center"><msub><mi>e</mi><mn>3</mn></msub></mtd><mtd columnalign="center" style="text-align: center"></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><msub><mi>x</mi><mn>2</mn></msub></mtd><mtd columnalign="center" style="text-align: center"><mn mathvariant="bold">𝟏</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>1</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>0</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>2</mn></mtd><mtd columnalign="center" style="text-align: center"><mi>−</mi><mn>1</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>0</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>10</mn></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><msub><mi>x</mi><mn>3</mn></msub></mtd><mtd columnalign="center" style="text-align: center"><mi>−</mi><mn>1</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>0</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>1</mn></mtd><mtd columnalign="center" style="text-align: center"><mi>−</mi><mn>3</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>2</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>0</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>20</mn></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><msub><mi>e</mi><mn>3</mn></msub></mtd><mtd columnalign="center" style="text-align: center"><mi>−</mi><mn>1</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>0</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>0</mn></mtd><mtd columnalign="center" style="text-align: center"><mi>−</mi><mn>3</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>1</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>1</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>30</mn></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"></mtd><mtd columnalign="center" style="text-align: center"><mn>1</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>0</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>0</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>0</mn></mtd><mtd columnalign="center" style="text-align: center"><mi>−</mi><mn>3</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>0</mn></mtd><mtd columnalign="center" style="text-align: center"><mi>−</mi><mn>210</mn></mtd></mtr></mtable><annotation encoding="application/x-tex">\begin{array}{c|cccccc|c}&amp;x_1&amp;x_2&amp;x_3&amp;e_1&amp;e_2&amp;e_3&amp;\\\hline x_2&amp;\mathbf1&amp;1&amp;0&amp;2&amp;-1&amp;0&amp;10\\x_3&amp;-1&amp;0&amp;1&amp;-3&amp;2&amp;0&amp;20\\e_3&amp;-1&amp;0&amp;0&amp;-3&amp;1&amp;1&amp;30\\\hline&amp;1&amp;0&amp;0&amp;0&amp;-3&amp;0&amp;-210\end{array}</annotation></semantics></math></p>
+</div>
+<p><em>Après le troisième pas.</em> C’est fini.</p>
+<div class="tableau">
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mtable><mtr><mtd columnalign="center" style="text-align: center"></mtd><mtd columnalign="center" style="text-align: center"><msub><mi>x</mi><mn>1</mn></msub></mtd><mtd columnalign="center" style="text-align: center"><msub><mi>x</mi><mn>2</mn></msub></mtd><mtd columnalign="center" style="text-align: center"><msub><mi>x</mi><mn>3</mn></msub></mtd><mtd columnalign="center" style="text-align: center"><msub><mi>e</mi><mn>1</mn></msub></mtd><mtd columnalign="center" style="text-align: center"><msub><mi>e</mi><mn>2</mn></msub></mtd><mtd columnalign="center" style="text-align: center"><msub><mi>e</mi><mn>3</mn></msub></mtd><mtd columnalign="center" style="text-align: center"></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><msub><mi>x</mi><mn>1</mn></msub></mtd><mtd columnalign="center" style="text-align: center"><mn>1</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>1</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>0</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>2</mn></mtd><mtd columnalign="center" style="text-align: center"><mi>−</mi><mn>1</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>0</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>10</mn></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><msub><mi>x</mi><mn>3</mn></msub></mtd><mtd columnalign="center" style="text-align: center"><mn>0</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>1</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>1</mn></mtd><mtd columnalign="center" style="text-align: center"><mi>−</mi><mn>1</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>1</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>0</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>30</mn></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><msub><mi>e</mi><mn>3</mn></msub></mtd><mtd columnalign="center" style="text-align: center"><mn>0</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>1</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>0</mn></mtd><mtd columnalign="center" style="text-align: center"><mi>−</mi><mn>1</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>0</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>1</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>40</mn></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"></mtd><mtd columnalign="center" style="text-align: center"><mn>0</mn></mtd><mtd columnalign="center" style="text-align: center"><mi>−</mi><mn>1</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>0</mn></mtd><mtd columnalign="center" style="text-align: center"><mi>−</mi><mn>2</mn></mtd><mtd columnalign="center" style="text-align: center"><mi>−</mi><mn>2</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>0</mn></mtd><mtd columnalign="center" style="text-align: center"><mi>−</mi><mn>220</mn></mtd></mtr></mtable><annotation encoding="application/x-tex">\begin{array}{c|cccccc|c}&amp;x_1&amp;x_2&amp;x_3&amp;e_1&amp;e_2&amp;e_3&amp;\\\hline x_1&amp;1&amp;1&amp;0&amp;2&amp;-1&amp;0&amp;10\\x_3&amp;0&amp;1&amp;1&amp;-1&amp;1&amp;0&amp;30\\e_3&amp;0&amp;1&amp;0&amp;-1&amp;0&amp;1&amp;40\\\hline&amp;0&amp;-1&amp;0&amp;-2&amp;-2&amp;0&amp;-220\end{array}</annotation></semantics></math></p>
+</div>
+<div class="attention enonce">
+<p>Attention <em>Deux erreurs fréquentes</em></p>
+<p>On ne divise jamais par un nombre négatif ou nul de la colonne&nbsp;: une inconnue qui augmente n’arrête rien. Et on choisit le <strong>plus petit</strong> quotient. Avec un autre, une inconnue deviendrait négative, et l’on sortirait du solide.</p>
+</div>
+<div class="essai" id="essai"><p class="essai-t">Essayez : choisissez vous-même qui entre</p><p id="es-b" style="display:flex;flex-wrap:wrap;gap:.5rem"></p><svg id="es-svg" role="img" aria-label="Le solide des plans et le chemin suivi"></svg><p id="es-lu" aria-live="polite"></p></div>
+<script src="../../_commun/essai-simplexe.js"></script>
+</section>
+</section>
+<section id="preuves" class="level1">
+<h1>Pourquoi cela marche</h1>
+<section id="quand-on-sarrête-le-plan-est-le-meilleur" class="level2">
+<h2 class="anchored" data-anchor-id="quand-on-sarrête-le-plan-est-le-meilleur">Quand on s’arrête, le plan est le meilleur</h2>
+<div id="th-arret" class="theoreme enonce">
+<p>Théorème 3.2 <em>Le test d'optimalité</em></p>
+<p>Si, pour une base réalisable, tous les gains nets sont négatifs ou nuls, alors le plan de cette base est un meilleur plan. S’ils sont tous strictement négatifs hors de la base, il est le seul.</p>
+</div>
+<div class="preuve enonce">
+<p>Démonstration</p>
+<p>Pour <strong>tout</strong> plan, le gain s’écrit <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>g</mi><mo>+</mo><msub><mo>∑</mo><mi>j</mi></msub><msub><mi>r</mi><mi>j</mi></msub><msub><mi>x</mi><mi>j</mi></msub></mrow><annotation encoding="application/x-tex">g+\sum_jr_jx_j</annotation></semantics></math>. La somme porte sur les inconnues hors base, <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>g</mi><annotation encoding="application/x-tex">g</annotation></semantics></math> est le gain de la base, et les <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>r</mi><mi>j</mi></msub><annotation encoding="application/x-tex">r_j</annotation></semantics></math> sont les gains nets. On n’a fait que remplacer des inconnues à l’aide des équations&nbsp;: cette égalité est donc vraie pour tous les plans.</p>
+<p>Comme <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>r</mi><mi>j</mi></msub><mo>≤</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">r_j\le0</annotation></semantics></math> et <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>x</mi><mi>j</mi></msub><mo>≥</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">x_j\ge0</annotation></semantics></math>, chaque terme est négatif ou nul. Le gain est donc au plus <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>g</mi><annotation encoding="application/x-tex">g</annotation></semantics></math>. Si tous les <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>r</mi><mi>j</mi></msub><annotation encoding="application/x-tex">r_j</annotation></semantics></math> sont strictement négatifs, un plan qui rapporte <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>g</mi><annotation encoding="application/x-tex">g</annotation></semantics></math> a toutes ses inconnues hors base nulles. C’est donc le plan de la base.</p>
+</div>
+<p>Pour la conserverie, le gain de tout plan est <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>220</mn><mo>−</mo><msub><mi>x</mi><mn>2</mn></msub><mo>−</mo><mn>2</mn><msub><mi>e</mi><mn>1</mn></msub><mo>−</mo><mn>2</mn><msub><mi>e</mi><mn>2</mn></msub></mrow><annotation encoding="application/x-tex">220-x_2-2e_1-2e_2</annotation></semantics></math>. On voit immédiatement qu’il ne dépasse pas 220.</p>
+</section>
+<section id="le-dernier-tableau-donne-les-prix" class="level2">
+<h2 class="anchored" data-anchor-id="le-dernier-tableau-donne-les-prix">Le dernier tableau donne les prix</h2>
+<p>Au chapitre 1, nous avions prouvé le maximum avec des prix&nbsp;: 2 pour les tomates, 2 pour la cuisson et 0 pour la mise en boîte. Regardons la dernière ligne du dernier tableau, sous les écarts&nbsp;: <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><mn>2</mn></mrow><annotation encoding="application/x-tex">-2</annotation></semantics></math>, <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><mn>2</mn></mrow><annotation encoding="application/x-tex">-2</annotation></semantics></math> et <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>0</mn><annotation encoding="application/x-tex">0</annotation></semantics></math>.</p>
+<div id="prop-prix" class="proposition enonce">
+<p>Proposition 3.3 <em>Les prix sont dans le tableau</em></p>
+<p>On part de contraintes «&nbsp;au plus&nbsp;», avec un écart chacune. Dans le dernier tableau, l’opposé du gain net de chaque écart est un prix de la ressource. Ces prix prouvent que le plan est le meilleur.</p>
+</div>
+<div class="preuve enonce">
+<p>Démonstration</p>
+<p>La dernière ligne a été obtenue en retirant à la ligne de départ des multiples des équations. Notons <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>y</mi><mi>i</mi></msub><annotation encoding="application/x-tex">y_i</annotation></semantics></math> le multiple total de l’équation <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>i</mi><annotation encoding="application/x-tex">i</annotation></semantics></math>. Pour l’écart <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>e</mi><mi>i</mi></msub><annotation encoding="application/x-tex">e_i</annotation></semantics></math>, la ligne de départ contient 0, et sa colonne contient un seul 1, dans l’équation <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>i</mi><annotation encoding="application/x-tex">i</annotation></semantics></math>&nbsp;: son gain net est <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><msub><mi>y</mi><mi>i</mi></msub></mrow><annotation encoding="application/x-tex">-y_i</annotation></semantics></math>. Pour le produit <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>j</mi><annotation encoding="application/x-tex">j</annotation></semantics></math>, le gain net est <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>c</mi><mi>j</mi></msub><mo>−</mo><msub><mo>∑</mo><mi>i</mi></msub><msub><mi>a</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><msub><mi>y</mi><mi>i</mi></msub></mrow><annotation encoding="application/x-tex">c_j-\sum_ia_{ij}y_i</annotation></semantics></math>. Dans le coin, on trouve <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><msub><mo>∑</mo><mi>i</mi></msub><msub><mi>b</mi><mi>i</mi></msub><msub><mi>y</mi><mi>i</mi></msub></mrow><annotation encoding="application/x-tex">-\sum_ib_iy_i</annotation></semantics></math>.</p>
+<p>À la fin, tous les gains nets sont négatifs ou nuls. Donc <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>y</mi><mi>i</mi></msub><mo>≥</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">y_i\ge0</annotation></semantics></math>, et <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mo>∑</mo><mi>i</mi></msub><msub><mi>a</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><msub><mi>y</mi><mi>i</mi></msub><mo>≥</mo><msub><mi>c</mi><mi>j</mi></msub></mrow><annotation encoding="application/x-tex">\sum_ia_{ij}y_i\ge c_j</annotation></semantics></math> pour chaque produit. Ce sont les conditions du chapitre 1. De plus, le gain du plan est <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mo>∑</mo><mi>i</mi></msub><msub><mi>b</mi><mi>i</mi></msub><msub><mi>y</mi><mi>i</mi></msub></mrow><annotation encoding="application/x-tex">\sum_ib_iy_i</annotation></semantics></math>. D’après ce chapitre, aucun plan ne fait mieux.</p>
+</div>
+<p>Le simplexe donne donc deux réponses à la fois&nbsp;: le plan, et la preuve. Le chapitre 6 étudiera ces prix.</p>
+</section>
+<section id="chaque-pas-mène-à-un-sommet" class="level2">
+<h2 class="anchored" data-anchor-id="chaque-pas-mène-à-un-sommet">Chaque pas mène à un sommet</h2>
+<div id="th-pas" class="theoreme enonce">
+<p>Théorème 3.4 <em>Un pas du simplexe</em></p>
+<p>Soit une base réalisable, et une inconnue hors base de gain net <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>r</mi><mo>&gt;</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">r&gt;0</annotation></semantics></math>.</p>
+<ol type="1">
+<li>Si sa colonne n’a aucun nombre positif, le gain n’a pas de limite.</li>
+<li>Sinon, soit <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>θ</mi><annotation encoding="application/x-tex">\theta</annotation></semantics></math> le plus petit quotient. Après le pivot, on a une nouvelle base réalisable, et le gain augmente de <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>r</mi><mspace width="0.167em"></mspace><mi>θ</mi></mrow><annotation encoding="application/x-tex">r\,\theta</annotation></semantics></math>.</li>
+</ol>
+</div>
+<div class="preuve enonce">
+<p>Démonstration</p>
+<p>Notons <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>x</mi><mi>k</mi></msub><annotation encoding="application/x-tex">x_k</annotation></semantics></math> l’inconnue qui entre, et <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>d</mi><mi>i</mi></msub><annotation encoding="application/x-tex">d_i</annotation></semantics></math> les nombres de sa colonne. Les autres inconnues hors base restent nulles. L’inconnue de base de la ligne <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>i</mi><annotation encoding="application/x-tex">i</annotation></semantics></math> vaut <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>b</mi><mi>i</mi></msub><mo>−</mo><msub><mi>d</mi><mi>i</mi></msub><msub><mi>x</mi><mi>k</mi></msub></mrow><annotation encoding="application/x-tex">b_i-d_ix_k</annotation></semantics></math>, et le gain vaut <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>g</mi><mo>+</mo><mi>r</mi><mspace width="0.167em"></mspace><msub><mi>x</mi><mi>k</mi></msub></mrow><annotation encoding="application/x-tex">g+r\,x_k</annotation></semantics></math>.</p>
+<p><em>1.</em> Si <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>d</mi><mi>i</mi></msub><mo>≤</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">d_i\le0</annotation></semantics></math> pour toutes les lignes, aucune inconnue ne diminue. On peut augmenter <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>x</mi><mi>k</mi></msub><annotation encoding="application/x-tex">x_k</annotation></semantics></math> sans fin, et le gain aussi.</p>
+<p><em>2.</em> Si <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>d</mi><mi>i</mi></msub><mo>&gt;</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">d_i&gt;0</annotation></semantics></math>, l’inconnue de la ligne <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>i</mi><annotation encoding="application/x-tex">i</annotation></semantics></math> s’annule pour <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>x</mi><mi>k</mi></msub><mo>=</mo><msub><mi>b</mi><mi>i</mi></msub><mi>/</mi><msub><mi>d</mi><mi>i</mi></msub></mrow><annotation encoding="application/x-tex">x_k=b_i/d_i</annotation></semantics></math>. On va jusqu’au plus petit quotient <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>θ</mi><annotation encoding="application/x-tex">\theta</annotation></semantics></math>&nbsp;: toutes les inconnues restent positives ou nulles, et l’une d’elles, dans la ligne <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>s</mi><annotation encoding="application/x-tex">s</annotation></semantics></math>, devient nulle. La nouvelle base remplace cette inconnue par <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>x</mi><mi>k</mi></msub><annotation encoding="application/x-tex">x_k</annotation></semantics></math>. C’est bien une base&nbsp;: si l’on écrit la colonne de <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>x</mi><mi>k</mi></msub><annotation encoding="application/x-tex">x_k</annotation></semantics></math> avec l’ancienne base, son coefficient dans la ligne <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>s</mi><annotation encoding="application/x-tex">s</annotation></semantics></math> est <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>d</mi><mi>s</mi></msub><mo>≠</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">d_s\ne0</annotation></semantics></math>. On peut donc échanger les deux. Le gain est <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>g</mi><mo>+</mo><mi>r</mi><mspace width="0.167em"></mspace><mi>θ</mi></mrow><annotation encoding="application/x-tex">g+r\,\theta</annotation></semantics></math>.</p>
+</div>
+<div id="th-fin" class="theoreme enonce">
+<p>Théorème 3.5 <em>L'algorithme se termine</em></p>
+<p>Si aucun sommet n’est dégénéré, le simplexe s’arrête après un nombre fini de pas. Il donne un meilleur plan, ou il montre que le gain n’a pas de limite.</p>
+</div>
+<div class="preuve enonce">
+<p>Démonstration</p>
+<p>Sans dégénérescence, toutes les inconnues de base sont strictement positives. Donc <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>θ</mi><mo>&gt;</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">\theta&gt;0</annotation></semantics></math>, et le gain augmente strictement à chaque pas. On ne revient donc jamais à une base déjà vue. Or il y a un nombre fini de bases.</p>
+</div>
+<div class="reperes enonce">
+<p>Repères <em>Une idée rejetée, puis reprise</em></p>
+<p>George Dantzig raconte qu’en 1947, suivre les arêtes d’un sommet à l’autre a été sa première idée. Il l’a d’abord <strong>rejetée</strong>&nbsp;: ce chemin lui semblait trop long pour être efficace. Il est arrivé au simplexe par une autre géométrie, où la méthode paraissait très rapide <span class="citation" data-cites="dantzig1990sim">(<a href="#ref-dantzig1990sim" role="doc-biblioref">Dantzig, 1990</a>)</span>.</p>
+</div>
+</section>
+</section>
+<section id="cycle" class="level1">
+<h1>Tourner en rond</h1>
+<p>La preuve précédente demande que le gain augmente à chaque pas. Au chapitre 2, nous avons vu des sommets dégénérés, où une inconnue de base est nulle. Alors <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>θ</mi><annotation encoding="application/x-tex">\theta</annotation></semantics></math> peut être nul. On change de base <strong>sans bouger</strong>.</p>
+<p>C’est souvent sans gravité. Avec 60 heures de cuisson, le simplexe passe par les gains 0, 180, 180 et 200. Il fait un pas sur place, puis il repart.</p>
+<p>Mais voici un exemple connu, tiré du livre de Vašek Chvátal <span class="citation" data-cites="chvatal1983">(<a href="#ref-chvatal1983" role="doc-biblioref">Chvátal, 1983</a>)</span>&nbsp;: <math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mtable><mtr><mtd columnalign="right" style="text-align: right; padding-right: 0"><mtext mathvariant="normal">maximiser</mtext><mspace width="1.0em"></mspace></mtd><mtd columnalign="left" style="text-align: left; padding-left: 0"><mn>10</mn><msub><mi>x</mi><mn>1</mn></msub><mo>−</mo><mn>57</mn><msub><mi>x</mi><mn>2</mn></msub><mo>−</mo><mn>9</mn><msub><mi>x</mi><mn>3</mn></msub><mo>−</mo><mn>24</mn><msub><mi>x</mi><mn>4</mn></msub></mtd></mtr><mtr><mtd columnalign="right" style="text-align: right; padding-right: 0"><mtext mathvariant="normal">avec</mtext><mspace width="1.0em"></mspace></mtd><mtd columnalign="left" style="text-align: left; padding-left: 0"><mstyle displaystyle="false"><mfrac><mn>1</mn><mn>2</mn></mfrac></mstyle><msub><mi>x</mi><mn>1</mn></msub><mo>−</mo><mstyle displaystyle="false"><mfrac><mn>11</mn><mn>2</mn></mfrac></mstyle><msub><mi>x</mi><mn>2</mn></msub><mo>−</mo><mstyle displaystyle="false"><mfrac><mn>5</mn><mn>2</mn></mfrac></mstyle><msub><mi>x</mi><mn>3</mn></msub><mo>+</mo><mn>9</mn><msub><mi>x</mi><mn>4</mn></msub><mo>≤</mo><mn>0</mn></mtd></mtr><mtr><mtd columnalign="right" style="text-align: right; padding-right: 0"></mtd><mtd columnalign="left" style="text-align: left; padding-left: 0"><mstyle displaystyle="false"><mfrac><mn>1</mn><mn>2</mn></mfrac></mstyle><msub><mi>x</mi><mn>1</mn></msub><mo>−</mo><mstyle displaystyle="false"><mfrac><mn>3</mn><mn>2</mn></mfrac></mstyle><msub><mi>x</mi><mn>2</mn></msub><mo>−</mo><mstyle displaystyle="false"><mfrac><mn>1</mn><mn>2</mn></mfrac></mstyle><msub><mi>x</mi><mn>3</mn></msub><mo>+</mo><msub><mi>x</mi><mn>4</mn></msub><mo>≤</mo><mn>0</mn></mtd></mtr><mtr><mtd columnalign="right" style="text-align: right; padding-right: 0"></mtd><mtd columnalign="left" style="text-align: left; padding-left: 0"><msub><mi>x</mi><mn>1</mn></msub><mo>≤</mo><mn>1</mn><mo>,</mo><mspace width="2.0em"></mspace><msub><mi>x</mi><mn>1</mn></msub><mo>,</mo><msub><mi>x</mi><mn>2</mn></msub><mo>,</mo><msub><mi>x</mi><mn>3</mn></msub><mo>,</mo><msub><mi>x</mi><mn>4</mn></msub><mo>≥</mo><mn>0</mn><mi>.</mi></mtd></mtr></mtable><annotation encoding="application/x-tex">\begin{aligned}\text{maximiser}\quad&amp;10x_1-57x_2-9x_3-24x_4\\\text{avec}\quad&amp;\tfrac12x_1-\tfrac{11}2x_2-\tfrac52x_3+9x_4\le0\\&amp;\tfrac12x_1-\tfrac32x_2-\tfrac12x_3+x_4\le0\\&amp;x_1\le1,\qquad x_1,x_2,x_3,x_4\ge0 .\end{aligned}</annotation></semantics></math></p>
+<p>On choisit toujours le plus grand gain net. En cas d’égalité pour la sortie, on prend l’inconnue qui vient en premier. Après <strong>six pas</strong>, on retrouve la base de départ. Le gain est resté à 0. Un ordinateur qui suit ces règles, en calcul exact, ne s’arrêterait jamais. Pourtant, le meilleur gain est 1.</p>
+<figure id="dessin-cycle" class="figure"><svg xmlns="http://www.w3.org/2000/svg" class="fig" viewbox="0 0 760 310" role="img" aria-label="Six bases se suivent avec un gain nul, puis on revient au départ ; la règle de Bland en sort et trouve le gain 1"><polyline points="260.0,255.7 203.0,255.7" fill="none" stroke="var(--erreur)" stroke-width="3" stroke-linejoin="round"></polyline><polygon points="192.0,255.7 203.0,249.2 203.0,262.2" fill="var(--erreur)" fill-opacity="1"></polygon><polyline points="118.5,229.3 82.4,184.9" fill="none" stroke="var(--erreur)" stroke-width="3" stroke-linejoin="round"></polyline><polygon points="75.5,176.4 87.4,180.8 77.4,189.0" fill="var(--erreur)" fill-opacity="1"></polygon><polyline points="75.5,123.6 111.6,79.2" fill="none" stroke="var(--erreur)" stroke-width="3" stroke-linejoin="round"></polyline><polygon points="118.5,70.7 116.6,83.3 106.6,75.1" fill="var(--erreur)" fill-opacity="1"></polygon><polyline points="192.0,44.3 249.0,44.3" fill="none" stroke="var(--erreur)" stroke-width="3" stroke-linejoin="round"></polyline><polygon points="260.0,44.3 249.0,50.8 249.0,37.8" fill="var(--erreur)" fill-opacity="1"></polygon><polyline points="333.5,70.7 369.6,115.1" fill="none" stroke="var(--erreur)" stroke-width="3" stroke-linejoin="round"></polyline><polygon points="376.5,123.6 364.6,119.2 374.6,111.0" fill="var(--erreur)" fill-opacity="1"></polygon><polyline points="376.5,176.4 340.4,220.8" fill="none" stroke="var(--erreur)" stroke-width="3" stroke-linejoin="round"></polyline><polygon points="333.5,229.3 335.4,216.7 345.4,224.9" fill="var(--erreur)" fill-opacity="1"></polygon><rect x="270.0" y="236.7" width="84" height="38" fill="var(--domaine)" fill-opacity="0.3"></rect><text x="312.0" y="261.2" text-anchor="middle" style="font:600 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">e₁, e₂</text><rect x="98.0" y="236.7" width="84" height="38" fill="var(--domaine)" fill-opacity="0.3"></rect><text x="140.0" y="261.2" text-anchor="middle" style="font:600 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">x₁, e₂</text><rect x="12.0" y="131.0" width="84" height="38" fill="var(--domaine)" fill-opacity="0.3"></rect><text x="54.0" y="155.5" text-anchor="middle" style="font:600 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">x₁, x₂</text><rect x="98.0" y="25.3" width="84" height="38" fill="var(--domaine)" fill-opacity="0.3"></rect><text x="140.0" y="49.8" text-anchor="middle" style="font:600 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">x₂, x₃</text><rect x="270.0" y="25.3" width="84" height="38" fill="var(--domaine)" fill-opacity="0.3"></rect><text x="312.0" y="49.8" text-anchor="middle" style="font:600 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">x₃, x₄</text><rect x="356.0" y="131.0" width="84" height="38" fill="var(--domaine)" fill-opacity="0.3"></rect><text x="398.0" y="155.5" text-anchor="middle" style="font:600 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">x₄, e₁</text><text x="226.0" y="146.0" text-anchor="middle" style="font:600 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--erreur)">gain 0</text><text x="226.0" y="166.0" text-anchor="middle" style="font:400 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--erreur)">à chaque étape</text><polyline points="444.0,150.0 513.0,150.0" fill="none" stroke="var(--domaine)" stroke-width="3" stroke-linejoin="round"></polyline><polygon points="524.0,150.0 513.0,156.5 513.0,143.5" fill="var(--domaine)" fill-opacity="1"></polygon><text x="486.0" y="112.0" text-anchor="middle" style="font:600 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--domaine)">règle de Bland</text><text x="312.0" y="298.0" text-anchor="middle" style="font:400 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">départ</text><rect x="528.0" y="131.0" width="84" height="38" fill="var(--domaine)" fill-opacity="0.3"></rect><text x="570.0" y="155.5" text-anchor="middle" style="font:600 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">x₁, e₁</text><rect x="511.0" y="237.0" width="118" height="38" fill="var(--optimum)" fill-opacity="1"></rect><text x="570.0" y="261.5" text-anchor="middle" style="font:600 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--suropt)">x₁, x₃, e₁</text><polyline points="570.0,174.0 570.0,221.0" fill="none" stroke="var(--domaine)" stroke-width="3" stroke-linejoin="round"></polyline><polygon points="570.0,232.0 563.5,221.0 576.5,221.0" fill="var(--domaine)" fill-opacity="1"></polygon><text x="640.0" y="261.0" text-anchor="start" style="font:600 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">gain 1</text></svg><figcaption>
+<strong>Figure&nbsp;3.3.</strong> Les bases de l’exemple. L’écart <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>e</mi><mn>3</mn></msub><annotation encoding="application/x-tex">e_3</annotation></semantics></math> est toujours dans la base&nbsp;; on ne l’écrit pas. En rouge, la règle du plus grand gain net tourne en rond.
+</figcaption></figure>
+<div class="methode enonce">
+<p>Méthode <em>La règle de Bland</em></p>
+<p>On numérote toutes les inconnues.</p>
+<ol type="1">
+<li>Entre la <strong>première</strong> inconnue dont le gain net est positif.</li>
+<li>En cas d’égalité des quotients, sort la <strong>première</strong> inconnue parmi les candidates.</li>
+</ol>
+</div>
+<div id="th-bland" class="theoreme enonce">
+<p>Théorème 3.6 <em>Bland, 1977 (admis)</em></p>
+<p>Avec cette règle, le simplexe ne revient jamais à une base déjà vue. Il s’arrête donc toujours.</p>
+</div>
+<p>La démonstration est longue, et nous l’admettons <span class="citation" data-cites="bland1977">(<a href="#ref-bland1977" role="doc-biblioref">Bland, 1977</a>)</span>. Dans notre exemple, la règle de Bland suit le même chemin pendant cinq pas. Au sixième, elle choisit <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>x</mi><mn>1</mn></msub><annotation encoding="application/x-tex">x_1</annotation></semantics></math> au lieu de <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>e</mi><mn>2</mn></msub><annotation encoding="application/x-tex">e_2</annotation></semantics></math>. Au septième, elle trouve <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>x</mi><mn>1</mn></msub><mo>=</mo><msub><mi>x</mi><mn>3</mn></msub><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">x_1=x_3=1</annotation></semantics></math>, avec un gain de 1.</p>
+</section>
+<section id="nombre" class="level1">
+<h1>Combien de pas&nbsp;?</h1>
+<section id="le-choix-compte" class="level2">
+<h2 class="anchored" data-anchor-id="le-choix-compte">Le choix compte</h2>
+<p>Si l’on commence par la sauce, on va de 0 à 210, puis à 220&nbsp;: deux pas au lieu de trois. Le plus grand gain net n’est donc pas toujours le meilleur départ. Mais on ne le sait qu’après.</p>
+</section>
+<section id="le-pire-cas" class="level2">
+<h2 class="anchored" data-anchor-id="le-pire-cas">Le pire cas</h2>
+<p>Voici un exemple fait pour tromper l’algorithme&nbsp;: <math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mtable><mtr><mtd columnalign="right" style="text-align: right; padding-right: 0"><mtext mathvariant="normal">maximiser</mtext><mspace width="1.0em"></mspace></mtd><mtd columnalign="left" style="text-align: left; padding-left: 0"><mn>4</mn><msub><mi>x</mi><mn>1</mn></msub><mo>+</mo><mn>2</mn><msub><mi>x</mi><mn>2</mn></msub><mo>+</mo><msub><mi>x</mi><mn>3</mn></msub></mtd></mtr><mtr><mtd columnalign="right" style="text-align: right; padding-right: 0"><mtext mathvariant="normal">avec</mtext><mspace width="1.0em"></mspace></mtd><mtd columnalign="left" style="text-align: left; padding-left: 0"><msub><mi>x</mi><mn>1</mn></msub><mo>≤</mo><mn>5</mn><mo>,</mo><mspace width="1.0em"></mspace><mn>4</mn><msub><mi>x</mi><mn>1</mn></msub><mo>+</mo><msub><mi>x</mi><mn>2</mn></msub><mo>≤</mo><mn>25</mn><mo>,</mo><mspace width="1.0em"></mspace><mn>8</mn><msub><mi>x</mi><mn>1</mn></msub><mo>+</mo><mn>4</mn><msub><mi>x</mi><mn>2</mn></msub><mo>+</mo><msub><mi>x</mi><mn>3</mn></msub><mo>≤</mo><mn>125</mn><mo>,</mo></mtd></mtr><mtr><mtd columnalign="right" style="text-align: right; padding-right: 0"></mtd><mtd columnalign="left" style="text-align: left; padding-left: 0"><msub><mi>x</mi><mn>1</mn></msub><mo>,</mo><msub><mi>x</mi><mn>2</mn></msub><mo>,</mo><msub><mi>x</mi><mn>3</mn></msub><mo>≥</mo><mn>0</mn><mi>.</mi></mtd></mtr></mtable><annotation encoding="application/x-tex">\begin{aligned}\text{maximiser}\quad&amp;4x_1+2x_2+x_3\\\text{avec}\quad&amp;x_1\le5,\quad4x_1+x_2\le25,\quad8x_1+4x_2+x_3\le125,\\&amp;x_1,x_2,x_3\ge0 .\end{aligned}</annotation></semantics></math></p>
+<p>Le solide a huit sommets, comme un cube déformé. Avec le plus grand gain net, le simplexe les visite <strong>tous</strong>.</p>
+<figure id="dessin-cube" class="figure"><svg xmlns="http://www.w3.org/2000/svg" class="fig" viewbox="0 0 760 306" role="img" aria-label="Le simplexe visite les huit sommets du cube, avec les gains 0, 20, 30, 50, 75, 95, 105 et 125"><polyline points="190.0,262.0 440.0,262.0" fill="none" stroke="var(--texte2)" stroke-width="1.6" stroke-linejoin="round"></polyline><polyline points="190.0,262.0 320.0,188.0" fill="none" stroke="var(--texte2)" stroke-width="1.6" stroke-linejoin="round"></polyline><polyline points="190.0,262.0 190.0,112.0" fill="none" stroke="var(--texte2)" stroke-width="1.6" stroke-linejoin="round"></polyline><polyline points="190.0,112.0 440.0,112.0" fill="none" stroke="var(--texte2)" stroke-width="1.6" stroke-linejoin="round"></polyline><polyline points="190.0,112.0 320.0,38.0" fill="none" stroke="var(--texte2)" stroke-width="1.6" stroke-linejoin="round"></polyline><polyline points="320.0,188.0 570.0,188.0" fill="none" stroke="var(--texte2)" stroke-width="1.6" stroke-linejoin="round"></polyline><polyline points="320.0,188.0 320.0,38.0" fill="none" stroke="var(--texte2)" stroke-width="1.6" stroke-linejoin="round"></polyline><polyline points="320.0,38.0 570.0,38.0" fill="none" stroke="var(--texte2)" stroke-width="1.6" stroke-linejoin="round"></polyline><polyline points="440.0,262.0 570.0,188.0" fill="none" stroke="var(--texte2)" stroke-width="1.6" stroke-linejoin="round"></polyline><polyline points="440.0,262.0 440.0,112.0" fill="none" stroke="var(--texte2)" stroke-width="1.6" stroke-linejoin="round"></polyline><polyline points="440.0,112.0 570.0,38.0" fill="none" stroke="var(--texte2)" stroke-width="1.6" stroke-linejoin="round"></polyline><polyline points="570.0,188.0 570.0,38.0" fill="none" stroke="var(--texte2)" stroke-width="1.6" stroke-linejoin="round"></polyline><polyline points="203.0,262.0 416.0,262.0" fill="none" stroke="var(--texte)" stroke-width="3.5" stroke-linejoin="round"></polyline><polygon points="427.0,262.0 416.0,268.5 416.0,255.5" fill="var(--texte)" fill-opacity="1"></polygon><polyline points="451.3,255.6 549.1,199.9" fill="none" stroke="var(--texte)" stroke-width="3.5" stroke-linejoin="round"></polyline><polygon points="558.7,194.4 552.4,205.5 545.9,194.2" fill="var(--texte)" fill-opacity="1"></polygon><polyline points="557.0,188.0 344.0,188.0" fill="none" stroke="var(--texte)" stroke-width="3.5" stroke-linejoin="round"></polyline><polygon points="333.0,188.0 344.0,181.5 344.0,194.5" fill="var(--texte)" fill-opacity="1"></polygon><polyline points="320.0,175.0 320.0,62.0" fill="none" stroke="var(--texte)" stroke-width="3.5" stroke-linejoin="round"></polyline><polygon points="320.0,51.0 326.5,62.0 313.5,62.0" fill="var(--texte)" fill-opacity="1"></polygon><polyline points="333.0,38.0 546.0,38.0" fill="none" stroke="var(--texte)" stroke-width="3.5" stroke-linejoin="round"></polyline><polygon points="557.0,38.0 546.0,44.5 546.0,31.5" fill="var(--texte)" fill-opacity="1"></polygon><polyline points="558.7,44.4 460.9,100.1" fill="none" stroke="var(--texte)" stroke-width="3.5" stroke-linejoin="round"></polyline><polygon points="451.3,105.6 457.6,94.5 464.1,105.8" fill="var(--texte)" fill-opacity="1"></polygon><polyline points="427.0,112.0 214.0,112.0" fill="none" stroke="var(--texte)" stroke-width="3.5" stroke-linejoin="round"></polyline><polygon points="203.0,112.0 214.0,105.5 214.0,118.5" fill="var(--texte)" fill-opacity="1"></polygon><circle cx="190.0" cy="262.0" r="7" fill="var(--texte)"></circle><circle cx="440.0" cy="262.0" r="7" fill="var(--texte)"></circle><circle cx="570.0" cy="188.0" r="7" fill="var(--texte)"></circle><circle cx="320.0" cy="188.0" r="7" fill="var(--texte)"></circle><circle cx="320.0" cy="38.0" r="7" fill="var(--texte)"></circle><circle cx="570.0" cy="38.0" r="7" fill="var(--texte)"></circle><circle cx="440.0" cy="112.0" r="7" fill="var(--texte)"></circle><text x="174.0" y="268.0" text-anchor="end" style="font:600 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">0</text><text x="440.0" y="290.0" text-anchor="middle" style="font:600 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">20</text><text x="586.0" y="194.0" text-anchor="start" style="font:600 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">30</text><text x="306.0" y="178.0" text-anchor="end" style="font:600 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">50</text><text x="320.0" y="22.0" text-anchor="middle" style="font:600 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">75</text><text x="586.0" y="44.0" text-anchor="start" style="font:600 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">95</text><text x="426.0" y="98.0" text-anchor="end" style="font:600 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">105</text><rect x="109.5" y="98.0" width="44.9" height="28" fill="var(--optimum)"></rect><text x="132.0" y="117.0" text-anchor="middle" style="font:600 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--suropt)">125</text><circle cx="190.0" cy="112.0" r="7.5" fill="var(--optimum)" stroke="var(--suropt)" stroke-width="2"></circle></svg><figcaption>
+<strong>Figure&nbsp;3.4.</strong> Le cube, dessiné sans la déformation, et les gains rencontrés. Il suffisait de monter tout droit, de 0 à 125.
+</figcaption></figure>
+<p>Si <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>x</mi><mn>3</mn></msub><annotation encoding="application/x-tex">x_3</annotation></semantics></math> entre en premier, un seul pas suffit. Avec <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>n</mi><annotation encoding="application/x-tex">n</annotation></semantics></math> produits, le même genre d’exemple demande <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mn>2</mn><mi>n</mi></msup><mo>−</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">2^n-1</annotation></semantics></math> pas. Pour 50 produits, cela fait un million de milliards de pas. Victor Klee et George Minty ont publié la première famille de ce type en 1972 <span class="citation" data-cites="klee1972">(<a href="#ref-klee1972" role="doc-biblioref">Klee et Minty, 1972</a>)</span>.</p>
+</section>
+<section id="le-cas-ordinaire" class="level2">
+<h2 class="anchored" data-anchor-id="le-cas-ordinaire">Le cas ordinaire</h2>
+<p>Heureusement, ces exemples sont rares. Nous avons tiré au hasard 100 problèmes de chaque taille, avec autant de ressources que de produits, et compté les pas.</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th style="text-align: right;">Produits</th>
+<th style="text-align: right;">Pas en moyenne</th>
+<th style="text-align: right;">Pas au plus</th>
+<th style="text-align: right;">Choix de bases</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">1,7</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">20</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">10</td>
+<td style="text-align: right;">3,8</td>
+<td style="text-align: right;">11</td>
+<td style="text-align: right;">184&nbsp;756</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">30</td>
+<td style="text-align: right;">9,4</td>
+<td style="text-align: right;">18</td>
+<td style="text-align: right;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mo>,</mo><mn>2</mn><mo>×</mo><msup><mn>10</mn><mn>17</mn></msup></mrow><annotation encoding="application/x-tex">1{,}2\times10^{17}</annotation></semantics></math></td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">100</td>
+<td style="text-align: right;">26,9</td>
+<td style="text-align: right;">59</td>
+<td style="text-align: right;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>9</mn><mo>,</mo><mn>1</mn><mo>×</mo><msup><mn>10</mn><mn>58</mn></msup></mrow><annotation encoding="application/x-tex">9{,}1\times10^{58}</annotation></semantics></math></td>
+</tr>
+</tbody>
+</table>
+<p>Pour 100 produits, une trentaine de pas remplace un nombre de choix que personne ne pourrait essayer. Ces nombres dépendent de la façon de tirer les problèmes. Ils donnent une idée, et non une loi.</p>
+</section>
+</section>
+<section id="calcul" class="level1">
+<h1>Vérifier par le calcul</h1>
+<section id="avec-r" class="level2">
+<h2 class="anchored" data-anchor-id="avec-r">Avec R</h2>
+<p>La fonction suit les quatre règles de la méthode. Elle affiche chaque pas.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a>simplexe <span class="ot">&lt;-</span> <span class="cf">function</span>(A, b, gain) {</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>  m <span class="ot">&lt;-</span> <span class="fu">nrow</span>(A); n <span class="ot">&lt;-</span> <span class="fu">ncol</span>(A)</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>  noms <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="fu">paste0</span>(<span class="st">"x"</span>, <span class="dv">1</span><span class="sc">:</span>n), <span class="fu">paste0</span>(<span class="st">"e"</span>, <span class="dv">1</span><span class="sc">:</span>m))</span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>  Tab <span class="ot">&lt;-</span> <span class="fu">rbind</span>(<span class="fu">cbind</span>(A, <span class="fu">diag</span>(m), b), <span class="fu">c</span>(gain, <span class="fu">rep</span>(<span class="dv">0</span>, m <span class="sc">+</span> <span class="dv">1</span>)))</span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>  base <span class="ot">&lt;-</span> n <span class="sc">+</span> <span class="dv">1</span><span class="sc">:</span>m</span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>  <span class="cf">repeat</span> {</span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>    net <span class="ot">&lt;-</span> Tab[m <span class="sc">+</span> <span class="dv">1</span>, <span class="dv">1</span><span class="sc">:</span>(n <span class="sc">+</span> m)]</span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> (<span class="fu">max</span>(net) <span class="sc">&lt;=</span> <span class="fl">1e-9</span>) <span class="cf">break</span>                   <span class="co"># fini</span></span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a>    k <span class="ot">&lt;-</span> <span class="fu">which.max</span>(net)                           <span class="co"># entre</span></span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a>    d <span class="ot">&lt;-</span> Tab[<span class="dv">1</span><span class="sc">:</span>m, k]</span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a>    q <span class="ot">&lt;-</span> <span class="fu">ifelse</span>(d <span class="sc">&gt;</span> <span class="fl">1e-9</span>, Tab[<span class="dv">1</span><span class="sc">:</span>m, n <span class="sc">+</span> m <span class="sc">+</span> <span class="dv">1</span>] <span class="sc">/</span> d, <span class="cn">Inf</span>)</span>
+<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> (<span class="fu">min</span>(q) <span class="sc">==</span> <span class="cn">Inf</span>) <span class="fu">stop</span>(<span class="st">"gain sans limite"</span>)</span>
+<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a>    s <span class="ot">&lt;-</span> <span class="fu">which.min</span>(q)                             <span class="co"># sort</span></span>
+<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a>    <span class="fu">cat</span>(<span class="st">"entre"</span>, noms[k], <span class="st">" sort"</span>, noms[base[s]])</span>
+<span id="cb1-15"><a href="#cb1-15" aria-hidden="true" tabindex="-1"></a>    Tab[s, ] <span class="ot">&lt;-</span> Tab[s, ] <span class="sc">/</span> Tab[s, k]              <span class="co"># pivot</span></span>
+<span id="cb1-16"><a href="#cb1-16" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> (i <span class="cf">in</span> <span class="fu">setdiff</span>(<span class="dv">1</span><span class="sc">:</span>(m <span class="sc">+</span> <span class="dv">1</span>), s))</span>
+<span id="cb1-17"><a href="#cb1-17" aria-hidden="true" tabindex="-1"></a>      Tab[i, ] <span class="ot">&lt;-</span> Tab[i, ] <span class="sc">-</span> Tab[i, k] <span class="sc">*</span> Tab[s, ]</span>
+<span id="cb1-18"><a href="#cb1-18" aria-hidden="true" tabindex="-1"></a>    base[s] <span class="ot">&lt;-</span> k</span>
+<span id="cb1-19"><a href="#cb1-19" aria-hidden="true" tabindex="-1"></a>    <span class="fu">cat</span>(<span class="st">"  gain"</span>, <span class="sc">-</span>Tab[m <span class="sc">+</span> <span class="dv">1</span>, n <span class="sc">+</span> m <span class="sc">+</span> <span class="dv">1</span>], <span class="st">"</span><span class="sc">\n</span><span class="st">"</span>)</span>
+<span id="cb1-20"><a href="#cb1-20" aria-hidden="true" tabindex="-1"></a>  }</span>
+<span id="cb1-21"><a href="#cb1-21" aria-hidden="true" tabindex="-1"></a>  <span class="fu">list</span>(<span class="at">plan =</span> <span class="fu">setNames</span>(Tab[<span class="dv">1</span><span class="sc">:</span>m, n <span class="sc">+</span> m <span class="sc">+</span> <span class="dv">1</span>], noms[base]),</span>
+<span id="cb1-22"><a href="#cb1-22" aria-hidden="true" tabindex="-1"></a>       <span class="at">prix =</span> <span class="fu">unname</span>(<span class="sc">-</span>Tab[m <span class="sc">+</span> <span class="dv">1</span>, n <span class="sc">+</span> <span class="dv">1</span><span class="sc">:</span>m]))</span>
+<span id="cb1-23"><a href="#cb1-23" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb1-24"><a href="#cb1-24" aria-hidden="true" tabindex="-1"></a>A <span class="ot">&lt;-</span> <span class="fu">rbind</span>(<span class="fu">c</span>(<span class="dv">1</span>, <span class="dv">2</span>, <span class="dv">1</span>), <span class="fu">c</span>(<span class="dv">1</span>, <span class="dv">3</span>, <span class="dv">2</span>), <span class="fu">c</span>(<span class="dv">1</span>, <span class="dv">3</span>, <span class="dv">1</span>))</span>
+<span id="cb1-25"><a href="#cb1-25" aria-hidden="true" tabindex="-1"></a><span class="fu">simplexe</span>(A, <span class="fu">c</span>(<span class="dv">40</span>, <span class="dv">70</span>, <span class="dv">80</span>), <span class="fu">c</span>(<span class="dv">4</span>, <span class="dv">9</span>, <span class="dv">6</span>))</span></code></pre></div><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></div>
+<pre class="sortie">entre x2  sort e1  gain 180
+entre x3  sort e2  gain 210
+entre x1  sort x2  gain 220
+$plan
+x1 x3 e3
+10 30 40
+
+$prix
+[1] 2 2 0</pre>
+</section>
+<section id="avec-python" class="level2">
+<h2 class="anchored" data-anchor-id="avec-python">Avec Python</h2>
+<p>On écrit le même algorithme avec des fractions exactes, et les deux règles. On compte les pas sur nos trois exemples.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> fractions <span class="im">import</span> Fraction <span class="im">as</span> F</span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> simplexe(A, b, c, bland<span class="op">=</span><span class="va">False</span>):</span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>    m, n <span class="op">=</span> <span class="bu">len</span>(A), <span class="bu">len</span>(c)</span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a>    T <span class="op">=</span> [[F(v) <span class="cf">for</span> v <span class="kw">in</span> A[i]] <span class="op">+</span> [F(i <span class="op">==</span> j) <span class="cf">for</span> j <span class="kw">in</span> <span class="bu">range</span>(m)]</span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a>         <span class="op">+</span> [F(b[i])] <span class="cf">for</span> i <span class="kw">in</span> <span class="bu">range</span>(m)]</span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a>    T.append([F(v) <span class="cf">for</span> v <span class="kw">in</span> c] <span class="op">+</span> [F(<span class="dv">0</span>)] <span class="op">*</span> (m <span class="op">+</span> <span class="dv">1</span>))</span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a>    base, vues <span class="op">=</span> <span class="bu">list</span>(<span class="bu">range</span>(n, n <span class="op">+</span> m)), []</span>
+<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a>    <span class="cf">while</span> <span class="va">True</span>:</span>
+<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> <span class="bu">sorted</span>(base) <span class="kw">in</span> vues:</span>
+<span id="cb2-10"><a href="#cb2-10" aria-hidden="true" tabindex="-1"></a>            <span class="cf">return</span> <span class="st">"tourne en rond"</span>, <span class="bu">len</span>(vues)</span>
+<span id="cb2-11"><a href="#cb2-11" aria-hidden="true" tabindex="-1"></a>        vues.append(<span class="bu">sorted</span>(base))</span>
+<span id="cb2-12"><a href="#cb2-12" aria-hidden="true" tabindex="-1"></a>        net <span class="op">=</span> T[m][:<span class="op">-</span><span class="dv">1</span>]</span>
+<span id="cb2-13"><a href="#cb2-13" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> <span class="bu">max</span>(net) <span class="op">&lt;=</span> <span class="dv">0</span>:</span>
+<span id="cb2-14"><a href="#cb2-14" aria-hidden="true" tabindex="-1"></a>            <span class="cf">return</span> <span class="st">"gain "</span> <span class="op">+</span> <span class="bu">str</span>(<span class="op">-</span>T[m][<span class="op">-</span><span class="dv">1</span>]), <span class="bu">len</span>(vues) <span class="op">-</span> <span class="dv">1</span></span>
+<span id="cb2-15"><a href="#cb2-15" aria-hidden="true" tabindex="-1"></a>        k <span class="op">=</span> (<span class="bu">next</span>(j <span class="cf">for</span> j, r <span class="kw">in</span> <span class="bu">enumerate</span>(net) <span class="cf">if</span> r <span class="op">&gt;</span> <span class="dv">0</span>) <span class="cf">if</span> bland</span>
+<span id="cb2-16"><a href="#cb2-16" aria-hidden="true" tabindex="-1"></a>             <span class="cf">else</span> net.index(<span class="bu">max</span>(net)))</span>
+<span id="cb2-17"><a href="#cb2-17" aria-hidden="true" tabindex="-1"></a>        q <span class="op">=</span> [(T[i][<span class="op">-</span><span class="dv">1</span>] <span class="op">/</span> T[i][k], base[i], i)</span>
+<span id="cb2-18"><a href="#cb2-18" aria-hidden="true" tabindex="-1"></a>             <span class="cf">for</span> i <span class="kw">in</span> <span class="bu">range</span>(m) <span class="cf">if</span> T[i][k] <span class="op">&gt;</span> <span class="dv">0</span>]</span>
+<span id="cb2-19"><a href="#cb2-19" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> <span class="kw">not</span> q:</span>
+<span id="cb2-20"><a href="#cb2-20" aria-hidden="true" tabindex="-1"></a>            <span class="cf">return</span> <span class="st">"gain sans limite"</span>, <span class="bu">len</span>(vues) <span class="op">-</span> <span class="dv">1</span></span>
+<span id="cb2-21"><a href="#cb2-21" aria-hidden="true" tabindex="-1"></a>        s <span class="op">=</span> <span class="bu">min</span>(q)[<span class="dv">2</span>]</span>
+<span id="cb2-22"><a href="#cb2-22" aria-hidden="true" tabindex="-1"></a>        T[s] <span class="op">=</span> [v <span class="op">/</span> T[s][k] <span class="cf">for</span> v <span class="kw">in</span> T[s]]</span>
+<span id="cb2-23"><a href="#cb2-23" aria-hidden="true" tabindex="-1"></a>        <span class="cf">for</span> i <span class="kw">in</span> <span class="bu">set</span>(<span class="bu">range</span>(m <span class="op">+</span> <span class="dv">1</span>)) <span class="op">-</span> {s}:</span>
+<span id="cb2-24"><a href="#cb2-24" aria-hidden="true" tabindex="-1"></a>            T[i] <span class="op">=</span> [u <span class="op">-</span> T[i][k] <span class="op">*</span> v <span class="cf">for</span> u, v <span class="kw">in</span> <span class="bu">zip</span>(T[i], T[s])]</span>
+<span id="cb2-25"><a href="#cb2-25" aria-hidden="true" tabindex="-1"></a>        base[s] <span class="op">=</span> k</span>
+<span id="cb2-26"><a href="#cb2-26" aria-hidden="true" tabindex="-1"></a>d <span class="op">=</span> F(<span class="dv">1</span>, <span class="dv">2</span>)</span>
+<span id="cb2-27"><a href="#cb2-27" aria-hidden="true" tabindex="-1"></a>essais <span class="op">=</span> {</span>
+<span id="cb2-28"><a href="#cb2-28" aria-hidden="true" tabindex="-1"></a>    <span class="st">"conserverie"</span>: ([[<span class="dv">1</span>, <span class="dv">2</span>, <span class="dv">1</span>], [<span class="dv">1</span>, <span class="dv">3</span>, <span class="dv">2</span>], [<span class="dv">1</span>, <span class="dv">3</span>, <span class="dv">1</span>]],</span>
+<span id="cb2-29"><a href="#cb2-29" aria-hidden="true" tabindex="-1"></a>                    [<span class="dv">40</span>, <span class="dv">70</span>, <span class="dv">80</span>], [<span class="dv">4</span>, <span class="dv">9</span>, <span class="dv">6</span>]),</span>
+<span id="cb2-30"><a href="#cb2-30" aria-hidden="true" tabindex="-1"></a>    <span class="st">"cube"</span>: ([[<span class="dv">1</span>, <span class="dv">0</span>, <span class="dv">0</span>], [<span class="dv">4</span>, <span class="dv">1</span>, <span class="dv">0</span>], [<span class="dv">8</span>, <span class="dv">4</span>, <span class="dv">1</span>]],</span>
+<span id="cb2-31"><a href="#cb2-31" aria-hidden="true" tabindex="-1"></a>             [<span class="dv">5</span>, <span class="dv">25</span>, <span class="dv">125</span>], [<span class="dv">4</span>, <span class="dv">2</span>, <span class="dv">1</span>]),</span>
+<span id="cb2-32"><a href="#cb2-32" aria-hidden="true" tabindex="-1"></a>    <span class="st">"cycle"</span>: ([[d, <span class="op">-</span><span class="dv">11</span> <span class="op">*</span> d, <span class="op">-</span><span class="dv">5</span> <span class="op">*</span> d, <span class="dv">9</span>], [d, <span class="op">-</span><span class="dv">3</span> <span class="op">*</span> d, <span class="op">-</span>d, <span class="dv">1</span>],</span>
+<span id="cb2-33"><a href="#cb2-33" aria-hidden="true" tabindex="-1"></a>               [<span class="dv">1</span>, <span class="dv">0</span>, <span class="dv">0</span>, <span class="dv">0</span>]], [<span class="dv">0</span>, <span class="dv">0</span>, <span class="dv">1</span>], [<span class="dv">10</span>, <span class="op">-</span><span class="dv">57</span>, <span class="op">-</span><span class="dv">9</span>, <span class="op">-</span><span class="dv">24</span>])}</span>
+<span id="cb2-34"><a href="#cb2-34" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> nom, p <span class="kw">in</span> essais.items():</span>
+<span id="cb2-35"><a href="#cb2-35" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(nom, simplexe(<span class="op">*</span>p), <span class="st">"| Bland"</span>, simplexe(<span class="op">*</span>p, bland<span class="op">=</span><span class="va">True</span>))</span></code></pre></div><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></div>
+<pre class="sortie">conserverie ('gain 220', 3) | Bland ('gain 220', 4)
+cube ('gain 125', 7) | Bland ('gain 125', 5)
+cycle ('tourne en rond', 6) | Bland ('gain 1', 7)</pre>
+<p>Pour la conserverie, la règle de Bland fait un pas de plus. Elle est sûre, mais elle ne regarde pas combien rapporte l’inconnue qu’elle choisit. Pour le cube, elle est ici plus rapide.</p>
+</section>
+</section>
+<section id="synthese" class="level1">
+<h1>Synthèse</h1>
+<div class="retenir enonce">
+<p>À retenir</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th style="text-align: left;">Question</th>
+<th style="text-align: left;">Dans le tableau</th>
+<th style="text-align: left;">Dans l’atelier</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Qui entre&nbsp;?</td>
+<td style="text-align: left;">gain net positif</td>
+<td style="text-align: left;">ce qui rapporte plus</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Qui sort&nbsp;?</td>
+<td style="text-align: left;">plus petit quotient</td>
+<td style="text-align: left;">ce qui manque d’abord</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Est-ce fini&nbsp;?</td>
+<td style="text-align: left;">aucun gain net positif</td>
+<td style="text-align: left;">rien à améliorer</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Pas de limite&nbsp;?</td>
+<td style="text-align: left;">aucun nombre positif</td>
+<td style="text-align: left;">une règle oubliée</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Quels prix&nbsp;?</td>
+<td style="text-align: left;">opposés, sous les écarts</td>
+<td style="text-align: left;">valeur d’une ressource</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Pas de progrès&nbsp;?</td>
+<td style="text-align: left;">quotient nul</td>
+<td style="text-align: left;">sommet dégénéré</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>Nous sommes partis de zéro, car «&nbsp;ne rien fabriquer&nbsp;» était un plan possible. Ce n’est pas toujours le cas&nbsp;: un contrat peut obliger à livrer. Où commence-t-on alors&nbsp;? C’est le sujet du chapitre 4.</p>
+</section>
+<section id="exercices" class="level1">
+<h1>Questions et exercices</h1>
+<section id="questions-de-compréhension" class="level2">
+<h2 class="anchored" data-anchor-id="questions-de-compréhension">Questions de compréhension</h2>
+<ol type="1">
+<li>Pourquoi le gain net d’un produit change-t-il d’un pas à l’autre&nbsp;?</li>
+<li>Que se passe-t-il si l’on choisit un quotient trop grand&nbsp;?</li>
+<li>Pourquoi le test d’arrêt prouve-t-il quelque chose sur <strong>tous</strong> les plans&nbsp;?</li>
+<li>Un pas du simplexe peut-il laisser le gain inchangé&nbsp;?</li>
+<li>Le plus grand gain net donne-t-il toujours le chemin le plus court&nbsp;?</li>
+</ol>
+</section>
+<section id="exercices-1" class="level2">
+<h2 class="anchored" data-anchor-id="exercices-1">Exercices</h2>
+<div class="exercice enonce">
+<p>Exercice 3.1 <em>Facile</em></p>
+<p>Pendant un calcul, on lit&nbsp;: <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>x</mi><mn>2</mn></msub><mo>=</mo><mn>12</mn><mo>−</mo><mn>3</mn><msub><mi>x</mi><mn>1</mn></msub><mo>+</mo><msub><mi>e</mi><mn>1</mn></msub></mrow><annotation encoding="application/x-tex">x_2=12-3x_1+e_1</annotation></semantics></math>, <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>e</mi><mn>2</mn></msub><mo>=</mo><mn>8</mn><mo>−</mo><mn>2</mn><msub><mi>x</mi><mn>1</mn></msub><mo>−</mo><msub><mi>e</mi><mn>1</mn></msub></mrow><annotation encoding="application/x-tex">e_2=8-2x_1-e_1</annotation></semantics></math>, <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>e</mi><mn>3</mn></msub><mo>=</mo><mn>5</mn><mo>+</mo><msub><mi>x</mi><mn>1</mn></msub></mrow><annotation encoding="application/x-tex">e_3=5+x_1</annotation></semantics></math>, et un gain de <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>60</mn><mo>+</mo><mn>4</mn><msub><mi>x</mi><mn>1</mn></msub><mo>−</mo><mn>5</mn><msub><mi>e</mi><mn>1</mn></msub></mrow><annotation encoding="application/x-tex">60+4x_1-5e_1</annotation></semantics></math>.</p>
+<ol type="1">
+<li>Quel est le plan de cette base&nbsp;? Est-il le meilleur&nbsp;?</li>
+<li>Quelle inconnue entre&nbsp;? Laquelle sort&nbsp;? Pourquoi <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>e</mi><mn>3</mn></msub><annotation encoding="application/x-tex">e_3</annotation></semantics></math> ne compte-t-elle pas&nbsp;?</li>
+<li>Quel sera le gain après ce pas&nbsp;?</li>
+</ol>
+</div>
+<div class="exercice enonce">
+<p>Exercice 3.2 <em>Facile</em></p>
+<p>Dans la conserverie, on fait entrer la sauce en premier.</p>
+<ol type="1">
+<li>Calculez les trois quotients. Qui sort&nbsp;?</li>
+<li>Écrivez les inconnues de base et le gain à partir des autres.</li>
+<li>Terminez l’algorithme. Combien de pas avez-vous faits&nbsp;?</li>
+</ol>
+</div>
+<div class="exercice enonce">
+<p>Exercice 3.3 <em>Facile</em></p>
+<p>Résolvez la laiterie du premier volume par des tableaux&nbsp;: maximiser <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>300</mn><mi>x</mi><mo>+</mo><mn>800</mn><mi>y</mi></mrow><annotation encoding="application/x-tex">300x+800y</annotation></semantics></math>, avec <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi><mo>+</mo><mn>2</mn><mi>y</mi><mo>≤</mo><mn>40</mn></mrow><annotation encoding="application/x-tex">x+2y\le40</annotation></semantics></math> et <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>3</mn><mi>x</mi><mo>+</mo><mn>14</mn><mi>y</mi><mo>≤</mo><mn>168</mn></mrow><annotation encoding="application/x-tex">3x+14y\le168</annotation></semantics></math>. Commencez par le plus grand gain net.</p>
+</div>
+<div class="exercice enonce">
+<p>Exercice 3.4 <em>Facile</em></p>
+<p>On maximise <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi><mo>+</mo><mi>y</mi></mrow><annotation encoding="application/x-tex">x+y</annotation></semantics></math>, avec <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><mi>x</mi><mo>+</mo><mi>y</mi><mo>≤</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">-x+y\le2</annotation></semantics></math>, <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi><mo>−</mo><mn>2</mn><mi>y</mi><mo>≤</mo><mn>4</mn></mrow><annotation encoding="application/x-tex">x-2y\le4</annotation></semantics></math> et <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi><mo>,</mo><mi>y</mi><mo>≥</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">x,y\ge0</annotation></semantics></math>.</p>
+<ol type="1">
+<li>Faites entrer <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>x</mi><annotation encoding="application/x-tex">x</annotation></semantics></math> en premier. Qui sort&nbsp;?</li>
+<li>Faites entrer <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>y</mi><annotation encoding="application/x-tex">y</annotation></semantics></math> ensuite. Que voyez-vous dans sa colonne&nbsp;?</li>
+<li>Donnez des plans dont le gain est aussi grand que l’on veut.</li>
+</ol>
+</div>
+<div class="exercice enonce">
+<p>Exercice 3.5 <em>Moyen</em></p>
+<p>Le dernier tableau de la laiterie donne le gain <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>13</mn><mspace width="0.167em"></mspace><mn>200</mn><mo>−</mo><mn>225</mn><msub><mi>e</mi><mn>1</mn></msub><mo>−</mo><mn>25</mn><msub><mi>e</mi><mn>2</mn></msub></mrow><annotation encoding="application/x-tex">13\,200-225e_1-25e_2</annotation></semantics></math>.</p>
+<ol type="1">
+<li>Quels sont les prix des deux ressources&nbsp;?</li>
+<li>Vérifiez qu’ils prouvent que 13&nbsp;200 est le maximum.</li>
+<li>Combien rapporterait une unité de lait de plus&nbsp;?</li>
+</ol>
+</div>
+<div class="exercice enonce">
+<p>Exercice 3.6 <em>Moyen</em></p>
+<p>La conserverie a trouvé son meilleur plan. On lui propose alors un nouveau produit, la soupe. Un lot demande 2 tonnes de tomates, 1 heure de cuisson et 2 heures de mise en boîte. Il rapporte 7.</p>
+<ol type="1">
+<li>Calculez le gain net de la soupe avec les prix 2, 2 et 0. Faut-il l’essayer&nbsp;?</li>
+<li>Dans le dernier tableau, la colonne de la soupe est deux fois la colonne de <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>e</mi><mn>1</mn></msub><annotation encoding="application/x-tex">e_1</annotation></semantics></math>, plus une fois celle de <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>e</mi><mn>2</mn></msub><annotation encoding="application/x-tex">e_2</annotation></semantics></math>, plus deux fois celle de <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>e</mi><mn>3</mn></msub><annotation encoding="application/x-tex">e_3</annotation></semantics></math>. Expliquez pourquoi, puis calculez-la.</li>
+<li>Faites un pas du simplexe. Quel est le nouveau plan&nbsp;? Est-il le meilleur&nbsp;?</li>
+</ol>
+</div>
+<div class="exercice enonce">
+<p>Exercice 3.7 <em>Moyen</em></p>
+<p>Un lot de concentré rapporte maintenant 10 au lieu de 9.</p>
+<ol type="1">
+<li>Que devient le gain net du concentré dans le dernier tableau&nbsp;?</li>
+<li>Que dit le test d’optimalité&nbsp;? Que dit-il sur l’unicité&nbsp;?</li>
+<li>Faites entrer le concentré. Où arrivez-vous, et avec quel gain&nbsp;?</li>
+</ol>
+</div>
+<div class="exercice enonce">
+<p>Exercice 3.8 <em>Moyen</em></p>
+<p>Une panne réduit la cuisson à 60 heures.</p>
+<ol type="1">
+<li>Faites entrer le concentré. Que remarquez-vous sur les quotients&nbsp;? Faites sortir <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>e</mi><mn>1</mn></msub><annotation encoding="application/x-tex">e_1</annotation></semantics></math>.</li>
+<li>Faites entrer la sauce. De combien avance-t-on&nbsp;?</li>
+<li>Terminez. Quel est le meilleur plan&nbsp;?</li>
+</ol>
+</div>
+<div class="exercice enonce">
+<p>Exercice 3.9 <em>Moyen</em></p>
+<p>On maximise <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><mi>x</mi><mo>+</mo><mi>y</mi></mrow><annotation encoding="application/x-tex">2x+y</annotation></semantics></math>, avec <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi><mo>≤</mo><mn>5</mn></mrow><annotation encoding="application/x-tex">x\le5</annotation></semantics></math>, <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>4</mn><mi>x</mi><mo>+</mo><mi>y</mi><mo>≤</mo><mn>25</mn></mrow><annotation encoding="application/x-tex">4x+y\le25</annotation></semantics></math> et <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi><mo>,</mo><mi>y</mi><mo>≥</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">x,y\ge0</annotation></semantics></math>.</p>
+<ol type="1">
+<li>Appliquez la règle du plus grand gain net. Donnez les sommets visités.</li>
+<li>Recommencez en faisant entrer <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>y</mi><annotation encoding="application/x-tex">y</annotation></semantics></math> en premier.</li>
+<li>Le domaine a quatre sommets. Lesquels a-t-on visités dans chaque cas&nbsp;?</li>
+</ol>
+</div>
+<div class="exercice enonce">
+<p>Exercice 3.10 <em>Avancé</em></p>
+<p>Une autre règle choisit l’inconnue qui fait le plus augmenter le gain <strong>total</strong> du pas, c’est-à-dire <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>r</mi><mspace width="0.167em"></mspace><mi>θ</mi></mrow><annotation encoding="application/x-tex">r\,\theta</annotation></semantics></math>.</p>
+<ol type="1">
+<li>Appliquez-la au premier pas de la conserverie. Qui entre&nbsp;?</li>
+<li>Appliquez-la au cube du cours. Combien de pas faut-il&nbsp;?</li>
+<li>Quel travail demande-t-elle en plus à chaque pas&nbsp;?</li>
+</ol>
+</div>
+<div class="exercice enonce">
+<p>Exercice 3.11 <em>Avancé</em></p>
+<p>Une inconnue vient d’entrer ou de sortir.</p>
+<ol type="1">
+<li>Montrez qu’une inconnue qui <strong>sort</strong> ne peut pas entrer au pas suivant. <em>Indication&nbsp;: calculez son nouveau gain net.</em></li>
+<li>Une inconnue qui <strong>entre</strong> peut-elle sortir au pas suivant&nbsp;? Essayez avec&nbsp;: maximiser <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>3</mn><mi>x</mi><mo>+</mo><mn>2</mn><mi>y</mi></mrow><annotation encoding="application/x-tex">3x+2y</annotation></semantics></math>, avec <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><mi>x</mi><mo>+</mo><mi>y</mi><mo>≤</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">2x+y\le2</annotation></semantics></math> et <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi><mo>,</mo><mi>y</mi><mo>≥</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">x,y\ge0</annotation></semantics></math>.</li>
+<li>Dans la conserverie, après combien de pas le concentré sort-il&nbsp;?</li>
+</ol>
+</div>
+<div class="exercice enonce">
+<p>Exercice 3.12 <em>Avancé</em></p>
+<p>On reprend l’exemple qui tourne en rond.</p>
+<ol type="1">
+<li>Montrez que <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>x</mi><mn>1</mn></msub><mo>=</mo><msub><mi>x</mi><mn>3</mn></msub><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">x_1=x_3=1</annotation></semantics></math> et <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>x</mi><mn>2</mn></msub><mo>=</mo><msub><mi>x</mi><mn>4</mn></msub><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">x_2=x_4=0</annotation></semantics></math> est réalisable, et calculez son gain.</li>
+<li>Montrez avec les prix 0, 18 et 1 que ce plan est le meilleur.</li>
+<li>Au point de départ, toutes les inconnues <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>x</mi><mi>j</mi></msub><annotation encoding="application/x-tex">x_j</annotation></semantics></math> sont nulles. Combien d’inconnues sont nulles en tout&nbsp;? Combien en faut-il pour une base&nbsp;? Concluez.</li>
+</ol>
+</div>
+<p>Les solutions détaillées sont dans <a href="../../documents/lin-03-cor.html">un document séparé</a>.</p>
+</section>
+</section>
+<section id="références" class="level1">
+<h1>Références</h1>
+<div id="refs" class="references csl-bib-body hanging-indent" data-entry-spacing="0" data-line-spacing="2" role="list">
+<div id="ref-bland1977" class="csl-entry" role="listitem">
+Bland, R. G. (1977). New Finite Pivoting Rules for the Simplex Method. <em>Mathematics of Operations Research</em>, <em>2</em>(2), 103‑107. <a href="https://doi.org/10.1287/moor.2.2.103">https://doi.org/10.1287/moor.2.2.103</a>
+</div>
+<div id="ref-chvatal1983" class="csl-entry" role="listitem">
+Chvátal, V. (1983). <em>Linear Programming</em>. W. H. Freeman.
+</div>
+<div id="ref-dantzig1990sim" class="csl-entry" role="listitem">
+Dantzig, G. B. (1990). Origins of the Simplex Method. Dans S. G. Nash (Éd.), <em>A History of Scientific Computing</em> (p. 141‑151). ACM Press. <a href="https://doi.org/10.1145/87252.88081">https://doi.org/10.1145/87252.88081</a>
+</div>
+<div id="ref-klee1972" class="csl-entry" role="listitem">
+Klee, V., et Minty, G. J. (1972). How Good Is the Simplex Algorithm? Dans O. Shisha (Éd.), <em>Inequalities III</em>. Academic Press.
+</div>
+</div>
+<nav class="suite" aria-label="Chapitres voisins"><div><span>Chapitre précédent</span><a href="02-polyedres-et-sommets.html">Polyèdres et sommets</a></div><div><span>Chapitre suivant</span>Deux phases et grand M, prévu</div></nav>
+
+
+</section>
+
+</main> <!-- /main -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    // Ensure there is a toggle, if there isn't float one in the top right
+    if (window.document.querySelector('.quarto-color-scheme-toggle') === null) {
+      const toggle = window.document.createElement('button');
+      toggle.type = "button";
+      toggle.setAttribute("role", "switch");
+      toggle.setAttribute("aria-checked", "false");
+      toggle.classList.add('top-right');
+      toggle.classList.add('quarto-color-scheme-toggle');
+      toggle.setAttribute("aria-label", "Basculer le mode sombre");
+      toggle.onclick = function() { try { window.quartoToggleColorScheme(); } catch {} return false; };
+      const i = window.document.createElement("i");
+      i.classList.add('bi');
+      toggle.appendChild(i);
+      // Put the toggle in a landmark of its own, so that landmark navigation
+      // can reach it.
+      //
+      // The container is always a fresh direct child of body, and the toggle is
+      // never moved into page furniture that the theme or the author controls.
+      // The toggle is positioned against the page, so any ancestor that
+      // establishes a containing block captures it: a positioned element or a
+      // grid for position: absolute, and transform, filter, will-change or
+      // contain for position: fixed. A direct child of body has none of these
+      // to inherit, and the shift when one appears is silent and visual.
+      //
+      // ARIA says a document should have at most one banner, and axe reports a
+      // duplicate whether or not the banners carry distinct labels. So use a
+      // header when the page has no banner yet, and a named region otherwise.
+      //
+      // A header is a banner wherever it sits, unless it is inside sectioning
+      // content, so this cannot just look at the children of body: a custom
+      // page layout wraps the title block header in a plain div. An explicit
+      // role="banner" always counts.
+      const sectioning = 'article, aside, main, nav, section, [role="article"], [role="complementary"], [role="main"], [role="navigation"], [role="region"]';
+      const hasBanner = Array.from(
+        window.document.querySelectorAll('header:not([role]), [role="banner"]')
+      ).some(function(el) {
+        return el.hasAttribute("role") || el.closest(sectioning) === null;
+      });
+      const container = window.document.createElement(hasBanner ? "div" : "header");
+      if (hasBanner) {
+        container.setAttribute("role", "region");
+        container.setAttribute("aria-label", "Basculer le mode sombre");
+      }
+      container.classList.add('quarto-color-scheme-toggle-container');
+      container.appendChild(toggle);
+      window.document.body.appendChild(container);
+    }
+    setColorSchemeToggle(hasAlternateSentinel())
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copié");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copié");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp("https:\/\/kebhic\.github\.io\/optim\/");
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+      window.quartoDecorateExternalLinks = function (root) {
+     var links = (root || window.document).querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+          if (!link.classList.contains('no-external-icon')) {
+          }
+        }
+      }
+      };
+      window.quartoDecorateExternalLinks(window.document);
+    // Esc closes the popup (WCAG 1.4.13) and focus leaving both trigger and
+    // popup closes it (WCAG 2.4.11); tippy handles neither for interactive popups.
+    const hideOnEscAndFocusOut = {
+      name: 'hideOnEscAndFocusOut',
+      defaultValue: true,
+      fn(instance) {
+        const dismiss = () => {
+          // A show scheduled by the trigger delay would otherwise reopen it
+          instance.clearDelayTimeouts();
+          instance.hide();
+        };
+        const onKeyDown = (event) => {
+          if (event.key !== 'Escape') {
+            return;
+          }
+          // Keep Esc from also reaching page handlers (e.g. reveal.js overview),
+          // except an open reveal.js slide menu, which Esc should close too.
+          // The menu handles keys only when its keyboard option is on.
+          const menuHandlesEsc = window.Reveal?.getPlugin?.('menu')?.isOpen() &&
+            window.Reveal.getConfig().menu?.keyboard !== false;
+          if (!menuHandlesEsc) {
+            event.stopPropagation();
+          }
+          if (instance.popper.contains(window.document.activeElement)) {
+            // Disabled while refocusing so the focus trigger does not reopen it
+            instance.disable();
+            instance.reference.focus();
+            instance.enable();
+          }
+          dismiss();
+        };
+        const onFocusOut = (event) => {
+          const target = event.relatedTarget;
+          if (target && !instance.reference.contains(target) &&
+              !instance.popper.contains(target)) {
+            dismiss();
+          }
+        };
+        // On the trigger too: a click trigger (code-annotations: select) has no
+        // blur handling. Attached for the instance's lifetime so leaving the
+        // trigger also cancels a show still pending on the trigger delay.
+        instance.reference.addEventListener('focusout', onFocusOut);
+        return {
+          onShow() {
+            window.document.addEventListener('keydown', onKeyDown, true);
+            instance.popper.addEventListener('focusout', onFocusOut);
+          },
+          onHide() {
+            window.document.removeEventListener('keydown', onKeyDown, true);
+            instance.popper.removeEventListener('focusout', onFocusOut);
+          },
+          onDestroy() {
+            instance.reference.removeEventListener('focusout', onFocusOut);
+          },
+        };
+      },
+    };
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+        plugins: [hideOnEscAndFocusOut],
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          // Each band is positioned against its own containing block, which is
+          // not the offsetParent of the lines, so place it from client rects.
+          const placeBand = (band, firstEl, lastEl, codeBlock) => {
+            const container = band.offsetParent;
+            if (container === null) {
+              return;
+            }
+            const containerRect = container.getBoundingClientRect();
+            // Reveal.js scales slides with a transform, so convert client
+            // pixels back to the CSS pixels of the container.
+            const scale = containerRect.height / container.offsetHeight || 1;
+            const firstRect = firstEl.getBoundingClientRect();
+            const lastRect = lastEl.getBoundingClientRect();
+            const top = (firstRect.top - containerRect.top) / scale - container.clientTop + container.scrollTop;
+            const height = (lastRect.bottom - firstRect.top) / scale;
+            band.style.top = top - 2 + "px";
+            band.style.height = height + 4 + "px";
+            if (codeBlock) {
+              // Without the copy button wrapper, the containing block is wider
+              // than the code block, so span the code block explicitly.
+              const blockRect = codeBlock.getBoundingClientRect();
+              band.style.left = (blockRect.left - containerRect.left) / scale - container.clientLeft + container.scrollLeft + "px";
+              band.style.width = blockRect.width / scale + "px";
+            }
+          };
+          if (lineIds.length > 0) {
+            const el = window.document.getElementById(lineIds[0]);
+            const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+            const parent = el.parentElement.parentElement;
+            // cook up a div (if necessary) and position it
+            let div = window.document.getElementById("code-annotation-line-highlight");
+            if (div === null) {
+              div = window.document.createElement("div");
+              div.setAttribute("id", "code-annotation-line-highlight");
+              div.style.position = 'absolute';
+              parent.appendChild(div);
+            }
+            placeBand(div, el, lastEl, parent.closest("div.sourceCode") || parent);
+            let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+            if (gutterDiv === null) {
+              gutterDiv = window.document.createElement("div");
+              gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+              gutterDiv.style.position = 'absolute';
+              const codeCell = window.document.getElementById(targetCell);
+              const gutter = codeCell.querySelector('.code-annotation-gutter');
+              gutter.appendChild(gutterDiv);
+            }
+            placeBand(gutterDiv, el, lastEl);
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+  <script type="application/javascript">
+  window.quartoScrollableRegionsLabels = {"code":"Code défilable","output":"Sortie défilable"};
+  </script>
+</div> <!-- /content -->
+<footer class="footer">
+  <div class="nav-footer">
+    <div class="nav-footer-left">
+      &nbsp;
+    </div>   
+    <div class="nav-footer-center">
+<div class="pied">
+<div>
+<p>
+<strong>OPTIM</strong>
+</p>
+<p>
+Hicham Kebieche, Université Abderrahmane Mira de Béjaïa
+</p>
+<p>
+Textes&nbsp;: <a class="ligne" href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.fr">CC BY-NC-SA 4.0</a>. Programmes&nbsp;: MIT.
+</p>
+</div>
+<div>
+<a href="../../projet/index.html">Le projet</a><a href="../../projet/avancement.html">Avancement</a><a href="https://github.com/kebhic/optim">Sources du site</a>
+</div>
+<div>
+<a href="https://kebhic.github.io/mathematics/">Mathématiques</a><a href="https://kebhic.github.io/micro/">Microéconomie</a><a href="https://kebhic.github.io/macro/">Macroéconomie</a><a href="https://kebhic.github.io/stat_proba/">Statistique et probabilités</a><a href="https://kebhic.github.io/econometrics/">Econometrics</a>
+</div>
+</div>
+</div>
+    <div class="nav-footer-right">
+      &nbsp;
+    </div>
+  </div>
+</footer>
+
+
+
+
+</body></html>
