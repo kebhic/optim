@@ -1,0 +1,424 @@
+---
+title: "Le simplexe révisé"
+chapitre: 5
+metadata-files: [../../../commun/latex/pdf.yml]
+include-before-body:
+  text: '\ouverture{Programmation linéaire, chapitre 5}{Le simplexe\newline révisé}{Licence 3}{Programmation linéaire, chapitre 5}'
+---
+
+::: {.objectifs}
+Après ce chapitre, vous saurez :
+
+- retrouver tout le tableau à partir de la base seule ;
+- faire le simplexe en gardant seulement un petit tableau ;
+- mettre l'inverse à jour avec un seul pivot ;
+- dire quand cette méthode fait gagner du temps, et quand elle n'en fait pas gagner ;
+- juger un nouveau produit avec les prix, sans tout refaire.
+
+Il faut avoir lu les chapitres 1 à 4, et savoir multiplier deux matrices.
+:::
+
+# Trop de calculs pour une décision {#probleme}
+
+Une grande conserverie a 50 ressources et 5 000 produits possibles. Avec les écarts et la ligne du gain, son tableau contient
+$$51\times5\,051=257\,601\ \text{nombres}.$$
+
+À chaque pas, on les recalcule tous. Mais que regarde-t-on vraiment ?
+
+- La dernière ligne, pour choisir qui entre.
+- **Une** colonne, et la colonne du plan, pour choisir qui sort.
+
+Tout le reste est calculé, puis recalculé, sans jamais servir. Le comptable propose : « Gardez seulement ce qui permet de **retrouver** le reste. Et ne calculez que ce que vous regardez. »
+
+C'est l'idée du **simplexe révisé**. Les décisions sont les mêmes. Les calculs changent.
+
+# Tout est dans la base {#base}
+
+## Les notations
+
+On écrit le problème avec ses écarts, comme au chapitre 2. Chaque inconnue a une colonne $a_j$ et un gain $c_j$. Un écart a un gain nul. Pour la conserverie :
+$$\begin{array}{cccccc}x_1&x_2&x_3&e_1&e_2&e_3\\1&2&1&1&0&0\\1&3&2&0&1&0\\1&3&1&0&0&1\end{array}$$
+
+Chaque colonne sous une inconnue est son $a_j$. Par exemple, $a_2=(2,3,3)$. Les gains sont 4, 9, 6, 0, 0 et 0, et les ressources sont $b=(40,70,80)$, écrites en colonne. Ces nombres ne changeront **jamais**.
+
+On choisit une base. La matrice $B$ réunit les colonnes de la base. La ligne $c_B$ réunit leurs gains, dans le même ordre. Comme les colonnes d'une base sont indépendantes, $B$ a un inverse, noté $B^{-1}$.
+
+## Quatre formules
+
+::: {#th-base .theoreme titre="La base donne tout"}
+Pour une base de matrice $B$ :
+
+1. le plan est $x_B=B^{-1}b$, et les autres inconnues sont nulles ;
+2. les prix sont $y=c_B\,B^{-1}$ ;
+3. le gain net de l'inconnue $j$ est $r_j=c_j-y\,a_j$ ;
+4. sa colonne dans le tableau est $d_j=B^{-1}a_j$.
+
+Le gain du plan est $y\,b$.
+:::
+
+::: {.preuve}
+Les équations s'écrivent $B\,x_B+\sum_ja_jx_j=b$, où la somme porte sur les inconnues hors base. On multiplie par $B^{-1}$ :
+$$x_B=B^{-1}b-\sum_j\big(B^{-1}a_j\big)\,x_j .$$
+Avec $x_j=0$, on lit le plan : c'est 1. Le coefficient de $x_j$ est la colonne du tableau : c'est 4.
+
+On remplace $x_B$ dans le gain :
+$$c_Bx_B+\sum_jc_jx_j=c_BB^{-1}b+\sum_j\big(c_j-c_BB^{-1}a_j\big)x_j .$$
+On pose $y=c_BB^{-1}$. Le gain du plan est $y\,b$, et le gain net de $x_j$ est $c_j-y\,a_j$ : c'est 3. Enfin, pour l'écart de la ressource $i$, on a $c_j=0$, et $a_j$ contient un seul 1, dans la ligne $i$. Son gain net est donc $-y_i$. D'après le chapitre 3, $y_i$ est bien le prix de la ressource $i$ : c'est 2.
+:::
+
+La formule 3 se lit facilement. Le nombre $y\,a_j$ est la valeur des ressources que prend un lot. Le gain net est ce que le lot rapporte, **moins** ce que valent ses ressources.
+
+## Un exemple
+
+Prenons la dernière base, $x_1,x_3,e_3$, dans cet ordre :
+$$B=\begin{pmatrix}1&1&0\\1&2&0\\1&1&1\end{pmatrix},\qquad B^{-1}=\begin{pmatrix}2&-1&0\\-1&1&0\\-1&0&1\end{pmatrix},\qquad c_B=(4,\ 6,\ 0).$$
+
+Le plan est $$B^{-1}b=(80-70,\ -40+70,\ -40+80)=(10,30,40).$$ Les prix sont
+$$y=4\,(2,-1,0)+6\,(-1,1,0)+0\,(-1,0,1)=(2,2,0).$$
+Le gain net du concentré est $9-(2\times2+3\times2+3\times0)=-1$. On retrouve le dernier tableau du chapitre 3, sans avoir fait les pas précédents.
+
+# Où se cache l'inverse ? {#cache}
+
+Faut-il inverser une matrice à chaque pas ? Non : l'inverse est **déjà** dans le tableau.
+
+::: {#prop-cache .proposition titre="L'inverse est sous les écarts"}
+Si la base de départ est formée des écarts, alors, dans chaque tableau, les colonnes des écarts forment $B^{-1}$. Sous elles, la dernière ligne contient $-y$.
+:::
+
+::: {.preuve}
+Les colonnes des écarts, au départ, forment la matrice identité $I$. D'après la formule 4, elles deviennent $B^{-1}I=B^{-1}$. D'après la formule 3, leurs gains nets sont $0-y\,I=-y$.
+:::
+
+On garde donc ces colonnes et la colonne du plan. Cela fait un carré de $(m+1)\times(m+1)$ nombres, pour $m$ ressources. On calcule, à chaque pas, la **seule** colonne qui entre. On oublie les autres.
+
+![À gauche, le tableau complet. À droite, ce que garde le simplexe révisé.](../figures/utile.svg){#dessin-utile}
+
+::: {.methode titre="Un pas du simplexe révisé"}
+1. **Prix** : lire $y$ sous les écarts.
+2. **Gains nets** : calculer $c_j-y\,a_j$ avec les colonnes de départ. Si aucun n'est positif, c'est fini. Sinon, choisir qui entre.
+3. **Colonne** : calculer $d=B^{-1}a_k$ pour l'inconnue qui entre.
+4. **Quotients** : diviser le plan par les nombres positifs de $d$. Le plus petit quotient dit qui sort.
+5. **Mise à jour** : pivoter sur le petit tableau, comme d'habitude.
+:::
+
+![Le même chemin que le simplexe, avec moins de nombres.](../figures/boucle.svg){#dessin-boucle}
+
+# Trois pas à la main {#pas}
+
+On place la colonne qui entre à droite du petit tableau. En bas de cette colonne, on écrit son gain net. Le pivot est en gras.
+
+## Premier pas
+
+La base est formée des écarts. Son inverse est l'identité, et les prix sont nuls. Les gains nets sont donc 4, 9 et 6. Le concentré entre, et sa colonne est $(2,3,3)$.
+
+:::: {.tableau}
+$$\begin{array}{c|ccc|c|c}&e_1&e_2&e_3&\text{plan}&x_2\\\hline e_1&1&0&0&40&\mathbf{2}\\e_2&0&1&0&70&3\\e_3&0&0&1&80&3\\\hline &0&0&0&0&9\end{array}$$
+::::
+
+Les quotients sont $20$, $23{,}3$ et $26{,}7$ : $e_1$ sort. On divise la première ligne par 2. On la retire 3 fois aux deux suivantes, et 9 fois à la dernière.
+
+## Deuxième pas
+
+Les prix sont maintenant $(4{,}5\,;\,0\,;\,0)$. On calcule les gains nets des produits avec les colonnes **de départ** :
+
+- jus : $4-1\times4{,}5=-0{,}5$ ;
+- sauce : $6-1\times4{,}5=1{,}5$.
+
+La sauce entre. On calcule sa colonne, et rien d'autre :
+$$d=B^{-1}\begin{pmatrix}1\\2\\1\end{pmatrix}=\begin{pmatrix}0{,}5&0&0\\-1{,}5&1&0\\-1{,}5&0&1\end{pmatrix}\begin{pmatrix}1\\2\\1\end{pmatrix}=\begin{pmatrix}0{,}5\\0{,}5\\-0{,}5\end{pmatrix}.$$
+
+:::: {.tableau}
+$$\begin{array}{c|ccc|c|c}&e_1&e_2&e_3&\text{plan}&x_3\\\hline x_2&0{,}5&0&0&20&0{,}5\\e_2&-1{,}5&1&0&10&\mathbf{0{,}5}\\e_3&-1{,}5&0&1&20&-0{,}5\\\hline &-4{,}5&0&0&-180&1{,}5\end{array}$$
+::::
+
+Les quotients sont $40$ et $20$ : $e_2$ sort.
+
+## Troisième pas
+
+Les prix sont $(0,3,0)$ : seule la cuisson a de la valeur. Le gain net du jus est $4-1\times3=1$. Le jus entre. Sa colonne est
+$$d=\begin{pmatrix}2&-1&0\\-3&2&0\\-3&1&1\end{pmatrix}\begin{pmatrix}1\\1\\1\end{pmatrix}=\begin{pmatrix}1\\-1\\-1\end{pmatrix}.$$
+
+:::: {.tableau}
+$$\begin{array}{c|ccc|c|c}&e_1&e_2&e_3&\text{plan}&x_1\\\hline x_2&2&-1&0&10&\mathbf{1}\\x_3&-3&2&0&20&-1\\e_3&-3&1&1&30&-1\\\hline &0&-3&0&-210&1\end{array}$$
+::::
+
+Un seul nombre est positif, avec un quotient de 10 : le concentré sort.
+
+## La fin
+
+:::: {.tableau}
+$$\begin{array}{c|ccc|c}&e_1&e_2&e_3&\text{plan}\\\hline x_1&2&-1&0&10\\x_3&-1&1&0&30\\e_3&-1&0&1&40\\\hline &-2&-2&0&-220\end{array}$$
+::::
+
+Les prix sont $(2,2,0)$. Le gain net du concentré est $9-4-6=-1$, et ceux des écarts sont $-2$, $-2$ et $0$. Aucun n'est positif : c'est fini. Le plan est $(10,0,30)$, avec un gain de 220.
+
+::: {.attention titre="Toujours les colonnes de départ"}
+Les gains nets et la colonne $d$ se calculent avec les colonnes $a_j$ du problème, jamais avec des colonnes déjà transformées. C'est la force de la méthode : une erreur d'un pas ne salit pas les données.
+:::
+
+::: {.content-visible when-format="html"}
+```{=html}
+<div class="essai" id="essai"><p class="essai-t">Essayez : choisissez les trois inconnues de la base</p><div class="arrivees"><label for="es-1"><input type="checkbox" id="es-1"> x₁ (jus)</label><label for="es-2"><input type="checkbox" id="es-2" checked> x₂ (concentré)</label><label for="es-3"><input type="checkbox" id="es-3" checked> x₃ (sauce)</label><label for="es-4"><input type="checkbox" id="es-4"> e₁ (tomates)</label><label for="es-5"><input type="checkbox" id="es-5"> e₂ (cuisson)</label><label for="es-6"><input type="checkbox" id="es-6" checked> e₃ (mise en boîte)</label></div><svg id="es-svg" role="img" aria-label="L'inverse de la base, le plan et les prix"></svg><p id="es-lu" aria-live="polite"></p></div>
+<script src="../../_commun/essai-inverse.js"></script>
+```
+:::
+
+# Un pas, une matrice très simple {#mise-a-jour}
+
+Entre deux pas, la base change d'une **seule** colonne. L'inverse doit donc changer de façon simple.
+
+::: {#th-maj .theoreme titre="Mise à jour de l'inverse"}
+On remplace la colonne $s$ de $B$ par $a_k$. Soit $d=B^{-1}a_k$, avec $d_s\ne0$. Alors la nouvelle matrice $B'$ a un inverse, et
+$$B'^{-1}=E\,B^{-1}.$$
+La matrice $E$ est l'identité, sauf sa colonne $s$, qui contient $\dfrac1{d_s}$ dans la ligne $s$ et $-\dfrac{d_i}{d_s}$ dans chaque autre ligne $i$.
+:::
+
+::: {.preuve}
+Soit $F$ l'identité, où l'on remplace la colonne $s$ par $d$. Multiplions $B$ par $F$, colonne par colonne. Les colonnes autres que $s$ ne changent pas. La colonne $s$ devient $B\,d=a_k$. Donc $B'=B\,F$.
+
+Montrons que $E\,F=I$. Les colonnes autres que $s$ sont celles de l'identité dans $F$, et $E$ ne les change pas. Reste $E\,d$. Sa ligne $s$ vaut $d_s\times\frac1{d_s}=1$. Sa ligne $i$ vaut $d_i-\frac{d_i}{d_s}\,d_s=0$. C'est bien la colonne $s$ de l'identité.
+
+$E$ et $F$ sont carrées : $F$ a donc pour inverse $E$, et $B'^{-1}=F^{-1}B^{-1}=E\,B^{-1}$.
+:::
+
+Multiplier par $E$, c'est exactement pivoter. Pour le premier pas de la conserverie, $d=(2,3,3)$ et $s=1$ :
+$$E_1=\begin{pmatrix}0{,}5&0&0\\-1{,}5&1&0\\-1{,}5&0&1\end{pmatrix}.$$
+
+Comme le premier inverse est l'identité, on obtient après trois pas $B^{-1}=E_3E_2E_1$. Il suffit donc de retenir, à chaque pas, une colonne et sa place.
+
+::: {.reperes titre="Une idée pour les cartes perforées"}
+En 1954, George Dantzig et William Orchard-Hays publient cette « forme produit » de l'inverse. Chaque pas n'ajoute qu'une colonne à enregistrer. Leur machine travaillait avec des cartes perforées. La forme produit lui demande plus de lecture et moins d'écriture, ce qui fait gagner du temps. Ils remarquent aussi que la méthode révisée respecte les zéros des données, alors que le tableau les remplit [@dantzig1954pfi].
+:::
+
+# Compter les opérations {#compte}
+
+## La formule
+
+Comptons les multiplications d'un pas, avec $m$ ressources et $n$ produits. On suppose que chaque produit utilise $k$ ressources : sa colonne a $k$ nombres non nuls.
+
+*Le tableau complet.* Il faut à peu près une multiplication par nombre du tableau :
+$$(m+1)(n+m+1).$$
+
+*Le simplexe révisé.* Il faut $k$ multiplications par gain net, donc $n\,k$ en tout. Il en faut $m\,k$ pour la colonne $d$, et $(m+1)^2$ pour la mise à jour :
+$$n\,k+m\,k+(m+1)^2 .$$
+
+## Trois ateliers
+
+| Atelier | $m$ | $n$ | $k$ | Tableau | Révisé |
+|:---------------|--:|--:|--:|--:|--:|
+| Conserverie | 3 | 3 | 3 | 28 | 34 |
+| Grande usine | 50 | 5 000 | 4 | 257 601 | 22 801 |
+| La même, sans zéros | 50 | 5 000 | 50 | 257 601 | 255 101 |
+
+![Multiplications à chaque pas, pour la grande usine.](../figures/compte.svg){#dessin-compte}
+
+La leçon est claire. Pour notre petite conserverie, la méthode révisée ne sert à rien. Pour la grande usine, elle fait **onze fois** moins de calculs. Mais ce n'est pas grâce au nombre de produits : c'est grâce aux **zéros**. Sans zéros, presque tout le gain disparaît.
+
+Or les zéros sont la règle. Dans une usine de 50 ressources, un produit n'en utilise que quelques-unes. Le tableau complet ne profite pas de ces zéros, car les pivots les remplissent.
+
+La méthode a un autre avantage. Rien n'oblige à calculer **tous** les gains nets : on peut s'arrêter au premier groupe de produits qui en contient un positif. Il faut les calculer tous seulement à la fin, pour prouver qu'il n'y a plus rien à gagner.
+
+# Juger un nouveau produit {#nouveau}
+
+La conserverie a son meilleur plan, avec les prix 2, 2 et 0. Le service commercial propose deux idées.
+
+- **La compote** prend 1 tonne, 2 heures de cuisson et 1 heure de mise en boîte. Un lot rapporte 5.
+- **La soupe** prend 2 tonnes, 1 heure et 2 heures. Un lot rapporte 7.
+
+Faut-il tout recalculer ? Non : les prix suffisent.
+$$\text{compote}:\ 5-(1\times2+2\times2)=-1,\qquad\text{soupe}:\ 7-(2\times2+1\times2)=1 .$$
+
+On refuse la compote : elle prend des ressources qui valent 6, et n'en rapporte que 5. On essaie la soupe. Sa colonne est
+$$d=\begin{pmatrix}2&-1&0\\-1&1&0\\-1&0&1\end{pmatrix}\begin{pmatrix}2\\1\\2\end{pmatrix}=\begin{pmatrix}3\\-1\\0\end{pmatrix}.$$
+
+Le seul quotient est $\frac{10}3$ : le jus sort. Le gain augmente de $1\times\frac{10}3$, et passe à environ $223{,}3$.
+
+Cette remarque va loin. Un problème peut avoir des **millions** de colonnes, trop pour les écrire. Avec la méthode révisée, on n'a besoin que d'une chose : trouver une colonne dont le gain net est positif, ou prouver qu'il n'y en a pas. On fabrique les colonnes **à la demande**. Cette idée s'appelle la génération de colonnes. L'exercice 12 en montre un petit exemple.
+
+# Les erreurs d'arrondi {#arrondis}
+
+À la main, tout est exact. Un ordinateur arrondit chaque résultat, à 16 chiffres environ. L'inverse est mis à jour des centaines de fois. Que devient l'erreur ?
+
+Nous avons fait 1 000 pas au hasard, avec 50 ressources. À chaque pas, on mesure de combien $B^{-1}B$ s'éloigne de l'identité.
+
+![L'erreur sur l'inverse. L'échelle est faite de puissances de 10.](../figures/arrondis.svg){#dessin-arrondis}
+
+Ici, les erreurs restent petites. En recalculant l'inverse tous les 50 pas, on les divise souvent par dix.
+
+Le vrai danger est ailleurs : un **pivot presque nul**. On divise par lui, et l'on obtient des nombres énormes. Dans l'exemple calculé plus loin, un seul pivot de $10^{-12}$ laisse une erreur de $10^{-4}$, même après trois pas ordinaires. L'inverse garde la trace de l'accident. En repartant des données, on l'efface.
+
+::: {.methode titre="Trois précautions"}
+1. Ne pas pivoter sur un nombre presque nul, si l'on a un autre choix.
+2. Recalculer l'inverse de temps en temps, à partir des colonnes de départ.
+3. À la fin, vérifier le plan et les gains nets avec les données.
+:::
+
+## Se passer de l'inverse
+
+On peut même ne jamais calculer $B^{-1}$. Les quatre formules demandent seulement de résoudre des systèmes : $B\,x_B=b$, $y\,B=c_B$ et $B\,d=a_k$. Pour cela, on écrit $B$ comme un produit de deux matrices triangulaires, $B=L\,U$. Pour la dernière base :
+$$\begin{pmatrix}1&1&0\\1&2&0\\1&1&1\end{pmatrix}=\underbrace{\begin{pmatrix}1&0&0\\1&1&0\\1&0&1\end{pmatrix}}_{L}\ \underbrace{\begin{pmatrix}1&1&0\\0&1&0\\0&0&1\end{pmatrix}}_{U}$$
+
+On résout d'abord $L\,z=b$, de haut en bas : $z_1=40$, $z_2=70-40=30$ et $z_3=80-40=40$. Puis on résout $U\,x_B=z$, de bas en haut : $e_3=40$, $x_3=30$ et $x_1=40-30=10$. C'est le meilleur plan.
+
+::: {.reperes titre="La factorisation, en 1969"}
+Richard Bartels et Gene Golub signalent que la mise à jour de l'inverse résiste mal aux arrondis. Ils proposent de garder une factorisation $LU$ de la base, avec des échanges de lignes [@bartels1969].
+:::
+
+# Vérifier par le calcul {#calcul}
+
+## Avec R
+
+La fonction suit les cinq étapes. Elle ne garde que l'inverse, la base et les données.
+
+```r
+revise <- function(A, b, gain) {
+  m <- nrow(A); n <- ncol(A)
+  Tout <- cbind(A, diag(m)); g <- c(gain, rep(0, m))
+  noms <- c(paste0("x", 1:n), paste0("e", 1:m))
+  base <- n + 1:m; Inv <- diag(m)
+  repeat {
+    plan <- drop(Inv %*% b)
+    prix <- drop(g[base] %*% Inv)
+    net <- g - drop(prix %*% Tout)
+    cat("prix", prix, "| gain", sum(prix * b), "\n")
+    if (max(net) <= 1e-9) break                  # fini
+    k <- which.max(net)                          # entre
+    d <- drop(Inv %*% Tout[, k])
+    s <- which.min(ifelse(d > 1e-9, plan / d, Inf))
+    if (d[s] <= 1e-9) stop("gain sans limite")
+    cat("entre", noms[k], " sort", noms[base[s]], "\n")
+    Inv[s, ] <- Inv[s, ] / d[s]                  # mise à jour
+    for (i in setdiff(1:m, s))
+      Inv[i, ] <- Inv[i, ] - d[i] * Inv[s, ]
+    base[s] <- k
+  }
+  dimnames(Inv) <- list(noms[base], NULL)
+  list(plan = setNames(plan, noms[base]), inverse = Inv)
+}
+A <- rbind(c(1, 2, 1), c(1, 3, 2), c(1, 3, 1))
+revise(A, c(40, 70, 80), c(4, 9, 6))
+```
+
+::: {.sortie}
+```
+prix 0 0 0 | gain 0 
+entre x2  sort e1 
+prix 4.5 0 0 | gain 180 
+entre x3  sort e2 
+prix 0 3 0 | gain 210 
+entre x1  sort x2 
+prix 2 2 0 | gain 220 
+$plan
+x1 x3 e3 
+10 30 40 
+
+$inverse
+   [,1] [,2] [,3]
+x1    2   -1    0
+x3   -1    1    0
+e3   -1    0    1
+```
+:::
+
+On retrouve les prix, les trois pas et le dernier inverse.
+
+## Avec Python
+
+On construit une usine fictive de 50 ressources et 5 000 produits. Chaque produit utilise 4 ressources. On compare le résultat avec un autre solveur. Puis on provoque l'accident du pivot presque nul.
+
+```python
+import numpy as np
+from scipy.optimize import linprog
+def pivoter(inverse, d, s):       # une seule colonne change
+    ligne = inverse[s] / d[s]
+    inverse = inverse - np.outer(d, ligne)
+    inverse[s] = ligne
+    return inverse
+hasard = np.random.default_rng(1)
+m, n = 50, 5000                   # 4 ressources par produit
+A = np.zeros((m, n))
+for j in range(n):
+    lignes = hasard.choice(m, 4, replace=False)
+    A[lignes, j] = hasard.integers(1, 10, 4)
+b, c = hasard.integers(200, 400, m), hasard.integers(5, 30, n)
+base, inverse, pas = list(range(n, n + m)), np.eye(m), 0
+gains = np.concatenate([c, np.zeros(m)])
+while True:
+    plan, prix = inverse @ b, gains[base] @ inverse
+    net = np.concatenate([c - prix @ A, -prix])
+    k = int(net.argmax())
+    if net[k] < 1e-9:
+        break
+    d = inverse @ (A[:, k] if k < n else np.eye(m)[k - n])
+    q = np.where(d > 1e-9, plan / np.where(d > 1e-9, d, 1), np.inf)
+    s = int(q.argmin())
+    inverse, pas = pivoter(inverse, d, s), pas + 1
+    base[s] = k
+print("gain", round(float(prix @ b), 3), "en", pas, "pas")
+print("autre solveur", round(-linprog(-c, A, b).fun, 3))
+print("multiplications par pas, tableau :", (m + 1) * (n + m + 1))
+print("multiplications par pas, révisé  :",
+      4 * n + 4 * m + (m + 1) ** 2)
+
+# un pivot presque nul, puis trois pas ordinaires
+for petit in (1e-3, 1e-6, 1e-9, 1e-12):
+    B, inverse = np.eye(3), np.eye(3)
+    for s, a in ((0, [petit, 2, 3]), (1, [1, 3, 1]),
+                 (2, [1, 1, 2]), (0, [2, 1, 1])):
+        inverse = pivoter(inverse, inverse @ np.array(a), s)
+        B[:, s] = a
+    faute = abs(inverse @ B - np.eye(3)).max()
+    neuf = abs(np.linalg.inv(B) @ B - np.eye(3)).max()
+    print(f"pivot {petit:.0e} : erreur {faute:.0e},",
+          "recalculé sous 1e-14 :", neuf < 1e-14)
+```
+
+::: {.sortie}
+```
+gain 45014.49 en 495 pas
+autre solveur 45014.49
+multiplications par pas, tableau : 257601
+multiplications par pas, révisé  : 22801
+pivot 1e-03 : erreur 8e-14, recalculé sous 1e-14 : True
+pivot 1e-06 : erreur 4e-11, recalculé sous 1e-14 : True
+pivot 1e-09 : erreur 1e-07, recalculé sous 1e-14 : True
+pivot 1e-12 : erreur 1e-04, recalculé sous 1e-14 : True
+```
+:::
+
+Les deux solveurs trouvent le même gain. Et plus le pivot est petit, plus l'erreur est grande : le recalcul la fait disparaître.
+
+# Synthèse {#synthese}
+
+::: {.retenir}
+| Ce que l'on cherche | Formule | Sens |
+|:--------------------|:---------------|:---------------------------|
+| le plan | $B^{-1}b$ | ce que l'on fabrique |
+| les prix | $c_BB^{-1}$ | valeur des ressources |
+| un gain net | $c_j-y\,a_j$ | gain moins ressources |
+| une colonne | $B^{-1}a_j$ | effet d'un lot de plus |
+| le nouvel inverse | $E\,B^{-1}$ | un seul pivot |
+:::
+
+Dans ce chapitre, les prix font presque tout le travail. Ils disent qui entre, quand s'arrêter, et quel nouveau produit essayer. D'où viennent-ils ? Sont-ils eux-mêmes la solution d'un autre problème ? C'est le sujet du chapitre 6.
+
+# Questions et exercices {#exercices}
+
+## Questions de compréhension
+
+1. Quels nombres du tableau complet le simplexe révisé garde-t-il ?
+2. Pourquoi peut-on lire l'inverse de la base sous les écarts ?
+3. Que mesure le nombre $y\,a_j$ ?
+4. Pourquoi les zéros des données sont-ils si importants ?
+5. Pourquoi recalcule-t-on l'inverse de temps en temps ?
+
+## Exercices
+
+{{< include ../exercices/_05-enonces.qmd >}}
+
+Les solutions détaillées sont dans un document séparé.
+
+# Références {.unnumbered}
+
+::: {#refs}
+:::
