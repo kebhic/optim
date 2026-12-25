@@ -13,7 +13,7 @@ Il faut Python 3.11 ou plus récent, sans module à installer, et Quarto.
 | contrôler le registre | `python outils/verifier.py` |
 | fabriquer le site dans `_site/` | `python outils/construire.py` |
 | compiler les PDF et les Beamer d'un volume | `python outils/pdf.py STK` |
-| recomposer le livre et le recueil des corrigés | `python outils/manuel.py STK` |
+| recomposer le livre et le recueil des corrigés | `python outils/manuel.py STK`, ou `INT` |
 | refaire les figures | `python volumes/STK/figures/figures_01.py` (chapitre 1), `figures.py` (chapitre 2), `figures_03.py` à `figures_10.py` (chapitres 3 à 10) |
 | rejouer les calculs | `python volumes/STK/code/controler_01.py` (chapitre 1), `controler.py` (chapitre 2), `controler_03.py` à `controler_10.py` (chapitres 3 à 10) |
 | refaire les animations | `manim -qh --fps 30 STK_01_ANI.py Depart`, `STK_02_ANI.py Stock`, `STK_03_ANI.py Remise`, `STK_04_ANI.py Position`, `STK_05_ANI.py Courbe`, `STK_06_ANI.py Cloche`, `STK_07_ANI.py Journal`, `STK_08_ANI.py Suivis`, `STK_09_ANI.py Place`, `STK_10_ANI.py Jat` |

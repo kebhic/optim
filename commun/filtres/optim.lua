@@ -87,8 +87,10 @@ return {{Pandoc = function(doc)
   if tex() then -- un titre ne reste jamais seul au-dessus d'un tableau repoussé à la page suivante
     local b = pandoc.List{}
     for i, x in ipairs(doc.blocks) do local y = doc.blocks[i + 1]
-      local z = doc.blocks[i + 2] -- deux titres qui se suivent, puis un énoncé
+      local z, w = doc.blocks[i + 2], doc.blocks[i + 3] -- deux titres qui se suivent, puis un énoncé
       if x.t == "Header" and y and y.t == "Para" and z and z.t == "CodeBlock" then b:insert(R("\\needspace{70mm}")) end
+      if x.t == "Header" and y and y.t == "Header" and z and z.t == "Para" and w and w.t == "CodeBlock" then b:insert(R("\\needspace{115mm}")) end
+      if x.t == "Header" and y and y.t == "Para" and z and z.t == "Header" and w and w.t == "Para" and doc.blocks[i + 4] and doc.blocks[i + 4].t == "CodeBlock" then b:insert(R("\\needspace{122mm}")) end
       if x.t == "Header" and y and y.t == "Header" and z and z.t == "Div" and genre(z) then b:insert(R("\\needspace{80mm}")) end
       if x.t == "Header" and y and y.t == "Para" and z and z.t == "Table" then b:insert(R("\\needspace{" .. (#z.bodies[1].body * 8 + 45) .. "mm}")) end
       if x.t == "Header" and y and y.t == "Div" then
