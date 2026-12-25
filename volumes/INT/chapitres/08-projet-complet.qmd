@@ -1,0 +1,354 @@
+---
+title: "Un projet complet"
+chapitre: 8
+metadata-files: [../../../commun/latex/pdf.yml]
+include-before-body:
+  text: '\ouverture{Introduction à la recherche opérationnelle, chapitre 8}{Un projet complet}{Licence 2}{Introduction à la recherche opérationnelle, chapitre 8}'
+---
+
+::: {.objectifs}
+Après ce chapitre, vous saurez :
+
+- conduire une étude, du premier rendez-vous au rapport ;
+- combiner transport, décisions « oui ou non » et scénarios dans un seul modèle ;
+- éliminer des choix sans les calculer ;
+- dire à partir de quand une décision change ;
+- écrire un rapport d'une page, sans équation.
+
+Il faut avoir lu les chapitres précédents. Aucune notion nouvelle n'est nécessaire.
+:::
+
+# Le premier rendez-vous {#rendez-vous}
+
+Une coopérative d'huile d'olive reçoit les olives de quatre villages. Avant chaque saison, elle décide quels moulins ouvrir. Il y en a trois : A, B et C. Le président nous reçoit.
+
+« L'an dernier, j'ai tout ouvert, et j'ai perdu de l'argent. L'année d'avant, je n'ai ouvert qu'un moulin. La récolte était forte, et des olives ont été perdues. Dites-moi quoi faire. »
+
+La coopérative et tous les nombres de ce chapitre sont **fictifs**. Ils ne décrivent aucune entreprise réelle.
+
+On n'écrit pas encore d'équation. On pose les questions du chapitre 2.
+
+| Question | Réponse du président |
+|:------------------------------|:---------------------------------|
+| Que décidez-vous ? | les moulins à ouvrir |
+| Quand ? | avant la récolte |
+| Et après ? | quel village livre à quel moulin |
+| Que voulez-vous ? | dépenser le moins possible |
+| Qu'est-ce qui vous limite ? | la capacité des moulins |
+| Qu'est-ce qui est incertain ? | la récolte |
+| Que devient une olive en trop ? | vendue à perte |
+
+La troisième réponse est précieuse. Il y a **deux moments** : on ouvre avant de savoir, on transporte après. C'est la situation du chapitre 5.
+
+# Les données {#donnees}
+
+Le comptable envoie un premier tableau. Une tonne coûte plus ou moins cher à transporter, selon le village et le moulin. Les coûts sont en milliers de dinars. V1 est le village 1, et ainsi de suite.
+
+| | V1 | V2 | V3 | V4 | Capacité | Ouverture |
+|:----|---:|---:|---:|---:|---:|---:|
+| Moulin A | 1 | 6 | 5 | 9 | 100 | 200 |
+| Moulin B | 5 | 2 | 3 | 2 | 100 | 400 |
+| Moulin C | 7 | 2 | 2 | 4 | 120 | 250 |
+| Récolte (t) | 30 | 20 | **300** | 40 | | |
+
+On regarde les totaux avant de calculer. La récolte fait 390 tonnes. Or le carnet de la coopérative parle d'environ 120 tonnes par an. Un village ne peut pas produire deux fois plus que toute la coopérative. On appelle le comptable : c'est une faute de frappe. Le village 3 récolte **30** tonnes.
+
+::: {.attention titre="Un total, avant tout calcul"}
+Aucun solveur ne voit une faute de frappe. Il aurait donné une réponse très précise à une question fausse. On vérifie donc toujours un total, une moyenne et l'unité de chaque colonne.
+:::
+
+Une tonne qu'aucun moulin ne traite fait perdre 15 milliers de dinars. Enfin, le carnet donne la récolte totale des neuf dernières années, en tonnes :
+$$95,\ 121,\ 143,\ 118,\ 98,\ 146,\ 97,\ 142,\ 120 .$$
+
+On voit trois groupes de trois années : environ 96, 120 et 144 tonnes. La récolte normale est de 120 tonnes. Une récolte faible fait 20 % de moins, et une récolte forte 20 % de plus.
+
+# Le modèle {#modele}
+
+On numérote les moulins $i=A,B,C$ et les villages $j=1,\dots,4$. On commence avec une seule récolte $q_j$, supposée connue.
+
+**Variables.**
+
+- $z_i=1$ si l'on ouvre le moulin $i$, et 0 sinon ;
+- $x_{ij}$, les tonnes envoyées du village $j$ au moulin $i$ ;
+- $r_j$, les tonnes perdues du village $j$.
+
+**Modèle.** Avec les coûts d'ouverture $F_i$, les coûts de transport $c_{ij}$ et les capacités $K_i$ :
+$$\begin{aligned}\text{minimiser}\quad&\sum_iF_i\,z_i+\sum_{i,j}c_{ij}\,x_{ij}+15\sum_jr_j\\\text{avec}\quad&\sum_ix_{ij}+r_j=q_j&&\text{pour chaque village}\ j,\\&\sum_jx_{ij}\le K_i\,z_i&&\text{pour chaque moulin}\ i,\\&x_{ij}\ge0,\quad r_j\ge0,\quad z_i\in\{0,1\} .\end{aligned}$$
+
+On reconnaît le problème de transport du chapitre 3, et le lien entre une quantité et une décision du chapitre 6. Un moulin fermé a une capacité nulle.
+
+# Résoudre à la main {#resoudre}
+
+Il y a $2^3=8$ façons d'ouvrir les moulins. Pour chacune, il reste à transporter.
+
+::: {#prop-regle .proposition titre="Transporter, quand les moulins sont choisis"}
+1. Si la capacité ne gêne pas, chaque village livre au moulin ouvert le moins cher pour lui.
+2. S'il n'y a qu'un moulin ouvert et qu'il manque de place, on refuse d'abord les tonnes les plus chères à transporter.
+:::
+
+::: {.preuve}
+*Point 1.* Chaque tonne prend son coût le plus bas, et ce coût est toujours inférieur à 15. On ne peut pas faire mieux.
+
+*Point 2.* Tous les coûts sont inférieurs à 15, donc le moulin est plein : la quantité refusée est connue. Refuser une tonne au lieu de la transporter coûte $15-c$ de plus. C'est le moins grave quand $c$ est le plus grand.
+:::
+
+::: {#ex-normale .exemple titre="Deux calculs, pour une récolte normale"}
+*C seul.* Il a 120 places pour 120 tonnes. Le transport coûte $30\times7+20\times2+30\times2+40\times4=470$. Avec l'ouverture, on dépense $250+470=720$.
+
+*A seul.* Il a 100 places : il faut refuser 20 tonnes. Le village 4 est le plus cher, à 9 la tonne. Le transport de tout coûterait $30+120+150+360=660$. Refuser 20 tonnes ajoute $20\times(15-9)=120$. Avec l'ouverture, on dépense $200+780=980$.
+:::
+
+## Éliminer sans calculer
+
+Faut-il calculer les huit cas ? Non. Si tous les moulins étaient ouverts, chaque village choisirait le moins cher : $30\times1+20\times2+30\times2+40\times2=210$. Le transport coûte donc **toujours** au moins 210.
+
+On connaît déjà un plan à 720. Un choix dont l'ouverture coûte plus de $720-210=510$ ne peut pas gagner. Cela élimine A et B (600), B et C (650), et les trois ensemble (850). C'est l'idée du chapitre 6 : fermer une branche avec une limite.
+
+Il reste cinq choix.
+
+| Moulins ouverts | Ouverture | Transport et pertes | Total |
+|:----------------|----:|----:|----:|
+| aucun | 0 | 1 800 | 1 800 |
+| A | 200 | 780 | 980 |
+| B | 400 | 560 | 960 |
+| **C** | 250 | 470 | **720** |
+| A et C | 450 | 290 | 740 |
+
+Pour une récolte normale, on ouvre **C seul**, pour 720 milliers de dinars. Le calcul est terminé, et il est aussi une preuve : tous les choix ont été calculés ou éliminés.
+
+![Les cinq choix qui restent, pour une récolte normale.](../figures/ouvertures.svg){#dessin-ouvertures}
+
+# La récolte est incertaine {#incertitude}
+
+On pourrait rendre le rapport maintenant. Ce serait une erreur. Le moulin C a 120 places, juste assez pour une récolte normale. Que se passe-t-il une année forte ?
+
+Il arrive 144 tonnes : 36, 24, 36 et 48. Le moulin C en refuse 24. Le village 1 est le plus cher, à 7 la tonne. La dépense est
+$$250+(252+48+72+192)+24\times(15-7)=1\,006 .$$
+Avec A et C, le village 1 livre à A, et les trois autres à C, qui reçoit 108 tonnes. Rien n'est perdu :
+$$450+(36+48+72+192)=798 .$$
+
+On refait le calcul pour les trois récoltes.
+
+| Moulins ouverts | Faible | Normale | Forte | Moyenne |
+|:----------------|----:|----:|----:|----:|
+| A | 728 | 980 | 1 256 | 988 |
+| B | 688 | 960 | 1 288 | 979 |
+| C | **626** | **720** | 1 006 | 784 |
+| A et C | 682 | 740 | **798** | **740** |
+
+Les choix éliminés le restent. En moyenne, le transport coûte encore au moins 210, et l'on connaît un plan à 740. Une ouverture à plus de 530 ne peut pas gagner.
+
+::: {#prop-choix .proposition titre="La décision"}
+Si les trois récoltes ont la même probabilité, ouvrir **A et C** donne le plus petit coût moyen, 740 milliers de dinars.
+:::
+
+::: {.preuve}
+Les choix dont l'ouverture dépasse 530 sont éliminés par la limite. N'ouvrir aucun moulin coûte $15\times120=1\,800$ en moyenne. Le tableau donne les quatre autres choix.
+:::
+
+![Le moulin C seul gagne deux années sur trois. Mais une année forte, il coûte beaucoup plus cher.](../figures/recoltes.svg){#dessin-recoltes}
+
+Le second moulin agit comme une assurance. Il coûte 56 de plus une année faible et 20 une année normale. Il évite 208 une année forte.
+
+Et la consigne est simple, quelle que soit la récolte : **le village 1 livre au moulin A, les trois autres au moulin C.**
+
+![La décision. Le moulin B reste fermé.](../figures/plan.svg){#dessin-plan}
+
+::: {.content-visible when-format="html"}
+```{=html}
+<div class="essai" id="essai"><p class="essai-t">Essayez : ouvrez des moulins, puis changez la récolte</p><div class="arrivees"><label for="es-a"><input type="checkbox" id="es-a"> moulin A (200)</label><label for="es-b"><input type="checkbox" id="es-b"> moulin B (400)</label><label for="es-c"><input type="checkbox" id="es-c" checked> moulin C (250)</label></div><label for="es-q">Récolte totale : <output id="es-v">120</output> tonnes<input type="range" id="es-q" min="90" max="150" value="120"></label><svg id="es-svg" role="img" aria-label="Coût du choix, partagé en ouverture, transport et pertes"></svg><p id="es-lu" aria-live="polite"></p></div>
+<script src="../../_commun/essai-moulins.js"></script>
+```
+:::
+
+# Mettre la solution à l'épreuve {#epreuve}
+
+Neuf années, c'est peu. Les probabilités sont fragiles. On cherche donc **à partir de quand la décision change**.
+
+## La probabilité d'une récolte forte
+
+Notons $p$ cette probabilité, et supposons que les deux autres récoltes se partagent le reste à égalité. Les coûts moyens sont
+$$\begin{aligned}\text{C seul :}\quad&673\,(1-p)+1\,006\,p,\\\text{A et C :}\quad&711\,(1-p)+798\,p .\end{aligned}$$
+Ils sont égaux quand $38\,(1-p)=208\,p$, donc pour $p=\frac{38}{246}\approx0{,}15$. Une année forte sur six suffit donc pour ouvrir les deux moulins. Le carnet donne trois années sur neuf : on est loin du seuil. La décision est **solide**.
+
+![Le coût moyen selon la probabilité d'une récolte forte. Les droites se croisent vers 15 %.](../figures/seuil.svg){#dessin-seuil}
+
+## Les autres nombres
+
+| Donnée | Valeur utilisée | La décision change |
+|:-----------------------|:---------:|:-----------------|
+| Ouverture du moulin A | 200 | au-dessus de 244 |
+| Perte par tonne refusée | 15 | au-dessous de 9,5 |
+| Probabilité d'une récolte forte | 1/3 | au-dessous de 0,15 |
+
+L'ouverture de A est le nombre à surveiller : il suffit qu'elle augmente de 22 %. Avant de signer, on demande un devis.
+
+## Les autres critères
+
+Le pire coût est 1 006 pour C seul et 798 pour A et C. Le plus grand regret est 208 pour C seul et 56 pour A et C. Les trois critères du chapitre 5 sont d'accord. C'est rassurant, et il faut le dire.
+
+## Le prix d'une prévision
+
+Avec une prévision parfaite, on ouvrirait C seul les années faibles et normales, et A et C les années fortes. Le coût moyen serait $\frac{626+720+798}3\approx715$. La prévision vaut donc au plus $740-715=25$ milliers de dinars par an.
+
+::: {.attention titre="Un théorème hors de son domaine"}
+Au chapitre 5, une information parfaite ne faisait jamais mieux que le résultat annoncé avec la moyenne. Ici, c'est faux : le coût annoncé avec la récolte moyenne est 720, et l'information parfaite donne 715. Pourquoi ? La preuve prenait la **moyenne** de plusieurs plans, et supposait qu'elle était réalisable. Mais la moyenne d'un moulin ouvert et d'un moulin fermé est un moulin à moitié ouvert. Avec des variables 0 ou 1, cela n'existe pas. Un théorème a aussi un domaine de validité.
+:::
+
+# Ce que l'on ne sait pas {#limites}
+
+On remplit la fiche d'identité du chapitre 7.
+
+| Rubrique | Étude des moulins |
+|:----------------------|:-----------------------------------------|
+| Question | quels moulins ouvrir cette saison ? |
+| Décisions | ouvrir ou non ; qui livre où |
+| Objectif | coût moyen d'une saison |
+| Contraintes | capacité des moulins |
+| Origine des données | tableau du comptable, corrigé ; neuf ans de carnet |
+| Domaine de validité | de 95 à 146 tonnes |
+| Hypothèses à surveiller | les villages varient tous ensemble |
+| Ce qui est oublié | attente des olives, équipes, avis des villages |
+| À refaire si | l'ouverture de A dépasse 244 |
+
+Deux lignes méritent une discussion. Nous supposons qu'une année forte l'est pour **tous** les villages. Si le village 1 a une bonne année et le village 4 une mauvaise, les nombres changent. Et nous ne savons pas si le moulin A peut trouver une équipe. Une seule question au président peut arrêter tout le projet : il faut la poser avant le rapport.
+
+# Le rapport {#rapport}
+
+Le président ne lira pas ce chapitre. Il lira une page. Voici un modèle.
+
+::: {.exemple titre="Le rapport d'une page"}
+**À l'attention du président. Objet : moulins à ouvrir cette saison.**
+
+**Notre conseil.** Ouvrez les moulins A et C. Gardez le moulin B fermé. Le village 1 livre au moulin A. Les villages 2, 3 et 4 livrent au moulin C.
+
+**Pourquoi.** Le moulin C suffit pour une récolte normale. Mais une année sur trois, la récolte est forte, et il doit refuser 24 tonnes. Ouvrir aussi le moulin A coûte un peu plus les autres années, et évite cette perte.
+
+**Combien.** La dépense moyenne est de 740 000 dinars par saison, contre 784 000 avec le moulin C seul. Elle ira de 682 000 dinars pour une récolte faible à 798 000 pour une récolte forte.
+
+**Ce qui ferait changer d'avis.** Si l'ouverture du moulin A coûte plus de 244 000 dinars, au lieu de 200 000, n'ouvrez que le moulin C.
+
+**Ce que nous n'avons pas étudié.** Le temps d'attente des olives, le recrutement des équipes, et une saison où les villages n'auraient pas la même chance.
+
+**À faire maintenant.** Demander un devis pour le moulin A, et vérifier qu'une équipe est disponible.
+:::
+
+Ce rapport ne contient ni équation, ni nom de méthode. Il commence par le conseil, et non par l'histoire du calcul.
+
+::: {.methode titre="Relire un rapport"}
+1. La première phrase dit-elle quoi faire ?
+2. Chaque nombre a-t-il une unité ?
+3. Dit-on quand le conseil ne sera plus bon ?
+4. Dit-on ce qui n'a pas été étudié ?
+5. Une personne qui n'était pas là peut-elle l'appliquer ?
+:::
+
+# Vérifier par le calcul {#calcul}
+
+## Avec R
+
+On refait le tableau complet. Les tonnes perdues sont confiées à un moulin imaginaire, toujours ouvert, qui coûte 15 par tonne. Le problème devient un transport ordinaire.
+
+```r
+library(lpSolve)
+cout <- rbind(A = c(1, 6, 5, 9), B = c(5, 2, 3, 2),
+              C = c(7, 2, 2, 4), perte = 15)
+place <- c(100, 100, 120); ouvrir <- c(200, 400, 250)
+q <- c(30, 20, 30, 40)
+total <- function(z, s) {
+  t <- lp.transport(cout, "min", rep("<=", 4), c(place * z, 1000),
+                    rep("=", 4), round(q * s))
+  sum(ouvrir * z) + t$objval
+}
+choix <- list(A = c(1, 0, 0), B = c(0, 1, 0), C = c(0, 0, 1),
+              AB = c(1, 1, 0), AC = c(1, 0, 1), BC = c(0, 1, 1),
+              ABC = c(1, 1, 1))
+ligne <- function(z) sapply(c(0.8, 1, 1.2), total, z = z)
+table <- t(sapply(choix, ligne))
+cbind(table, moyenne = round(rowMeans(table)))
+```
+
+::: {.sortie}
+```
+                   moyenne
+A    728  980 1256     988
+B    688  960 1288     979
+C    626  720 1006     784
+AB   792  840  904     845
+AC   682  740  798     740
+BC   914  980 1046     980
+ABC 1018 1060 1102    1060
+```
+:::
+
+## Avec Python
+
+On écrit cette fois un **seul** modèle, avec les trois récoltes. Les moulins sont choisis une fois pour toutes. Les transports et les pertes ont une copie par récolte : il y a $3+3\times(12+4)=51$ variables.
+
+```python
+from scipy.optimize import linprog
+F, K = [200, 400, 250], [100, 100, 120]
+C = [[1, 6, 5, 9], [5, 2, 3, 2], [7, 2, 2, 4], [15] * 4]
+Q = [[24, 16, 24, 32], [30, 20, 30, 40], [36, 24, 36, 48]]
+n = 3 + 3 * 16
+def place(s, i, j):                 # i = 3 : tonnes perdues
+    return 3 + 16 * s + 4 * i + j
+c, ega, rhs, lim = [0] * n, [], [], []
+c[:3] = F
+for s in range(3):
+    for j in range(4):
+        ligne = [0] * n
+        for i in range(4):
+            ligne[place(s, i, j)] = 1
+            c[place(s, i, j)] = C[i][j] / 3
+        ega.append(ligne); rhs.append(Q[s][j])
+    for i in range(3):
+        ligne = [0] * n
+        ligne[i] = -K[i]
+        for j in range(4): ligne[place(s, i, j)] = 1
+        lim.append(ligne)
+r = linprog(c, lim, [0] * 9, ega, rhs,
+            integrality=[1] * 3 + [0] * 48,
+            bounds=[(0, 1)] * 3 + [(0, None)] * 48)
+print("ouvrir A, B, C :", r.x[:3].round())
+print("coût moyen :", round(r.fun))
+```
+
+::: {.sortie}
+```
+ouvrir A, B, C : [1. 0. 1.]
+coût moyen : 740
+```
+:::
+
+# Bilan du volume {#bilan}
+
+::: {.retenir}
+| Chapitre | Ce que l'on a appris | Dans ce projet |
+|:-----|:-------------------------------|:-------------------------|
+| 1 | décider avec des limites | les capacités |
+| 2 | écouter, mesurer, vérifier | la faute de frappe |
+| 3 | variables, objectif, contraintes | le transport |
+| 4 | trouver le meilleur plan | comparer peu de choix |
+| 5 | décider sans tout savoir | trois récoltes |
+| 6 | oui ou non, éliminer | ouvrir un moulin |
+| 7 | dire ce que l'on suppose | la fiche d'identité |
+:::
+
+La recherche opérationnelle n'est pas une collection de méthodes. C'est une façon de travailler : comprendre une décision, l'écrire, la calculer, la mettre en doute, puis l'expliquer. Les méthodes viendront dans les volumes suivants : la programmation linéaire, les graphes, la gestion de projet, la décision dans l'incertain. La façon de travailler ne changera pas.
+
+# Questions et exercices {#exercices}
+
+## Questions de compréhension
+
+1. Pourquoi demande-t-on **quand** chaque décision est prise ?
+2. Comment a-t-on trouvé la faute de frappe ? Quelle autre faute n'aurait-on pas vue ?
+3. Le moulin C seul est meilleur deux années sur trois. Pourquoi conseille-t-on A et C ?
+4. Pourquoi peut-on éliminer « A et B » sans calculer son transport ?
+5. Pourquoi le rapport ne parle-t-il pas des variables 0 ou 1 ?
+
+## Exercices
+
+{{< include ../exercices/_08-enonces.qmd >}}
+
+Les solutions détaillées sont dans un document séparé.
