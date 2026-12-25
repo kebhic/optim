@@ -1,0 +1,1620 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="fr" xml:lang="fr"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.11.10">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+<meta name="description" content="Introduction à la recherche opérationnelle, chapitre 8.">
+
+<title>Un projet complet – OPTIM</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+</style>
+
+
+<script src="../../site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="../../site_libs/quarto-nav/headroom.min.js"></script>
+<script src="../../site_libs/clipboard/clipboard.min.js"></script>
+<script src="../../site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="../../site_libs/quarto-search/fuse.min.js"></script>
+<script src="../../site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="../../">
+<script src="../../site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="../../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="../../site_libs/quarto-html/scrollable-regions/scrollable-regions.js" type="module"></script>
+<script src="../../site_libs/quarto-html/popper.min.js"></script>
+<script src="../../site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="../../site_libs/quarto-html/anchor.min.js"></script>
+<link href="../../site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="../../site_libs/quarto-html/quarto-syntax-highlighting-f464d875ff700da5945df5f7ee5c383a.css" rel="stylesheet" class="quarto-color-scheme" id="quarto-text-highlighting-styles">
+<link href="../../site_libs/quarto-html/quarto-syntax-highlighting-dark-415d9d4835c8cb3f7f86b86795a7156b.css" rel="stylesheet" class="quarto-color-scheme quarto-color-alternate" id="quarto-text-highlighting-styles">
+<link href="../../site_libs/quarto-html/quarto-syntax-highlighting-f464d875ff700da5945df5f7ee5c383a.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
+<script src="../../site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="../../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="../../site_libs/bootstrap/bootstrap-3a33d8d969700d01769455d857638825.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="../../site_libs/bootstrap/bootstrap-dark-b1ff1ba9860619438314f42559710dbe.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<link href="../../site_libs/bootstrap/bootstrap-3a33d8d969700d01769455d857638825.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "navbar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "end",
+  "type": "overlay",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "language": {
+    "search-no-results-text": "Pas de résultats",
+    "search-matching-documents-text": "documents trouvés",
+    "search-copy-link-title": "Copier le lien vers la recherche",
+    "search-hide-matches-text": "Cacher les correspondances additionnelles",
+    "search-more-match-text": "correspondance de plus dans ce document",
+    "search-more-matches-text": "correspondances de plus dans ce document",
+    "search-clear-button-title": "Effacer",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Annuler",
+    "search-submit-button-title": "Envoyer",
+    "search-label": "Recherche"
+  }
+}</script>
+
+
+<link rel="stylesheet" href="../../_commun/jetons.css">
+<link rel="stylesheet" href="../../_commun/site.css">
+<link rel="canonical" href="https://kebhic.github.io/optim/lire/int/08-projet-complet.html">
+</head>
+
+<body class="nav-fixed chapitre lecture quarto-light"><a id="quarto-skip-link" class="visually-hidden-focusable" href="#quarto-document-content">Aller au contenu principal</a><script id="quarto-html-before-body" type="application/javascript">
+    const toggleBodyColorMode = (bsSheetEl) => {
+      const mode = bsSheetEl.getAttribute("data-mode");
+      const bodyEl = window.document.querySelector("body");
+      if (mode === "dark") {
+        bodyEl.classList.add("quarto-dark");
+        bodyEl.classList.remove("quarto-light");
+      } else {
+        bodyEl.classList.add("quarto-light");
+        bodyEl.classList.remove("quarto-dark");
+      }
+    }
+    const toggleBodyColorPrimary = () => {
+      const bsSheetEl = window.document.querySelector("link#quarto-bootstrap:not([rel=disabled-stylesheet])");
+      if (bsSheetEl) {
+        toggleBodyColorMode(bsSheetEl);
+      }
+    }
+    const setColorSchemeToggle = (alternate) => {
+      const toggles = window.document.querySelectorAll('.quarto-color-scheme-toggle');
+      for (let i=0; i < toggles.length; i++) {
+        const toggle = toggles[i];
+        if (toggle) {
+          toggle.setAttribute("aria-checked", alternate ? "true" : "false");
+          if (alternate) {
+            toggle.classList.add("alternate");
+          } else {
+            toggle.classList.remove("alternate");
+          }
+        }
+      }
+    };
+    const toggleColorMode = (alternate) => {
+      // Switch the stylesheets
+      const primaryStylesheets = window.document.querySelectorAll('link.quarto-color-scheme:not(.quarto-color-alternate)');
+      const alternateStylesheets = window.document.querySelectorAll('link.quarto-color-scheme.quarto-color-alternate');
+      manageTransitions('#quarto-margin-sidebar .nav-link', false);
+      if (alternate) {
+        // note: dark is layered on light, we don't disable primary!
+        enableStylesheet(alternateStylesheets);
+        for (const sheetNode of alternateStylesheets) {
+          if (sheetNode.id === "quarto-bootstrap") {
+            toggleBodyColorMode(sheetNode);
+          }
+        }
+      } else {
+        disableStylesheet(alternateStylesheets);
+        enableStylesheet(primaryStylesheets)
+        toggleBodyColorPrimary();
+      }
+      manageTransitions('#quarto-margin-sidebar .nav-link', true);
+      // Switch the toggles
+      setColorSchemeToggle(alternate)
+    }
+    // Hack to workaround the fact that safari doesn't
+    // properly recolor the scrollbar when toggling (#1455).
+    // Not run on load: stylesheets are set before first paint there, and
+    // scrolling would undo the scroll to a URL fragment (#14973).
+    // The one pixel nudge keeps the reader where they were.
+    const refreshSafariScrollbar = () => {
+      if (navigator.userAgent.indexOf('Safari') > 0 && navigator.userAgent.indexOf('Chrome') == -1) {
+        manageTransitions("body", false);
+        const scrollY = window.scrollY;
+        window.scrollTo(0, scrollY > 0 ? scrollY - 1 : 1);
+        setTimeout(() => {
+          window.scrollTo(0, scrollY);
+          manageTransitions("body", true);
+        }, 40);
+      }
+    }
+    const disableStylesheet = (stylesheets) => {
+      for (let i=0; i < stylesheets.length; i++) {
+        const stylesheet = stylesheets[i];
+        stylesheet.rel = 'disabled-stylesheet';
+      }
+    }
+    const enableStylesheet = (stylesheets) => {
+      for (let i=0; i < stylesheets.length; i++) {
+        const stylesheet = stylesheets[i];
+        if(stylesheet.rel !== 'stylesheet') { // for Chrome, which will still FOUC without this check
+          stylesheet.rel = 'stylesheet';
+        }
+      }
+    }
+    const manageTransitions = (selector, allowTransitions) => {
+      const els = window.document.querySelectorAll(selector);
+      for (let i=0; i < els.length; i++) {
+        const el = els[i];
+        if (allowTransitions) {
+          el.classList.remove('notransition');
+        } else {
+          el.classList.add('notransition');
+        }
+      }
+    }
+    const isFileUrl = () => {
+      return window.location.protocol === 'file:';
+    }
+    const hasAlternateSentinel = () => {
+      let styleSentinel = getColorSchemeSentinel();
+      if (styleSentinel !== null) {
+        return styleSentinel === "alternate";
+      } else {
+        return false;
+      }
+    }
+    const setStyleSentinel = (alternate) => {
+      const value = alternate ? "alternate" : "default";
+      if (!isFileUrl()) {
+        window.localStorage.setItem("quarto-color-scheme", value);
+      } else {
+        localAlternateSentinel = value;
+      }
+    }
+    const getColorSchemeSentinel = () => {
+      if (!isFileUrl()) {
+        const storageValue = window.localStorage.getItem("quarto-color-scheme");
+        return storageValue != null ? storageValue : localAlternateSentinel;
+      } else {
+        return localAlternateSentinel;
+      }
+    }
+    const toggleGiscusIfUsed = (isAlternate, darkModeDefault) => {
+      const baseTheme = document.querySelector('#giscus-base-theme')?.value ?? 'light';
+      const alternateTheme = document.querySelector('#giscus-alt-theme')?.value ?? 'dark';
+      let newTheme = '';
+      if(authorPrefersDark) {
+        newTheme = isAlternate ? baseTheme : alternateTheme;
+      } else {
+        newTheme = isAlternate ? alternateTheme : baseTheme;
+      }
+      const changeGiscusTheme = () => {
+        // From: https://github.com/giscus/giscus/issues/336
+        const sendMessage = (message) => {
+          const iframe = document.querySelector('iframe.giscus-frame');
+          if (!iframe) return;
+          iframe.contentWindow.postMessage({ giscus: message }, 'https://giscus.app');
+        }
+        sendMessage({
+          setConfig: {
+            theme: newTheme
+          }
+        });
+      }
+      const isGiscussLoaded = window.document.querySelector('iframe.giscus-frame') !== null;
+      if (isGiscussLoaded) {
+        changeGiscusTheme();
+      }
+    };
+    const authorPrefersDark = false;
+    const queryPrefersDark = window.matchMedia('(prefers-color-scheme: dark)');
+    const darkModeDefault = queryPrefersDark.matches;
+      document.querySelector('link#quarto-text-highlighting-styles.quarto-color-scheme-extra').rel = 'disabled-stylesheet';
+      document.querySelector('link#quarto-bootstrap.quarto-color-scheme-extra').rel = 'disabled-stylesheet';
+    let localAlternateSentinel = darkModeDefault ? 'alternate' : 'default';
+    // Dark / light mode switch
+    window.quartoToggleColorScheme = () => {
+      // Read the current dark / light value
+      let toAlternate = !hasAlternateSentinel();
+      toggleColorMode(toAlternate);
+      refreshSafariScrollbar();
+      setStyleSentinel(toAlternate);
+      toggleGiscusIfUsed(toAlternate, darkModeDefault);
+      window.dispatchEvent(new Event('resize'));
+    };
+    queryPrefersDark.addEventListener("change", e => {
+      if(window.localStorage.getItem("quarto-color-scheme") !== null)
+        return;
+      const alternate = e.matches
+      toggleColorMode(alternate);
+      refreshSafariScrollbar();
+      localAlternateSentinel = e.matches ? 'alternate' : 'default'; // this is used alongside local storage!
+      toggleGiscusIfUsed(alternate, darkModeDefault);
+    });
+    // Switch to dark mode if need be
+    if (hasAlternateSentinel()) {
+      toggleColorMode(true);
+    } else {
+      toggleColorMode(false);
+    }
+  </script>
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+    <nav class="navbar navbar-expand-lg " data-bs-theme="dark" aria-label="Site web">
+      <div class="navbar-container container-fluid">
+      <div class="navbar-brand-container mx-auto">
+    <a class="navbar-brand" href="../../index.html">
+    <span class="navbar-title">OPTIM</span>
+    </a>
+  </div>
+          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" aria-expanded="false" aria-label="Basculer la navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+  <span class="navbar-toggler-icon"></span>
+</button>
+          <div class="collapse navbar-collapse" id="navbarCollapse">
+            <ul class="navbar-nav navbar-nav-scroll me-auto">
+  <li class="nav-item">
+    <a class="nav-link" href="../../collections/index.html"> 
+<span class="menu-text">Collections</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../parcours.html"> 
+<span class="menu-text">Parcours</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../applications.html"> 
+<span class="menu-text">Applications</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../logiciels.html"> 
+<span class="menu-text">Logiciels</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../documents.html"> 
+<span class="menu-text">Documents</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../projet/index.html"> 
+<span class="menu-text">Le projet</span></a>
+  </li>  
+</ul>
+          </div> <!-- /navcollapse -->
+            <div class="quarto-navbar-tools">
+  <button type="button" role="switch" aria-checked="false" class="quarto-color-scheme-toggle quarto-navigation-tool  px-1" onclick="window.quartoToggleColorScheme(); return false;" title="Basculer le mode sombre" aria-label="Basculer le mode sombre"><i class="bi"></i></button>
+</div>
+            <div id="quarto-search" class="" title="Recherche"></div>
+      </div> <!-- /container-fluid -->
+    </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article page-navbar">
+<!-- sidebar -->
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" aria-labelledby="toc-title" class="toc-active">
+    <h2 id="toc-title">Dans ce chapitre</h2>
+   
+  <ul class="collapse">
+  <li><a href="#rendez-vous" id="toc-rendez-vous" class="nav-link active" data-scroll-target="#rendez-vous">Le premier rendez-vous</a></li>
+  <li><a href="#donnees" id="toc-donnees" class="nav-link" data-scroll-target="#donnees">Les données</a></li>
+  <li><a href="#modele" id="toc-modele" class="nav-link" data-scroll-target="#modele">Le modèle</a></li>
+  <li><a href="#resoudre" id="toc-resoudre" class="nav-link" data-scroll-target="#resoudre">Résoudre à la main</a>
+  <ul class="collapse">
+  <li><a href="#éliminer-sans-calculer" id="toc-éliminer-sans-calculer" class="nav-link" data-scroll-target="#éliminer-sans-calculer">Éliminer sans calculer</a></li>
+  </ul></li>
+  <li><a href="#incertitude" id="toc-incertitude" class="nav-link" data-scroll-target="#incertitude">La récolte est incertaine</a></li>
+  <li><a href="#epreuve" id="toc-epreuve" class="nav-link" data-scroll-target="#epreuve">Mettre la solution à l’épreuve</a>
+  <ul class="collapse">
+  <li><a href="#la-probabilité-dune-récolte-forte" id="toc-la-probabilité-dune-récolte-forte" class="nav-link" data-scroll-target="#la-probabilité-dune-récolte-forte">La probabilité d’une récolte forte</a></li>
+  <li><a href="#les-autres-nombres" id="toc-les-autres-nombres" class="nav-link" data-scroll-target="#les-autres-nombres">Les autres nombres</a></li>
+  <li><a href="#les-autres-critères" id="toc-les-autres-critères" class="nav-link" data-scroll-target="#les-autres-critères">Les autres critères</a></li>
+  <li><a href="#le-prix-dune-prévision" id="toc-le-prix-dune-prévision" class="nav-link" data-scroll-target="#le-prix-dune-prévision">Le prix d’une prévision</a></li>
+  </ul></li>
+  <li><a href="#limites" id="toc-limites" class="nav-link" data-scroll-target="#limites">Ce que l’on ne sait pas</a></li>
+  <li><a href="#rapport" id="toc-rapport" class="nav-link" data-scroll-target="#rapport">Le rapport</a></li>
+  <li><a href="#calcul" id="toc-calcul" class="nav-link" data-scroll-target="#calcul">Vérifier par le calcul</a>
+  <ul class="collapse">
+  <li><a href="#avec-r" id="toc-avec-r" class="nav-link" data-scroll-target="#avec-r">Avec R</a></li>
+  <li><a href="#avec-python" id="toc-avec-python" class="nav-link" data-scroll-target="#avec-python">Avec Python</a></li>
+  </ul></li>
+  <li><a href="#bilan" id="toc-bilan" class="nav-link" data-scroll-target="#bilan">Bilan du volume</a></li>
+  <li><a href="#exercices" id="toc-exercices" class="nav-link" data-scroll-target="#exercices">Questions et exercices</a>
+  <ul class="collapse">
+  <li><a href="#questions-de-compréhension" id="toc-questions-de-compréhension" class="nav-link" data-scroll-target="#questions-de-compréhension">Questions de compréhension</a></li>
+  <li><a href="#exercices-1" id="toc-exercices-1" class="nav-link" data-scroll-target="#exercices-1">Exercices</a></li>
+  </ul></li>
+  </ul>
+</nav>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content" tabindex="-1">
+
+
+<header id="title-block-header" class="quarto-title-block default">
+<div class="quarto-title">
+<h1 class="title">Un projet complet</h1>
+</div>
+
+<div>
+  <div class="description">
+    Introduction à la recherche opérationnelle, chapitre 8.
+  </div>
+</div>
+
+
+<div class="quarto-title-meta">
+
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<nav class="langues" aria-label="Langue"><ul><li><span aria-current="true" lang="fr">FR</span></li><li><a href="../../en/index.html" lang="en" hreflang="en" title="English">EN</a></li></ul></nav><nav class="fil" aria-label="Fil d’Ariane"><ol><li><a href="../../volumes/int.html">Introduction à la recherche opérationnelle</a></li><li aria-current="page">Un projet complet</li></ol></nav><script defer="" src="../../_commun/site.js"></script>
+<div class="autour"><a class="bt bt-1" href="../../telechargements/INT-08-NOT.pdf">Télécharger le PDF</a><a href="../../documents/int-08-bea.html">Beamer</a><a href="../../documents/int-08-ani.html">Animation</a><a href="../../documents/int-08-exe.html">Exercices</a><a href="../../documents/int-08-cor.html">Corrigés</a><a href="../../documents/int-08-cod.html">Code</a></div>
+<div class="objectifs enonce">
+<p>Objectifs</p>
+<p>Après ce chapitre, vous saurez&nbsp;:</p>
+<ul>
+<li>conduire une étude, du premier rendez-vous au rapport&nbsp;;</li>
+<li>combiner transport, décisions «&nbsp;oui ou non&nbsp;» et scénarios dans un seul modèle&nbsp;;</li>
+<li>éliminer des choix sans les calculer&nbsp;;</li>
+<li>dire à partir de quand une décision change&nbsp;;</li>
+<li>écrire un rapport d’une page, sans équation.</li>
+</ul>
+<p>Il faut avoir lu les chapitres précédents. Aucune notion nouvelle n’est nécessaire.</p>
+</div>
+<section id="rendez-vous" class="level1">
+<h1>Le premier rendez-vous</h1>
+<p>Une coopérative d’huile d’olive reçoit les olives de quatre villages. Avant chaque saison, elle décide quels moulins ouvrir. Il y en a trois&nbsp;: A, B et C. Le président nous reçoit.</p>
+<p>«&nbsp;L’an dernier, j’ai tout ouvert, et j’ai perdu de l’argent. L’année d’avant, je n’ai ouvert qu’un moulin. La récolte était forte, et des olives ont été perdues. Dites-moi quoi faire.&nbsp;»</p>
+<p>La coopérative et tous les nombres de ce chapitre sont <strong>fictifs</strong>. Ils ne décrivent aucune entreprise réelle.</p>
+<p>On n’écrit pas encore d’équation. On pose les questions du chapitre 2.</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th style="text-align: left;">Question</th>
+<th style="text-align: left;">Réponse du président</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Que décidez-vous&nbsp;?</td>
+<td style="text-align: left;">les moulins à ouvrir</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Quand&nbsp;?</td>
+<td style="text-align: left;">avant la récolte</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Et après&nbsp;?</td>
+<td style="text-align: left;">quel village livre à quel moulin</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Que voulez-vous&nbsp;?</td>
+<td style="text-align: left;">dépenser le moins possible</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Qu’est-ce qui vous limite&nbsp;?</td>
+<td style="text-align: left;">la capacité des moulins</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Qu’est-ce qui est incertain&nbsp;?</td>
+<td style="text-align: left;">la récolte</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Que devient une olive en trop&nbsp;?</td>
+<td style="text-align: left;">vendue à perte</td>
+</tr>
+</tbody>
+</table>
+<p>La troisième réponse est précieuse. Il y a <strong>deux moments</strong>&nbsp;: on ouvre avant de savoir, on transporte après. C’est la situation du chapitre 5.</p>
+</section>
+<section id="donnees" class="level1">
+<h1>Les données</h1>
+<p>Le comptable envoie un premier tableau. Une tonne coûte plus ou moins cher à transporter, selon le village et le moulin. Les coûts sont en milliers de dinars. V1 est le village 1, et ainsi de suite.</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th style="text-align: left;"></th>
+<th style="text-align: right;">V1</th>
+<th style="text-align: right;">V2</th>
+<th style="text-align: right;">V3</th>
+<th style="text-align: right;">V4</th>
+<th style="text-align: right;">Capacité</th>
+<th style="text-align: right;">Ouverture</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Moulin A</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">6</td>
+<td style="text-align: right;">5</td>
+<td style="text-align: right;">9</td>
+<td style="text-align: right;">100</td>
+<td style="text-align: right;">200</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Moulin B</td>
+<td style="text-align: right;">5</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">100</td>
+<td style="text-align: right;">400</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Moulin C</td>
+<td style="text-align: right;">7</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">120</td>
+<td style="text-align: right;">250</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Récolte (t)</td>
+<td style="text-align: right;">30</td>
+<td style="text-align: right;">20</td>
+<td style="text-align: right;"><strong>300</strong></td>
+<td style="text-align: right;">40</td>
+<td style="text-align: right;"></td>
+<td style="text-align: right;"></td>
+</tr>
+</tbody>
+</table>
+<p>On regarde les totaux avant de calculer. La récolte fait 390 tonnes. Or le carnet de la coopérative parle d’environ 120 tonnes par an. Un village ne peut pas produire deux fois plus que toute la coopérative. On appelle le comptable&nbsp;: c’est une faute de frappe. Le village 3 récolte <strong>30</strong> tonnes.</p>
+<div class="attention enonce">
+<p>Attention <em>Un total, avant tout calcul</em></p>
+<p>Aucun solveur ne voit une faute de frappe. Il aurait donné une réponse très précise à une question fausse. On vérifie donc toujours un total, une moyenne et l’unité de chaque colonne.</p>
+</div>
+<p>Une tonne qu’aucun moulin ne traite fait perdre 15 milliers de dinars. Enfin, le carnet donne la récolte totale des neuf dernières années, en tonnes&nbsp;: <math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>95</mn><mo>,</mo><mspace width="0.222em"></mspace><mn>121</mn><mo>,</mo><mspace width="0.222em"></mspace><mn>143</mn><mo>,</mo><mspace width="0.222em"></mspace><mn>118</mn><mo>,</mo><mspace width="0.222em"></mspace><mn>98</mn><mo>,</mo><mspace width="0.222em"></mspace><mn>146</mn><mo>,</mo><mspace width="0.222em"></mspace><mn>97</mn><mo>,</mo><mspace width="0.222em"></mspace><mn>142</mn><mo>,</mo><mspace width="0.222em"></mspace><mn>120</mn><mi>.</mi></mrow><annotation encoding="application/x-tex">95,\ 121,\ 143,\ 118,\ 98,\ 146,\ 97,\ 142,\ 120 .</annotation></semantics></math></p>
+<p>On voit trois groupes de trois années&nbsp;: environ 96, 120 et 144 tonnes. La récolte normale est de 120 tonnes. Une récolte faible fait 20&nbsp;% de moins, et une récolte forte 20&nbsp;% de plus.</p>
+</section>
+<section id="modele" class="level1">
+<h1>Le modèle</h1>
+<p>On numérote les moulins <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>i</mi><mo>=</mo><mi>A</mi><mo>,</mo><mi>B</mi><mo>,</mo><mi>C</mi></mrow><annotation encoding="application/x-tex">i=A,B,C</annotation></semantics></math> et les villages <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>j</mi><mo>=</mo><mn>1</mn><mo>,</mo><mi>…</mi><mo>,</mo><mn>4</mn></mrow><annotation encoding="application/x-tex">j=1,\dots,4</annotation></semantics></math>. On commence avec une seule récolte <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>q</mi><mi>j</mi></msub><annotation encoding="application/x-tex">q_j</annotation></semantics></math>, supposée connue.</p>
+<p><strong>Variables.</strong></p>
+<ul>
+<li><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>z</mi><mi>i</mi></msub><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">z_i=1</annotation></semantics></math> si l’on ouvre le moulin <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>i</mi><annotation encoding="application/x-tex">i</annotation></semantics></math>, et 0 sinon&nbsp;;</li>
+<li><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>x</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><annotation encoding="application/x-tex">x_{ij}</annotation></semantics></math>, les tonnes envoyées du village <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>j</mi><annotation encoding="application/x-tex">j</annotation></semantics></math> au moulin <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>i</mi><annotation encoding="application/x-tex">i</annotation></semantics></math>&nbsp;;</li>
+<li><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>r</mi><mi>j</mi></msub><annotation encoding="application/x-tex">r_j</annotation></semantics></math>, les tonnes perdues du village <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>j</mi><annotation encoding="application/x-tex">j</annotation></semantics></math>.</li>
+</ul>
+<p><strong>Modèle.</strong> Avec les coûts d’ouverture <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>F</mi><mi>i</mi></msub><annotation encoding="application/x-tex">F_i</annotation></semantics></math>, les coûts de transport <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>c</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><annotation encoding="application/x-tex">c_{ij}</annotation></semantics></math> et les capacités <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>K</mi><mi>i</mi></msub><annotation encoding="application/x-tex">K_i</annotation></semantics></math>&nbsp;: <math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mtable><mtr><mtd columnalign="right" style="text-align: right; padding-right: 0"><mtext mathvariant="normal">minimiser</mtext><mspace width="1.0em"></mspace></mtd><mtd columnalign="left" style="text-align: left; padding-left: 0"><munder><mo>∑</mo><mi>i</mi></munder><msub><mi>F</mi><mi>i</mi></msub><mspace width="0.167em"></mspace><msub><mi>z</mi><mi>i</mi></msub><mo>+</mo><munder><mo>∑</mo><mrow><mi>i</mi><mo>,</mo><mi>j</mi></mrow></munder><msub><mi>c</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mspace width="0.167em"></mspace><msub><mi>x</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mo>+</mo><mn>15</mn><munder><mo>∑</mo><mi>j</mi></munder><msub><mi>r</mi><mi>j</mi></msub></mtd></mtr><mtr><mtd columnalign="right" style="text-align: right; padding-right: 0"><mtext mathvariant="normal">avec</mtext><mspace width="1.0em"></mspace></mtd><mtd columnalign="left" style="text-align: left; padding-left: 0"><munder><mo>∑</mo><mi>i</mi></munder><msub><mi>x</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mo>+</mo><msub><mi>r</mi><mi>j</mi></msub><mo>=</mo><msub><mi>q</mi><mi>j</mi></msub></mtd><mtd columnalign="right" style="text-align: right; padding-right: 0"></mtd><mtd columnalign="left" style="text-align: left; padding-left: 0"><mtext mathvariant="normal">pour chaque village</mtext><mspace width="0.222em"></mspace><mi>j</mi><mo>,</mo></mtd></mtr><mtr><mtd columnalign="right" style="text-align: right; padding-right: 0"></mtd><mtd columnalign="left" style="text-align: left; padding-left: 0"><munder><mo>∑</mo><mi>j</mi></munder><msub><mi>x</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mo>≤</mo><msub><mi>K</mi><mi>i</mi></msub><mspace width="0.167em"></mspace><msub><mi>z</mi><mi>i</mi></msub></mtd><mtd columnalign="right" style="text-align: right; padding-right: 0"></mtd><mtd columnalign="left" style="text-align: left; padding-left: 0"><mtext mathvariant="normal">pour chaque moulin</mtext><mspace width="0.222em"></mspace><mi>i</mi><mo>,</mo></mtd></mtr><mtr><mtd columnalign="right" style="text-align: right; padding-right: 0"></mtd><mtd columnalign="left" style="text-align: left; padding-left: 0"><msub><mi>x</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mo>≥</mo><mn>0</mn><mo>,</mo><mspace width="1.0em"></mspace><msub><mi>r</mi><mi>j</mi></msub><mo>≥</mo><mn>0</mn><mo>,</mo><mspace width="1.0em"></mspace><msub><mi>z</mi><mi>i</mi></msub><mo>∈</mo><mo stretchy="false" form="prefix">{</mo><mn>0</mn><mo>,</mo><mn>1</mn><mo stretchy="false" form="postfix">}</mo><mi>.</mi></mtd></mtr></mtable><annotation encoding="application/x-tex">\begin{aligned}\text{minimiser}\quad&amp;\sum_iF_i\,z_i+\sum_{i,j}c_{ij}\,x_{ij}+15\sum_jr_j\\\text{avec}\quad&amp;\sum_ix_{ij}+r_j=q_j&amp;&amp;\text{pour chaque village}\ j,\\&amp;\sum_jx_{ij}\le K_i\,z_i&amp;&amp;\text{pour chaque moulin}\ i,\\&amp;x_{ij}\ge0,\quad r_j\ge0,\quad z_i\in\{0,1\} .\end{aligned}</annotation></semantics></math></p>
+<p>On reconnaît le problème de transport du chapitre 3, et le lien entre une quantité et une décision du chapitre 6. Un moulin fermé a une capacité nulle.</p>
+</section>
+<section id="resoudre" class="level1">
+<h1>Résoudre à la main</h1>
+<p>Il y a <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mn>2</mn><mn>3</mn></msup><mo>=</mo><mn>8</mn></mrow><annotation encoding="application/x-tex">2^3=8</annotation></semantics></math> façons d’ouvrir les moulins. Pour chacune, il reste à transporter.</p>
+<div id="prop-regle" class="proposition enonce">
+<p>Proposition 8.1 <em>Transporter, quand les moulins sont choisis</em></p>
+<ol type="1">
+<li>Si la capacité ne gêne pas, chaque village livre au moulin ouvert le moins cher pour lui.</li>
+<li>S’il n’y a qu’un moulin ouvert et qu’il manque de place, on refuse d’abord les tonnes les plus chères à transporter.</li>
+</ol>
+</div>
+<div class="preuve enonce">
+<p>Démonstration</p>
+<p><em>Point 1.</em> Chaque tonne prend son coût le plus bas, et ce coût est toujours inférieur à 15. On ne peut pas faire mieux.</p>
+<p><em>Point 2.</em> Tous les coûts sont inférieurs à 15, donc le moulin est plein&nbsp;: la quantité refusée est connue. Refuser une tonne au lieu de la transporter coûte <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>15</mn><mo>−</mo><mi>c</mi></mrow><annotation encoding="application/x-tex">15-c</annotation></semantics></math> de plus. C’est le moins grave quand <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>c</mi><annotation encoding="application/x-tex">c</annotation></semantics></math> est le plus grand.</p>
+</div>
+<div id="ex-normale" class="exemple enonce">
+<p>Exemple 8.2 <em>Deux calculs, pour une récolte normale</em></p>
+<p><em>C seul.</em> Il a 120 places pour 120 tonnes. Le transport coûte <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>30</mn><mo>×</mo><mn>7</mn><mo>+</mo><mn>20</mn><mo>×</mo><mn>2</mn><mo>+</mo><mn>30</mn><mo>×</mo><mn>2</mn><mo>+</mo><mn>40</mn><mo>×</mo><mn>4</mn><mo>=</mo><mn>470</mn></mrow><annotation encoding="application/x-tex">30\times7+20\times2+30\times2+40\times4=470</annotation></semantics></math>. Avec l’ouverture, on dépense <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>250</mn><mo>+</mo><mn>470</mn><mo>=</mo><mn>720</mn></mrow><annotation encoding="application/x-tex">250+470=720</annotation></semantics></math>.</p>
+<p><em>A seul.</em> Il a 100 places&nbsp;: il faut refuser 20 tonnes. Le village 4 est le plus cher, à 9 la tonne. Le transport de tout coûterait <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>30</mn><mo>+</mo><mn>120</mn><mo>+</mo><mn>150</mn><mo>+</mo><mn>360</mn><mo>=</mo><mn>660</mn></mrow><annotation encoding="application/x-tex">30+120+150+360=660</annotation></semantics></math>. Refuser 20 tonnes ajoute <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>20</mn><mo>×</mo><mo stretchy="false" form="prefix">(</mo><mn>15</mn><mo>−</mo><mn>9</mn><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mn>120</mn></mrow><annotation encoding="application/x-tex">20\times(15-9)=120</annotation></semantics></math>. Avec l’ouverture, on dépense <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>200</mn><mo>+</mo><mn>780</mn><mo>=</mo><mn>980</mn></mrow><annotation encoding="application/x-tex">200+780=980</annotation></semantics></math>.</p>
+</div>
+<section id="éliminer-sans-calculer" class="level2">
+<h2 class="anchored" data-anchor-id="éliminer-sans-calculer">Éliminer sans calculer</h2>
+<p>Faut-il calculer les huit cas&nbsp;? Non. Si tous les moulins étaient ouverts, chaque village choisirait le moins cher&nbsp;: <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>30</mn><mo>×</mo><mn>1</mn><mo>+</mo><mn>20</mn><mo>×</mo><mn>2</mn><mo>+</mo><mn>30</mn><mo>×</mo><mn>2</mn><mo>+</mo><mn>40</mn><mo>×</mo><mn>2</mn><mo>=</mo><mn>210</mn></mrow><annotation encoding="application/x-tex">30\times1+20\times2+30\times2+40\times2=210</annotation></semantics></math>. Le transport coûte donc <strong>toujours</strong> au moins 210.</p>
+<p>On connaît déjà un plan à 720. Un choix dont l’ouverture coûte plus de <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>720</mn><mo>−</mo><mn>210</mn><mo>=</mo><mn>510</mn></mrow><annotation encoding="application/x-tex">720-210=510</annotation></semantics></math> ne peut pas gagner. Cela élimine A et B (600), B et C (650), et les trois ensemble (850). C’est l’idée du chapitre 6&nbsp;: fermer une branche avec une limite.</p>
+<p>Il reste cinq choix.</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th style="text-align: left;">Moulins ouverts</th>
+<th style="text-align: right;">Ouverture</th>
+<th style="text-align: right;">Transport et pertes</th>
+<th style="text-align: right;">Total</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">aucun</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">1&nbsp;800</td>
+<td style="text-align: right;">1&nbsp;800</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">A</td>
+<td style="text-align: right;">200</td>
+<td style="text-align: right;">780</td>
+<td style="text-align: right;">980</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">B</td>
+<td style="text-align: right;">400</td>
+<td style="text-align: right;">560</td>
+<td style="text-align: right;">960</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><strong>C</strong></td>
+<td style="text-align: right;">250</td>
+<td style="text-align: right;">470</td>
+<td style="text-align: right;"><strong>720</strong></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">A et C</td>
+<td style="text-align: right;">450</td>
+<td style="text-align: right;">290</td>
+<td style="text-align: right;">740</td>
+</tr>
+</tbody>
+</table>
+<p>Pour une récolte normale, on ouvre <strong>C seul</strong>, pour 720 milliers de dinars. Le calcul est terminé, et il est aussi une preuve&nbsp;: tous les choix ont été calculés ou éliminés.</p>
+<figure id="dessin-ouvertures" class="figure"><svg xmlns="http://www.w3.org/2000/svg" class="fig" viewbox="0 0 760 272" role="img" aria-label="Récolte normale : aucun 1 800, A 980, B 960, C 720, A et C 740 milliers de dinars"><text x="104.0" y="35.0" text-anchor="end" style="font:600 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">aucun</text><rect x="116" y="14" width="0.0" height="32" fill="var(--texte2)" fill-opacity=".5"></rect><rect x="116.0" y="14" width="540.0" height="32" fill="var(--domaine)" fill-opacity=".62"></rect><text x="666.0" y="35.0" text-anchor="start" style="font:600 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">1&nbsp;800</text><text x="104.0" y="79.0" text-anchor="end" style="font:600 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">A</text><rect x="116" y="58" width="60.0" height="32" fill="var(--texte2)" fill-opacity=".5"></rect><rect x="176.0" y="58" width="234.0" height="32" fill="var(--domaine)" fill-opacity=".62"></rect><text x="420.0" y="79.0" text-anchor="start" style="font:600 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">980</text><text x="104.0" y="123.0" text-anchor="end" style="font:600 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">B</text><rect x="116" y="102" width="120.0" height="32" fill="var(--texte2)" fill-opacity=".5"></rect><rect x="236.0" y="102" width="168.0" height="32" fill="var(--domaine)" fill-opacity=".62"></rect><text x="414.0" y="123.0" text-anchor="start" style="font:600 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">960</text><text x="104.0" y="167.0" text-anchor="end" style="font:600 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">C</text><rect x="116" y="146" width="75.0" height="32" fill="var(--texte2)" fill-opacity=".5"></rect><rect x="191.0" y="146" width="141.0" height="32" fill="var(--domaine)" fill-opacity=".62"></rect><rect x="342.0" y="148" width="54" height="28" fill="var(--optimum)"></rect><text x="369.0" y="167.0" text-anchor="middle" style="font:600 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--suropt)">720</text><text x="104.0" y="211.0" text-anchor="end" style="font:600 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">A et C</text><rect x="116" y="190" width="135.0" height="32" fill="var(--texte2)" fill-opacity=".5"></rect><rect x="251.0" y="190" width="87.0" height="32" fill="var(--domaine)" fill-opacity=".62"></rect><text x="348.0" y="211.0" text-anchor="start" style="font:600 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">740</text><rect x="116" y="246" width="18" height="16" fill="var(--texte2)" fill-opacity=".5"></rect><text x="142.0" y="259.0" text-anchor="start" style="font:400 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">ouverture</text><rect x="266" y="246" width="18" height="16" fill="var(--domaine)" fill-opacity=".62"></rect><text x="292.0" y="259.0" text-anchor="start" style="font:400 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">transport et pertes</text></svg><figcaption>
+<strong>Figure&nbsp;8.1.</strong> Les cinq choix qui restent, pour une récolte normale.
+</figcaption></figure>
+</section>
+</section>
+<section id="incertitude" class="level1">
+<h1>La récolte est incertaine</h1>
+<p>On pourrait rendre le rapport maintenant. Ce serait une erreur. Le moulin C a 120 places, juste assez pour une récolte normale. Que se passe-t-il une année forte&nbsp;?</p>
+<p>Il arrive 144 tonnes&nbsp;: 36, 24, 36 et 48. Le moulin C en refuse 24. Le village 1 est le plus cher, à 7 la tonne. La dépense est <math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>250</mn><mo>+</mo><mo stretchy="false" form="prefix">(</mo><mn>252</mn><mo>+</mo><mn>48</mn><mo>+</mo><mn>72</mn><mo>+</mo><mn>192</mn><mo stretchy="false" form="postfix">)</mo><mo>+</mo><mn>24</mn><mo>×</mo><mo stretchy="false" form="prefix">(</mo><mn>15</mn><mo>−</mo><mn>7</mn><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mn>1</mn><mspace width="0.167em"></mspace><mn>006</mn><mi>.</mi></mrow><annotation encoding="application/x-tex">250+(252+48+72+192)+24\times(15-7)=1\,006 .</annotation></semantics></math> Avec A et C, le village 1 livre à A, et les trois autres à C, qui reçoit 108 tonnes. Rien n’est perdu&nbsp;: <math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>450</mn><mo>+</mo><mo stretchy="false" form="prefix">(</mo><mn>36</mn><mo>+</mo><mn>48</mn><mo>+</mo><mn>72</mn><mo>+</mo><mn>192</mn><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mn>798</mn><mi>.</mi></mrow><annotation encoding="application/x-tex">450+(36+48+72+192)=798 .</annotation></semantics></math></p>
+<p>On refait le calcul pour les trois récoltes.</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th style="text-align: left;">Moulins ouverts</th>
+<th style="text-align: right;">Faible</th>
+<th style="text-align: right;">Normale</th>
+<th style="text-align: right;">Forte</th>
+<th style="text-align: right;">Moyenne</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">A</td>
+<td style="text-align: right;">728</td>
+<td style="text-align: right;">980</td>
+<td style="text-align: right;">1&nbsp;256</td>
+<td style="text-align: right;">988</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">B</td>
+<td style="text-align: right;">688</td>
+<td style="text-align: right;">960</td>
+<td style="text-align: right;">1&nbsp;288</td>
+<td style="text-align: right;">979</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">C</td>
+<td style="text-align: right;"><strong>626</strong></td>
+<td style="text-align: right;"><strong>720</strong></td>
+<td style="text-align: right;">1&nbsp;006</td>
+<td style="text-align: right;">784</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">A et C</td>
+<td style="text-align: right;">682</td>
+<td style="text-align: right;">740</td>
+<td style="text-align: right;"><strong>798</strong></td>
+<td style="text-align: right;"><strong>740</strong></td>
+</tr>
+</tbody>
+</table>
+<p>Les choix éliminés le restent. En moyenne, le transport coûte encore au moins 210, et l’on connaît un plan à 740. Une ouverture à plus de 530 ne peut pas gagner.</p>
+<div id="prop-choix" class="proposition enonce">
+<p>Proposition 8.3 <em>La décision</em></p>
+<p>Si les trois récoltes ont la même probabilité, ouvrir <strong>A et C</strong> donne le plus petit coût moyen, 740 milliers de dinars.</p>
+</div>
+<div class="preuve enonce">
+<p>Démonstration</p>
+<p>Les choix dont l’ouverture dépasse 530 sont éliminés par la limite. N’ouvrir aucun moulin coûte <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>15</mn><mo>×</mo><mn>120</mn><mo>=</mo><mn>1</mn><mspace width="0.167em"></mspace><mn>800</mn></mrow><annotation encoding="application/x-tex">15\times120=1\,800</annotation></semantics></math> en moyenne. Le tableau donne les quatre autres choix.</p>
+</div>
+<figure id="dessin-recoltes" class="figure"><svg xmlns="http://www.w3.org/2000/svg" class="fig" viewbox="0 0 760 304" role="img" aria-label="C seul : 626, 720, 1 006, moyenne 784 ; A et C : 682, 740, 798, moyenne 740"><rect x="60" y="119.1" width="60" height="118.9" fill="var(--texte2)" fill-opacity=".5"></rect><text x="90.0" y="111.1" text-anchor="middle" style="font:600 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">626</text><rect x="128" y="108.4" width="60" height="129.6" fill="var(--domaine)" fill-opacity=".62"></rect><text x="158.0" y="100.4" text-anchor="middle" style="font:600 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">682</text><text x="124.0" y="260.0" text-anchor="middle" style="font:400 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">faible</text><rect x="232" y="101.2" width="60" height="136.8" fill="var(--texte2)" fill-opacity=".5"></rect><text x="262.0" y="93.2" text-anchor="middle" style="font:600 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">720</text><rect x="300" y="97.4" width="60" height="140.6" fill="var(--domaine)" fill-opacity=".62"></rect><text x="330.0" y="89.4" text-anchor="middle" style="font:600 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">740</text><text x="296.0" y="260.0" text-anchor="middle" style="font:400 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">normale</text><rect x="404" y="46.9" width="60" height="191.1" fill="var(--texte2)" fill-opacity=".5"></rect><text x="434.0" y="38.9" text-anchor="middle" style="font:600 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">1&nbsp;006</text><rect x="472" y="86.4" width="60" height="151.6" fill="var(--domaine)" fill-opacity=".62"></rect><text x="502.0" y="78.4" text-anchor="middle" style="font:600 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">798</text><text x="468.0" y="260.0" text-anchor="middle" style="font:400 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">forte</text><polyline points="570.0,30.0 570.0,244.0" fill="none" stroke="var(--texte2)" stroke-width="1.2" stroke-dasharray="5 5" stroke-linejoin="round"></polyline><rect x="592" y="89.0" width="60" height="149.0" fill="var(--texte2)" fill-opacity=".5"></rect><text x="622.0" y="81.0" text-anchor="middle" style="font:600 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">784</text><rect x="660" y="97.4" width="60" height="140.6" fill="var(--optimum)"></rect><text x="690.0" y="89.4" text-anchor="middle" style="font:600 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">740</text><text x="656.0" y="260.0" text-anchor="middle" style="font:600 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">moyenne</text><polyline points="48.0,238.0 736.0,238.0" fill="none" stroke="var(--texte)" stroke-width="1.5" stroke-linejoin="round"></polyline><rect x="60" y="280" width="18" height="16" fill="var(--texte2)" fill-opacity=".5"></rect><text x="86.0" y="293.0" text-anchor="start" style="font:400 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">C seul</text><rect x="190" y="280" width="18" height="16" fill="var(--domaine)" fill-opacity=".62"></rect><text x="216.0" y="293.0" text-anchor="start" style="font:400 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">A et C</text></svg><figcaption>
+<strong>Figure&nbsp;8.2.</strong> Le moulin C seul gagne deux années sur trois. Mais une année forte, il coûte beaucoup plus cher.
+</figcaption></figure>
+<p>Le second moulin agit comme une assurance. Il coûte 56 de plus une année faible et 20 une année normale. Il évite 208 une année forte.</p>
+<p>Et la consigne est simple, quelle que soit la récolte&nbsp;: <strong>le village 1 livre au moulin A, les trois autres au moulin C.</strong></p>
+<figure id="dessin-plan" class="figure"><svg xmlns="http://www.w3.org/2000/svg" class="fig" viewbox="0 0 760 280" role="img" aria-label="Le village 1 livre au moulin A, les villages 2, 3 et 4 au moulin C ; le moulin B est fermé"><polyline points="172.0,40.0 528.0,56.0" fill="none" stroke="var(--domaine)" stroke-width="5.9" stroke-linejoin="round"></polyline><polyline points="172.0,106.0 528.0,222.0" fill="none" stroke="var(--domaine)" stroke-width="4.6" stroke-linejoin="round"></polyline><polyline points="172.0,172.0 528.0,222.0" fill="none" stroke="var(--domaine)" stroke-width="5.9" stroke-linejoin="round"></polyline><polyline points="172.0,238.0 528.0,222.0" fill="none" stroke="var(--domaine)" stroke-width="7.2" stroke-linejoin="round"></polyline><circle cx="150" cy="40" r="23" fill="var(--fond)" stroke="var(--texte)" stroke-width="2"></circle><text x="150.0" y="45.0" text-anchor="middle" style="font:600 14px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">30 t</text><text x="118.0" y="45.0" text-anchor="end" style="font:400 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">village 1</text><circle cx="150" cy="106" r="23" fill="var(--fond)" stroke="var(--texte)" stroke-width="2"></circle><text x="150.0" y="111.0" text-anchor="middle" style="font:600 14px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">20 t</text><text x="118.0" y="111.0" text-anchor="end" style="font:400 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">village 2</text><circle cx="150" cy="172" r="23" fill="var(--fond)" stroke="var(--texte)" stroke-width="2"></circle><text x="150.0" y="177.0" text-anchor="middle" style="font:600 14px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">30 t</text><text x="118.0" y="177.0" text-anchor="end" style="font:400 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">village 3</text><circle cx="150" cy="238" r="23" fill="var(--fond)" stroke="var(--texte)" stroke-width="2"></circle><text x="150.0" y="243.0" text-anchor="middle" style="font:600 14px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">40 t</text><text x="118.0" y="243.0" text-anchor="end" style="font:400 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">village 4</text><rect x="528" y="26" width="164" height="60" fill="var(--fond)" stroke="var(--domaine)" stroke-width="3"></rect><text x="610.0" y="53.0" text-anchor="middle" style="font:600 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">moulin A</text><text x="610.0" y="74.0" text-anchor="middle" style="font:400 14px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">30 t sur 100</text><rect x="528" y="109" width="164" height="60" fill="var(--fond)" stroke="var(--texte2)" stroke-width="1.5" stroke-dasharray="6 5"></rect><text x="610.0" y="136.0" text-anchor="middle" style="font:600 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte2)">moulin B</text><text x="610.0" y="157.0" text-anchor="middle" style="font:400 14px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte2)">fermé</text><rect x="528" y="192" width="164" height="60" fill="var(--fond)" stroke="var(--domaine)" stroke-width="3"></rect><text x="610.0" y="219.0" text-anchor="middle" style="font:600 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">moulin C</text><text x="610.0" y="240.0" text-anchor="middle" style="font:400 14px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">90 t sur 120</text></svg><figcaption>
+<strong>Figure&nbsp;8.3.</strong> La décision. Le moulin B reste fermé.
+</figcaption></figure>
+<div class="essai" id="essai"><p class="essai-t">Essayez : ouvrez des moulins, puis changez la récolte</p><div class="arrivees"><label for="es-a"><input type="checkbox" id="es-a"> moulin A (200)</label><label for="es-b"><input type="checkbox" id="es-b"> moulin B (400)</label><label for="es-c"><input type="checkbox" id="es-c" checked=""> moulin C (250)</label></div><label for="es-q">Récolte totale : <output id="es-v">120</output> tonnes<input type="range" id="es-q" min="90" max="150" value="120"></label><svg id="es-svg" role="img" aria-label="Coût du choix, partagé en ouverture, transport et pertes"></svg><p id="es-lu" aria-live="polite"></p></div>
+<script src="../../_commun/essai-moulins.js"></script>
+</section>
+<section id="epreuve" class="level1">
+<h1>Mettre la solution à l’épreuve</h1>
+<p>Neuf années, c’est peu. Les probabilités sont fragiles. On cherche donc <strong>à partir de quand la décision change</strong>.</p>
+<section id="la-probabilité-dune-récolte-forte" class="level2">
+<h2 class="anchored" data-anchor-id="la-probabilité-dune-récolte-forte">La probabilité d’une récolte forte</h2>
+<p>Notons <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>p</mi><annotation encoding="application/x-tex">p</annotation></semantics></math> cette probabilité, et supposons que les deux autres récoltes se partagent le reste à égalité. Les coûts moyens sont <math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mtable><mtr><mtd columnalign="right" style="text-align: right; padding-right: 0"><mtext mathvariant="normal">C seul :</mtext><mspace width="1.0em"></mspace></mtd><mtd columnalign="left" style="text-align: left; padding-left: 0"><mn>673</mn><mspace width="0.167em"></mspace><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo>−</mo><mi>p</mi><mo stretchy="false" form="postfix">)</mo><mo>+</mo><mn>1</mn><mspace width="0.167em"></mspace><mn>006</mn><mspace width="0.167em"></mspace><mi>p</mi><mo>,</mo></mtd></mtr><mtr><mtd columnalign="right" style="text-align: right; padding-right: 0"><mtext mathvariant="normal">A et C :</mtext><mspace width="1.0em"></mspace></mtd><mtd columnalign="left" style="text-align: left; padding-left: 0"><mn>711</mn><mspace width="0.167em"></mspace><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo>−</mo><mi>p</mi><mo stretchy="false" form="postfix">)</mo><mo>+</mo><mn>798</mn><mspace width="0.167em"></mspace><mi>p</mi><mi>.</mi></mtd></mtr></mtable><annotation encoding="application/x-tex">\begin{aligned}\text{C seul :}\quad&amp;673\,(1-p)+1\,006\,p,\\\text{A et C :}\quad&amp;711\,(1-p)+798\,p .\end{aligned}</annotation></semantics></math> Ils sont égaux quand <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>38</mn><mspace width="0.167em"></mspace><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo>−</mo><mi>p</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mn>208</mn><mspace width="0.167em"></mspace><mi>p</mi></mrow><annotation encoding="application/x-tex">38\,(1-p)=208\,p</annotation></semantics></math>, donc pour <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo>=</mo><mfrac><mn>38</mn><mn>246</mn></mfrac><mo>≈</mo><mn>0</mn><mo>,</mo><mn>15</mn></mrow><annotation encoding="application/x-tex">p=\frac{38}{246}\approx0{,}15</annotation></semantics></math>. Une année forte sur six suffit donc pour ouvrir les deux moulins. Le carnet donne trois années sur neuf&nbsp;: on est loin du seuil. La décision est <strong>solide</strong>.</p>
+<figure id="dessin-seuil" class="figure"><svg xmlns="http://www.w3.org/2000/svg" class="fig" viewbox="0 0 760 304" role="img" aria-label="Les coûts moyens se croisent pour une probabilité de 15 % ; à une chance sur trois, A et C coûtent 740 contre 784"><polyline points="90.0,26.0 90.0,250.0 729.6,250.0" fill="none" stroke="var(--texte)" stroke-width="1.5" stroke-linejoin="round"></polyline><polyline points="90.0,226.5 705.0,56.7" fill="none" stroke="var(--texte2)" stroke-width="3.5" stroke-linejoin="round"></polyline><polyline points="90.0,187.8 705.0,143.4" fill="none" stroke="var(--domaine)" stroke-width="4" stroke-linejoin="round"></polyline><polyline points="280.0,174.1 280.0,250.0" fill="none" stroke="var(--texte)" stroke-width="1.3" stroke-dasharray="5 5" stroke-linejoin="round"></polyline><polyline points="500.0,113.3 500.0,250.0" fill="none" stroke="var(--texte)" stroke-width="1.3" stroke-dasharray="5 5" stroke-linejoin="round"></polyline><rect x="477.6" y="172.2" width="44.9" height="28" fill="var(--optimum)"></rect><text x="500.0" y="191.2" text-anchor="middle" style="font:600 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--suropt)">740</text><circle cx="500.0" cy="158.2" r="7.5" fill="var(--optimum)" stroke="var(--suropt)" stroke-width="2"></circle><text x="492.0" y="103.3" text-anchor="end" style="font:600 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">784</text><text x="643.5" y="59.7" text-anchor="end" style="font:600 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte2)">C seul</text><text x="705.0" y="169.4" text-anchor="end" style="font:600 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--domaine)">A et C</text><text x="90.0" y="272.0" text-anchor="middle" style="font:400 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">0</text><text x="280.0" y="272.0" text-anchor="middle" style="font:400 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">15 %</text><text x="500.0" y="272.0" text-anchor="middle" style="font:400 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">1/3</text><text x="705.0" y="272.0" text-anchor="middle" style="font:400 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">50 %</text><text x="80.0" y="255.0" text-anchor="end" style="font:400 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">650</text><text x="80.0" y="204.0" text-anchor="end" style="font:400 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">700</text><text x="80.0" y="153.0" text-anchor="end" style="font:400 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">750</text><text x="80.0" y="102.0" text-anchor="end" style="font:400 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">800</text><text x="80.0" y="51.0" text-anchor="end" style="font:400 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">850</text><text x="729.6" y="297.0" text-anchor="end" style="font:400 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">probabilité d'une récolte forte</text><text x="100.0" y="30.0" text-anchor="start" style="font:400 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">coût moyen</text></svg><figcaption>
+<strong>Figure&nbsp;8.4.</strong> Le coût moyen selon la probabilité d’une récolte forte. Les droites se croisent vers 15&nbsp;%.
+</figcaption></figure>
+</section>
+<section id="les-autres-nombres" class="level2">
+<h2 class="anchored" data-anchor-id="les-autres-nombres">Les autres nombres</h2>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th style="text-align: left;">Donnée</th>
+<th style="text-align: center;">Valeur utilisée</th>
+<th style="text-align: left;">La décision change</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Ouverture du moulin A</td>
+<td style="text-align: center;">200</td>
+<td style="text-align: left;">au-dessus de 244</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Perte par tonne refusée</td>
+<td style="text-align: center;">15</td>
+<td style="text-align: left;">au-dessous de 9,5</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Probabilité d’une récolte forte</td>
+<td style="text-align: center;">1/3</td>
+<td style="text-align: left;">au-dessous de 0,15</td>
+</tr>
+</tbody>
+</table>
+<p>L’ouverture de A est le nombre à surveiller&nbsp;: il suffit qu’elle augmente de 22&nbsp;%. Avant de signer, on demande un devis.</p>
+</section>
+<section id="les-autres-critères" class="level2">
+<h2 class="anchored" data-anchor-id="les-autres-critères">Les autres critères</h2>
+<p>Le pire coût est 1&nbsp;006 pour C seul et 798 pour A et C. Le plus grand regret est 208 pour C seul et 56 pour A et C. Les trois critères du chapitre 5 sont d’accord. C’est rassurant, et il faut le dire.</p>
+</section>
+<section id="le-prix-dune-prévision" class="level2">
+<h2 class="anchored" data-anchor-id="le-prix-dune-prévision">Le prix d’une prévision</h2>
+<p>Avec une prévision parfaite, on ouvrirait C seul les années faibles et normales, et A et C les années fortes. Le coût moyen serait <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mfrac><mrow><mn>626</mn><mo>+</mo><mn>720</mn><mo>+</mo><mn>798</mn></mrow><mn>3</mn></mfrac><mo>≈</mo><mn>715</mn></mrow><annotation encoding="application/x-tex">\frac{626+720+798}3\approx715</annotation></semantics></math>. La prévision vaut donc au plus <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>740</mn><mo>−</mo><mn>715</mn><mo>=</mo><mn>25</mn></mrow><annotation encoding="application/x-tex">740-715=25</annotation></semantics></math> milliers de dinars par an.</p>
+<div class="attention enonce">
+<p>Attention <em>Un théorème hors de son domaine</em></p>
+<p>Au chapitre 5, une information parfaite ne faisait jamais mieux que le résultat annoncé avec la moyenne. Ici, c’est faux&nbsp;: le coût annoncé avec la récolte moyenne est 720, et l’information parfaite donne 715. Pourquoi&nbsp;? La preuve prenait la <strong>moyenne</strong> de plusieurs plans, et supposait qu’elle était réalisable. Mais la moyenne d’un moulin ouvert et d’un moulin fermé est un moulin à moitié ouvert. Avec des variables 0 ou 1, cela n’existe pas. Un théorème a aussi un domaine de validité.</p>
+</div>
+</section>
+</section>
+<section id="limites" class="level1">
+<h1>Ce que l’on ne sait pas</h1>
+<p>On remplit la fiche d’identité du chapitre 7.</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 35%">
+<col style="width: 64%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Rubrique</th>
+<th style="text-align: left;">Étude des moulins</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Question</td>
+<td style="text-align: left;">quels moulins ouvrir cette saison&nbsp;?</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Décisions</td>
+<td style="text-align: left;">ouvrir ou non&nbsp;; qui livre où</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Objectif</td>
+<td style="text-align: left;">coût moyen d’une saison</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Contraintes</td>
+<td style="text-align: left;">capacité des moulins</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Origine des données</td>
+<td style="text-align: left;">tableau du comptable, corrigé&nbsp;; neuf ans de carnet</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Domaine de validité</td>
+<td style="text-align: left;">de 95 à 146 tonnes</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Hypothèses à surveiller</td>
+<td style="text-align: left;">les villages varient tous ensemble</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Ce qui est oublié</td>
+<td style="text-align: left;">attente des olives, équipes, avis des villages</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">À refaire si</td>
+<td style="text-align: left;">l’ouverture de A dépasse 244</td>
+</tr>
+</tbody>
+</table>
+<p>Deux lignes méritent une discussion. Nous supposons qu’une année forte l’est pour <strong>tous</strong> les villages. Si le village 1 a une bonne année et le village 4 une mauvaise, les nombres changent. Et nous ne savons pas si le moulin A peut trouver une équipe. Une seule question au président peut arrêter tout le projet&nbsp;: il faut la poser avant le rapport.</p>
+</section>
+<section id="rapport" class="level1">
+<h1>Le rapport</h1>
+<p>Le président ne lira pas ce chapitre. Il lira une page. Voici un modèle.</p>
+<div class="exemple enonce">
+<p>Exemple 8.4 <em>Le rapport d'une page</em></p>
+<p><strong>À l’attention du président. Objet&nbsp;: moulins à ouvrir cette saison.</strong></p>
+<p><strong>Notre conseil.</strong> Ouvrez les moulins A et C. Gardez le moulin B fermé. Le village 1 livre au moulin A. Les villages 2, 3 et 4 livrent au moulin C.</p>
+<p><strong>Pourquoi.</strong> Le moulin C suffit pour une récolte normale. Mais une année sur trois, la récolte est forte, et il doit refuser 24 tonnes. Ouvrir aussi le moulin A coûte un peu plus les autres années, et évite cette perte.</p>
+<p><strong>Combien.</strong> La dépense moyenne est de 740&nbsp;000 dinars par saison, contre 784&nbsp;000 avec le moulin C seul. Elle ira de 682&nbsp;000 dinars pour une récolte faible à 798&nbsp;000 pour une récolte forte.</p>
+<p><strong>Ce qui ferait changer d’avis.</strong> Si l’ouverture du moulin A coûte plus de 244&nbsp;000 dinars, au lieu de 200&nbsp;000, n’ouvrez que le moulin C.</p>
+<p><strong>Ce que nous n’avons pas étudié.</strong> Le temps d’attente des olives, le recrutement des équipes, et une saison où les villages n’auraient pas la même chance.</p>
+<p><strong>À faire maintenant.</strong> Demander un devis pour le moulin A, et vérifier qu’une équipe est disponible.</p>
+</div>
+<p>Ce rapport ne contient ni équation, ni nom de méthode. Il commence par le conseil, et non par l’histoire du calcul.</p>
+<div class="methode enonce">
+<p>Méthode <em>Relire un rapport</em></p>
+<ol type="1">
+<li>La première phrase dit-elle quoi faire&nbsp;?</li>
+<li>Chaque nombre a-t-il une unité&nbsp;?</li>
+<li>Dit-on quand le conseil ne sera plus bon&nbsp;?</li>
+<li>Dit-on ce qui n’a pas été étudié&nbsp;?</li>
+<li>Une personne qui n’était pas là peut-elle l’appliquer&nbsp;?</li>
+</ol>
+</div>
+</section>
+<section id="calcul" class="level1">
+<h1>Vérifier par le calcul</h1>
+<section id="avec-r" class="level2">
+<h2 class="anchored" data-anchor-id="avec-r">Avec R</h2>
+<p>On refait le tableau complet. Les tonnes perdues sont confiées à un moulin imaginaire, toujours ouvert, qui coûte 15 par tonne. Le problème devient un transport ordinaire.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(lpSolve)</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>cout <span class="ot">&lt;-</span> <span class="fu">rbind</span>(<span class="at">A =</span> <span class="fu">c</span>(<span class="dv">1</span>, <span class="dv">6</span>, <span class="dv">5</span>, <span class="dv">9</span>), <span class="at">B =</span> <span class="fu">c</span>(<span class="dv">5</span>, <span class="dv">2</span>, <span class="dv">3</span>, <span class="dv">2</span>),</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>              <span class="at">C =</span> <span class="fu">c</span>(<span class="dv">7</span>, <span class="dv">2</span>, <span class="dv">2</span>, <span class="dv">4</span>), <span class="at">perte =</span> <span class="dv">15</span>)</span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>place <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="dv">100</span>, <span class="dv">100</span>, <span class="dv">120</span>); ouvrir <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="dv">200</span>, <span class="dv">400</span>, <span class="dv">250</span>)</span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>q <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="dv">30</span>, <span class="dv">20</span>, <span class="dv">30</span>, <span class="dv">40</span>)</span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>total <span class="ot">&lt;-</span> <span class="cf">function</span>(z, s) {</span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>  t <span class="ot">&lt;-</span> <span class="fu">lp.transport</span>(cout, <span class="st">"min"</span>, <span class="fu">rep</span>(<span class="st">"&lt;="</span>, <span class="dv">4</span>), <span class="fu">c</span>(place <span class="sc">*</span> z, <span class="dv">1000</span>),</span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>                    <span class="fu">rep</span>(<span class="st">"="</span>, <span class="dv">4</span>), <span class="fu">round</span>(q <span class="sc">*</span> s))</span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a>  <span class="fu">sum</span>(ouvrir <span class="sc">*</span> z) <span class="sc">+</span> t<span class="sc">$</span>objval</span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a>choix <span class="ot">&lt;-</span> <span class="fu">list</span>(<span class="at">A =</span> <span class="fu">c</span>(<span class="dv">1</span>, <span class="dv">0</span>, <span class="dv">0</span>), <span class="at">B =</span> <span class="fu">c</span>(<span class="dv">0</span>, <span class="dv">1</span>, <span class="dv">0</span>), <span class="at">C =</span> <span class="fu">c</span>(<span class="dv">0</span>, <span class="dv">0</span>, <span class="dv">1</span>),</span>
+<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a>              <span class="at">AB =</span> <span class="fu">c</span>(<span class="dv">1</span>, <span class="dv">1</span>, <span class="dv">0</span>), <span class="at">AC =</span> <span class="fu">c</span>(<span class="dv">1</span>, <span class="dv">0</span>, <span class="dv">1</span>), <span class="at">BC =</span> <span class="fu">c</span>(<span class="dv">0</span>, <span class="dv">1</span>, <span class="dv">1</span>),</span>
+<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a>              <span class="at">ABC =</span> <span class="fu">c</span>(<span class="dv">1</span>, <span class="dv">1</span>, <span class="dv">1</span>))</span>
+<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a>ligne <span class="ot">&lt;-</span> <span class="cf">function</span>(z) <span class="fu">sapply</span>(<span class="fu">c</span>(<span class="fl">0.8</span>, <span class="dv">1</span>, <span class="fl">1.2</span>), total, <span class="at">z =</span> z)</span>
+<span id="cb1-15"><a href="#cb1-15" aria-hidden="true" tabindex="-1"></a>table <span class="ot">&lt;-</span> <span class="fu">t</span>(<span class="fu">sapply</span>(choix, ligne))</span>
+<span id="cb1-16"><a href="#cb1-16" aria-hidden="true" tabindex="-1"></a><span class="fu">cbind</span>(table, <span class="at">moyenne =</span> <span class="fu">round</span>(<span class="fu">rowMeans</span>(table)))</span></code></pre></div><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></div>
+<pre class="sortie">                   moyenne
+A    728  980 1256     988
+B    688  960 1288     979
+C    626  720 1006     784
+AB   792  840  904     845
+AC   682  740  798     740
+BC   914  980 1046     980
+ABC 1018 1060 1102    1060</pre>
+</section>
+<section id="avec-python" class="level2">
+<h2 class="anchored" data-anchor-id="avec-python">Avec Python</h2>
+<p>On écrit cette fois un <strong>seul</strong> modèle, avec les trois récoltes. Les moulins sont choisis une fois pour toutes. Les transports et les pertes ont une copie par récolte&nbsp;: il y a <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>3</mn><mo>+</mo><mn>3</mn><mo>×</mo><mo stretchy="false" form="prefix">(</mo><mn>12</mn><mo>+</mo><mn>4</mn><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mn>51</mn></mrow><annotation encoding="application/x-tex">3+3\times(12+4)=51</annotation></semantics></math> variables.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> scipy.optimize <span class="im">import</span> linprog</span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>F, K <span class="op">=</span> [<span class="dv">200</span>, <span class="dv">400</span>, <span class="dv">250</span>], [<span class="dv">100</span>, <span class="dv">100</span>, <span class="dv">120</span>]</span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>C <span class="op">=</span> [[<span class="dv">1</span>, <span class="dv">6</span>, <span class="dv">5</span>, <span class="dv">9</span>], [<span class="dv">5</span>, <span class="dv">2</span>, <span class="dv">3</span>, <span class="dv">2</span>], [<span class="dv">7</span>, <span class="dv">2</span>, <span class="dv">2</span>, <span class="dv">4</span>], [<span class="dv">15</span>] <span class="op">*</span> <span class="dv">4</span>]</span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a>Q <span class="op">=</span> [[<span class="dv">24</span>, <span class="dv">16</span>, <span class="dv">24</span>, <span class="dv">32</span>], [<span class="dv">30</span>, <span class="dv">20</span>, <span class="dv">30</span>, <span class="dv">40</span>], [<span class="dv">36</span>, <span class="dv">24</span>, <span class="dv">36</span>, <span class="dv">48</span>]]</span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a>n <span class="op">=</span> <span class="dv">3</span> <span class="op">+</span> <span class="dv">3</span> <span class="op">*</span> <span class="dv">16</span></span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> place(s, i, j):                 <span class="co"># i = 3 : tonnes perdues</span></span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="dv">3</span> <span class="op">+</span> <span class="dv">16</span> <span class="op">*</span> s <span class="op">+</span> <span class="dv">4</span> <span class="op">*</span> i <span class="op">+</span> j</span>
+<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a>c, ega, rhs, lim <span class="op">=</span> [<span class="dv">0</span>] <span class="op">*</span> n, [], [], []</span>
+<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a>c[:<span class="dv">3</span>] <span class="op">=</span> F</span>
+<span id="cb2-10"><a href="#cb2-10" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> s <span class="kw">in</span> <span class="bu">range</span>(<span class="dv">3</span>):</span>
+<span id="cb2-11"><a href="#cb2-11" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> j <span class="kw">in</span> <span class="bu">range</span>(<span class="dv">4</span>):</span>
+<span id="cb2-12"><a href="#cb2-12" aria-hidden="true" tabindex="-1"></a>        ligne <span class="op">=</span> [<span class="dv">0</span>] <span class="op">*</span> n</span>
+<span id="cb2-13"><a href="#cb2-13" aria-hidden="true" tabindex="-1"></a>        <span class="cf">for</span> i <span class="kw">in</span> <span class="bu">range</span>(<span class="dv">4</span>):</span>
+<span id="cb2-14"><a href="#cb2-14" aria-hidden="true" tabindex="-1"></a>            ligne[place(s, i, j)] <span class="op">=</span> <span class="dv">1</span></span>
+<span id="cb2-15"><a href="#cb2-15" aria-hidden="true" tabindex="-1"></a>            c[place(s, i, j)] <span class="op">=</span> C[i][j] <span class="op">/</span> <span class="dv">3</span></span>
+<span id="cb2-16"><a href="#cb2-16" aria-hidden="true" tabindex="-1"></a>        ega.append(ligne)<span class="op">;</span> rhs.append(Q[s][j])</span>
+<span id="cb2-17"><a href="#cb2-17" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> i <span class="kw">in</span> <span class="bu">range</span>(<span class="dv">3</span>):</span>
+<span id="cb2-18"><a href="#cb2-18" aria-hidden="true" tabindex="-1"></a>        ligne <span class="op">=</span> [<span class="dv">0</span>] <span class="op">*</span> n</span>
+<span id="cb2-19"><a href="#cb2-19" aria-hidden="true" tabindex="-1"></a>        ligne[i] <span class="op">=</span> <span class="op">-</span>K[i]</span>
+<span id="cb2-20"><a href="#cb2-20" aria-hidden="true" tabindex="-1"></a>        <span class="cf">for</span> j <span class="kw">in</span> <span class="bu">range</span>(<span class="dv">4</span>): ligne[place(s, i, j)] <span class="op">=</span> <span class="dv">1</span></span>
+<span id="cb2-21"><a href="#cb2-21" aria-hidden="true" tabindex="-1"></a>        lim.append(ligne)</span>
+<span id="cb2-22"><a href="#cb2-22" aria-hidden="true" tabindex="-1"></a>r <span class="op">=</span> linprog(c, lim, [<span class="dv">0</span>] <span class="op">*</span> <span class="dv">9</span>, ega, rhs,</span>
+<span id="cb2-23"><a href="#cb2-23" aria-hidden="true" tabindex="-1"></a>            integrality<span class="op">=</span>[<span class="dv">1</span>] <span class="op">*</span> <span class="dv">3</span> <span class="op">+</span> [<span class="dv">0</span>] <span class="op">*</span> <span class="dv">48</span>,</span>
+<span id="cb2-24"><a href="#cb2-24" aria-hidden="true" tabindex="-1"></a>            bounds<span class="op">=</span>[(<span class="dv">0</span>, <span class="dv">1</span>)] <span class="op">*</span> <span class="dv">3</span> <span class="op">+</span> [(<span class="dv">0</span>, <span class="va">None</span>)] <span class="op">*</span> <span class="dv">48</span>)</span>
+<span id="cb2-25"><a href="#cb2-25" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"ouvrir A, B, C :"</span>, r.x[:<span class="dv">3</span>].<span class="bu">round</span>())</span>
+<span id="cb2-26"><a href="#cb2-26" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"coût moyen :"</span>, <span class="bu">round</span>(r.fun))</span></code></pre></div><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></div>
+<pre class="sortie">ouvrir A, B, C : [1. 0. 1.]
+coût moyen : 740</pre>
+</section>
+</section>
+<section id="bilan" class="level1">
+<h1>Bilan du volume</h1>
+<div class="retenir enonce">
+<p>À retenir</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th style="text-align: left;">Chapitre</th>
+<th style="text-align: left;">Ce que l’on a appris</th>
+<th style="text-align: left;">Dans ce projet</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">1</td>
+<td style="text-align: left;">décider avec des limites</td>
+<td style="text-align: left;">les capacités</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">2</td>
+<td style="text-align: left;">écouter, mesurer, vérifier</td>
+<td style="text-align: left;">la faute de frappe</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">3</td>
+<td style="text-align: left;">variables, objectif, contraintes</td>
+<td style="text-align: left;">le transport</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">4</td>
+<td style="text-align: left;">trouver le meilleur plan</td>
+<td style="text-align: left;">comparer peu de choix</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">5</td>
+<td style="text-align: left;">décider sans tout savoir</td>
+<td style="text-align: left;">trois récoltes</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">6</td>
+<td style="text-align: left;">oui ou non, éliminer</td>
+<td style="text-align: left;">ouvrir un moulin</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">7</td>
+<td style="text-align: left;">dire ce que l’on suppose</td>
+<td style="text-align: left;">la fiche d’identité</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>La recherche opérationnelle n’est pas une collection de méthodes. C’est une façon de travailler&nbsp;: comprendre une décision, l’écrire, la calculer, la mettre en doute, puis l’expliquer. Les méthodes viendront dans les volumes suivants&nbsp;: la programmation linéaire, les graphes, la gestion de projet, la décision dans l’incertain. La façon de travailler ne changera pas.</p>
+</section>
+<section id="exercices" class="level1">
+<h1>Questions et exercices</h1>
+<section id="questions-de-compréhension" class="level2">
+<h2 class="anchored" data-anchor-id="questions-de-compréhension">Questions de compréhension</h2>
+<ol type="1">
+<li>Pourquoi demande-t-on <strong>quand</strong> chaque décision est prise&nbsp;?</li>
+<li>Comment a-t-on trouvé la faute de frappe&nbsp;? Quelle autre faute n’aurait-on pas vue&nbsp;?</li>
+<li>Le moulin C seul est meilleur deux années sur trois. Pourquoi conseille-t-on A et C&nbsp;?</li>
+<li>Pourquoi peut-on éliminer «&nbsp;A et B&nbsp;» sans calculer son transport&nbsp;?</li>
+<li>Pourquoi le rapport ne parle-t-il pas des variables 0 ou 1&nbsp;?</li>
+</ol>
+</section>
+<section id="exercices-1" class="level2">
+<h2 class="anchored" data-anchor-id="exercices-1">Exercices</h2>
+<div class="exercice enonce">
+<p>Exercice 8.1 <em>Facile</em></p>
+<p>Pour une récolte normale, calculez à la main le coût total quand on ouvre seulement le moulin B. Combien de tonnes refuse-t-on&nbsp;? De quel village&nbsp;?</p>
+</div>
+<div class="exercice enonce">
+<p>Exercice 8.2 <em>Facile</em></p>
+<p>Un collègue envoie ces données&nbsp;: récoltes de 30, 20, 30 et 40 tonnes&nbsp;; capacités de 100, 100 et 120 tonnes&nbsp;; coûts d’ouverture de 200, 400 et 250&nbsp;000. Quel nombre est suspect&nbsp;? Quelle question posez-vous&nbsp;? Que donnerait le solveur si l’on ne disait rien&nbsp;?</p>
+</div>
+<div class="exercice enonce">
+<p>Exercice 8.3 <em>Facile</em></p>
+<p>Traduisez ces demandes du président, avec les variables du cours.</p>
+<ol type="1">
+<li>On ouvre au plus deux moulins.</li>
+<li>Si l’on ouvre A, on ouvre aussi C.</li>
+<li>Un moulin ouvert doit recevoir au moins 40 tonnes.</li>
+<li>Aucune olive du village 2 ne doit être perdue.</li>
+</ol>
+</div>
+<div class="exercice enonce">
+<p>Exercice 8.4 <em>Facile</em></p>
+<p>Réécrivez ces phrases pour le président.</p>
+<ol type="1">
+<li>«&nbsp;La solution optimale du programme en nombres entiers est <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>z</mi><mo>=</mo><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo>,</mo><mn>0</mn><mo>,</mo><mn>1</mn><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">z=(1,0,1)</annotation></semantics></math>.&nbsp;»</li>
+<li>«&nbsp;La valeur espérée de l’information parfaite est de 25.&nbsp;»</li>
+<li>«&nbsp;Le modèle n’est valide que pour <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mo>∑</mo><mi>j</mi></msub><msub><mi>q</mi><mi>j</mi></msub><mo>∈</mo><mo stretchy="false" form="prefix">[</mo><mn>95</mn><mo>,</mo><mn>146</mn><mo stretchy="false" form="postfix">]</mo></mrow><annotation encoding="application/x-tex">\sum_jq_j\in[95,146]</annotation></semantics></math>.&nbsp;»</li>
+</ol>
+</div>
+<div class="exercice enonce">
+<p>Exercice 8.5 <em>Moyen</em></p>
+<p>Le devis arrive&nbsp;: l’ouverture du moulin A coûtera 260 milliers de dinars, au lieu de 200. Les trois récoltes restent aussi probables.</p>
+<ol type="1">
+<li>Quels choix du tableau changent, et de combien&nbsp;?</li>
+<li>Quelle est la nouvelle décision&nbsp;? Retrouvez la limite de 244.</li>
+</ol>
+</div>
+<div class="exercice enonce">
+<p>Exercice 8.6 <em>Moyen</em></p>
+<p>Un acheteur propose de reprendre les olives refusées. Une tonne refusée ne ferait plus perdre que 9 milliers de dinars. On compare seulement «&nbsp;C seul&nbsp;» et «&nbsp;A et C&nbsp;».</p>
+<ol type="1">
+<li>Calculez le coût de C seul pour une récolte forte, puis son coût moyen.</li>
+<li>La décision change-t-elle&nbsp;? Retrouvez la limite de 9,5.</li>
+</ol>
+</div>
+<div class="exercice enonce">
+<p>Exercice 8.7 <em>Moyen</em></p>
+<p>Un nouveau président pense que les récoltes faible, normale et forte ont les probabilités 0,5, 0,4 et 0,1.</p>
+<ol type="1">
+<li>Quelle est la meilleure décision en moyenne&nbsp;?</li>
+<li>Que donnent le critère du pire cas et celui du regret&nbsp;?</li>
+<li>Que lui répondez-vous, avec le carnet des neuf années&nbsp;?</li>
+</ol>
+</div>
+<div class="exercice enonce">
+<p>Exercice 8.8 <em>Moyen</em></p>
+<p>Les probabilités des récoltes faible, normale et forte sont 0,2, 0,5 et 0,3. Calculez le coût moyen des deux choix, puis le prix maximal d’une prévision parfaite.</p>
+</div>
+<div class="exercice enonce">
+<p>Exercice 8.9 <em>Avancé</em></p>
+<p>On suppose connue une récolte totale de <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>120</mn><mspace width="0.167em"></mspace><mi>s</mi></mrow><annotation encoding="application/x-tex">120\,s</annotation></semantics></math> tonnes, répartie comme d’habitude, avec <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mo>≤</mo><mi>s</mi><mo>≤</mo><mn>1</mn><mo>,</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">1\le s\le1{,}1</annotation></semantics></math>.</p>
+<ol type="1">
+<li>Montrez que C seul coûte <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>250</mn><mo>+</mo><mn>470</mn><mi>s</mi><mo>+</mo><mn>960</mn><mo stretchy="false" form="prefix">(</mo><mi>s</mi><mo>−</mo><mn>1</mn><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">250+470s+960(s-1)</annotation></semantics></math>, et que A et C coûtent <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>450</mn><mo>+</mo><mn>290</mn><mi>s</mi></mrow><annotation encoding="application/x-tex">450+290s</annotation></semantics></math>.</li>
+<li>À partir de quelle récolte totale faut-il ouvrir les deux moulins&nbsp;? Pourquoi le plan «&nbsp;C seul&nbsp;» est-il fragile&nbsp;?</li>
+</ol>
+</div>
+<div class="exercice enonce">
+<p>Exercice 8.10 <em>Avancé</em></p>
+<p>Une grande coopérative a <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>m</mi><annotation encoding="application/x-tex">m</annotation></semantics></math> moulins, <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>n</mi><annotation encoding="application/x-tex">n</annotation></semantics></math> villages et <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>k</mi><annotation encoding="application/x-tex">k</annotation></semantics></math> scénarios.</p>
+<ol type="1">
+<li>Combien le modèle à scénarios a-t-il de variables&nbsp;? Combien sont égales à 0 ou 1&nbsp;?</li>
+<li>Calculez ces nombres pour <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>m</mi><mo>=</mo><mn>10</mn></mrow><annotation encoding="application/x-tex">m=10</annotation></semantics></math>, <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mo>=</mo><mn>40</mn></mrow><annotation encoding="application/x-tex">n=40</annotation></semantics></math> et <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>k</mi><mo>=</mo><mn>20</mn></mrow><annotation encoding="application/x-tex">k=20</annotation></semantics></math>. Combien y a-t-il de façons d’ouvrir les moulins&nbsp;?</li>
+<li>Pourquoi un solveur peut-il pourtant répondre&nbsp;?</li>
+</ol>
+</div>
+<div class="exercice enonce">
+<p>Exercice 8.11 <em>Avancé</em></p>
+<p>On veut comprendre pourquoi l’ordre du chapitre 5 est perdu.</p>
+<ol type="1">
+<li>Pour chaque récolte, écrivez le meilleur plan&nbsp;: moulins ouverts et tonnes envoyées par le village 1.</li>
+<li>Faites la moyenne de ces trois plans. Que vaut <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>z</mi><mi>A</mi></msub><annotation encoding="application/x-tex">z_A</annotation></semantics></math>&nbsp;?</li>
+<li>Supposez que l’on puisse ouvrir un tiers du moulin A, pour un tiers de son prix et de sa capacité. Montrez que ce plan moyen convient à la récolte normale et coûte environ 715.</li>
+<li>Concluez.</li>
+</ol>
+</div>
+<div id="exo-projet" class="exercice enonce">
+<p>Exercice 8.12 <em>Avancé</em></p>
+<p><strong>Projet de groupe (deux à quatre personnes, trois semaines).</strong> Choisissez une décision réelle, près de chez vous&nbsp;: les horaires d’une salle, les tournées d’une boulangerie, les achats d’un club, l’organisation d’un examen. Rencontrez la personne qui décide. Rendez&nbsp;:</p>
+<ol type="1">
+<li>le compte rendu du rendez-vous, avec vos questions et ses réponses&nbsp;;</li>
+<li>le tableau des données, leur origine et vos vérifications&nbsp;;</li>
+<li>le modèle, avec les unités de chaque variable&nbsp;;</li>
+<li>la solution, avec une preuve ou une limite, et le code&nbsp;;</li>
+<li>deux nombres qui feraient changer la décision&nbsp;;</li>
+<li>la fiche d’identité et le rapport d’une page.</li>
+</ol>
+<p>Demandez l’accord de la personne avant d’utiliser ses données, et n’écrivez aucun nom sans son autorisation.</p>
+</div>
+<p>Les solutions détaillées sont dans <a href="../../documents/int-08-cor.html">un document séparé</a>.</p>
+<nav class="suite" aria-label="Chapitres voisins"><div><span>Chapitre précédent</span><a href="07-hypotheses-et-limites.html">Hypothèses et limites d'un modèle</a></div></nav>
+
+
+</section>
+</section>
+
+</main> <!-- /main -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    // Ensure there is a toggle, if there isn't float one in the top right
+    if (window.document.querySelector('.quarto-color-scheme-toggle') === null) {
+      const toggle = window.document.createElement('button');
+      toggle.type = "button";
+      toggle.setAttribute("role", "switch");
+      toggle.setAttribute("aria-checked", "false");
+      toggle.classList.add('top-right');
+      toggle.classList.add('quarto-color-scheme-toggle');
+      toggle.setAttribute("aria-label", "Basculer le mode sombre");
+      toggle.onclick = function() { try { window.quartoToggleColorScheme(); } catch {} return false; };
+      const i = window.document.createElement("i");
+      i.classList.add('bi');
+      toggle.appendChild(i);
+      // Put the toggle in a landmark of its own, so that landmark navigation
+      // can reach it.
+      //
+      // The container is always a fresh direct child of body, and the toggle is
+      // never moved into page furniture that the theme or the author controls.
+      // The toggle is positioned against the page, so any ancestor that
+      // establishes a containing block captures it: a positioned element or a
+      // grid for position: absolute, and transform, filter, will-change or
+      // contain for position: fixed. A direct child of body has none of these
+      // to inherit, and the shift when one appears is silent and visual.
+      //
+      // ARIA says a document should have at most one banner, and axe reports a
+      // duplicate whether or not the banners carry distinct labels. So use a
+      // header when the page has no banner yet, and a named region otherwise.
+      //
+      // A header is a banner wherever it sits, unless it is inside sectioning
+      // content, so this cannot just look at the children of body: a custom
+      // page layout wraps the title block header in a plain div. An explicit
+      // role="banner" always counts.
+      const sectioning = 'article, aside, main, nav, section, [role="article"], [role="complementary"], [role="main"], [role="navigation"], [role="region"]';
+      const hasBanner = Array.from(
+        window.document.querySelectorAll('header:not([role]), [role="banner"]')
+      ).some(function(el) {
+        return el.hasAttribute("role") || el.closest(sectioning) === null;
+      });
+      const container = window.document.createElement(hasBanner ? "div" : "header");
+      if (hasBanner) {
+        container.setAttribute("role", "region");
+        container.setAttribute("aria-label", "Basculer le mode sombre");
+      }
+      container.classList.add('quarto-color-scheme-toggle-container');
+      container.appendChild(toggle);
+      window.document.body.appendChild(container);
+    }
+    setColorSchemeToggle(hasAlternateSentinel())
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copié");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copié");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp("https:\/\/kebhic\.github\.io\/optim\/");
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+      window.quartoDecorateExternalLinks = function (root) {
+     var links = (root || window.document).querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+          if (!link.classList.contains('no-external-icon')) {
+          }
+        }
+      }
+      };
+      window.quartoDecorateExternalLinks(window.document);
+    // Esc closes the popup (WCAG 1.4.13) and focus leaving both trigger and
+    // popup closes it (WCAG 2.4.11); tippy handles neither for interactive popups.
+    const hideOnEscAndFocusOut = {
+      name: 'hideOnEscAndFocusOut',
+      defaultValue: true,
+      fn(instance) {
+        const dismiss = () => {
+          // A show scheduled by the trigger delay would otherwise reopen it
+          instance.clearDelayTimeouts();
+          instance.hide();
+        };
+        const onKeyDown = (event) => {
+          if (event.key !== 'Escape') {
+            return;
+          }
+          // Keep Esc from also reaching page handlers (e.g. reveal.js overview),
+          // except an open reveal.js slide menu, which Esc should close too.
+          // The menu handles keys only when its keyboard option is on.
+          const menuHandlesEsc = window.Reveal?.getPlugin?.('menu')?.isOpen() &&
+            window.Reveal.getConfig().menu?.keyboard !== false;
+          if (!menuHandlesEsc) {
+            event.stopPropagation();
+          }
+          if (instance.popper.contains(window.document.activeElement)) {
+            // Disabled while refocusing so the focus trigger does not reopen it
+            instance.disable();
+            instance.reference.focus();
+            instance.enable();
+          }
+          dismiss();
+        };
+        const onFocusOut = (event) => {
+          const target = event.relatedTarget;
+          if (target && !instance.reference.contains(target) &&
+              !instance.popper.contains(target)) {
+            dismiss();
+          }
+        };
+        // On the trigger too: a click trigger (code-annotations: select) has no
+        // blur handling. Attached for the instance's lifetime so leaving the
+        // trigger also cancels a show still pending on the trigger delay.
+        instance.reference.addEventListener('focusout', onFocusOut);
+        return {
+          onShow() {
+            window.document.addEventListener('keydown', onKeyDown, true);
+            instance.popper.addEventListener('focusout', onFocusOut);
+          },
+          onHide() {
+            window.document.removeEventListener('keydown', onKeyDown, true);
+            instance.popper.removeEventListener('focusout', onFocusOut);
+          },
+          onDestroy() {
+            instance.reference.removeEventListener('focusout', onFocusOut);
+          },
+        };
+      },
+    };
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+        plugins: [hideOnEscAndFocusOut],
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          // Each band is positioned against its own containing block, which is
+          // not the offsetParent of the lines, so place it from client rects.
+          const placeBand = (band, firstEl, lastEl, codeBlock) => {
+            const container = band.offsetParent;
+            if (container === null) {
+              return;
+            }
+            const containerRect = container.getBoundingClientRect();
+            // Reveal.js scales slides with a transform, so convert client
+            // pixels back to the CSS pixels of the container.
+            const scale = containerRect.height / container.offsetHeight || 1;
+            const firstRect = firstEl.getBoundingClientRect();
+            const lastRect = lastEl.getBoundingClientRect();
+            const top = (firstRect.top - containerRect.top) / scale - container.clientTop + container.scrollTop;
+            const height = (lastRect.bottom - firstRect.top) / scale;
+            band.style.top = top - 2 + "px";
+            band.style.height = height + 4 + "px";
+            if (codeBlock) {
+              // Without the copy button wrapper, the containing block is wider
+              // than the code block, so span the code block explicitly.
+              const blockRect = codeBlock.getBoundingClientRect();
+              band.style.left = (blockRect.left - containerRect.left) / scale - container.clientLeft + container.scrollLeft + "px";
+              band.style.width = blockRect.width / scale + "px";
+            }
+          };
+          if (lineIds.length > 0) {
+            const el = window.document.getElementById(lineIds[0]);
+            const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+            const parent = el.parentElement.parentElement;
+            // cook up a div (if necessary) and position it
+            let div = window.document.getElementById("code-annotation-line-highlight");
+            if (div === null) {
+              div = window.document.createElement("div");
+              div.setAttribute("id", "code-annotation-line-highlight");
+              div.style.position = 'absolute';
+              parent.appendChild(div);
+            }
+            placeBand(div, el, lastEl, parent.closest("div.sourceCode") || parent);
+            let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+            if (gutterDiv === null) {
+              gutterDiv = window.document.createElement("div");
+              gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+              gutterDiv.style.position = 'absolute';
+              const codeCell = window.document.getElementById(targetCell);
+              const gutter = codeCell.querySelector('.code-annotation-gutter');
+              gutter.appendChild(gutterDiv);
+            }
+            placeBand(gutterDiv, el, lastEl);
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+  <script type="application/javascript">
+  window.quartoScrollableRegionsLabels = {"code":"Code défilable","output":"Sortie défilable"};
+  </script>
+</div> <!-- /content -->
+<footer class="footer">
+  <div class="nav-footer">
+    <div class="nav-footer-left">
+      &nbsp;
+    </div>   
+    <div class="nav-footer-center">
+<div class="pied">
+<div>
+<p>
+<strong>OPTIM</strong>
+</p>
+<p>
+Hicham Kebieche, Université Abderrahmane Mira de Béjaïa
+</p>
+<p>
+Textes&nbsp;: <a class="ligne" href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.fr">CC BY-NC-SA 4.0</a>. Programmes&nbsp;: MIT.
+</p>
+</div>
+<div>
+<a href="../../projet/index.html">Le projet</a><a href="../../projet/avancement.html">Avancement</a><a href="https://github.com/kebhic/optim">Sources du site</a>
+</div>
+<div>
+<a href="https://kebhic.github.io/mathematics/">Mathématiques</a><a href="https://kebhic.github.io/micro/">Microéconomie</a><a href="https://kebhic.github.io/macro/">Macroéconomie</a><a href="https://kebhic.github.io/stat_proba/">Statistique et probabilités</a><a href="https://kebhic.github.io/econometrics/">Econometrics</a>
+</div>
+</div>
+</div>
+    <div class="nav-footer-right">
+      &nbsp;
+    </div>
+  </div>
+</footer>
+
+
+
+
+</body></html>
