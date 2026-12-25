@@ -1,0 +1,381 @@
+---
+title: "L'algorithme du simplexe"
+chapitre: 3
+metadata-files: [../../../commun/latex/pdf.yml]
+include-before-body:
+  text: '\ouverture{Programmation linéaire, chapitre 3}{L’algorithme\newline du simplexe}{Licence 3}{Programmation linéaire, chapitre 3}'
+---
+
+::: {.objectifs}
+Après ce chapitre, vous saurez :
+
+- passer d'un sommet à un sommet voisin meilleur ;
+- choisir l'inconnue qui entre et celle qui sort ;
+- remplir et lire un tableau du simplexe ;
+- démontrer que le dernier plan est le meilleur ;
+- dire quand l'algorithme peut tourner en rond, et comment l'éviter.
+
+Il faut avoir lu les chapitres 1 et 2.
+:::
+
+# Choisir sa route {#probleme}
+
+On connaît la conserverie : trois produits, trois ressources.
+$$\begin{aligned}\text{maximiser}\quad&4x_1+9x_2+6x_3\\\text{avec}\quad&x_1+2x_2+x_3+e_1=40&&\text{(tomates)}\\&x_1+3x_2+2x_3+e_2=70&&\text{(cuisson)}\\&x_1+3x_2+x_3+e_3=80&&\text{(mise en boîte)}\\&x_1,x_2,x_3,e_1,e_2,e_3\ge0 .\end{aligned}$$
+
+Le chapitre 2 a montré que l'un des sommets est un meilleur plan. Mais il y a trop de sommets pour les calculer tous. La directrice a une autre idée : « Je suis à l'arrêt. Dites-moi seulement **quoi faire ensuite** pour gagner plus. Puis recommencez. »
+
+C'est exactement l'algorithme du simplexe. On part d'un sommet. On cherche une arête qui monte. On la suit jusqu'au bout, et l'on arrive à un autre sommet. On s'arrête quand plus aucune arête ne monte. Les nombres sont fictifs.
+
+# Trois pas à la main {#pas}
+
+## Le départ
+
+On commence sans rien fabriquer : $x_1=x_2=x_3=0$. Tout reste en stock : $e_1=40$, $e_2=70$ et $e_3=80$. C'est un sommet, avec la base $e_1,e_2,e_3$ et un gain de 0.
+
+On écrit les inconnues de base, et le gain, à partir des autres :
+$$\begin{aligned}e_1&=40-x_1-2x_2-x_3\\e_2&=70-x_1-3x_2-2x_3\\e_3&=80-x_1-3x_2-x_3\\\text{gain}&=0+4x_1+9x_2+6x_3 .\end{aligned}$$
+
+## Premier pas : le concentré entre
+
+*Qui entre ?* Un lot de jus rapporte 4, de concentré 9, de sauce 6. On choisit le plus grand : $x_2$ entre.
+
+*Jusqu'où ?* On garde $x_1=x_3=0$ et l'on augmente $x_2$. Chaque ressource finit par manquer.
+
+![Une ressource est épuisée la première : c'est elle qui arrête le pas.](../figures/quotients.svg){#dessin-quotients}
+
+*Qui sort ?* Les tomates sont épuisées les premières, à 20 lots. L'écart $e_1$ devient nul : il sort de la base.
+
+On tire $x_2$ de la première équation, et on le remplace partout :
+$$\begin{aligned}x_2&=20-\tfrac12x_1-\tfrac12x_3-\tfrac12e_1\\e_2&=10+\tfrac12x_1-\tfrac12x_3+\tfrac32e_1\\e_3&=20+\tfrac12x_1+\tfrac12x_3+\tfrac32e_1\\\text{gain}&=180-\tfrac12x_1+\tfrac32x_3-\tfrac92e_1 .\end{aligned}$$
+
+Le gain est de 180. Regardons les nouveaux coefficients. Un lot de sauce ne rapporte plus 6, mais $\frac32$. Pourquoi ? Il n'y a plus de tomates. Pour faire un lot de sauce, il faut renoncer à un demi-lot de concentré. On gagne 6 et on perd 4,5.
+
+::: {#defi-net .definition titre="Gain net"}
+Le **gain net** d'une inconnue hors base est ce que le gain total augmente quand on augmente cette inconnue de 1, **après** avoir ajusté les inconnues de base. On l'appelle aussi coût réduit.
+:::
+
+## Deuxième pas : la sauce entre
+
+Seule la sauce a un gain net positif : $x_3$ entre. On augmente $x_3$, et l'on regarde qui diminue.
+
+- $x_2=20-\frac12x_3$ devient nul pour $x_3=40$ ;
+- $e_2=10-\frac12x_3$ devient nul pour $x_3=20$ ;
+- $e_3=20+\frac12x_3$ augmente : elle n'arrête rien.
+
+Le plus petit est 20 : la cuisson est épuisée, et $e_2$ sort. On remplace :
+$$\begin{aligned}x_2&=10-x_1-2e_1+e_2\\x_3&=20+x_1+3e_1-2e_2\\e_3&=30+x_1+3e_1-e_2\\\text{gain}&=210+x_1-3e_2 .\end{aligned}$$
+
+## Troisième pas : le jus entre, le concentré sort
+
+Le jus a maintenant un gain net de 1. Il était négatif à l'étape d'avant : les gains nets changent à chaque pas. On augmente $x_1$. Seul $x_2$ diminue, et il s'annule pour $x_1=10$. **Le concentré sort.**
+$$\begin{aligned}x_1&=10-x_2-2e_1+e_2\\x_3&=30-x_2+e_1-e_2\\e_3&=40-x_2+e_1\\\text{gain}&=220-x_2-2e_1-2e_2 .\end{aligned}$$
+
+Tous les gains nets sont négatifs. Augmenter n'importe quelle inconnue hors base ferait baisser le gain. On s'arrête, avec 10 lots de jus et 30 lots de sauce.
+
+![Le chemin du simplexe, en noir. En gris, un chemin plus court.](../figures/chemin.svg){#dessin-chemin}
+
+Le concentré est entré le premier, car il semblait le meilleur. Puis il est ressorti. L'algorithme ne revient pas sur une erreur : il échange, à chaque pas, ce qui rapporte moins contre ce qui rapporte plus.
+
+# Le tableau du simplexe {#tableau}
+
+## Ranger les nombres
+
+Recopier les équations à chaque pas est long. On garde seulement les coefficients. Chaque ligne est une équation, et la dernière ligne contient les gains nets. Voici le départ :
+
+:::: {.tableau}
+$$\begin{array}{c|cccccc|c}&x_1&x_2&x_3&e_1&e_2&e_3&\\\hline e_1&1&\mathbf2&1&1&0&0&40\\e_2&1&3&2&0&1&0&70\\e_3&1&3&1&0&0&1&80\\\hline&4&9&6&0&0&0&0\end{array}$$
+::::
+
+La colonne de gauche donne la base. La colonne de droite donne ses valeurs. Dans le coin en bas à droite, on lit l'**opposé** du gain. Le nombre en gras est le **pivot** : il est dans la colonne de l'inconnue qui entre et dans la ligne de celle qui sort.
+
+::: {.methode titre="Une étape du simplexe"}
+1. **Entrer** : choisir une colonne dont le gain net est positif, par exemple le plus grand.
+2. **S'arrêter** si aucun gain net n'est positif : le plan est le meilleur.
+3. **Sortir** : pour chaque nombre **positif** de cette colonne, diviser la colonne de droite par ce nombre. Le plus petit quotient donne la ligne qui sort.
+4. **Pivoter** : diviser la ligne du pivot par le pivot. Puis retirer un multiple de cette ligne à toutes les autres, dernière ligne comprise, pour avoir des zéros dans la colonne.
+:::
+
+## Les trois tableaux suivants
+
+*Après le premier pas.* On a divisé la première ligne par 2. On l'a retirée 3 fois à chacune des deux autres, et 9 fois à la dernière. Le prochain pivot est dans la ligne $e_2$.
+
+:::: {.tableau}
+$$\begin{array}{c|cccccc|c}&x_1&x_2&x_3&e_1&e_2&e_3&\\\hline x_2&0{,}5&1&0{,}5&0{,}5&0&0&20\\e_2&-0{,}5&0&\mathbf{0{,}5}&-1{,}5&1&0&10\\e_3&-0{,}5&0&-0{,}5&-1{,}5&0&1&20\\\hline&-0{,}5&0&1{,}5&-4{,}5&0&0&-180\end{array}$$
+::::
+
+*Après le deuxième pas.* Le prochain pivot est dans la ligne $x_2$.
+
+:::: {.tableau}
+$$\begin{array}{c|cccccc|c}&x_1&x_2&x_3&e_1&e_2&e_3&\\\hline x_2&\mathbf1&1&0&2&-1&0&10\\x_3&-1&0&1&-3&2&0&20\\e_3&-1&0&0&-3&1&1&30\\\hline&1&0&0&0&-3&0&-210\end{array}$$
+::::
+
+*Après le troisième pas.* C'est fini.
+
+:::: {.tableau}
+$$\begin{array}{c|cccccc|c}&x_1&x_2&x_3&e_1&e_2&e_3&\\\hline x_1&1&1&0&2&-1&0&10\\x_3&0&1&1&-1&1&0&30\\e_3&0&1&0&-1&0&1&40\\\hline&0&-1&0&-2&-2&0&-220\end{array}$$
+::::
+
+::: {.attention titre="Deux erreurs fréquentes"}
+On ne divise jamais par un nombre négatif ou nul de la colonne : une inconnue qui augmente n'arrête rien. Et on choisit le **plus petit** quotient. Avec un autre, une inconnue deviendrait négative, et l'on sortirait du solide.
+:::
+
+::: {.content-visible when-format="html"}
+```{=html}
+<div class="essai" id="essai"><p class="essai-t">Essayez : choisissez vous-même qui entre</p><p id="es-b" style="display:flex;flex-wrap:wrap;gap:.5rem"></p><svg id="es-svg" role="img" aria-label="Le solide des plans et le chemin suivi"></svg><p id="es-lu" aria-live="polite"></p></div>
+<script src="../../_commun/essai-simplexe.js"></script>
+```
+:::
+
+# Pourquoi cela marche {#preuves}
+
+## Quand on s'arrête, le plan est le meilleur
+
+::: {#th-arret .theoreme titre="Le test d'optimalité"}
+Si, pour une base réalisable, tous les gains nets sont négatifs ou nuls, alors le plan de cette base est un meilleur plan. S'ils sont tous strictement négatifs hors de la base, il est le seul.
+:::
+
+::: {.preuve}
+Pour **tout** plan, le gain s'écrit $g+\sum_jr_jx_j$. La somme porte sur les inconnues hors base, $g$ est le gain de la base, et les $r_j$ sont les gains nets. On n'a fait que remplacer des inconnues à l'aide des équations : cette égalité est donc vraie pour tous les plans.
+
+Comme $r_j\le0$ et $x_j\ge0$, chaque terme est négatif ou nul. Le gain est donc au plus $g$. Si tous les $r_j$ sont strictement négatifs, un plan qui rapporte $g$ a toutes ses inconnues hors base nulles. C'est donc le plan de la base.
+:::
+
+Pour la conserverie, le gain de tout plan est $220-x_2-2e_1-2e_2$. On voit immédiatement qu'il ne dépasse pas 220.
+
+## Le dernier tableau donne les prix
+
+Au chapitre 1, nous avions prouvé le maximum avec des prix : 2 pour les tomates, 2 pour la cuisson et 0 pour la mise en boîte. Regardons la dernière ligne du dernier tableau, sous les écarts : $-2$, $-2$ et $0$.
+
+::: {#prop-prix .proposition titre="Les prix sont dans le tableau"}
+On part de contraintes « au plus », avec un écart chacune. Dans le dernier tableau, l'opposé du gain net de chaque écart est un prix de la ressource. Ces prix prouvent que le plan est le meilleur.
+:::
+
+::: {.preuve}
+La dernière ligne a été obtenue en retirant à la ligne de départ des multiples des équations. Notons $y_i$ le multiple total de l'équation $i$. Pour l'écart $e_i$, la ligne de départ contient 0, et sa colonne contient un seul 1, dans l'équation $i$ : son gain net est $-y_i$. Pour le produit $j$, le gain net est $c_j-\sum_ia_{ij}y_i$. Dans le coin, on trouve $-\sum_ib_iy_i$.
+
+À la fin, tous les gains nets sont négatifs ou nuls. Donc $y_i\ge0$, et $\sum_ia_{ij}y_i\ge c_j$ pour chaque produit. Ce sont les conditions du chapitre 1. De plus, le gain du plan est $\sum_ib_iy_i$. D'après ce chapitre, aucun plan ne fait mieux.
+:::
+
+Le simplexe donne donc deux réponses à la fois : le plan, et la preuve. Le chapitre 6 étudiera ces prix.
+
+## Chaque pas mène à un sommet
+
+::: {#th-pas .theoreme titre="Un pas du simplexe"}
+Soit une base réalisable, et une inconnue hors base de gain net $r>0$.
+
+1. Si sa colonne n'a aucun nombre positif, le gain n'a pas de limite.
+2. Sinon, soit $\theta$ le plus petit quotient. Après le pivot, on a une nouvelle base réalisable, et le gain augmente de $r\,\theta$.
+:::
+
+::: {.preuve}
+Notons $x_k$ l'inconnue qui entre, et $d_i$ les nombres de sa colonne. Les autres inconnues hors base restent nulles. L'inconnue de base de la ligne $i$ vaut $b_i-d_ix_k$, et le gain vaut $g+r\,x_k$.
+
+*1.* Si $d_i\le0$ pour toutes les lignes, aucune inconnue ne diminue. On peut augmenter $x_k$ sans fin, et le gain aussi.
+
+*2.* Si $d_i>0$, l'inconnue de la ligne $i$ s'annule pour $x_k=b_i/d_i$. On va jusqu'au plus petit quotient $\theta$ : toutes les inconnues restent positives ou nulles, et l'une d'elles, dans la ligne $s$, devient nulle. La nouvelle base remplace cette inconnue par $x_k$. C'est bien une base : si l'on écrit la colonne de $x_k$ avec l'ancienne base, son coefficient dans la ligne $s$ est $d_s\ne0$. On peut donc échanger les deux. Le gain est $g+r\,\theta$.
+:::
+
+::: {#th-fin .theoreme titre="L'algorithme se termine"}
+Si aucun sommet n'est dégénéré, le simplexe s'arrête après un nombre fini de pas. Il donne un meilleur plan, ou il montre que le gain n'a pas de limite.
+:::
+
+::: {.preuve}
+Sans dégénérescence, toutes les inconnues de base sont strictement positives. Donc $\theta>0$, et le gain augmente strictement à chaque pas. On ne revient donc jamais à une base déjà vue. Or il y a un nombre fini de bases.
+:::
+
+::: {.reperes titre="Une idée rejetée, puis reprise"}
+George Dantzig raconte qu'en 1947, suivre les arêtes d'un sommet à l'autre a été sa première idée. Il l'a d'abord **rejetée** : ce chemin lui semblait trop long pour être efficace. Il est arrivé au simplexe par une autre géométrie, où la méthode paraissait très rapide [@dantzig1990sim].
+:::
+
+# Tourner en rond {#cycle}
+
+La preuve précédente demande que le gain augmente à chaque pas. Au chapitre 2, nous avons vu des sommets dégénérés, où une inconnue de base est nulle. Alors $\theta$ peut être nul. On change de base **sans bouger**.
+
+C'est souvent sans gravité. Avec 60 heures de cuisson, le simplexe passe par les gains 0, 180, 180 et 200. Il fait un pas sur place, puis il repart.
+
+Mais voici un exemple connu, tiré du livre de Vašek Chvátal [@chvatal1983] :
+$$\begin{aligned}\text{maximiser}\quad&10x_1-57x_2-9x_3-24x_4\\\text{avec}\quad&\tfrac12x_1-\tfrac{11}2x_2-\tfrac52x_3+9x_4\le0\\&\tfrac12x_1-\tfrac32x_2-\tfrac12x_3+x_4\le0\\&x_1\le1,\qquad x_1,x_2,x_3,x_4\ge0 .\end{aligned}$$
+
+On choisit toujours le plus grand gain net. En cas d'égalité pour la sortie, on prend l'inconnue qui vient en premier. Après **six pas**, on retrouve la base de départ. Le gain est resté à 0. Un ordinateur qui suit ces règles, en calcul exact, ne s'arrêterait jamais. Pourtant, le meilleur gain est 1.
+
+![Les bases de l'exemple. L'écart $e_3$ est toujours dans la base ; on ne l'écrit pas. En rouge, la règle du plus grand gain net tourne en rond.](../figures/cycle.svg){#dessin-cycle}
+
+::: {.methode titre="La règle de Bland"}
+On numérote toutes les inconnues.
+
+1. Entre la **première** inconnue dont le gain net est positif.
+2. En cas d'égalité des quotients, sort la **première** inconnue parmi les candidates.
+:::
+
+::: {#th-bland .theoreme titre="Bland, 1977 (admis)"}
+Avec cette règle, le simplexe ne revient jamais à une base déjà vue. Il s'arrête donc toujours.
+:::
+
+La démonstration est longue, et nous l'admettons [@bland1977]. Dans notre exemple, la règle de Bland suit le même chemin pendant cinq pas. Au sixième, elle choisit $x_1$ au lieu de $e_2$. Au septième, elle trouve $x_1=x_3=1$, avec un gain de 1.
+
+# Combien de pas ? {#nombre}
+
+## Le choix compte
+
+Si l'on commence par la sauce, on va de 0 à 210, puis à 220 : deux pas au lieu de trois. Le plus grand gain net n'est donc pas toujours le meilleur départ. Mais on ne le sait qu'après.
+
+## Le pire cas
+
+Voici un exemple fait pour tromper l'algorithme :
+$$\begin{aligned}\text{maximiser}\quad&4x_1+2x_2+x_3\\\text{avec}\quad&x_1\le5,\quad4x_1+x_2\le25,\quad8x_1+4x_2+x_3\le125,\\&x_1,x_2,x_3\ge0 .\end{aligned}$$
+
+Le solide a huit sommets, comme un cube déformé. Avec le plus grand gain net, le simplexe les visite **tous**.
+
+![Le cube, dessiné sans la déformation, et les gains rencontrés. Il suffisait de monter tout droit, de 0 à 125.](../figures/cube.svg){#dessin-cube}
+
+Si $x_3$ entre en premier, un seul pas suffit. Avec $n$ produits, le même genre d'exemple demande $2^n-1$ pas. Pour 50 produits, cela fait un million de milliards de pas. Victor Klee et George Minty ont publié la première famille de ce type en 1972 [@klee1972].
+
+## Le cas ordinaire
+
+Heureusement, ces exemples sont rares. Nous avons tiré au hasard 100 problèmes de chaque taille, avec autant de ressources que de produits, et compté les pas.
+
+| Produits | Pas en moyenne | Pas au plus | Choix de bases |
+|--:|--:|--:|--:|
+| 3 | 1,7 | 4 | 20 |
+| 10 | 3,8 | 11 | 184 756 |
+| 30 | 9,4 | 18 | $1{,}2\times10^{17}$ |
+| 100 | 26,9 | 59 | $9{,}1\times10^{58}$ |
+
+Pour 100 produits, une trentaine de pas remplace un nombre de choix que personne ne pourrait essayer. Ces nombres dépendent de la façon de tirer les problèmes. Ils donnent une idée, et non une loi.
+
+# Vérifier par le calcul {#calcul}
+
+## Avec R
+
+La fonction suit les quatre règles de la méthode. Elle affiche chaque pas.
+
+```r
+simplexe <- function(A, b, gain) {
+  m <- nrow(A); n <- ncol(A)
+  noms <- c(paste0("x", 1:n), paste0("e", 1:m))
+  Tab <- rbind(cbind(A, diag(m), b), c(gain, rep(0, m + 1)))
+  base <- n + 1:m
+  repeat {
+    net <- Tab[m + 1, 1:(n + m)]
+    if (max(net) <= 1e-9) break                   # fini
+    k <- which.max(net)                           # entre
+    d <- Tab[1:m, k]
+    q <- ifelse(d > 1e-9, Tab[1:m, n + m + 1] / d, Inf)
+    if (min(q) == Inf) stop("gain sans limite")
+    s <- which.min(q)                             # sort
+    cat("entre", noms[k], " sort", noms[base[s]])
+    Tab[s, ] <- Tab[s, ] / Tab[s, k]              # pivot
+    for (i in setdiff(1:(m + 1), s))
+      Tab[i, ] <- Tab[i, ] - Tab[i, k] * Tab[s, ]
+    base[s] <- k
+    cat("  gain", -Tab[m + 1, n + m + 1], "\n")
+  }
+  list(plan = setNames(Tab[1:m, n + m + 1], noms[base]),
+       prix = unname(-Tab[m + 1, n + 1:m]))
+}
+A <- rbind(c(1, 2, 1), c(1, 3, 2), c(1, 3, 1))
+simplexe(A, c(40, 70, 80), c(4, 9, 6))
+```
+
+::: {.sortie}
+```
+entre x2  sort e1  gain 180
+entre x3  sort e2  gain 210
+entre x1  sort x2  gain 220
+$plan
+x1 x3 e3
+10 30 40
+
+$prix
+[1] 2 2 0
+```
+:::
+
+## Avec Python
+
+On écrit le même algorithme avec des fractions exactes, et les deux règles. On compte les pas sur nos trois exemples.
+
+```python
+from fractions import Fraction as F
+def simplexe(A, b, c, bland=False):
+    m, n = len(A), len(c)
+    T = [[F(v) for v in A[i]] + [F(i == j) for j in range(m)]
+         + [F(b[i])] for i in range(m)]
+    T.append([F(v) for v in c] + [F(0)] * (m + 1))
+    base, vues = list(range(n, n + m)), []
+    while True:
+        if sorted(base) in vues:
+            return "tourne en rond", len(vues)
+        vues.append(sorted(base))
+        net = T[m][:-1]
+        if max(net) <= 0:
+            return "gain " + str(-T[m][-1]), len(vues) - 1
+        k = (next(j for j, r in enumerate(net) if r > 0) if bland
+             else net.index(max(net)))
+        q = [(T[i][-1] / T[i][k], base[i], i)
+             for i in range(m) if T[i][k] > 0]
+        if not q:
+            return "gain sans limite", len(vues) - 1
+        s = min(q)[2]
+        T[s] = [v / T[s][k] for v in T[s]]
+        for i in set(range(m + 1)) - {s}:
+            T[i] = [u - T[i][k] * v for u, v in zip(T[i], T[s])]
+        base[s] = k
+d = F(1, 2)
+essais = {
+    "conserverie": ([[1, 2, 1], [1, 3, 2], [1, 3, 1]],
+                    [40, 70, 80], [4, 9, 6]),
+    "cube": ([[1, 0, 0], [4, 1, 0], [8, 4, 1]],
+             [5, 25, 125], [4, 2, 1]),
+    "cycle": ([[d, -11 * d, -5 * d, 9], [d, -3 * d, -d, 1],
+               [1, 0, 0, 0]], [0, 0, 1], [10, -57, -9, -24])}
+for nom, p in essais.items():
+    print(nom, simplexe(*p), "| Bland", simplexe(*p, bland=True))
+```
+
+::: {.sortie}
+```
+conserverie ('gain 220', 3) | Bland ('gain 220', 4)
+cube ('gain 125', 7) | Bland ('gain 125', 5)
+cycle ('tourne en rond', 6) | Bland ('gain 1', 7)
+```
+:::
+
+Pour la conserverie, la règle de Bland fait un pas de plus. Elle est sûre, mais elle ne regarde pas combien rapporte l'inconnue qu'elle choisit. Pour le cube, elle est ici plus rapide.
+
+# Synthèse {#synthese}
+
+::: {.retenir}
+| Question | Dans le tableau | Dans l'atelier |
+|:-----------------|:-----------------------|:--------------------|
+| Qui entre ? | gain net positif | ce qui rapporte plus |
+| Qui sort ? | plus petit quotient | ce qui manque d'abord |
+| Est-ce fini ? | aucun gain net positif | rien à améliorer |
+| Pas de limite ? | aucun nombre positif | une règle oubliée |
+| Quels prix ? | opposés, sous les écarts | valeur d'une ressource |
+| Pas de progrès ? | quotient nul | sommet dégénéré |
+:::
+
+Nous sommes partis de zéro, car « ne rien fabriquer » était un plan possible. Ce n'est pas toujours le cas : un contrat peut obliger à livrer. Où commence-t-on alors ? C'est le sujet du chapitre 4.
+
+# Questions et exercices {#exercices}
+
+## Questions de compréhension
+
+1. Pourquoi le gain net d'un produit change-t-il d'un pas à l'autre ?
+2. Que se passe-t-il si l'on choisit un quotient trop grand ?
+3. Pourquoi le test d'arrêt prouve-t-il quelque chose sur **tous** les plans ?
+4. Un pas du simplexe peut-il laisser le gain inchangé ?
+5. Le plus grand gain net donne-t-il toujours le chemin le plus court ?
+
+## Exercices
+
+{{< include ../exercices/_03-enonces.qmd >}}
+
+Les solutions détaillées sont dans un document séparé.
+
+# Références {.unnumbered}
+
+::: {#refs}
+:::
