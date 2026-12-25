@@ -1,0 +1,374 @@
+---
+title: "Formuler un programme linéaire"
+chapitre: 1
+metadata-files: [../../../commun/latex/pdf.yml]
+include-before-body:
+  text: '\ouverture{Programmation linéaire, chapitre 1}{Formuler un\newline programme linéaire}{Licence 3}{Programmation linéaire, chapitre 1}'
+---
+
+::: {.objectifs}
+Après ce chapitre, vous saurez :
+
+- écrire un problème à plusieurs produits avec une matrice ;
+- prouver qu'un plan est le meilleur, sans dessin ;
+- écrire un problème de mélange, avec une note de qualité ;
+- reconnaître une situation qui n'est pas linéaire ;
+- mettre un modèle sous forme standard.
+
+Il faut savoir écrire des contraintes et résoudre un problème à deux variables par le dessin. Le volume *Introduction à la recherche opérationnelle* l'explique dans ses chapitres 3 et 4.
+:::
+
+# Trois produits, trois avis {#probleme}
+
+Une conserverie de tomates fabrique du jus, du concentré et de la sauce. Elle travaille par lots. Voici ce que demande un lot, et ce qu'il rapporte. Le gain est compté en dizaines de milliers de dinars.
+
+| | Jus | Concentré | Sauce | Disponible |
+|:-----------------|---:|---:|---:|---:|
+| Tomates (tonnes) | 1 | 2 | 1 | 40 |
+| Cuisson (heures) | 1 | 3 | 2 | 70 |
+| Mise en boîte (heures) | 1 | 3 | 1 | 80 |
+| Gain | 4 | 9 | 6 | |
+
+Combien de lots de chaque produit faut-il fabriquer cette semaine ? Trois personnes répondent.
+
+- *Le vendeur* : « Du concentré ! Un lot rapporte 9. C'est le meilleur gain. »
+- *Le chef d'atelier* : « De la sauce. Elle prend peu de tomates, et elle rapporte bien. »
+- *La comptable* : « Peut-être un mélange. Mais il y a trop de possibilités. »
+
+Avec deux produits, on ferait un dessin. Ici, il y a trois produits, et une vraie usine en a cent. Il faut donc une méthode qui n'a pas besoin de dessin. C'est le sujet de ce volume. Tous les nombres sont fictifs, et l'on accepte des fractions de lot.
+
+# Écrire le modèle {#modele}
+
+## Les trois questions
+
+On répond toujours aux mêmes questions.
+
+- **Que choisit-on ?** Le nombre de lots de jus $x_1$, de concentré $x_2$ et de sauce $x_3$.
+- **Que veut-on ?** Le plus grand gain, $4x_1+9x_2+6x_3$.
+- **Qu'est-ce qui limite ?** Les tomates, la cuisson et la mise en boîte.
+
+$$\begin{aligned}\text{maximiser}\quad&4x_1+9x_2+6x_3\\\text{avec}\quad&x_1+2x_2+x_3\le40&&\text{(tomates)}\\&x_1+3x_2+2x_3\le70&&\text{(cuisson)}\\&x_1+3x_2+x_3\le80&&\text{(mise en boîte)}\\&x_1,\ x_2,\ x_3\ge0 .\end{aligned}$$
+
+## La même chose avec une matrice
+
+On range les nombres dans un tableau $A$ et dans deux colonnes $b$ et $c$ :
+$$A=\begin{pmatrix}1&2&1\\1&3&2\\1&3&1\end{pmatrix},\qquad b=\begin{pmatrix}40\\70\\80\end{pmatrix},\qquad c=\begin{pmatrix}4\\9\\6\end{pmatrix}.$$
+Le modèle s'écrit alors en une ligne :
+$$\text{maximiser}\ c^{\top}x\qquad\text{avec}\qquad Ax\le b,\quad x\ge0 .$$
+
+::: {.methode titre="Lire la matrice"}
+1. Une **colonne** de $A$ est une recette : ce que demande un lot d'un produit.
+2. Une **ligne** de $A$ est une ressource : comment tous les produits se la partagent.
+3. L'unité de $a_{ij}$ est l'unité de la ressource $i$, divisée par l'unité du produit $j$.
+:::
+
+On vérifie toujours une ligne avec ses unités. Ici, pour la cuisson, des heures par lot multipliées par des lots donnent des heures. C'est bien l'unité de 70.
+
+::: {.reperes titre="Un objectif, enfin"}
+À la fin de 1946, George Dantzig cherche à écrire les plans de l'armée de l'air américaine. Il raconte que personne n'avait formulé d'objectif : il y avait à la place un grand nombre de règles pratiques. En 1947, il décide de l'écrire clairement. Le mot « programme » est le mot militaire pour un plan. L'économiste Tjalling Koopmans lui propose en 1948 le nom court de « programmation linéaire » [@dantzig1982].
+:::
+
+# Trouver, puis prouver {#preuve}
+
+## Un seul produit
+
+Essayons d'abord les idées simples. On fabrique un seul produit, jusqu'à la première ressource épuisée.
+
+| Plan | Lots possibles | Ce qui arrête | Gain |
+|:---------------|:-----------------|:-----------|---:|
+| Jus seul | $40/1=40$ | tomates | 160 |
+| Concentré seul | $40/2=20$ | tomates | 180 |
+| Sauce seule | $70/2=35$ | cuisson | 210 |
+
+Le vendeur a tort : la sauce fait mieux que le concentré. Un lot de concentré rapporte beaucoup, mais il prend beaucoup.
+
+## Un mélange
+
+Avec 35 lots de sauce, il reste 5 tonnes de tomates, mais plus une heure de cuisson. Remplaçons un peu de sauce par du jus, qui cuit deux fois moins longtemps. Cherchons le plan qui utilise toutes les tomates et toute la cuisson :
+$$x_1+x_3=40\qquad\text{et}\qquad x_1+2x_3=70 .$$
+On trouve $x_3=30$ et $x_1=10$. La mise en boîte prend 40 heures, et il y en a 80. Le gain est $4\times10+6\times30=220$.
+
+![Quatre plans et leur gain, en dizaines de milliers de dinars.](../figures/avis.svg){#dessin-avis}
+
+## La preuve
+
+Est-ce le meilleur plan ? On ne peut pas essayer tous les plans. On cherche donc une limite, comme dans le volume d'introduction : on donne un prix à chaque ressource.
+
+::: {#th-conserverie .theoreme titre="Le meilleur plan de la conserverie"}
+Aucun plan ne rapporte plus de 220. Le plan $(10,0,30)$ est le seul qui les rapporte.
+:::
+
+::: {.preuve}
+Donnons le prix 2 à une tonne de tomates, 2 à une heure de cuisson et 0 à une heure de mise en boîte. On additionne les deux premières contraintes, multipliées par 2 :
+$$2\,(x_1+2x_2+x_3)+2\,(x_1+3x_2+2x_3)=4x_1+10x_2+6x_3\le80+140=220 .$$
+Or $x_2\ge0$, donc $4x_1+9x_2+6x_3\le4x_1+10x_2+6x_3\le220$.
+
+Un plan qui rapporte 220 rend ces deux inégalités égales. La première donne $x_2=0$. La seconde demande d'utiliser toutes les tomates et toute la cuisson, donc $x_1+x_3=40$ et $x_1+2x_3=70$. Il n'y a qu'une solution : $(10,0,30)$.
+:::
+
+Cette preuve explique aussi l'erreur du vendeur. Un lot de concentré utilise 2 tonnes de tomates et 3 heures de cuisson. À nos prix, elles valent $2\times2+3\times2=10$. Le lot ne rapporte que 9. Chaque lot de concentré fait donc **perdre 1**.
+
+La même idée marche pour tous les programmes linéaires de cette forme.
+
+::: {#prop-certificat .proposition titre="Des prix qui donnent une limite"}
+On maximise $c^{\top}x$, avec $Ax\le b$ et $x\ge0$. Soient des prix $y\ge0$ tels que $A^{\top}y\ge c$ : aucun produit ne rapporte plus que la valeur de ses ressources. Alors, pour tout plan réalisable, $c^{\top}x\le b^{\top}y$.
+:::
+
+::: {.preuve}
+Comme $x\ge0$ et $A^{\top}y\ge c$, on a $c^{\top}x\le(A^{\top}y)^{\top}x=y^{\top}Ax$. Comme $y\ge0$ et $Ax\le b$, on a $y^{\top}Ax\le y^{\top}b$.
+:::
+
+Si un plan et des prix donnent la même valeur, le plan est donc le meilleur. Mais comment trouver ces prix, et existent-ils toujours ? Les chapitres 3 et 6 répondront.
+
+::: {.content-visible when-format="html"}
+```{=html}
+<div class="essai" id="essai"><p class="essai-t">Essayez : trouvez un plan qui rapporte 220</p><div class="arrivees"><label for="es-1">Jus : <output>0</output><input type="range" id="es-1" min="0" max="40" value="0"></label><label for="es-2">Concentré : <output>20</output><input type="range" id="es-2" min="0" max="20" value="20"></label><label for="es-3">Sauce : <output>0</output><input type="range" id="es-3" min="0" max="35" value="0"></label></div><svg id="es-svg" role="img" aria-label="Part utilisée de chaque ressource et gain du plan"></svg><p id="es-lu" aria-live="polite"></p></div>
+<script src="../../_commun/essai-conserverie.js"></script>
+```
+:::
+
+# Les mélanges {#melanges}
+
+## Une note de qualité
+
+Toutes les tomates ne se valent pas. La conserverie reçoit 30 tonnes de tomates A, qui ont la note 9, et 30 tonnes de tomates B, qui ont la note 5. Quand on les mélange, la note du mélange est la moyenne, selon les quantités.
+
+La sauce doit avoir au moins la note 8. Elle rapporte 6 par tonne. Le jus doit avoir au moins la note 6. Il rapporte 4 par tonne. On oublie ici la cuisson et la mise en boîte.
+
+Que choisit-on ? Pas seulement « combien de sauce ». Il faut dire **ce que l'on met dedans**. Il y a donc une variable pour chaque tomate et chaque produit :
+
+- $a_s$ et $b_s$ : les tonnes de A et de B dans la sauce ;
+- $a_j$ et $b_j$ : les tonnes de A et de B dans le jus.
+
+La note de la sauce est une moyenne :
+$$\frac{9a_s+5b_s}{a_s+b_s}\ge8 .$$
+C'est un quotient de variables. Mais on sait le transformer.
+
+::: {#prop-melange .proposition titre="La note d'un mélange"}
+On mélange des quantités $x_1,\dots,x_n\ge0$, non toutes nulles, de notes $q_1,\dots,q_n$. La note du mélange est au moins $q$ si et seulement si
+$$(q_1-q)\,x_1+(q_2-q)\,x_2+\dots+(q_n-q)\,x_n\ge0 .$$
+:::
+
+::: {.preuve}
+La note est $\dfrac{q_1x_1+\dots+q_nx_n}{x_1+\dots+x_n}$. Le dénominateur est positif : on peut multiplier par lui sans changer le sens de l'inégalité. On obtient $q_1x_1+\dots+q_nx_n\ge q\,(x_1+\dots+x_n)$, puis on regroupe.
+:::
+
+Chaque tomate apporte son **avance** ou son **retard** sur la note demandée. Pour la sauce, A a une avance de 1 et B un retard de 3. Il faut donc $a_s-3b_s\ge0$ : trois tonnes de A pour une tonne de B. Pour le jus, A a une avance de 3 et B un retard de 1 : $3a_j-b_j\ge0$.
+
+$$\begin{aligned}\text{maximiser}\quad&6\,(a_s+b_s)+4\,(a_j+b_j)\\\text{avec}\quad&a_s+a_j\le30,\qquad b_s+b_j\le30,\\&a_s-3b_s\ge0,\qquad3a_j-b_j\ge0,\\&a_s,\ b_s,\ a_j,\ b_j\ge0 .\end{aligned}$$
+
+## Résoudre à la main
+
+Une idée simple est de garder les belles tomates pour la sauce. On fait 30 tonnes de sauce avec A, pour un gain de 180. Mais les tomates B restent seules. Leur note est 5, et le jus demande 6 : on les perd.
+
+Mélangeons plutôt. Si l'on utilise tout, il y a 60 tonnes, et la note moyenne est 7. C'est juste entre 6 et 8. On peut donc faire 30 tonnes de sauce, à la note 8, et 30 tonnes de jus, à la note 6 :
+
+- sauce : $a_s=22{,}5$ et $b_s=7{,}5$ ;
+- jus : $a_j=7{,}5$ et $b_j=22{,}5$.
+
+Le gain est $6\times30+4\times30=300$.
+
+![Le meilleur mélange, en tonnes. Chaque produit a juste la note demandée.](../figures/melange.svg){#dessin-melange}
+
+::: {#th-melange .theoreme titre="Le meilleur mélange"}
+Avec ces tomates, aucun plan ne rapporte plus de 300.
+:::
+
+::: {.preuve}
+Donnons le prix 7 à une tonne de A et 3 à une tonne de B. Alors
+$$\begin{aligned}&7\,(a_s+a_j)+3\,(b_s+b_j)-(a_s-3b_s)-(3a_j-b_j)\\&\qquad=6a_s+6b_s+4a_j+4b_j .\end{aligned}$$
+À droite, c'est le gain. À gauche, les deux dernières parenthèses sont positives ou nulles, et on les retire. Le gain est donc au plus $7\times30+3\times30=300$.
+:::
+
+Une tonne de A vaut 7. C'est plus que ce que rapporte une tonne de sauce ! En effet, elle ne donne pas seulement de la sauce : son avance permet d'utiliser des tomates B.
+
+::: {.reperes titre="Des mélanges pour les avions"}
+En 1952, Abraham Charnes, William Cooper et B. Mellon publient un programme linéaire pour mélanger des essences d'aviation [@charnes1952]. Le mélange doit respecter des qualités demandées, comme notre sauce.
+:::
+
+# Quand ce n'est plus linéaire {#cuve}
+
+Changeons un détail. La conserverie n'a plus qu'**une seule cuve**. Toutes les tomates y passent avant de devenir de la sauce ou du jus. Les deux produits ont alors la même note.
+
+- *On met tout dans la cuve.* La note est 7. La sauce est impossible. On fait 60 tonnes de jus, pour un gain de 240.
+- *On vise la note 8.* On met 30 tonnes de A et 10 de B. On fait 40 tonnes de sauce, pour un gain de 240 aussi. Il reste 20 tonnes de B.
+
+::: {#prop-cuve .proposition titre="Une seule cuve"}
+Avec une seule cuve, le meilleur gain est 240.
+:::
+
+::: {.preuve}
+Soient $a\le30$ et $b\le30$ les tonnes de A et de B dans la cuve. *Si l'on fait de la sauce*, la note est au moins 8, donc $b\le\frac a3$. Il y a au plus $30+10=40$ tonnes, et le gain est au plus $6\times40=240$. *Si l'on n'en fait pas*, il y a au plus 60 tonnes de jus, et le gain est au plus $4\times60=240$. Les deux plans ci-dessus atteignent 240.
+:::
+
+Une cuve de moins coûte donc $300-240=60$. Mais il y a plus grave. Regardons le gain quand on verse peu à peu les tomates B.
+
+![Le gain avec une seule cuve, où l'on a mis 30 tonnes de A. Il y a deux meilleurs plans, et un creux entre les deux.](../figures/cuve.svg){#dessin-cuve}
+
+Les deux meilleurs plans sont $b=10$ et $b=30$. Au milieu, avec $b=20$, le gain n'est que de 200. Or, dans un programme linéaire, le milieu de deux meilleurs plans est aussi un meilleur plan, car son gain est la moyenne des deux gains. **Le gain ne peut donc pas s'écrire comme un programme linéaire en $a$ et $b$.**
+
+D'où vient le problème ? Si $q$ est la note de la cuve, elle vérifie
+$$q\,(a+b)=9a+5b .$$
+On ne connaît ni $q$, ni $a$, ni $b$. Le **produit de deux variables** n'est pas linéaire. Avec deux mélanges séparés, les notes 8 et 6 étaient des données : tout était linéaire.
+
+::: {.attention titre="Le produit de deux variables"}
+Dans un modèle, cherchez les endroits où deux choix se multiplient : une note et une quantité, un prix et une vente, un nombre d'ouvriers et une durée. Si l'un des deux est fixé d'avance, le modèle est linéaire. Si les deux sont libres, il ne l'est pas.
+:::
+
+::: {.reperes titre="Deviner, puis corriger"}
+En 1978, C. A. Haverly étudie une méthode naturelle : deviner la note de la cuve, résoudre un programme linéaire, corriger la note, et recommencer [@haverly1978]. Sur un petit exemple, cette méthode peut s'arrêter sur un plan qui n'est pas le meilleur. Notre dessin aide à comprendre pourquoi : selon le côté du creux d'où l'on part, on ne monte pas vers le même sommet. L'[](#exo-deux-sommets) en donne un cas.
+:::
+
+# La forme standard {#standard}
+
+## Des égalités
+
+Résoudre des inégalités est difficile. Résoudre des **équations** est plus simple : on sait le faire depuis longtemps. L'idée est de donner un nom à ce qui reste.
+
+Dans la conserverie, notons $e_1$ les tomates qui restent, $e_2$ les heures de cuisson et $e_3$ les heures de mise en boîte qui restent :
+$$\begin{aligned}x_1+2x_2+x_3+e_1&=40\\x_1+3x_2+2x_3+e_2&=70\\x_1+3x_2+x_3+e_3&=80 .\end{aligned}$$
+
+::: {#defi-standard .definition titre="Forme standard, variable d'écart"}
+Un programme linéaire est sous **forme standard** s'il s'écrit : maximiser $c^{\top}x$, avec $Ax=b$ et $x\ge0$. Une **variable d'écart** est une variable positive ou nulle que l'on ajoute pour transformer une inégalité en égalité.
+:::
+
+A-t-on le droit de faire ce changement ?
+
+::: {#th-ecart .theoreme titre="Les deux problèmes sont équivalents"}
+Un plan $x\ge0$ respecte $Ax\le b$ si et seulement s'il existe $e\ge0$ tel que $Ax+e=b$. Cet écart $e$ est unique. Les deux problèmes ont donc les mêmes plans et les mêmes gains.
+:::
+
+::: {.preuve}
+L'égalité $Ax+e=b$ oblige à prendre $e=b-Ax$ : il y a un seul choix. Cet écart est positif ou nul exactement quand $Ax\le b$. L'écart ne rapporte rien : le gain $c^{\top}x$ est le même.
+:::
+
+Pour le meilleur plan $(10,0,30)$, les écarts sont $e=(0,0,40)$. Il reste 40 heures de mise en boîte. Une heure de plus ne servirait à rien : c'est pourquoi son prix était 0.
+
+![Ce que le meilleur plan utilise. Le blanc est l'écart.](../figures/restes.svg){#dessin-restes}
+
+## Les autres cas
+
+::: {.methode titre="Mettre sous forme standard"}
+1. *Minimiser* : on rend maximal l'opposé, puis on change le signe du résultat.
+2. *Au plus* : on **ajoute** un écart, $a\cdot x+e=b$.
+3. *Au moins* : on **retire** un écart, $a\cdot x-e=b$.
+4. *Une variable sans signe* : on la remplace par une différence, $x=x^{+}-x^{-}$, avec $x^{+}\ge0$ et $x^{-}\ge0$.
+:::
+
+Dans le problème de mélange, « $a_s-3b_s\ge0$ » devient $a_s-3b_s-e=0$. Ici, $e$ mesure de combien la sauce dépasse la note demandée.
+
+Voici un exemple du dernier cas. Une coopérative voisine achète et vend des tomates au prix de 3 par tonne. Notons $z$ les tonnes échangées : $z>0$ si l'on achète, $z<0$ si l'on vend. Le signe de $z$ n'est pas connu d'avance.
+
+::: {#ex-echange .exemple titre="Acheter ou vendre ?"}
+On maximise $4x_1+9x_2+6x_3-3z$, et la contrainte des tomates devient $x_1+2x_2+x_3\le40+z$.
+
+Nos prix disaient qu'une tonne vaut 2 dans l'atelier. La coopérative la paie 3 : il faut donc **vendre**. On garde toute la cuisson pour la sauce, avec 35 lots, et l'on vend les 5 tonnes qui restent. Le gain est $6\times35+3\times5=225$.
+
+C'est le meilleur. Avec les prix 3 pour les tomates et $1{,}5$ pour la cuisson, un lot de jus vaut $4{,}5\ge4$, un lot de concentré $10{,}5\ge9$ et un lot de sauce $6$. La limite est $3\times40+1{,}5\times70=225$.
+:::
+
+Sous forme standard, $z=z^{+}-z^{-}$, avec $z^{+}$ les achats et $z^{-}$ les ventes. Ici, $z^{+}=0$ et $z^{-}=5$.
+
+## Compter les égalités
+
+La conserverie sous forme standard a **3 équations** et **6 inconnues**. Il y a trop d'inconnues pour trouver une solution unique. Mais regardons le meilleur plan :
+$$x_1=10,\quad x_2=0,\quad x_3=30,\quad e_1=0,\quad e_2=0,\quad e_3=40 .$$
+Trois inconnues sont nulles. Les trois autres se calculent avec les trois équations. Ce n'est pas un hasard. Il suffit donc peut-être de choisir **quelles** inconnues sont nulles. Il y a seulement $\binom63=20$ façons de le faire. Le chapitre 2 montrera que ces choix correspondent aux sommets.
+
+# Vérifier par le calcul {#calcul}
+
+## Avec R
+
+On résout la conserverie avec le paquet `lpSolve`, puis on calcule les écarts.
+
+```r
+library(lpSolve)
+A <- rbind(tomates = c(1, 2, 1), cuisson = c(1, 3, 2),
+           boite = c(1, 3, 1))
+b <- c(40, 70, 80)
+gain <- c(jus = 4, concentre = 9, sauce = 6)
+s <- lp("max", gain, A, "<=", b)
+setNames(s$solution, names(gain))
+s$objval
+b - drop(A %*% s$solution)
+```
+
+::: {.sortie}
+```
+      jus concentre     sauce
+       10         0        30
+[1] 220
+tomates cuisson   boite
+      0       0      40
+```
+:::
+
+Le solveur retrouve le plan, le gain et les 40 heures de mise en boîte qui restent.
+
+## Avec Python
+
+Voici les mélanges. La fonction `linprog` cherche un minimum et attend des contraintes « au plus » : on change donc les signes. On calcule ensuite le gain avec une seule cuve, pour plusieurs quantités de B.
+
+```python
+from scipy.optimize import linprog
+gain = [-6, -6, -4, -4]               # sauce (A, B), jus (A, B)
+M = [[1, 0, 1, 0], [0, 1, 0, 1],      # tomates A, tomates B
+     [-1, 3, 0, 0], [0, 0, -3, 1]]    # note de la sauce, du jus
+r = linprog(gain, M, [30, 30, 0, 0])
+print("deux mélanges :", r.x.round(1), "gain", round(-r.fun))
+def cuve(a, b):
+    note = (9 * a + 5 * b) / (a + b)
+    prix = 6 if note >= 8 else 4 if note >= 6 else 0
+    return prix * (a + b)
+for b in (0, 10, 11, 20, 30):
+    print("une cuve, B =", b, ": gain", cuve(30, b))
+```
+
+::: {.sortie}
+```
+deux mélanges : [22.5  7.5  7.5 22.5] gain 300
+une cuve, B = 0 : gain 180
+une cuve, B = 10 : gain 240
+une cuve, B = 11 : gain 164
+une cuve, B = 20 : gain 200
+une cuve, B = 30 : gain 240
+```
+:::
+
+Le passage de $b=10$ à $b=11$ fait tomber le gain de 240 à 164. Dans un programme linéaire, le gain ne saute jamais ainsi quand on change un peu le plan.
+
+# Synthèse {#synthese}
+
+::: {.retenir}
+| Idée | Écriture | Conserverie |
+|:-------------------|:------------------------|:------------------|
+| Recette d'un produit | colonne de $A$ | concentré : 2, 3, 3 |
+| Partage d'une ressource | ligne de $A$ | tomates : 1, 2, 1 |
+| Preuve | $y\ge0$, $A^{\top}y\ge c$ | prix 2, 2, 0 |
+| Mélange | $\sum(q_i-q)x_i\ge0$ | $a_s\ge3b_s$ |
+| Non linéaire | produit de deux choix | note de la cuve |
+| Forme standard | $Ax+e=b$, $e\ge0$ | $e=(0,0,40)$ |
+:::
+
+Nous savons écrire un programme linéaire et le mettre sous forme standard. Où faut-il chercher la meilleure solution, quand on ne peut plus dessiner ? C'est le sujet du chapitre 2.
+
+# Questions et exercices {#exercices}
+
+## Questions de compréhension
+
+1. Pourquoi le produit qui rapporte le plus n'est-il pas fabriqué ?
+2. Que lit-on dans une colonne de $A$ ? Et dans une ligne ?
+3. Pourquoi faut-il une variable pour chaque tomate **et** chaque produit ?
+4. Pourquoi une tonne de tomates A vaut-elle plus qu'une tonne de sauce ?
+5. Que veut dire une variable d'écart égale à 0 ?
+
+## Exercices
+
+{{< include ../exercices/_01-enonces.qmd >}}
+
+Les solutions détaillées sont dans un document séparé.
+
+# Références {.unnumbered}
+
+::: {#refs}
+:::
