@@ -19,7 +19,8 @@ CH = [("STK", "chapitres/01-pourquoi-un-stock.qmd", "STK-01-COD", "chapitre 1 : 
       ("INT", "chapitres/06-temps-et-entiers.qmd", "INT-06-COD", "chapitre 6 : le temps et les quantités entières"),
       ("INT", "chapitres/07-hypotheses-et-limites.qmd", "INT-07-COD", "chapitre 7 : hypothèses et limites d'un modèle"),
       ("INT", "chapitres/08-projet-complet.qmd", "INT-08-COD", "chapitre 8 : un projet complet"),
-      ("LIN", "chapitres/01-formuler.qmd", "LIN-01-COD", "chapitre 1 : formuler un programme linéaire")]
+      ("LIN", "chapitres/01-formuler.qmd", "LIN-01-COD", "chapitre 1 : formuler un programme linéaire"),
+      ("LIN", "chapitres/02-polyedres-et-sommets.qmd", "LIN-02-COD", "chapitre 2 : polyèdres et sommets")]
 def main():
     for v, src, nom, sujet in CH:
         t = (RACINE / "volumes" / v / src).read_text(encoding="utf8")

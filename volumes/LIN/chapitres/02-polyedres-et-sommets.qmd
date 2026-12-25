@@ -1,0 +1,367 @@
+---
+title: "Polyèdres et sommets"
+chapitre: 2
+metadata-files: [../../../commun/latex/pdf.yml]
+include-before-body:
+  text: '\ouverture{Programmation linéaire, chapitre 2}{Polyèdres\newline et sommets}{Licence 3}{Programmation linéaire, chapitre 2}'
+---
+
+::: {.objectifs}
+Après ce chapitre, vous saurez :
+
+- décrire l'ensemble des plans par ses faces et ses sommets ;
+- calculer un sommet sans faire de dessin ;
+- démontrer qu'il suffit de comparer les sommets ;
+- partir d'un plan quelconque et marcher vers un sommet aussi bon ;
+- reconnaître un sommet dégénéré.
+
+Il faut avoir lu le chapitre 1. Il faut aussi savoir résoudre un système de trois équations, et savoir ce que sont des colonnes indépendantes.
+:::
+
+# Trop de plans {#probleme}
+
+La conserverie du chapitre 1 fabrique du jus, du concentré et de la sauce :
+$$\begin{aligned}\text{maximiser}\quad&4x_1+9x_2+6x_3\\\text{avec}\quad&x_1+2x_2+x_3\le40&&\text{(tomates)}\\&x_1+3x_2+2x_3\le70&&\text{(cuisson)}\\&x_1+3x_2+x_3\le80&&\text{(mise en boîte)}\\&x_1,\ x_2,\ x_3\ge0 .\end{aligned}$$
+
+La directrice demande : « Où faut-il chercher ? » En lots entiers, il y a déjà 6 266 plans réalisables. Avec des fractions, il y en a une infinité. On ne peut pas tous les essayer.
+
+Avec deux produits, le dessin donnait la réponse : il suffit de regarder les **coins**. Est-ce encore vrai avec trois produits ? Et avec cent, quand on ne peut plus dessiner ?
+
+La réponse est oui. Dans ce chapitre, nous allons apprendre à **calculer** les coins, puis démontrer qu'ils suffisent. Les nombres sont fictifs.
+
+# Le solide des plans {#solide}
+
+Un plan $(x_1,x_2,x_3)$ est un point de l'espace. Une contrainte comme $x_1+2x_2+x_3\le40$ garde tout ce qui est d'un côté d'un plan de l'espace. Avec toutes les contraintes, il reste un solide.
+
+![Le solide des plans de la conserverie, et le gain de chaque sommet. Les arêtes en pointillé sont derrière.](../figures/solide.svg){#dessin-solide}
+
+Ce solide a **cinq faces**, neuf arêtes et **six sommets**. Trois faces viennent de $x_1\ge0$, $x_2\ge0$ et $x_3\ge0$. La grande face de devant est celle des tomates. La petite face du haut est celle de la cuisson.
+
+Et la mise en boîte ? Elle n'a pas de face. En effet, comme $x_3\ge0$,
+$$x_1+3x_2+x_3\ \le\ x_1+3x_2+2x_3\ \le\ 70\ <\ 80 .$$
+La cuisson arrête toujours la production avant la mise en boîte. On dit que la contrainte de mise en boîte est **inutile** (redondante). Cela explique pourquoi il restait 40 heures dans le meilleur plan.
+
+::: {#defi-polyedre .definition titre="Polyèdre"}
+Un **polyèdre** est l'ensemble des points qui respectent un nombre fini d'égalités et d'inégalités linéaires « au plus » ou « au moins ». Il est **borné** si ses coordonnées ne peuvent pas devenir aussi grandes que l'on veut.
+:::
+
+::: {#prop-convexe .proposition titre="Un polyèdre est convexe"}
+Si deux plans sont réalisables, tous les mélanges de ces deux plans sont réalisables.
+:::
+
+::: {.preuve}
+Soient $u$ et $v$ deux points du polyèdre, et $0\le\lambda\le1$. Prenons une contrainte $a\cdot x\le\beta$. Alors
+$$a\cdot\bigl((1-\lambda)u+\lambda v\bigr)=(1-\lambda)\,a\cdot u+\lambda\,a\cdot v\le(1-\lambda)\beta+\lambda\beta=\beta .$$
+On fait la même chose pour « au moins » et pour les égalités.
+:::
+
+Il reste à dire ce qu'est un coin, sans dessin. L'idée est simple : un coin n'est **au milieu** de rien.
+
+::: {#defi-sommet .definition titre="Sommet"}
+Un point $x$ d'un polyèdre est un **sommet** (ou point extrême) s'il n'est pas le milieu de deux points différents du polyèdre.
+:::
+
+Le point $(5,0,15)$ n'est pas un sommet : c'est le milieu de $(0,0,0)$ et $(10,0,30)$. Pour l'origine, c'est différent. Si $(0,0,0)$ est le milieu de $u$ et $v$, alors $u_1+v_1=0$ avec $u_1,v_1\ge0$, donc $u_1=v_1=0$. De même pour les autres coordonnées : $u=v$. L'origine est un sommet.
+
+# Calculer un sommet {#base}
+
+## Six inconnues, trois équations
+
+Reprenons la forme standard, avec les écarts $e_1$ (tomates), $e_2$ (cuisson) et $e_3$ (mise en boîte) :
+$$\begin{aligned}x_1+2x_2+x_3+e_1&=40\\x_1+3x_2+2x_3+e_2&=70\\x_1+3x_2+x_3+e_3&=80 .\end{aligned}$$
+
+Le grand tableau a trois lignes et six colonnes, une par inconnue :
+$$\begin{array}{cccccc}x_1&x_2&x_3&e_1&e_2&e_3\\\hline1&2&1&1&0&0\\1&3&2&0&1&0\\1&3&1&0&0&1\end{array}$$
+
+Chaque face du solide correspond à **une inconnue nulle**. Sur la face des tomates, $e_1=0$ : il ne reste pas de tomates. Sur la face $x_2=0$, on ne fait pas de concentré. Dans un solide, trois faces se croisent en un point. Un sommet a donc trois inconnues nulles, et l'on calcule les trois autres.
+
+::: {#ex-calcul .exemple titre="Trois choix"}
+*On choisit $x_2=e_1=e_2=0$.* Il reste $x_1+x_3=40$, $x_1+2x_3=70$ et $x_1+x_3+e_3=80$. On trouve $x_3=30$, $x_1=10$ et $e_3=40$. Tout est positif : c'est le sommet $(10,0,30)$.
+
+*On choisit $x_2=x_3=e_2=0$.* La deuxième équation donne $x_1=70$, puis $e_1=40-70=-30$. Un écart négatif est interdit. Ce point est en dehors du solide.
+
+*On choisit $x_2=e_1=e_3=0$.* La première équation donne $x_1+x_3=40$, et la troisième $x_1+x_3=80$. C'est impossible : ces deux faces sont parallèles.
+:::
+
+Dans le dernier cas, les colonnes des inconnues restantes, $x_1$, $x_3$ et $e_2$, sont liées : la colonne de $x_3$ est la somme des deux autres. Il faut éviter ce cas.
+
+::: {#defi-base .definition titre="Base, solution de base"}
+On considère $Ax=b$, avec $m$ équations. Une **base** est un choix de $m$ colonnes indépendantes de $A$. Les inconnues choisies sont **de base**, et les autres sont **hors base**. En donnant la valeur 0 aux inconnues hors base, on obtient une seule solution : la **solution de base**. Elle est **réalisable** si toutes ses valeurs sont positives ou nulles.
+:::
+
+## Les vingt choix
+
+Il y a $\binom63=20$ façons de choisir les trois inconnues nulles. Essayons-les toutes.
+
+![Les vingt choix. En haut de chaque case, les trois inconnues nulles.](../figures/choix.svg){#dessin-choix}
+
+Deux choix n'ont pas de solution. Douze donnent une valeur négative. Il en reste **six**, et ce sont exactement les six sommets du dessin.
+
+::: {.content-visible when-format="html"}
+```{=html}
+<div class="essai" id="essai"><p class="essai-t">Essayez : choisissez les trois inconnues nulles</p><div class="arrivees"><label for="es-1"><input type="checkbox" id="es-1"> x₁ (jus)</label><label for="es-2"><input type="checkbox" id="es-2" checked> x₂ (concentré)</label><label for="es-3"><input type="checkbox" id="es-3"> x₃ (sauce)</label><label for="es-4"><input type="checkbox" id="es-4" checked> e₁ (tomates)</label><label for="es-5"><input type="checkbox" id="es-5" checked> e₂ (cuisson)</label><label for="es-6"><input type="checkbox" id="es-6"> e₃ (mise en boîte)</label></div><svg id="es-svg" role="img" aria-label="Le solide des plans et le point calculé"></svg><p id="es-lu" aria-live="polite"></p></div>
+<script src="../../_commun/essai-base.js"></script>
+```
+:::
+
+# Sommets et solutions de base {#theoreme}
+
+Est-ce toujours vrai, ou seulement pour la conserverie ? Nous allons le démontrer. Commençons par un calcul.
+
+## Un plan qui n'est pas un sommet
+
+Prenons le plan $(10,5,20)$. Ses écarts sont $e=(0,5,35)$. Il a **cinq** inconnues positives, pour trois équations. Il y a donc de la place pour bouger.
+
+Remplaçons un lot de sauce par un lot de jus. Les tomates ne changent pas. On libère une heure de cuisson. La mise en boîte ne change pas. La direction est
+$$d=(1,0,-1\,;\,0,1,0) .$$
+On peut bouger un peu dans cette direction, et **aussi dans l'autre sens** : les cinq inconnues positives restent positives. Le plan $(10,5,20)$ est donc le milieu de deux autres plans, par exemple $(9,5,21)$ et $(11,5,19)$. Ce n'est pas un sommet.
+
+Au contraire, pour $(10,0,30)$, les inconnues positives sont $x_1$, $x_3$ et $e_3$. Les trois équations les fixent. On ne peut plus bouger.
+
+## Le théorème
+
+Dans la suite, $x$ désigne **toutes** les inconnues, écarts compris. Les plans sont les $x\ge0$ tels que $Ax=b$. On suppose que les lignes de $A$ sont indépendantes : c'est toujours le cas quand chaque contrainte a son écart.
+
+::: {#th-sommet .theoreme titre="Trois façons de dire la même chose"}
+Soit $x\ge0$ tel que $Ax=b$. Les trois phrases suivantes sont équivalentes.
+
+1. $x$ est un sommet.
+2. Les colonnes de $A$ qui correspondent aux inconnues positives de $x$ sont indépendantes.
+3. $x$ est une solution de base réalisable.
+:::
+
+::: {.preuve}
+*De 1 à 2.* Supposons ces colonnes liées. Il existe alors $d\ne0$ avec $Ad=0$, et $d_j=0$ partout où $x_j=0$. Pour $t>0$ assez petit, $x+td$ et $x-td$ sont positifs ou nuls, et $A(x\pm td)=b$. Ce sont deux plans différents, et $x$ est leur milieu : $x$ n'est pas un sommet.
+
+*De 2 à 3.* Des colonnes indépendantes peuvent être complétées en une base, car $A$ a $m$ lignes indépendantes. Les inconnues hors base sont nulles, et $Ax=b$. Donc $x$ est la solution de cette base.
+
+*De 3 à 1.* Supposons que $x$ soit le milieu de deux plans $u$ et $v$. Pour une inconnue hors base, $u_j+v_j=2x_j=0$. Comme $u_j,v_j\ge0$, les deux sont nuls. Les inconnues de base de $u$ et de $v$ vérifient alors les mêmes équations. Les colonnes de la base sont indépendantes, donc la solution est unique : $u=v$.
+:::
+
+Parler des sommets avec ou sans les écarts revient au même. Les écarts se calculent à partir des quantités par des formules linéaires, et le milieu de deux plans a pour écarts le milieu des écarts.
+
+::: {#prop-nombre .proposition titre="Un nombre fini de sommets"}
+Avec $n$ inconnues et $m$ équations, il y a au plus $\binom nm$ sommets.
+:::
+
+::: {.preuve}
+Chaque sommet vient d'au moins une base, et une base donne un seul point. Il y a au plus $\binom nm$ bases.
+:::
+
+# Il suffit de regarder les sommets {#fondamental}
+
+## Marcher vers un sommet
+
+Repartons du plan $(10,5,20)$, qui rapporte 205. Nous avons vu que l'on peut bouger dans la direction $d$, « un lot de jus à la place d'un lot de sauce ». Cette direction fait perdre $6-4=2$. Prenons donc le **sens contraire** : un lot de sauce à la place d'un lot de jus. On gagne 2 à chaque pas.
+
+Jusqu'où aller ? Chaque pas prend une heure de cuisson, et il en restait 5. On s'arrête après 5 pas, au plan $(5,5,25)$, qui rapporte 215. L'écart $e_2$ est devenu nul.
+
+Il reste quatre inconnues positives : $x_1$, $x_2$, $x_3$ et $e_3$. On peut encore bouger, sans toucher aux tomates ni à la cuisson. Il faut $d_1+2d_2+d_3=0$ et $d_1+3d_2+2d_3=0$, donc par exemple $d=(1,-1,1)$. Un lot de concentré est remplacé par un lot de jus et un lot de sauce : on gagne $4+6-9=1$. On s'arrête quand il n'y a plus de concentré, après 5 pas. C'est le plan $(10,0,30)$, qui rapporte 220.
+
+![La marche, depuis le plan à 205. À chaque étape, une inconnue devient nulle, et le gain ne baisse pas.](../figures/marche.svg){#dessin-marche}
+
+::: {.methode titre="D'un plan à un sommet"}
+1. Regarder les inconnues positives. Si leurs colonnes sont indépendantes, c'est un sommet : on s'arrête.
+2. Sinon, trouver une direction $d$ qui garde $Ax=b$ et qui ne touche pas aux inconnues nulles.
+3. Choisir le sens où le gain ne baisse pas.
+4. Avancer jusqu'à ce qu'une inconnue devienne nulle, puis recommencer.
+:::
+
+## Le théorème fondamental
+
+::: {#th-fondamental .theoreme titre="Théorème fondamental"}
+On maximise $c^{\top}x$, avec $Ax=b$ et $x\ge0$. Supposons qu'il existe au moins un plan, et que le gain ne dépasse jamais une certaine limite. Alors il existe un meilleur plan, et l'un des sommets est un meilleur plan.
+:::
+
+::: {.preuve}
+*Première partie : depuis tout plan, on atteint un sommet au moins aussi bon.* Soit $x$ un plan qui n'est pas un sommet. D'après le théorème précédent, il existe $d\ne0$ avec $Ad=0$, et $d_j=0$ si $x_j=0$. Quitte à changer $d$ en $-d$, on suppose $c^{\top}d\ge0$.
+
+- *Si $d$ a une composante négative*, on avance de $x$ vers $x+td$ jusqu'à ce qu'une première inconnue devienne nulle. Le gain ne baisse pas.
+- *Si $d\ge0$*, alors $x+td$ est un plan pour tout $t\ge0$. Si $c^{\top}d>0$, le gain dépasserait toute limite, ce qui est exclu. Donc $c^{\top}d=0$. On prend $-d$, qui a une composante négative, et le gain ne change pas.
+
+Les inconnues nulles restent nulles, et il y en a une de plus. On recommence. Après au plus $n$ étapes, on ne peut plus continuer : on est sur un sommet.
+
+*Seconde partie.* Il y a donc au moins un sommet, et il y en a un nombre fini. Soit $s$ celui qui a le plus grand gain. Pour tout plan $x$, il existe un sommet au moins aussi bon que $x$, donc $c^{\top}x\le c^{\top}s$. Le sommet $s$ est un meilleur plan.
+:::
+
+Pour la conserverie, le gain a une limite, car les tomates sont limitées. Il suffit donc de comparer six nombres : 0, 160, 180, 210, 210 et 220.
+
+::: {.attention titre="« Un » sommet, pas « seulement » un sommet"}
+Le théorème dit qu'un sommet est un meilleur plan. Il ne dit pas que c'est le seul. Si un lot de concentré rapportait 10, les sommets $(10,0,30)$ et $(0,10,20)$ donneraient tous deux 220, et tous les plans de l'arête aussi. Un solveur ne vous en montrera qu'un.
+:::
+
+# Un plan est un mélange de sommets {#melange}
+
+Il y a une autre façon de comprendre ce résultat. Le plan $(10,5,20)$ s'écrit avec trois sommets :
+$$(10,5,20)=\tfrac16\,(40,0,0)+\tfrac13\,(10,0,30)+\tfrac12\,(0,10,20) .$$
+Les poids sont positifs, et leur somme est 1. Le gain suit la même moyenne :
+$$\tfrac16\times160+\tfrac13\times220+\tfrac12\times210\approx26{,}7+73{,}3+105=205 .$$
+Une moyenne ne dépasse jamais le plus grand nombre. Un mélange de sommets ne peut donc pas faire mieux que le meilleur sommet.
+
+::: {#th-representation .theoreme titre="Les sommets suffisent pour décrire un polyèdre borné"}
+Si l'ensemble des plans est borné, chaque plan est un mélange de sommets, avec des poids positifs ou nuls de somme 1.
+:::
+
+::: {.preuve}
+On raisonne sur le nombre d'inconnues positives de $x$. Si $x$ est un sommet, il n'y a rien à faire. Sinon, on prend la direction $d$ de la preuve précédente. L'ensemble est borné, donc on est arrêté **dans les deux sens** : on atteint deux plans $u=x+sd$ et $v=x-td$, avec $s,t>0$. Chacun a moins d'inconnues positives que $x$. Et $x$ est un mélange des deux :
+$$x=\frac t{s+t}\,u+\frac s{s+t}\,v .$$
+On recommence avec $u$ et $v$. Le nombre d'inconnues positives baisse à chaque fois, donc on finit par n'avoir que des sommets. Un mélange de mélanges est encore un mélange.
+:::
+
+::: {.reperes titre="Deux façons de décrire un solide"}
+On peut décrire un solide par ses faces ou par ses sommets. En 1911, Constantin Carathéodory montre combien de points il faut mélanger : dans l'espace à trois dimensions, quatre suffisent toujours [@caratheodory1911]. En 1935, Hermann Weyl publie une étude élémentaire des polyèdres convexes, où il relie ces deux descriptions [@weyl1935].
+:::
+
+# Quand deux sommets se confondent {#degenere}
+
+Une panne réduit la cuisson de 70 à **60 heures**. La face de la cuisson descend. Les sommets $(0,10,20)$ et $(0,20,0)$ se rapprochent, puis se confondent.
+
+![À gauche, deux sommets différents. À droite, un seul point, où quatre faces se croisent.](../figures/degenere.svg){#dessin-degenere}
+
+Au point $(0,20,0)$, les tomates sont épuisées, car $2\times20=40$. La cuisson aussi, car $3\times20=60$. Il n'y a ni jus ni sauce. **Quatre** inconnues sont nulles : $x_1$, $x_3$, $e_1$ et $e_2$. Trois suffisaient. On peut donc laisser de côté n'importe laquelle des quatre, et quatre bases donnent le même point.
+
+::: {#defi-degenere .definition titre="Sommet dégénéré"}
+Une solution de base est **dégénérée** si l'une de ses inconnues de base est nulle.
+:::
+
+Ce n'est pas un problème pour le théorème. Mais c'est un piège pour un algorithme : il peut changer de base sans changer de point, et croire qu'il avance.
+
+::: {.reperes titre="Bouger un peu les données"}
+En 1952, Abraham Charnes propose de modifier très légèrement les quantités disponibles, pour séparer les sommets confondus [@charnes1952deg]. Ici, avec 60,3 heures de cuisson, les quatre faces ne se croisent plus au même point.
+:::
+
+# Trop de sommets {#nombre}
+
+Nous avons une méthode sûre : calculer toutes les solutions de base, garder celles qui sont réalisables, comparer. Est-ce une bonne méthode ?
+
+| Produits | Ressources | Choix possibles | À un million par seconde |
+|--:|--:|--:|:---------------------|
+| 3 | 3 | 20 | immédiat |
+| 10 | 10 | 184 756 | 0,2 seconde |
+| 30 | 20 | $4{,}7\times10^{13}$ | 1 an et demi |
+| 50 | 50 | $1{,}0\times10^{29}$ | $3\times10^{15}$ années |
+
+Une vraie usine a des milliers de variables. Cette méthode est donc juste, mais inutilisable. Il faut choisir **quels** sommets visiter. La marche de tout à l'heure donne l'idée : aller d'un sommet à un sommet voisin, en montant toujours. C'est l'algorithme du simplexe.
+
+::: {.attention titre="Un polyèdre peut n'avoir aucun sommet"}
+La bande $0\le x_1-x_2\le1$, sans autre condition, est un polyèdre. On peut y avancer sans fin dans les deux sens, et elle n'a aucun coin. Avec la forme standard, cela n'arrive pas : la condition $x\ge0$ arrête toujours l'un des deux sens.
+:::
+
+# Vérifier par le calcul {#calcul}
+
+## Avec R
+
+On essaie les vingt choix. La fonction `combn` donne toutes les façons de choisir trois inconnues de base.
+
+```r
+A <- cbind(x1 = c(1, 1, 1), x2 = c(2, 3, 3), x3 = c(1, 2, 1),
+           e1 = c(1, 0, 0), e2 = c(0, 1, 0), e3 = c(0, 0, 1))
+b <- c(40, 70, 80)
+gain <- c(4, 9, 6, 0, 0, 0)
+essai <- function(J) {
+  if (abs(det(A[, J])) < 1e-9) return(NULL)   # colonnes liées
+  x <- numeric(6)
+  x[J] <- solve(A[, J], b)
+  if (min(x) < -1e-9) return(NULL)            # valeur négative
+  c(x, gain = sum(gain * x))
+}
+S <- do.call(rbind, combn(6, 3, essai, simplify = FALSE))
+colnames(S)[1:6] <- colnames(A)
+S[order(-S[, "gain"]), ]
+```
+
+::: {.sortie}
+```
+     x1 x2 x3 e1 e2 e3 gain
+[1,] 10  0 30  0  0 40  220
+[2,]  0 10 20  0  0 30  210
+[3,]  0  0 35  5  0 45  210
+[4,]  0 20  0  0 10 20  180
+[5,] 40  0  0  0 30 40  160
+[6,]  0  0  0 40 70 80    0
+```
+:::
+
+On retrouve les six sommets. Chaque ligne a trois inconnues nulles, sauf si le sommet est dégénéré.
+
+## Avec Python
+
+On refait le calcul avec 70, puis 60 heures de cuisson. On compte combien de bases donnent chaque sommet.
+
+```python
+from collections import Counter
+from itertools import combinations
+import numpy as np
+A = np.array([[1, 2, 1, 1, 0, 0], [1, 3, 2, 0, 1, 0],
+              [1, 3, 1, 0, 0, 1]], float)
+def sommets(cuisson):
+    b, vus = np.array([40, cuisson, 80.]), Counter()
+    for J in combinations(range(6), 3):
+        B = A[:, J]
+        if abs(np.linalg.det(B)) > 1e-9:
+            x = np.zeros(6)
+            x[list(J)] = np.linalg.solve(B, b)
+            if x.min() > -1e-9:
+                vus[tuple(int(v) for v in x[:3].round())] += 1
+    return vus
+for h in (70, 60):
+    print(h, "heures :", len(sommets(h)), "sommets")
+    for s, k in sorted(sommets(h).items()):
+        print("  ", s, ":", k, "base" + "s" * (k > 1))
+```
+
+::: {.sortie}
+```
+70 heures : 6 sommets
+   (0, 0, 0) : 1 base
+   (0, 0, 35) : 1 base
+   (0, 10, 20) : 1 base
+   (0, 20, 0) : 1 base
+   (10, 0, 30) : 1 base
+   (40, 0, 0) : 1 base
+60 heures : 5 sommets
+   (0, 0, 0) : 1 base
+   (0, 0, 30) : 1 base
+   (0, 20, 0) : 4 bases
+   (20, 0, 20) : 1 base
+   (40, 0, 0) : 1 base
+```
+:::
+
+Avec 60 heures, il y a un sommet de moins, et quatre bases pour $(0,20,0)$.
+
+# Synthèse {#synthese}
+
+::: {.retenir}
+| Sur le dessin | Dans le calcul | Conserverie |
+|:--------------------|:-----------------------|:-----------------|
+| Une face | une inconnue nulle | $e_1=0$ : tomates |
+| Un sommet | solution de base, $x\ge0$ | $x_2=e_1=e_2=0$ |
+| Hors du solide | une valeur négative | $x_1=70$, $e_1=-30$ |
+| Faces parallèles | colonnes liées | $x_2=e_1=e_3=0$ |
+| Marcher tout droit | $Ad=0$ | $d=(1,-1,1)$ |
+| Quatre faces au même point | base dégénérée | 60 heures |
+:::
+
+Le meilleur plan se trouve sur un sommet, et l'on sait calculer les sommets. Le chapitre 3 montre comment aller de sommet en sommet, sans les visiter tous.
+
+# Questions et exercices {#exercices}
+
+## Questions de compréhension
+
+1. Pourquoi le milieu de deux plans différents n'est-il jamais un sommet ?
+2. Que veut dire $e_2=0$ sur le dessin ? Et dans l'atelier ?
+3. Pourquoi une solution de base peut-elle être en dehors du solide ?
+4. Le meilleur plan est-il toujours un sommet ? Répondez avec soin.
+5. Pourquoi ne calcule-t-on pas simplement tous les sommets ?
+
+## Exercices
+
+{{< include ../exercices/_02-enonces.qmd >}}
+
+Les solutions détaillées sont dans un document séparé.
+
+# Références {.unnumbered}
+
+::: {#refs}
+:::
