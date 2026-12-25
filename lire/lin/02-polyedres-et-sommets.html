@@ -1,0 +1,1498 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="fr" xml:lang="fr"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.11.10">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+<meta name="description" content="Programmation linéaire&nbsp;: méthodes et sensibilité, chapitre 2.">
+
+<title>Polyèdres et sommets – OPTIM</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+/* CSS for citations */
+div.csl-bib-body { }
+div.csl-entry {
+  clear: both;
+  margin-bottom: 0em;
+}
+.hanging-indent div.csl-entry {
+  margin-left:2em;
+  text-indent:-2em;
+}
+div.csl-left-margin {
+  min-width:2em;
+  float:left;
+}
+div.csl-right-inline {
+  margin-left:2em;
+  padding-left:1em;
+}
+div.csl-indent {
+  margin-left: 2em;
+}</style>
+
+
+<script src="../../site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="../../site_libs/quarto-nav/headroom.min.js"></script>
+<script src="../../site_libs/clipboard/clipboard.min.js"></script>
+<script src="../../site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="../../site_libs/quarto-search/fuse.min.js"></script>
+<script src="../../site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="../../">
+<script src="../../site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="../../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="../../site_libs/quarto-html/scrollable-regions/scrollable-regions.js" type="module"></script>
+<script src="../../site_libs/quarto-html/popper.min.js"></script>
+<script src="../../site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="../../site_libs/quarto-html/anchor.min.js"></script>
+<link href="../../site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="../../site_libs/quarto-html/quarto-syntax-highlighting-f464d875ff700da5945df5f7ee5c383a.css" rel="stylesheet" class="quarto-color-scheme" id="quarto-text-highlighting-styles">
+<link href="../../site_libs/quarto-html/quarto-syntax-highlighting-dark-415d9d4835c8cb3f7f86b86795a7156b.css" rel="stylesheet" class="quarto-color-scheme quarto-color-alternate" id="quarto-text-highlighting-styles">
+<link href="../../site_libs/quarto-html/quarto-syntax-highlighting-f464d875ff700da5945df5f7ee5c383a.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
+<script src="../../site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="../../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="../../site_libs/bootstrap/bootstrap-3a33d8d969700d01769455d857638825.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="../../site_libs/bootstrap/bootstrap-dark-b1ff1ba9860619438314f42559710dbe.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<link href="../../site_libs/bootstrap/bootstrap-3a33d8d969700d01769455d857638825.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "navbar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "end",
+  "type": "overlay",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "language": {
+    "search-no-results-text": "Pas de résultats",
+    "search-matching-documents-text": "documents trouvés",
+    "search-copy-link-title": "Copier le lien vers la recherche",
+    "search-hide-matches-text": "Cacher les correspondances additionnelles",
+    "search-more-match-text": "correspondance de plus dans ce document",
+    "search-more-matches-text": "correspondances de plus dans ce document",
+    "search-clear-button-title": "Effacer",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Annuler",
+    "search-submit-button-title": "Envoyer",
+    "search-label": "Recherche"
+  }
+}</script>
+
+
+<link rel="stylesheet" href="../../_commun/jetons.css">
+<link rel="stylesheet" href="../../_commun/site.css">
+<link rel="canonical" href="https://kebhic.github.io/optim/lire/lin/02-polyedres-et-sommets.html">
+</head>
+
+<body class="nav-fixed chapitre lecture quarto-light"><a id="quarto-skip-link" class="visually-hidden-focusable" href="#quarto-document-content">Aller au contenu principal</a><script id="quarto-html-before-body" type="application/javascript">
+    const toggleBodyColorMode = (bsSheetEl) => {
+      const mode = bsSheetEl.getAttribute("data-mode");
+      const bodyEl = window.document.querySelector("body");
+      if (mode === "dark") {
+        bodyEl.classList.add("quarto-dark");
+        bodyEl.classList.remove("quarto-light");
+      } else {
+        bodyEl.classList.add("quarto-light");
+        bodyEl.classList.remove("quarto-dark");
+      }
+    }
+    const toggleBodyColorPrimary = () => {
+      const bsSheetEl = window.document.querySelector("link#quarto-bootstrap:not([rel=disabled-stylesheet])");
+      if (bsSheetEl) {
+        toggleBodyColorMode(bsSheetEl);
+      }
+    }
+    const setColorSchemeToggle = (alternate) => {
+      const toggles = window.document.querySelectorAll('.quarto-color-scheme-toggle');
+      for (let i=0; i < toggles.length; i++) {
+        const toggle = toggles[i];
+        if (toggle) {
+          toggle.setAttribute("aria-checked", alternate ? "true" : "false");
+          if (alternate) {
+            toggle.classList.add("alternate");
+          } else {
+            toggle.classList.remove("alternate");
+          }
+        }
+      }
+    };
+    const toggleColorMode = (alternate) => {
+      // Switch the stylesheets
+      const primaryStylesheets = window.document.querySelectorAll('link.quarto-color-scheme:not(.quarto-color-alternate)');
+      const alternateStylesheets = window.document.querySelectorAll('link.quarto-color-scheme.quarto-color-alternate');
+      manageTransitions('#quarto-margin-sidebar .nav-link', false);
+      if (alternate) {
+        // note: dark is layered on light, we don't disable primary!
+        enableStylesheet(alternateStylesheets);
+        for (const sheetNode of alternateStylesheets) {
+          if (sheetNode.id === "quarto-bootstrap") {
+            toggleBodyColorMode(sheetNode);
+          }
+        }
+      } else {
+        disableStylesheet(alternateStylesheets);
+        enableStylesheet(primaryStylesheets)
+        toggleBodyColorPrimary();
+      }
+      manageTransitions('#quarto-margin-sidebar .nav-link', true);
+      // Switch the toggles
+      setColorSchemeToggle(alternate)
+    }
+    // Hack to workaround the fact that safari doesn't
+    // properly recolor the scrollbar when toggling (#1455).
+    // Not run on load: stylesheets are set before first paint there, and
+    // scrolling would undo the scroll to a URL fragment (#14973).
+    // The one pixel nudge keeps the reader where they were.
+    const refreshSafariScrollbar = () => {
+      if (navigator.userAgent.indexOf('Safari') > 0 && navigator.userAgent.indexOf('Chrome') == -1) {
+        manageTransitions("body", false);
+        const scrollY = window.scrollY;
+        window.scrollTo(0, scrollY > 0 ? scrollY - 1 : 1);
+        setTimeout(() => {
+          window.scrollTo(0, scrollY);
+          manageTransitions("body", true);
+        }, 40);
+      }
+    }
+    const disableStylesheet = (stylesheets) => {
+      for (let i=0; i < stylesheets.length; i++) {
+        const stylesheet = stylesheets[i];
+        stylesheet.rel = 'disabled-stylesheet';
+      }
+    }
+    const enableStylesheet = (stylesheets) => {
+      for (let i=0; i < stylesheets.length; i++) {
+        const stylesheet = stylesheets[i];
+        if(stylesheet.rel !== 'stylesheet') { // for Chrome, which will still FOUC without this check
+          stylesheet.rel = 'stylesheet';
+        }
+      }
+    }
+    const manageTransitions = (selector, allowTransitions) => {
+      const els = window.document.querySelectorAll(selector);
+      for (let i=0; i < els.length; i++) {
+        const el = els[i];
+        if (allowTransitions) {
+          el.classList.remove('notransition');
+        } else {
+          el.classList.add('notransition');
+        }
+      }
+    }
+    const isFileUrl = () => {
+      return window.location.protocol === 'file:';
+    }
+    const hasAlternateSentinel = () => {
+      let styleSentinel = getColorSchemeSentinel();
+      if (styleSentinel !== null) {
+        return styleSentinel === "alternate";
+      } else {
+        return false;
+      }
+    }
+    const setStyleSentinel = (alternate) => {
+      const value = alternate ? "alternate" : "default";
+      if (!isFileUrl()) {
+        window.localStorage.setItem("quarto-color-scheme", value);
+      } else {
+        localAlternateSentinel = value;
+      }
+    }
+    const getColorSchemeSentinel = () => {
+      if (!isFileUrl()) {
+        const storageValue = window.localStorage.getItem("quarto-color-scheme");
+        return storageValue != null ? storageValue : localAlternateSentinel;
+      } else {
+        return localAlternateSentinel;
+      }
+    }
+    const toggleGiscusIfUsed = (isAlternate, darkModeDefault) => {
+      const baseTheme = document.querySelector('#giscus-base-theme')?.value ?? 'light';
+      const alternateTheme = document.querySelector('#giscus-alt-theme')?.value ?? 'dark';
+      let newTheme = '';
+      if(authorPrefersDark) {
+        newTheme = isAlternate ? baseTheme : alternateTheme;
+      } else {
+        newTheme = isAlternate ? alternateTheme : baseTheme;
+      }
+      const changeGiscusTheme = () => {
+        // From: https://github.com/giscus/giscus/issues/336
+        const sendMessage = (message) => {
+          const iframe = document.querySelector('iframe.giscus-frame');
+          if (!iframe) return;
+          iframe.contentWindow.postMessage({ giscus: message }, 'https://giscus.app');
+        }
+        sendMessage({
+          setConfig: {
+            theme: newTheme
+          }
+        });
+      }
+      const isGiscussLoaded = window.document.querySelector('iframe.giscus-frame') !== null;
+      if (isGiscussLoaded) {
+        changeGiscusTheme();
+      }
+    };
+    const authorPrefersDark = false;
+    const queryPrefersDark = window.matchMedia('(prefers-color-scheme: dark)');
+    const darkModeDefault = queryPrefersDark.matches;
+      document.querySelector('link#quarto-text-highlighting-styles.quarto-color-scheme-extra').rel = 'disabled-stylesheet';
+      document.querySelector('link#quarto-bootstrap.quarto-color-scheme-extra').rel = 'disabled-stylesheet';
+    let localAlternateSentinel = darkModeDefault ? 'alternate' : 'default';
+    // Dark / light mode switch
+    window.quartoToggleColorScheme = () => {
+      // Read the current dark / light value
+      let toAlternate = !hasAlternateSentinel();
+      toggleColorMode(toAlternate);
+      refreshSafariScrollbar();
+      setStyleSentinel(toAlternate);
+      toggleGiscusIfUsed(toAlternate, darkModeDefault);
+      window.dispatchEvent(new Event('resize'));
+    };
+    queryPrefersDark.addEventListener("change", e => {
+      if(window.localStorage.getItem("quarto-color-scheme") !== null)
+        return;
+      const alternate = e.matches
+      toggleColorMode(alternate);
+      refreshSafariScrollbar();
+      localAlternateSentinel = e.matches ? 'alternate' : 'default'; // this is used alongside local storage!
+      toggleGiscusIfUsed(alternate, darkModeDefault);
+    });
+    // Switch to dark mode if need be
+    if (hasAlternateSentinel()) {
+      toggleColorMode(true);
+    } else {
+      toggleColorMode(false);
+    }
+  </script>
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+    <nav class="navbar navbar-expand-lg " data-bs-theme="dark" aria-label="Site web">
+      <div class="navbar-container container-fluid">
+      <div class="navbar-brand-container mx-auto">
+    <a class="navbar-brand" href="../../index.html">
+    <span class="navbar-title">OPTIM</span>
+    </a>
+  </div>
+          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" aria-expanded="false" aria-label="Basculer la navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+  <span class="navbar-toggler-icon"></span>
+</button>
+          <div class="collapse navbar-collapse" id="navbarCollapse">
+            <ul class="navbar-nav navbar-nav-scroll me-auto">
+  <li class="nav-item">
+    <a class="nav-link" href="../../collections/index.html"> 
+<span class="menu-text">Collections</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../parcours.html"> 
+<span class="menu-text">Parcours</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../applications.html"> 
+<span class="menu-text">Applications</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../logiciels.html"> 
+<span class="menu-text">Logiciels</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../documents.html"> 
+<span class="menu-text">Documents</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../projet/index.html"> 
+<span class="menu-text">Le projet</span></a>
+  </li>  
+</ul>
+          </div> <!-- /navcollapse -->
+            <div class="quarto-navbar-tools">
+  <button type="button" role="switch" aria-checked="false" class="quarto-color-scheme-toggle quarto-navigation-tool  px-1" onclick="window.quartoToggleColorScheme(); return false;" title="Basculer le mode sombre" aria-label="Basculer le mode sombre"><i class="bi"></i></button>
+</div>
+            <div id="quarto-search" class="" title="Recherche"></div>
+      </div> <!-- /container-fluid -->
+    </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article page-navbar">
+<!-- sidebar -->
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" aria-labelledby="toc-title" class="toc-active">
+    <h2 id="toc-title">Dans ce chapitre</h2>
+   
+  <ul class="collapse">
+  <li><a href="#probleme" id="toc-probleme" class="nav-link active" data-scroll-target="#probleme">Trop de plans</a></li>
+  <li><a href="#solide" id="toc-solide" class="nav-link" data-scroll-target="#solide">Le solide des plans</a></li>
+  <li><a href="#base" id="toc-base" class="nav-link" data-scroll-target="#base">Calculer un sommet</a>
+  <ul class="collapse">
+  <li><a href="#six-inconnues-trois-équations" id="toc-six-inconnues-trois-équations" class="nav-link" data-scroll-target="#six-inconnues-trois-équations">Six inconnues, trois équations</a></li>
+  <li><a href="#les-vingt-choix" id="toc-les-vingt-choix" class="nav-link" data-scroll-target="#les-vingt-choix">Les vingt choix</a></li>
+  </ul></li>
+  <li><a href="#theoreme" id="toc-theoreme" class="nav-link" data-scroll-target="#theoreme">Sommets et solutions de base</a>
+  <ul class="collapse">
+  <li><a href="#un-plan-qui-nest-pas-un-sommet" id="toc-un-plan-qui-nest-pas-un-sommet" class="nav-link" data-scroll-target="#un-plan-qui-nest-pas-un-sommet">Un plan qui n’est pas un sommet</a></li>
+  <li><a href="#le-théorème" id="toc-le-théorème" class="nav-link" data-scroll-target="#le-théorème">Le théorème</a></li>
+  </ul></li>
+  <li><a href="#fondamental" id="toc-fondamental" class="nav-link" data-scroll-target="#fondamental">Il suffit de regarder les sommets</a>
+  <ul class="collapse">
+  <li><a href="#marcher-vers-un-sommet" id="toc-marcher-vers-un-sommet" class="nav-link" data-scroll-target="#marcher-vers-un-sommet">Marcher vers un sommet</a></li>
+  <li><a href="#le-théorème-fondamental" id="toc-le-théorème-fondamental" class="nav-link" data-scroll-target="#le-théorème-fondamental">Le théorème fondamental</a></li>
+  </ul></li>
+  <li><a href="#melange" id="toc-melange" class="nav-link" data-scroll-target="#melange">Un plan est un mélange de sommets</a></li>
+  <li><a href="#degenere" id="toc-degenere" class="nav-link" data-scroll-target="#degenere">Quand deux sommets se confondent</a></li>
+  <li><a href="#nombre" id="toc-nombre" class="nav-link" data-scroll-target="#nombre">Trop de sommets</a></li>
+  <li><a href="#calcul" id="toc-calcul" class="nav-link" data-scroll-target="#calcul">Vérifier par le calcul</a>
+  <ul class="collapse">
+  <li><a href="#avec-r" id="toc-avec-r" class="nav-link" data-scroll-target="#avec-r">Avec R</a></li>
+  <li><a href="#avec-python" id="toc-avec-python" class="nav-link" data-scroll-target="#avec-python">Avec Python</a></li>
+  </ul></li>
+  <li><a href="#synthese" id="toc-synthese" class="nav-link" data-scroll-target="#synthese">Synthèse</a></li>
+  <li><a href="#exercices" id="toc-exercices" class="nav-link" data-scroll-target="#exercices">Questions et exercices</a>
+  <ul class="collapse">
+  <li><a href="#questions-de-compréhension" id="toc-questions-de-compréhension" class="nav-link" data-scroll-target="#questions-de-compréhension">Questions de compréhension</a></li>
+  <li><a href="#exercices-1" id="toc-exercices-1" class="nav-link" data-scroll-target="#exercices-1">Exercices</a></li>
+  </ul></li>
+  <li><a href="#références" id="toc-références" class="nav-link" data-scroll-target="#références">Références</a></li>
+  </ul>
+</nav>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content" tabindex="-1">
+
+
+<header id="title-block-header" class="quarto-title-block default">
+<div class="quarto-title">
+<h1 class="title">Polyèdres et sommets</h1>
+</div>
+
+<div>
+  <div class="description">
+    Programmation linéaire&nbsp;: méthodes et sensibilité, chapitre 2.
+  </div>
+</div>
+
+
+<div class="quarto-title-meta">
+
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<nav class="langues" aria-label="Langue"><ul><li><span aria-current="true" lang="fr">FR</span></li><li><a href="../../en/index.html" lang="en" hreflang="en" title="English">EN</a></li></ul></nav><nav class="fil" aria-label="Fil d’Ariane"><ol><li><a href="../../volumes/lin.html">Programmation linéaire : méthodes et sensibilité</a></li><li aria-current="page">Polyèdres et sommets</li></ol></nav><script defer="" src="../../_commun/site.js"></script>
+<div class="autour"><a class="bt bt-1" href="../../telechargements/LIN-02-NOT.pdf">Télécharger le PDF</a><a href="../../documents/lin-02-bea.html">Beamer</a><a href="../../documents/lin-02-ani.html">Animation</a><a href="../../documents/lin-02-exe.html">Exercices</a><a href="../../documents/lin-02-cor.html">Corrigés</a><a href="../../documents/lin-02-cod.html">Code</a></div>
+<div class="objectifs enonce">
+<p>Objectifs</p>
+<p>Après ce chapitre, vous saurez&nbsp;:</p>
+<ul>
+<li>décrire l’ensemble des plans par ses faces et ses sommets&nbsp;;</li>
+<li>calculer un sommet sans faire de dessin&nbsp;;</li>
+<li>démontrer qu’il suffit de comparer les sommets&nbsp;;</li>
+<li>partir d’un plan quelconque et marcher vers un sommet aussi bon&nbsp;;</li>
+<li>reconnaître un sommet dégénéré.</li>
+</ul>
+<p>Il faut avoir lu le chapitre 1. Il faut aussi savoir résoudre un système de trois équations, et savoir ce que sont des colonnes indépendantes.</p>
+</div>
+<section id="probleme" class="level1">
+<h1>Trop de plans</h1>
+<p>La conserverie du chapitre 1 fabrique du jus, du concentré et de la sauce&nbsp;: <math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mtable><mtr><mtd columnalign="right" style="text-align: right; padding-right: 0"><mtext mathvariant="normal">maximiser</mtext><mspace width="1.0em"></mspace></mtd><mtd columnalign="left" style="text-align: left; padding-left: 0"><mn>4</mn><msub><mi>x</mi><mn>1</mn></msub><mo>+</mo><mn>9</mn><msub><mi>x</mi><mn>2</mn></msub><mo>+</mo><mn>6</mn><msub><mi>x</mi><mn>3</mn></msub></mtd></mtr><mtr><mtd columnalign="right" style="text-align: right; padding-right: 0"><mtext mathvariant="normal">avec</mtext><mspace width="1.0em"></mspace></mtd><mtd columnalign="left" style="text-align: left; padding-left: 0"><msub><mi>x</mi><mn>1</mn></msub><mo>+</mo><mn>2</mn><msub><mi>x</mi><mn>2</mn></msub><mo>+</mo><msub><mi>x</mi><mn>3</mn></msub><mo>≤</mo><mn>40</mn></mtd><mtd columnalign="right" style="text-align: right; padding-right: 0"></mtd><mtd columnalign="left" style="text-align: left; padding-left: 0"><mtext mathvariant="normal">(tomates)</mtext></mtd></mtr><mtr><mtd columnalign="right" style="text-align: right; padding-right: 0"></mtd><mtd columnalign="left" style="text-align: left; padding-left: 0"><msub><mi>x</mi><mn>1</mn></msub><mo>+</mo><mn>3</mn><msub><mi>x</mi><mn>2</mn></msub><mo>+</mo><mn>2</mn><msub><mi>x</mi><mn>3</mn></msub><mo>≤</mo><mn>70</mn></mtd><mtd columnalign="right" style="text-align: right; padding-right: 0"></mtd><mtd columnalign="left" style="text-align: left; padding-left: 0"><mtext mathvariant="normal">(cuisson)</mtext></mtd></mtr><mtr><mtd columnalign="right" style="text-align: right; padding-right: 0"></mtd><mtd columnalign="left" style="text-align: left; padding-left: 0"><msub><mi>x</mi><mn>1</mn></msub><mo>+</mo><mn>3</mn><msub><mi>x</mi><mn>2</mn></msub><mo>+</mo><msub><mi>x</mi><mn>3</mn></msub><mo>≤</mo><mn>80</mn></mtd><mtd columnalign="right" style="text-align: right; padding-right: 0"></mtd><mtd columnalign="left" style="text-align: left; padding-left: 0"><mtext mathvariant="normal">(mise en boîte)</mtext></mtd></mtr><mtr><mtd columnalign="right" style="text-align: right; padding-right: 0"></mtd><mtd columnalign="left" style="text-align: left; padding-left: 0"><msub><mi>x</mi><mn>1</mn></msub><mo>,</mo><mspace width="0.222em"></mspace><msub><mi>x</mi><mn>2</mn></msub><mo>,</mo><mspace width="0.222em"></mspace><msub><mi>x</mi><mn>3</mn></msub><mo>≥</mo><mn>0</mn><mi>.</mi></mtd></mtr></mtable><annotation encoding="application/x-tex">\begin{aligned}\text{maximiser}\quad&amp;4x_1+9x_2+6x_3\\\text{avec}\quad&amp;x_1+2x_2+x_3\le40&amp;&amp;\text{(tomates)}\\&amp;x_1+3x_2+2x_3\le70&amp;&amp;\text{(cuisson)}\\&amp;x_1+3x_2+x_3\le80&amp;&amp;\text{(mise en boîte)}\\&amp;x_1,\ x_2,\ x_3\ge0 .\end{aligned}</annotation></semantics></math></p>
+<p>La directrice demande&nbsp;: «&nbsp;Où faut-il chercher&nbsp;?&nbsp;» En lots entiers, il y a déjà 6&nbsp;266 plans réalisables. Avec des fractions, il y en a une infinité. On ne peut pas tous les essayer.</p>
+<p>Avec deux produits, le dessin donnait la réponse&nbsp;: il suffit de regarder les <strong>coins</strong>. Est-ce encore vrai avec trois produits&nbsp;? Et avec cent, quand on ne peut plus dessiner&nbsp;?</p>
+<p>La réponse est oui. Dans ce chapitre, nous allons apprendre à <strong>calculer</strong> les coins, puis démontrer qu’ils suffisent. Les nombres sont fictifs.</p>
+</section>
+<section id="solide" class="level1">
+<h1>Le solide des plans</h1>
+<p>Un plan <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><msub><mi>x</mi><mn>1</mn></msub><mo>,</mo><msub><mi>x</mi><mn>2</mn></msub><mo>,</mo><msub><mi>x</mi><mn>3</mn></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(x_1,x_2,x_3)</annotation></semantics></math> est un point de l’espace. Une contrainte comme <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>x</mi><mn>1</mn></msub><mo>+</mo><mn>2</mn><msub><mi>x</mi><mn>2</mn></msub><mo>+</mo><msub><mi>x</mi><mn>3</mn></msub><mo>≤</mo><mn>40</mn></mrow><annotation encoding="application/x-tex">x_1+2x_2+x_3\le40</annotation></semantics></math> garde tout ce qui est d’un côté d’un plan de l’espace. Avec toutes les contraintes, il reste un solide.</p>
+<figure id="dessin-solide" class="figure"><svg xmlns="http://www.w3.org/2000/svg" class="fig" viewbox="0 0 760 370" role="img" aria-label="Le solide des plans de la conserverie a six sommets ; le meilleur, (10, 0, 30), rapporte 220"><polygon points="158.0,352.0 574.0,292.0 452.0,150.0 287.0,94.0" fill="var(--domaine)" fill-opacity="0.3"></polygon><polygon points="330.0,38.5 287.0,94.0 452.0,150.0" fill="var(--domaine)" fill-opacity="0.55"></polygon><polyline points="330.0,252.0 158.0,352.0" fill="none" stroke="var(--texte2)" stroke-width="1.4" stroke-dasharray="6 5" stroke-linejoin="round"></polyline><polyline points="330.0,252.0 574.0,292.0" fill="none" stroke="var(--texte2)" stroke-width="1.4" stroke-dasharray="6 5" stroke-linejoin="round"></polyline><polyline points="330.0,252.0 330.0,38.5" fill="none" stroke="var(--texte2)" stroke-width="1.4" stroke-dasharray="6 5" stroke-linejoin="round"></polyline><polyline points="330.0,38.5 452.0,150.0" fill="none" stroke="var(--domaine)" stroke-width="3" stroke-linejoin="round"></polyline><polyline points="330.0,38.5 287.0,94.0" fill="none" stroke="var(--domaine)" stroke-width="3" stroke-linejoin="round"></polyline><polyline points="452.0,150.0 574.0,292.0" fill="none" stroke="var(--domaine)" stroke-width="3" stroke-linejoin="round"></polyline><polyline points="452.0,150.0 287.0,94.0" fill="none" stroke="var(--domaine)" stroke-width="3" stroke-linejoin="round"></polyline><polyline points="574.0,292.0 158.0,352.0" fill="none" stroke="var(--domaine)" stroke-width="3" stroke-linejoin="round"></polyline><polyline points="287.0,94.0 158.0,352.0" fill="none" stroke="var(--domaine)" stroke-width="3" stroke-linejoin="round"></polyline><circle cx="330.0" cy="252.0" r="6" fill="var(--texte)"></circle><text x="342.0" y="242.0" text-anchor="start" style="font:400 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">(0, 0, 0) : 0</text><circle cx="158.0" cy="352.0" r="6" fill="var(--texte)"></circle><text x="146.0" y="358.0" text-anchor="end" style="font:600 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">jus seul : 160</text><circle cx="574.0" cy="292.0" r="6" fill="var(--texte)"></circle><text x="586.0" y="297.0" text-anchor="start" style="font:600 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">concentré seul : 180</text><circle cx="330.0" cy="38.5" r="6" fill="var(--texte)"></circle><text x="330.0" y="24.5" text-anchor="middle" style="font:600 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">sauce seule : 210</text><circle cx="452.0" cy="150.0" r="6" fill="var(--texte)"></circle><text x="466.0" y="146.0" text-anchor="start" style="font:600 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">(0, 10, 20) : 210</text><rect x="88.4" y="54.0" width="161.1" height="28" fill="var(--optimum)"></rect><text x="169.0" y="73.0" text-anchor="middle" style="font:600 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--suropt)">(10, 0, 30) : 220</text><circle cx="287.0" cy="94.0" r="7.5" fill="var(--optimum)" stroke="var(--suropt)" stroke-width="2"></circle></svg><figcaption>
+<strong>Figure&nbsp;2.1.</strong> Le solide des plans de la conserverie, et le gain de chaque sommet. Les arêtes en pointillé sont derrière.
+</figcaption></figure>
+<p>Ce solide a <strong>cinq faces</strong>, neuf arêtes et <strong>six sommets</strong>. Trois faces viennent de <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>x</mi><mn>1</mn></msub><mo>≥</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">x_1\ge0</annotation></semantics></math>, <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>x</mi><mn>2</mn></msub><mo>≥</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">x_2\ge0</annotation></semantics></math> et <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>x</mi><mn>3</mn></msub><mo>≥</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">x_3\ge0</annotation></semantics></math>. La grande face de devant est celle des tomates. La petite face du haut est celle de la cuisson.</p>
+<p>Et la mise en boîte&nbsp;? Elle n’a pas de face. En effet, comme <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>x</mi><mn>3</mn></msub><mo>≥</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">x_3\ge0</annotation></semantics></math>, <math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>x</mi><mn>1</mn></msub><mo>+</mo><mn>3</mn><msub><mi>x</mi><mn>2</mn></msub><mo>+</mo><msub><mi>x</mi><mn>3</mn></msub><mspace width="0.222em"></mspace><mo>≤</mo><mspace width="0.222em"></mspace><msub><mi>x</mi><mn>1</mn></msub><mo>+</mo><mn>3</mn><msub><mi>x</mi><mn>2</mn></msub><mo>+</mo><mn>2</mn><msub><mi>x</mi><mn>3</mn></msub><mspace width="0.222em"></mspace><mo>≤</mo><mspace width="0.222em"></mspace><mn>70</mn><mspace width="0.222em"></mspace><mo>&lt;</mo><mspace width="0.222em"></mspace><mn>80</mn><mi>.</mi></mrow><annotation encoding="application/x-tex">x_1+3x_2+x_3\ \le\ x_1+3x_2+2x_3\ \le\ 70\ &lt;\ 80 .</annotation></semantics></math> La cuisson arrête toujours la production avant la mise en boîte. On dit que la contrainte de mise en boîte est <strong>inutile</strong> (redondante). Cela explique pourquoi il restait 40 heures dans le meilleur plan.</p>
+<div id="defi-polyedre" class="definition enonce">
+<p>Définition 2.1 <em>Polyèdre</em></p>
+<p>Un <strong>polyèdre</strong> est l’ensemble des points qui respectent un nombre fini d’égalités et d’inégalités linéaires «&nbsp;au plus&nbsp;» ou «&nbsp;au moins&nbsp;». Il est <strong>borné</strong> si ses coordonnées ne peuvent pas devenir aussi grandes que l’on veut.</p>
+</div>
+<div id="prop-convexe" class="proposition enonce">
+<p>Proposition 2.2 <em>Un polyèdre est convexe</em></p>
+<p>Si deux plans sont réalisables, tous les mélanges de ces deux plans sont réalisables.</p>
+</div>
+<div class="preuve enonce">
+<p>Démonstration</p>
+<p>Soient <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>u</mi><annotation encoding="application/x-tex">u</annotation></semantics></math> et <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>v</mi><annotation encoding="application/x-tex">v</annotation></semantics></math> deux points du polyèdre, et <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0</mn><mo>≤</mo><mi>λ</mi><mo>≤</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">0\le\lambda\le1</annotation></semantics></math>. Prenons une contrainte <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>a</mi><mo>⋅</mo><mi>x</mi><mo>≤</mo><mi>β</mi></mrow><annotation encoding="application/x-tex">a\cdot x\le\beta</annotation></semantics></math>. Alors <math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>a</mi><mo>⋅</mo><mo minsize="120%" maxsize="120%" stretchy="true" form="prefix">(</mo><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo>−</mo><mi>λ</mi><mo stretchy="false" form="postfix">)</mo><mi>u</mi><mo>+</mo><mi>λ</mi><mi>v</mi><mo minsize="120%" maxsize="120%" stretchy="true" form="postfix">)</mo><mo>=</mo><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo>−</mo><mi>λ</mi><mo stretchy="false" form="postfix">)</mo><mspace width="0.167em"></mspace><mi>a</mi><mo>⋅</mo><mi>u</mi><mo>+</mo><mi>λ</mi><mspace width="0.167em"></mspace><mi>a</mi><mo>⋅</mo><mi>v</mi><mo>≤</mo><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo>−</mo><mi>λ</mi><mo stretchy="false" form="postfix">)</mo><mi>β</mi><mo>+</mo><mi>λ</mi><mi>β</mi><mo>=</mo><mi>β</mi><mi>.</mi></mrow><annotation encoding="application/x-tex">a\cdot\bigl((1-\lambda)u+\lambda v\bigr)=(1-\lambda)\,a\cdot u+\lambda\,a\cdot v\le(1-\lambda)\beta+\lambda\beta=\beta .</annotation></semantics></math> On fait la même chose pour «&nbsp;au moins&nbsp;» et pour les égalités.</p>
+</div>
+<p>Il reste à dire ce qu’est un coin, sans dessin. L’idée est simple&nbsp;: un coin n’est <strong>au milieu</strong> de rien.</p>
+<div id="defi-sommet" class="definition enonce">
+<p>Définition 2.3 <em>Sommet</em></p>
+<p>Un point <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>x</mi><annotation encoding="application/x-tex">x</annotation></semantics></math> d’un polyèdre est un <strong>sommet</strong> (ou point extrême) s’il n’est pas le milieu de deux points différents du polyèdre.</p>
+</div>
+<p>Le point <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mn>5</mn><mo>,</mo><mn>0</mn><mo>,</mo><mn>15</mn><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(5,0,15)</annotation></semantics></math> n’est pas un sommet&nbsp;: c’est le milieu de <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mn>0</mn><mo>,</mo><mn>0</mn><mo>,</mo><mn>0</mn><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(0,0,0)</annotation></semantics></math> et <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mn>10</mn><mo>,</mo><mn>0</mn><mo>,</mo><mn>30</mn><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(10,0,30)</annotation></semantics></math>. Pour l’origine, c’est différent. Si <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mn>0</mn><mo>,</mo><mn>0</mn><mo>,</mo><mn>0</mn><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(0,0,0)</annotation></semantics></math> est le milieu de <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>u</mi><annotation encoding="application/x-tex">u</annotation></semantics></math> et <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>v</mi><annotation encoding="application/x-tex">v</annotation></semantics></math>, alors <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>u</mi><mn>1</mn></msub><mo>+</mo><msub><mi>v</mi><mn>1</mn></msub><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">u_1+v_1=0</annotation></semantics></math> avec <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>u</mi><mn>1</mn></msub><mo>,</mo><msub><mi>v</mi><mn>1</mn></msub><mo>≥</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">u_1,v_1\ge0</annotation></semantics></math>, donc <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>u</mi><mn>1</mn></msub><mo>=</mo><msub><mi>v</mi><mn>1</mn></msub><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">u_1=v_1=0</annotation></semantics></math>. De même pour les autres coordonnées&nbsp;: <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>u</mi><mo>=</mo><mi>v</mi></mrow><annotation encoding="application/x-tex">u=v</annotation></semantics></math>. L’origine est un sommet.</p>
+</section>
+<section id="base" class="level1">
+<h1>Calculer un sommet</h1>
+<section id="six-inconnues-trois-équations" class="level2">
+<h2 class="anchored" data-anchor-id="six-inconnues-trois-équations">Six inconnues, trois équations</h2>
+<p>Reprenons la forme standard, avec les écarts <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>e</mi><mn>1</mn></msub><annotation encoding="application/x-tex">e_1</annotation></semantics></math> (tomates), <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>e</mi><mn>2</mn></msub><annotation encoding="application/x-tex">e_2</annotation></semantics></math> (cuisson) et <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>e</mi><mn>3</mn></msub><annotation encoding="application/x-tex">e_3</annotation></semantics></math> (mise en boîte)&nbsp;: <math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mtable><mtr><mtd columnalign="right" style="text-align: right; padding-right: 0"><msub><mi>x</mi><mn>1</mn></msub><mo>+</mo><mn>2</mn><msub><mi>x</mi><mn>2</mn></msub><mo>+</mo><msub><mi>x</mi><mn>3</mn></msub><mo>+</mo><msub><mi>e</mi><mn>1</mn></msub></mtd><mtd columnalign="left" style="text-align: left; padding-left: 0"><mo>=</mo><mn>40</mn></mtd></mtr><mtr><mtd columnalign="right" style="text-align: right; padding-right: 0"><msub><mi>x</mi><mn>1</mn></msub><mo>+</mo><mn>3</mn><msub><mi>x</mi><mn>2</mn></msub><mo>+</mo><mn>2</mn><msub><mi>x</mi><mn>3</mn></msub><mo>+</mo><msub><mi>e</mi><mn>2</mn></msub></mtd><mtd columnalign="left" style="text-align: left; padding-left: 0"><mo>=</mo><mn>70</mn></mtd></mtr><mtr><mtd columnalign="right" style="text-align: right; padding-right: 0"><msub><mi>x</mi><mn>1</mn></msub><mo>+</mo><mn>3</mn><msub><mi>x</mi><mn>2</mn></msub><mo>+</mo><msub><mi>x</mi><mn>3</mn></msub><mo>+</mo><msub><mi>e</mi><mn>3</mn></msub></mtd><mtd columnalign="left" style="text-align: left; padding-left: 0"><mo>=</mo><mn>80</mn><mi>.</mi></mtd></mtr></mtable><annotation encoding="application/x-tex">\begin{aligned}x_1+2x_2+x_3+e_1&amp;=40\\x_1+3x_2+2x_3+e_2&amp;=70\\x_1+3x_2+x_3+e_3&amp;=80 .\end{aligned}</annotation></semantics></math></p>
+<p>Le grand tableau a trois lignes et six colonnes, une par inconnue&nbsp;: <math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mtable><mtr><mtd columnalign="center" style="text-align: center"><msub><mi>x</mi><mn>1</mn></msub></mtd><mtd columnalign="center" style="text-align: center"><msub><mi>x</mi><mn>2</mn></msub></mtd><mtd columnalign="center" style="text-align: center"><msub><mi>x</mi><mn>3</mn></msub></mtd><mtd columnalign="center" style="text-align: center"><msub><mi>e</mi><mn>1</mn></msub></mtd><mtd columnalign="center" style="text-align: center"><msub><mi>e</mi><mn>2</mn></msub></mtd><mtd columnalign="center" style="text-align: center"><msub><mi>e</mi><mn>3</mn></msub></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mn>1</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>2</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>1</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>1</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>0</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>0</mn></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mn>1</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>3</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>2</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>0</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>1</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>0</mn></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mn>1</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>3</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>1</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>0</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>0</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>1</mn></mtd></mtr></mtable><annotation encoding="application/x-tex">\begin{array}{cccccc}x_1&amp;x_2&amp;x_3&amp;e_1&amp;e_2&amp;e_3\\\hline1&amp;2&amp;1&amp;1&amp;0&amp;0\\1&amp;3&amp;2&amp;0&amp;1&amp;0\\1&amp;3&amp;1&amp;0&amp;0&amp;1\end{array}</annotation></semantics></math></p>
+<p>Chaque face du solide correspond à <strong>une inconnue nulle</strong>. Sur la face des tomates, <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>e</mi><mn>1</mn></msub><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">e_1=0</annotation></semantics></math>&nbsp;: il ne reste pas de tomates. Sur la face <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>x</mi><mn>2</mn></msub><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">x_2=0</annotation></semantics></math>, on ne fait pas de concentré. Dans un solide, trois faces se croisent en un point. Un sommet a donc trois inconnues nulles, et l’on calcule les trois autres.</p>
+<div id="ex-calcul" class="exemple enonce">
+<p>Exemple 2.4 <em>Trois choix</em></p>
+<p><em>On choisit <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>x</mi><mn>2</mn></msub><mo>=</mo><msub><mi>e</mi><mn>1</mn></msub><mo>=</mo><msub><mi>e</mi><mn>2</mn></msub><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">x_2=e_1=e_2=0</annotation></semantics></math>.</em> Il reste <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>x</mi><mn>1</mn></msub><mo>+</mo><msub><mi>x</mi><mn>3</mn></msub><mo>=</mo><mn>40</mn></mrow><annotation encoding="application/x-tex">x_1+x_3=40</annotation></semantics></math>, <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>x</mi><mn>1</mn></msub><mo>+</mo><mn>2</mn><msub><mi>x</mi><mn>3</mn></msub><mo>=</mo><mn>70</mn></mrow><annotation encoding="application/x-tex">x_1+2x_3=70</annotation></semantics></math> et <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>x</mi><mn>1</mn></msub><mo>+</mo><msub><mi>x</mi><mn>3</mn></msub><mo>+</mo><msub><mi>e</mi><mn>3</mn></msub><mo>=</mo><mn>80</mn></mrow><annotation encoding="application/x-tex">x_1+x_3+e_3=80</annotation></semantics></math>. On trouve <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>x</mi><mn>3</mn></msub><mo>=</mo><mn>30</mn></mrow><annotation encoding="application/x-tex">x_3=30</annotation></semantics></math>, <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>x</mi><mn>1</mn></msub><mo>=</mo><mn>10</mn></mrow><annotation encoding="application/x-tex">x_1=10</annotation></semantics></math> et <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>e</mi><mn>3</mn></msub><mo>=</mo><mn>40</mn></mrow><annotation encoding="application/x-tex">e_3=40</annotation></semantics></math>. Tout est positif&nbsp;: c’est le sommet <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mn>10</mn><mo>,</mo><mn>0</mn><mo>,</mo><mn>30</mn><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(10,0,30)</annotation></semantics></math>.</p>
+<p><em>On choisit <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>x</mi><mn>2</mn></msub><mo>=</mo><msub><mi>x</mi><mn>3</mn></msub><mo>=</mo><msub><mi>e</mi><mn>2</mn></msub><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">x_2=x_3=e_2=0</annotation></semantics></math>.</em> La deuxième équation donne <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>x</mi><mn>1</mn></msub><mo>=</mo><mn>70</mn></mrow><annotation encoding="application/x-tex">x_1=70</annotation></semantics></math>, puis <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>e</mi><mn>1</mn></msub><mo>=</mo><mn>40</mn><mo>−</mo><mn>70</mn><mo>=</mo><mi>−</mi><mn>30</mn></mrow><annotation encoding="application/x-tex">e_1=40-70=-30</annotation></semantics></math>. Un écart négatif est interdit. Ce point est en dehors du solide.</p>
+<p><em>On choisit <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>x</mi><mn>2</mn></msub><mo>=</mo><msub><mi>e</mi><mn>1</mn></msub><mo>=</mo><msub><mi>e</mi><mn>3</mn></msub><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">x_2=e_1=e_3=0</annotation></semantics></math>.</em> La première équation donne <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>x</mi><mn>1</mn></msub><mo>+</mo><msub><mi>x</mi><mn>3</mn></msub><mo>=</mo><mn>40</mn></mrow><annotation encoding="application/x-tex">x_1+x_3=40</annotation></semantics></math>, et la troisième <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>x</mi><mn>1</mn></msub><mo>+</mo><msub><mi>x</mi><mn>3</mn></msub><mo>=</mo><mn>80</mn></mrow><annotation encoding="application/x-tex">x_1+x_3=80</annotation></semantics></math>. C’est impossible&nbsp;: ces deux faces sont parallèles.</p>
+</div>
+<p>Dans le dernier cas, les colonnes des inconnues restantes, <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>x</mi><mn>1</mn></msub><annotation encoding="application/x-tex">x_1</annotation></semantics></math>, <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>x</mi><mn>3</mn></msub><annotation encoding="application/x-tex">x_3</annotation></semantics></math> et <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>e</mi><mn>2</mn></msub><annotation encoding="application/x-tex">e_2</annotation></semantics></math>, sont liées&nbsp;: la colonne de <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>x</mi><mn>3</mn></msub><annotation encoding="application/x-tex">x_3</annotation></semantics></math> est la somme des deux autres. Il faut éviter ce cas.</p>
+<div id="defi-base" class="definition enonce">
+<p>Définition 2.5 <em>Base, solution de base</em></p>
+<p>On considère <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>A</mi><mi>x</mi><mo>=</mo><mi>b</mi></mrow><annotation encoding="application/x-tex">Ax=b</annotation></semantics></math>, avec <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>m</mi><annotation encoding="application/x-tex">m</annotation></semantics></math> équations. Une <strong>base</strong> est un choix de <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>m</mi><annotation encoding="application/x-tex">m</annotation></semantics></math> colonnes indépendantes de <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>A</mi><annotation encoding="application/x-tex">A</annotation></semantics></math>. Les inconnues choisies sont <strong>de base</strong>, et les autres sont <strong>hors base</strong>. En donnant la valeur 0 aux inconnues hors base, on obtient une seule solution&nbsp;: la <strong>solution de base</strong>. Elle est <strong>réalisable</strong> si toutes ses valeurs sont positives ou nulles.</p>
+</div>
+</section>
+<section id="les-vingt-choix" class="level2">
+<h2 class="anchored" data-anchor-id="les-vingt-choix">Les vingt choix</h2>
+<p>Il y a <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mo stretchy="true" form="prefix">(</mo><mfrac linethickness="0"><mn>6</mn><mn>3</mn></mfrac><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mn>20</mn></mrow><annotation encoding="application/x-tex">\binom63=20</annotation></semantics></math> façons de choisir les trois inconnues nulles. Essayons-les toutes.</p>
+<figure id="dessin-choix" class="figure"><svg xmlns="http://www.w3.org/2000/svg" class="fig" viewbox="0 0 760 274" role="img" aria-label="Vingt façons de choisir trois inconnues nulles : six donnent un plan, douze sont impossibles, deux n'ont pas de solution unique"><rect x="6" y="8" width="142" height="58" fill="var(--optimum)" fill-opacity="1"></rect><text x="77.0" y="32.0" text-anchor="middle" style="font:600 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--suropt)">x₂, e₁, e₂</text><text x="77.0" y="54.0" text-anchor="middle" style="font:400 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--suropt)">gain 220</text><rect x="156" y="8" width="142" height="58" fill="var(--domaine)" fill-opacity="0.6"></rect><text x="227.0" y="32.0" text-anchor="middle" style="font:600 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">x₁, e₁, e₂</text><text x="227.0" y="54.0" text-anchor="middle" style="font:400 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">gain 210</text><rect x="306" y="8" width="142" height="58" fill="var(--domaine)" fill-opacity="0.6"></rect><text x="377.0" y="32.0" text-anchor="middle" style="font:600 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">x₁, x₂, e₂</text><text x="377.0" y="54.0" text-anchor="middle" style="font:400 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">gain 210</text><rect x="456" y="8" width="142" height="58" fill="var(--domaine)" fill-opacity="0.6"></rect><text x="527.0" y="32.0" text-anchor="middle" style="font:600 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">x₁, x₃, e₁</text><text x="527.0" y="54.0" text-anchor="middle" style="font:400 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">gain 180</text><rect x="606" y="8" width="142" height="58" fill="var(--domaine)" fill-opacity="0.6"></rect><text x="677.0" y="32.0" text-anchor="middle" style="font:600 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">x₂, x₃, e₁</text><text x="677.0" y="54.0" text-anchor="middle" style="font:400 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">gain 160</text><rect x="6" y="74" width="142" height="58" fill="var(--domaine)" fill-opacity="0.6"></rect><text x="77.0" y="98.0" text-anchor="middle" style="font:600 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">x₁, x₂, x₃</text><text x="77.0" y="120.0" text-anchor="middle" style="font:400 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">gain 0</text><rect x="156" y="74" width="142" height="58" fill="var(--texte2)" fill-opacity="0.14"></rect><text x="227.0" y="98.0" text-anchor="middle" style="font:600 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">x₁, x₂, e₃</text><text x="227.0" y="120.0" text-anchor="middle" style="font:400 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte2)">impossible</text><rect x="306" y="74" width="142" height="58" fill="var(--texte2)" fill-opacity="0.14"></rect><text x="377.0" y="98.0" text-anchor="middle" style="font:600 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">x₂, x₃, e₃</text><text x="377.0" y="120.0" text-anchor="middle" style="font:400 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte2)">impossible</text><rect x="456" y="74" width="142" height="58" fill="var(--texte2)" fill-opacity="0.14"></rect><text x="527.0" y="98.0" text-anchor="middle" style="font:600 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">x₂, e₂, e₃</text><text x="527.0" y="120.0" text-anchor="middle" style="font:400 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte2)">impossible</text><rect x="606" y="74" width="142" height="58" fill="var(--texte2)" fill-opacity="0.14"></rect><text x="677.0" y="98.0" text-anchor="middle" style="font:600 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">x₂, x₃, e₂</text><text x="677.0" y="120.0" text-anchor="middle" style="font:400 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte2)">impossible</text><rect x="6" y="140" width="142" height="58" fill="var(--texte2)" fill-opacity="0.14"></rect><text x="77.0" y="164.0" text-anchor="middle" style="font:600 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">x₁, x₃, e₃</text><text x="77.0" y="186.0" text-anchor="middle" style="font:400 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte2)">impossible</text><rect x="156" y="140" width="142" height="58" fill="var(--texte2)" fill-opacity="0.14"></rect><text x="227.0" y="164.0" text-anchor="middle" style="font:600 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">x₁, x₂, e₁</text><text x="227.0" y="186.0" text-anchor="middle" style="font:400 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte2)">impossible</text><rect x="306" y="140" width="142" height="58" fill="var(--texte2)" fill-opacity="0.14"></rect><text x="377.0" y="164.0" text-anchor="middle" style="font:600 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">x₁, e₂, e₃</text><text x="377.0" y="186.0" text-anchor="middle" style="font:400 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte2)">impossible</text><rect x="456" y="140" width="142" height="58" fill="var(--texte2)" fill-opacity="0.14"></rect><text x="527.0" y="164.0" text-anchor="middle" style="font:600 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">x₁, x₃, e₂</text><text x="527.0" y="186.0" text-anchor="middle" style="font:400 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte2)">impossible</text><rect x="606" y="140" width="142" height="58" fill="var(--texte2)" fill-opacity="0.14"></rect><text x="677.0" y="164.0" text-anchor="middle" style="font:600 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">x₃, e₁, e₃</text><text x="677.0" y="186.0" text-anchor="middle" style="font:400 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte2)">impossible</text><rect x="6" y="206" width="142" height="58" fill="var(--texte2)" fill-opacity="0.14"></rect><text x="77.0" y="230.0" text-anchor="middle" style="font:600 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">x₃, e₁, e₂</text><text x="77.0" y="252.0" text-anchor="middle" style="font:400 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte2)">impossible</text><rect x="156" y="206" width="142" height="58" fill="var(--texte2)" fill-opacity="0.14"></rect><text x="227.0" y="230.0" text-anchor="middle" style="font:600 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">e₁, e₂, e₃</text><text x="227.0" y="252.0" text-anchor="middle" style="font:400 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte2)">impossible</text><rect x="306" y="206" width="142" height="58" fill="var(--texte2)" fill-opacity="0.14"></rect><text x="377.0" y="230.0" text-anchor="middle" style="font:600 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">x₁, e₁, e₃</text><text x="377.0" y="252.0" text-anchor="middle" style="font:400 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte2)">impossible</text><rect x="456" y="206" width="142" height="58" fill="var(--texte2)" fill-opacity="0.14"></rect><text x="527.0" y="230.0" text-anchor="middle" style="font:600 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">x₃, e₂, e₃</text><text x="527.0" y="252.0" text-anchor="middle" style="font:400 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte2)">pas de solution</text><rect x="606" y="206" width="142" height="58" fill="var(--texte2)" fill-opacity="0.14"></rect><text x="677.0" y="230.0" text-anchor="middle" style="font:600 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">x₂, e₁, e₃</text><text x="677.0" y="252.0" text-anchor="middle" style="font:400 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte2)">pas de solution</text></svg><figcaption>
+<strong>Figure&nbsp;2.2.</strong> Les vingt choix. En haut de chaque case, les trois inconnues nulles.
+</figcaption></figure>
+<p>Deux choix n’ont pas de solution. Douze donnent une valeur négative. Il en reste <strong>six</strong>, et ce sont exactement les six sommets du dessin.</p>
+<div class="essai" id="essai"><p class="essai-t">Essayez : choisissez les trois inconnues nulles</p><div class="arrivees"><label for="es-1"><input type="checkbox" id="es-1"> x₁ (jus)</label><label for="es-2"><input type="checkbox" id="es-2" checked=""> x₂ (concentré)</label><label for="es-3"><input type="checkbox" id="es-3"> x₃ (sauce)</label><label for="es-4"><input type="checkbox" id="es-4" checked=""> e₁ (tomates)</label><label for="es-5"><input type="checkbox" id="es-5" checked=""> e₂ (cuisson)</label><label for="es-6"><input type="checkbox" id="es-6"> e₃ (mise en boîte)</label></div><svg id="es-svg" role="img" aria-label="Le solide des plans et le point calculé"></svg><p id="es-lu" aria-live="polite"></p></div>
+<script src="../../_commun/essai-base.js"></script>
+</section>
+</section>
+<section id="theoreme" class="level1">
+<h1>Sommets et solutions de base</h1>
+<p>Est-ce toujours vrai, ou seulement pour la conserverie&nbsp;? Nous allons le démontrer. Commençons par un calcul.</p>
+<section id="un-plan-qui-nest-pas-un-sommet" class="level2">
+<h2 class="anchored" data-anchor-id="un-plan-qui-nest-pas-un-sommet">Un plan qui n’est pas un sommet</h2>
+<p>Prenons le plan <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mn>10</mn><mo>,</mo><mn>5</mn><mo>,</mo><mn>20</mn><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(10,5,20)</annotation></semantics></math>. Ses écarts sont <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>e</mi><mo>=</mo><mo stretchy="false" form="prefix">(</mo><mn>0</mn><mo>,</mo><mn>5</mn><mo>,</mo><mn>35</mn><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">e=(0,5,35)</annotation></semantics></math>. Il a <strong>cinq</strong> inconnues positives, pour trois équations. Il y a donc de la place pour bouger.</p>
+<p>Remplaçons un lot de sauce par un lot de jus. Les tomates ne changent pas. On libère une heure de cuisson. La mise en boîte ne change pas. La direction est <math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>d</mi><mo>=</mo><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo>,</mo><mn>0</mn><mo>,</mo><mi>−</mi><mn>1</mn><mspace width="0.167em"></mspace><mo>;</mo><mspace width="0.167em"></mspace><mn>0</mn><mo>,</mo><mn>1</mn><mo>,</mo><mn>0</mn><mo stretchy="false" form="postfix">)</mo><mi>.</mi></mrow><annotation encoding="application/x-tex">d=(1,0,-1\,;\,0,1,0) .</annotation></semantics></math> On peut bouger un peu dans cette direction, et <strong>aussi dans l’autre sens</strong>&nbsp;: les cinq inconnues positives restent positives. Le plan <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mn>10</mn><mo>,</mo><mn>5</mn><mo>,</mo><mn>20</mn><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(10,5,20)</annotation></semantics></math> est donc le milieu de deux autres plans, par exemple <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mn>9</mn><mo>,</mo><mn>5</mn><mo>,</mo><mn>21</mn><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(9,5,21)</annotation></semantics></math> et <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mn>11</mn><mo>,</mo><mn>5</mn><mo>,</mo><mn>19</mn><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(11,5,19)</annotation></semantics></math>. Ce n’est pas un sommet.</p>
+<p>Au contraire, pour <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mn>10</mn><mo>,</mo><mn>0</mn><mo>,</mo><mn>30</mn><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(10,0,30)</annotation></semantics></math>, les inconnues positives sont <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>x</mi><mn>1</mn></msub><annotation encoding="application/x-tex">x_1</annotation></semantics></math>, <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>x</mi><mn>3</mn></msub><annotation encoding="application/x-tex">x_3</annotation></semantics></math> et <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>e</mi><mn>3</mn></msub><annotation encoding="application/x-tex">e_3</annotation></semantics></math>. Les trois équations les fixent. On ne peut plus bouger.</p>
+</section>
+<section id="le-théorème" class="level2">
+<h2 class="anchored" data-anchor-id="le-théorème">Le théorème</h2>
+<p>Dans la suite, <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>x</mi><annotation encoding="application/x-tex">x</annotation></semantics></math> désigne <strong>toutes</strong> les inconnues, écarts compris. Les plans sont les <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi><mo>≥</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">x\ge0</annotation></semantics></math> tels que <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>A</mi><mi>x</mi><mo>=</mo><mi>b</mi></mrow><annotation encoding="application/x-tex">Ax=b</annotation></semantics></math>. On suppose que les lignes de <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>A</mi><annotation encoding="application/x-tex">A</annotation></semantics></math> sont indépendantes&nbsp;: c’est toujours le cas quand chaque contrainte a son écart.</p>
+<div id="th-sommet" class="theoreme enonce">
+<p>Théorème 2.6 <em>Trois façons de dire la même chose</em></p>
+<p>Soit <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi><mo>≥</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">x\ge0</annotation></semantics></math> tel que <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>A</mi><mi>x</mi><mo>=</mo><mi>b</mi></mrow><annotation encoding="application/x-tex">Ax=b</annotation></semantics></math>. Les trois phrases suivantes sont équivalentes.</p>
+<ol type="1">
+<li><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>x</mi><annotation encoding="application/x-tex">x</annotation></semantics></math> est un sommet.</li>
+<li>Les colonnes de <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>A</mi><annotation encoding="application/x-tex">A</annotation></semantics></math> qui correspondent aux inconnues positives de <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>x</mi><annotation encoding="application/x-tex">x</annotation></semantics></math> sont indépendantes.</li>
+<li><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>x</mi><annotation encoding="application/x-tex">x</annotation></semantics></math> est une solution de base réalisable.</li>
+</ol>
+</div>
+<div class="preuve enonce">
+<p>Démonstration</p>
+<p><em>De 1 à 2.</em> Supposons ces colonnes liées. Il existe alors <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>d</mi><mo>≠</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">d\ne0</annotation></semantics></math> avec <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>A</mi><mi>d</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">Ad=0</annotation></semantics></math>, et <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>d</mi><mi>j</mi></msub><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">d_j=0</annotation></semantics></math> partout où <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>x</mi><mi>j</mi></msub><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">x_j=0</annotation></semantics></math>. Pour <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>t</mi><mo>&gt;</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">t&gt;0</annotation></semantics></math> assez petit, <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi><mo>+</mo><mi>t</mi><mi>d</mi></mrow><annotation encoding="application/x-tex">x+td</annotation></semantics></math> et <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi><mo>−</mo><mi>t</mi><mi>d</mi></mrow><annotation encoding="application/x-tex">x-td</annotation></semantics></math> sont positifs ou nuls, et <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>A</mi><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo>±</mo><mi>t</mi><mi>d</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mi>b</mi></mrow><annotation encoding="application/x-tex">A(x\pm td)=b</annotation></semantics></math>. Ce sont deux plans différents, et <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>x</mi><annotation encoding="application/x-tex">x</annotation></semantics></math> est leur milieu&nbsp;: <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>x</mi><annotation encoding="application/x-tex">x</annotation></semantics></math> n’est pas un sommet.</p>
+<p><em>De 2 à 3.</em> Des colonnes indépendantes peuvent être complétées en une base, car <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>A</mi><annotation encoding="application/x-tex">A</annotation></semantics></math> a <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>m</mi><annotation encoding="application/x-tex">m</annotation></semantics></math> lignes indépendantes. Les inconnues hors base sont nulles, et <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>A</mi><mi>x</mi><mo>=</mo><mi>b</mi></mrow><annotation encoding="application/x-tex">Ax=b</annotation></semantics></math>. Donc <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>x</mi><annotation encoding="application/x-tex">x</annotation></semantics></math> est la solution de cette base.</p>
+<p><em>De 3 à 1.</em> Supposons que <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>x</mi><annotation encoding="application/x-tex">x</annotation></semantics></math> soit le milieu de deux plans <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>u</mi><annotation encoding="application/x-tex">u</annotation></semantics></math> et <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>v</mi><annotation encoding="application/x-tex">v</annotation></semantics></math>. Pour une inconnue hors base, <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>u</mi><mi>j</mi></msub><mo>+</mo><msub><mi>v</mi><mi>j</mi></msub><mo>=</mo><mn>2</mn><msub><mi>x</mi><mi>j</mi></msub><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">u_j+v_j=2x_j=0</annotation></semantics></math>. Comme <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>u</mi><mi>j</mi></msub><mo>,</mo><msub><mi>v</mi><mi>j</mi></msub><mo>≥</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">u_j,v_j\ge0</annotation></semantics></math>, les deux sont nuls. Les inconnues de base de <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>u</mi><annotation encoding="application/x-tex">u</annotation></semantics></math> et de <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>v</mi><annotation encoding="application/x-tex">v</annotation></semantics></math> vérifient alors les mêmes équations. Les colonnes de la base sont indépendantes, donc la solution est unique&nbsp;: <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>u</mi><mo>=</mo><mi>v</mi></mrow><annotation encoding="application/x-tex">u=v</annotation></semantics></math>.</p>
+</div>
+<p>Parler des sommets avec ou sans les écarts revient au même. Les écarts se calculent à partir des quantités par des formules linéaires, et le milieu de deux plans a pour écarts le milieu des écarts.</p>
+<div id="prop-nombre" class="proposition enonce">
+<p>Proposition 2.7 <em>Un nombre fini de sommets</em></p>
+<p>Avec <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>n</mi><annotation encoding="application/x-tex">n</annotation></semantics></math> inconnues et <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>m</mi><annotation encoding="application/x-tex">m</annotation></semantics></math> équations, il y a au plus <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="true" form="prefix">(</mo><mfrac linethickness="0"><mi>n</mi><mi>m</mi></mfrac><mo stretchy="true" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\binom nm</annotation></semantics></math> sommets.</p>
+</div>
+<div class="preuve enonce">
+<p>Démonstration</p>
+<p>Chaque sommet vient d’au moins une base, et une base donne un seul point. Il y a au plus <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="true" form="prefix">(</mo><mfrac linethickness="0"><mi>n</mi><mi>m</mi></mfrac><mo stretchy="true" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\binom nm</annotation></semantics></math> bases.</p>
+</div>
+</section>
+</section>
+<section id="fondamental" class="level1">
+<h1>Il suffit de regarder les sommets</h1>
+<section id="marcher-vers-un-sommet" class="level2">
+<h2 class="anchored" data-anchor-id="marcher-vers-un-sommet">Marcher vers un sommet</h2>
+<p>Repartons du plan <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mn>10</mn><mo>,</mo><mn>5</mn><mo>,</mo><mn>20</mn><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(10,5,20)</annotation></semantics></math>, qui rapporte 205. Nous avons vu que l’on peut bouger dans la direction <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>d</mi><annotation encoding="application/x-tex">d</annotation></semantics></math>, «&nbsp;un lot de jus à la place d’un lot de sauce&nbsp;». Cette direction fait perdre <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>6</mn><mo>−</mo><mn>4</mn><mo>=</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">6-4=2</annotation></semantics></math>. Prenons donc le <strong>sens contraire</strong>&nbsp;: un lot de sauce à la place d’un lot de jus. On gagne 2 à chaque pas.</p>
+<p>Jusqu’où aller&nbsp;? Chaque pas prend une heure de cuisson, et il en restait 5. On s’arrête après 5 pas, au plan <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mn>5</mn><mo>,</mo><mn>5</mn><mo>,</mo><mn>25</mn><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(5,5,25)</annotation></semantics></math>, qui rapporte 215. L’écart <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>e</mi><mn>2</mn></msub><annotation encoding="application/x-tex">e_2</annotation></semantics></math> est devenu nul.</p>
+<p>Il reste quatre inconnues positives&nbsp;: <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>x</mi><mn>1</mn></msub><annotation encoding="application/x-tex">x_1</annotation></semantics></math>, <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>x</mi><mn>2</mn></msub><annotation encoding="application/x-tex">x_2</annotation></semantics></math>, <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>x</mi><mn>3</mn></msub><annotation encoding="application/x-tex">x_3</annotation></semantics></math> et <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>e</mi><mn>3</mn></msub><annotation encoding="application/x-tex">e_3</annotation></semantics></math>. On peut encore bouger, sans toucher aux tomates ni à la cuisson. Il faut <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>d</mi><mn>1</mn></msub><mo>+</mo><mn>2</mn><msub><mi>d</mi><mn>2</mn></msub><mo>+</mo><msub><mi>d</mi><mn>3</mn></msub><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">d_1+2d_2+d_3=0</annotation></semantics></math> et <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>d</mi><mn>1</mn></msub><mo>+</mo><mn>3</mn><msub><mi>d</mi><mn>2</mn></msub><mo>+</mo><mn>2</mn><msub><mi>d</mi><mn>3</mn></msub><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">d_1+3d_2+2d_3=0</annotation></semantics></math>, donc par exemple <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>d</mi><mo>=</mo><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo>,</mo><mi>−</mi><mn>1</mn><mo>,</mo><mn>1</mn><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">d=(1,-1,1)</annotation></semantics></math>. Un lot de concentré est remplacé par un lot de jus et un lot de sauce&nbsp;: on gagne <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>4</mn><mo>+</mo><mn>6</mn><mo>−</mo><mn>9</mn><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">4+6-9=1</annotation></semantics></math>. On s’arrête quand il n’y a plus de concentré, après 5 pas. C’est le plan <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mn>10</mn><mo>,</mo><mn>0</mn><mo>,</mo><mn>30</mn><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(10,0,30)</annotation></semantics></math>, qui rapporte 220.</p>
+<figure id="dessin-marche" class="figure"><svg xmlns="http://www.w3.org/2000/svg" class="fig" viewbox="0 0 760 370" role="img" aria-label="D'un plan qui rapporte 205, on marche vers un plan à 215, puis vers le sommet à 220"><polygon points="158.0,352.0 574.0,292.0 452.0,150.0 287.0,94.0" fill="var(--domaine)" fill-opacity="0.3"></polygon><polygon points="330.0,38.5 287.0,94.0 452.0,150.0" fill="var(--domaine)" fill-opacity="0.55"></polygon><polyline points="330.0,252.0 158.0,352.0" fill="none" stroke="var(--texte2)" stroke-width="1.4" stroke-dasharray="6 5" stroke-linejoin="round"></polyline><polyline points="330.0,252.0 574.0,292.0" fill="none" stroke="var(--texte2)" stroke-width="1.4" stroke-dasharray="6 5" stroke-linejoin="round"></polyline><polyline points="330.0,252.0 330.0,38.5" fill="none" stroke="var(--texte2)" stroke-width="1.4" stroke-dasharray="6 5" stroke-linejoin="round"></polyline><polyline points="330.0,38.5 452.0,150.0" fill="none" stroke="var(--domaine)" stroke-width="3" stroke-linejoin="round"></polyline><polyline points="330.0,38.5 287.0,94.0" fill="none" stroke="var(--domaine)" stroke-width="3" stroke-linejoin="round"></polyline><polyline points="452.0,150.0 574.0,292.0" fill="none" stroke="var(--domaine)" stroke-width="3" stroke-linejoin="round"></polyline><polyline points="452.0,150.0 287.0,94.0" fill="none" stroke="var(--domaine)" stroke-width="3" stroke-linejoin="round"></polyline><polyline points="574.0,292.0 158.0,352.0" fill="none" stroke="var(--domaine)" stroke-width="3" stroke-linejoin="round"></polyline><polyline points="287.0,94.0 158.0,352.0" fill="none" stroke="var(--domaine)" stroke-width="3" stroke-linejoin="round"></polyline><polyline points="348.0,165.0 369.5,122.0 287.0,94.0" fill="none" stroke="var(--texte)" stroke-width="3.5" stroke-linejoin="round"></polyline><circle cx="348.0" cy="165.0" r="7" fill="var(--texte)"></circle><circle cx="369.5" cy="122.0" r="7" fill="var(--texte)"></circle><text x="334.0" y="179.0" text-anchor="end" style="font:600 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">205</text><text x="383.5" y="124.0" text-anchor="start" style="font:600 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">215</text><rect x="117.2" y="54.0" width="119.6" height="28" fill="var(--optimum)"></rect><text x="177.0" y="73.0" text-anchor="middle" style="font:600 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--suropt)">sommet : 220</text><circle cx="287.0" cy="94.0" r="7.5" fill="var(--optimum)" stroke="var(--suropt)" stroke-width="2"></circle></svg><figcaption>
+<strong>Figure&nbsp;2.3.</strong> La marche, depuis le plan à 205. À chaque étape, une inconnue devient nulle, et le gain ne baisse pas.
+</figcaption></figure>
+<div class="methode enonce">
+<p>Méthode <em>D'un plan à un sommet</em></p>
+<ol type="1">
+<li>Regarder les inconnues positives. Si leurs colonnes sont indépendantes, c’est un sommet&nbsp;: on s’arrête.</li>
+<li>Sinon, trouver une direction <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>d</mi><annotation encoding="application/x-tex">d</annotation></semantics></math> qui garde <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>A</mi><mi>x</mi><mo>=</mo><mi>b</mi></mrow><annotation encoding="application/x-tex">Ax=b</annotation></semantics></math> et qui ne touche pas aux inconnues nulles.</li>
+<li>Choisir le sens où le gain ne baisse pas.</li>
+<li>Avancer jusqu’à ce qu’une inconnue devienne nulle, puis recommencer.</li>
+</ol>
+</div>
+</section>
+<section id="le-théorème-fondamental" class="level2">
+<h2 class="anchored" data-anchor-id="le-théorème-fondamental">Le théorème fondamental</h2>
+<div id="th-fondamental" class="theoreme enonce">
+<p>Théorème 2.8 <em>Théorème fondamental</em></p>
+<p>On maximise <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>c</mi><mi>⊤</mi></msup><mi>x</mi></mrow><annotation encoding="application/x-tex">c^{\top}x</annotation></semantics></math>, avec <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>A</mi><mi>x</mi><mo>=</mo><mi>b</mi></mrow><annotation encoding="application/x-tex">Ax=b</annotation></semantics></math> et <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi><mo>≥</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">x\ge0</annotation></semantics></math>. Supposons qu’il existe au moins un plan, et que le gain ne dépasse jamais une certaine limite. Alors il existe un meilleur plan, et l’un des sommets est un meilleur plan.</p>
+</div>
+<div class="preuve enonce">
+<p>Démonstration</p>
+<p><em>Première partie&nbsp;: depuis tout plan, on atteint un sommet au moins aussi bon.</em> Soit <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>x</mi><annotation encoding="application/x-tex">x</annotation></semantics></math> un plan qui n’est pas un sommet. D’après le théorème précédent, il existe <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>d</mi><mo>≠</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">d\ne0</annotation></semantics></math> avec <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>A</mi><mi>d</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">Ad=0</annotation></semantics></math>, et <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>d</mi><mi>j</mi></msub><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">d_j=0</annotation></semantics></math> si <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>x</mi><mi>j</mi></msub><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">x_j=0</annotation></semantics></math>. Quitte à changer <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>d</mi><annotation encoding="application/x-tex">d</annotation></semantics></math> en <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><mi>d</mi></mrow><annotation encoding="application/x-tex">-d</annotation></semantics></math>, on suppose <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>c</mi><mi>⊤</mi></msup><mi>d</mi><mo>≥</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">c^{\top}d\ge0</annotation></semantics></math>.</p>
+<ul>
+<li><em>Si <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>d</mi><annotation encoding="application/x-tex">d</annotation></semantics></math> a une composante négative</em>, on avance de <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>x</mi><annotation encoding="application/x-tex">x</annotation></semantics></math> vers <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi><mo>+</mo><mi>t</mi><mi>d</mi></mrow><annotation encoding="application/x-tex">x+td</annotation></semantics></math> jusqu’à ce qu’une première inconnue devienne nulle. Le gain ne baisse pas.</li>
+<li><em>Si <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>d</mi><mo>≥</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">d\ge0</annotation></semantics></math></em>, alors <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi><mo>+</mo><mi>t</mi><mi>d</mi></mrow><annotation encoding="application/x-tex">x+td</annotation></semantics></math> est un plan pour tout <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>t</mi><mo>≥</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">t\ge0</annotation></semantics></math>. Si <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>c</mi><mi>⊤</mi></msup><mi>d</mi><mo>&gt;</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">c^{\top}d&gt;0</annotation></semantics></math>, le gain dépasserait toute limite, ce qui est exclu. Donc <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>c</mi><mi>⊤</mi></msup><mi>d</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">c^{\top}d=0</annotation></semantics></math>. On prend <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><mi>d</mi></mrow><annotation encoding="application/x-tex">-d</annotation></semantics></math>, qui a une composante négative, et le gain ne change pas.</li>
+</ul>
+<p>Les inconnues nulles restent nulles, et il y en a une de plus. On recommence. Après au plus <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>n</mi><annotation encoding="application/x-tex">n</annotation></semantics></math> étapes, on ne peut plus continuer&nbsp;: on est sur un sommet.</p>
+<p><em>Seconde partie.</em> Il y a donc au moins un sommet, et il y en a un nombre fini. Soit <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>s</mi><annotation encoding="application/x-tex">s</annotation></semantics></math> celui qui a le plus grand gain. Pour tout plan <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>x</mi><annotation encoding="application/x-tex">x</annotation></semantics></math>, il existe un sommet au moins aussi bon que <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>x</mi><annotation encoding="application/x-tex">x</annotation></semantics></math>, donc <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>c</mi><mi>⊤</mi></msup><mi>x</mi><mo>≤</mo><msup><mi>c</mi><mi>⊤</mi></msup><mi>s</mi></mrow><annotation encoding="application/x-tex">c^{\top}x\le c^{\top}s</annotation></semantics></math>. Le sommet <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>s</mi><annotation encoding="application/x-tex">s</annotation></semantics></math> est un meilleur plan.</p>
+</div>
+<p>Pour la conserverie, le gain a une limite, car les tomates sont limitées. Il suffit donc de comparer six nombres&nbsp;: 0, 160, 180, 210, 210 et 220.</p>
+<div class="attention enonce">
+<p>Attention <em>« Un » sommet, pas « seulement » un sommet</em></p>
+<p>Le théorème dit qu’un sommet est un meilleur plan. Il ne dit pas que c’est le seul. Si un lot de concentré rapportait 10, les sommets <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mn>10</mn><mo>,</mo><mn>0</mn><mo>,</mo><mn>30</mn><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(10,0,30)</annotation></semantics></math> et <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mn>0</mn><mo>,</mo><mn>10</mn><mo>,</mo><mn>20</mn><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(0,10,20)</annotation></semantics></math> donneraient tous deux 220, et tous les plans de l’arête aussi. Un solveur ne vous en montrera qu’un.</p>
+</div>
+</section>
+</section>
+<section id="melange" class="level1">
+<h1>Un plan est un mélange de sommets</h1>
+<p>Il y a une autre façon de comprendre ce résultat. Le plan <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mn>10</mn><mo>,</mo><mn>5</mn><mo>,</mo><mn>20</mn><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(10,5,20)</annotation></semantics></math> s’écrit avec trois sommets&nbsp;: <math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mn>10</mn><mo>,</mo><mn>5</mn><mo>,</mo><mn>20</mn><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mstyle displaystyle="false"><mfrac><mn>1</mn><mn>6</mn></mfrac></mstyle><mspace width="0.167em"></mspace><mo stretchy="false" form="prefix">(</mo><mn>40</mn><mo>,</mo><mn>0</mn><mo>,</mo><mn>0</mn><mo stretchy="false" form="postfix">)</mo><mo>+</mo><mstyle displaystyle="false"><mfrac><mn>1</mn><mn>3</mn></mfrac></mstyle><mspace width="0.167em"></mspace><mo stretchy="false" form="prefix">(</mo><mn>10</mn><mo>,</mo><mn>0</mn><mo>,</mo><mn>30</mn><mo stretchy="false" form="postfix">)</mo><mo>+</mo><mstyle displaystyle="false"><mfrac><mn>1</mn><mn>2</mn></mfrac></mstyle><mspace width="0.167em"></mspace><mo stretchy="false" form="prefix">(</mo><mn>0</mn><mo>,</mo><mn>10</mn><mo>,</mo><mn>20</mn><mo stretchy="false" form="postfix">)</mo><mi>.</mi></mrow><annotation encoding="application/x-tex">(10,5,20)=\tfrac16\,(40,0,0)+\tfrac13\,(10,0,30)+\tfrac12\,(0,10,20) .</annotation></semantics></math> Les poids sont positifs, et leur somme est 1. Le gain suit la même moyenne&nbsp;: <math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mstyle displaystyle="false"><mfrac><mn>1</mn><mn>6</mn></mfrac></mstyle><mo>×</mo><mn>160</mn><mo>+</mo><mstyle displaystyle="false"><mfrac><mn>1</mn><mn>3</mn></mfrac></mstyle><mo>×</mo><mn>220</mn><mo>+</mo><mstyle displaystyle="false"><mfrac><mn>1</mn><mn>2</mn></mfrac></mstyle><mo>×</mo><mn>210</mn><mo>≈</mo><mn>26</mn><mo>,</mo><mn>7</mn><mo>+</mo><mn>73</mn><mo>,</mo><mn>3</mn><mo>+</mo><mn>105</mn><mo>=</mo><mn>205</mn><mi>.</mi></mrow><annotation encoding="application/x-tex">\tfrac16\times160+\tfrac13\times220+\tfrac12\times210\approx26{,}7+73{,}3+105=205 .</annotation></semantics></math> Une moyenne ne dépasse jamais le plus grand nombre. Un mélange de sommets ne peut donc pas faire mieux que le meilleur sommet.</p>
+<div id="th-representation" class="theoreme enonce">
+<p>Théorème 2.9 <em>Les sommets suffisent pour décrire un polyèdre borné</em></p>
+<p>Si l’ensemble des plans est borné, chaque plan est un mélange de sommets, avec des poids positifs ou nuls de somme 1.</p>
+</div>
+<div class="preuve enonce">
+<p>Démonstration</p>
+<p>On raisonne sur le nombre d’inconnues positives de <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>x</mi><annotation encoding="application/x-tex">x</annotation></semantics></math>. Si <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>x</mi><annotation encoding="application/x-tex">x</annotation></semantics></math> est un sommet, il n’y a rien à faire. Sinon, on prend la direction <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>d</mi><annotation encoding="application/x-tex">d</annotation></semantics></math> de la preuve précédente. L’ensemble est borné, donc on est arrêté <strong>dans les deux sens</strong>&nbsp;: on atteint deux plans <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>u</mi><mo>=</mo><mi>x</mi><mo>+</mo><mi>s</mi><mi>d</mi></mrow><annotation encoding="application/x-tex">u=x+sd</annotation></semantics></math> et <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>v</mi><mo>=</mo><mi>x</mi><mo>−</mo><mi>t</mi><mi>d</mi></mrow><annotation encoding="application/x-tex">v=x-td</annotation></semantics></math>, avec <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>s</mi><mo>,</mo><mi>t</mi><mo>&gt;</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">s,t&gt;0</annotation></semantics></math>. Chacun a moins d’inconnues positives que <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>x</mi><annotation encoding="application/x-tex">x</annotation></semantics></math>. Et <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>x</mi><annotation encoding="application/x-tex">x</annotation></semantics></math> est un mélange des deux&nbsp;: <math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi><mo>=</mo><mfrac><mi>t</mi><mrow><mi>s</mi><mo>+</mo><mi>t</mi></mrow></mfrac><mspace width="0.167em"></mspace><mi>u</mi><mo>+</mo><mfrac><mi>s</mi><mrow><mi>s</mi><mo>+</mo><mi>t</mi></mrow></mfrac><mspace width="0.167em"></mspace><mi>v</mi><mi>.</mi></mrow><annotation encoding="application/x-tex">x=\frac t{s+t}\,u+\frac s{s+t}\,v .</annotation></semantics></math> On recommence avec <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>u</mi><annotation encoding="application/x-tex">u</annotation></semantics></math> et <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>v</mi><annotation encoding="application/x-tex">v</annotation></semantics></math>. Le nombre d’inconnues positives baisse à chaque fois, donc on finit par n’avoir que des sommets. Un mélange de mélanges est encore un mélange.</p>
+</div>
+<div class="reperes enonce">
+<p>Repères <em>Deux façons de décrire un solide</em></p>
+<p>On peut décrire un solide par ses faces ou par ses sommets. En 1911, Constantin Carathéodory montre combien de points il faut mélanger&nbsp;: dans l’espace à trois dimensions, quatre suffisent toujours <span class="citation" data-cites="caratheodory1911">(<a href="#ref-caratheodory1911" role="doc-biblioref">Carathéodory, 1911</a>)</span>. En 1935, Hermann Weyl publie une étude élémentaire des polyèdres convexes, où il relie ces deux descriptions <span class="citation" data-cites="weyl1935">(<a href="#ref-weyl1935" role="doc-biblioref">Weyl, 1935</a>)</span>.</p>
+</div>
+</section>
+<section id="degenere" class="level1">
+<h1>Quand deux sommets se confondent</h1>
+<p>Une panne réduit la cuisson de 70 à <strong>60 heures</strong>. La face de la cuisson descend. Les sommets <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mn>0</mn><mo>,</mo><mn>10</mn><mo>,</mo><mn>20</mn><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(0,10,20)</annotation></semantics></math> et <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mn>0</mn><mo>,</mo><mn>20</mn><mo>,</mo><mn>0</mn><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(0,20,0)</annotation></semantics></math> se rapprochent, puis se confondent.</p>
+<figure id="dessin-degenere" class="figure"><svg xmlns="http://www.w3.org/2000/svg" class="fig" viewbox="0 0 760 294" role="img" aria-label="Quand la cuisson passe de 70 à 60 heures, deux sommets se confondent en un seul"><polygon points="82.5,256.0 357.0,216.4 276.5,122.7 167.6,85.7" fill="var(--domaine)" fill-opacity="0.3"></polygon><polygon points="196.0,49.1 167.6,85.7 276.5,122.7" fill="var(--domaine)" fill-opacity="0.55"></polygon><polyline points="196.0,190.0 82.5,256.0" fill="none" stroke="var(--texte2)" stroke-width="1.4" stroke-dasharray="6 5" stroke-linejoin="round"></polyline><polyline points="196.0,190.0 357.0,216.4" fill="none" stroke="var(--texte2)" stroke-width="1.4" stroke-dasharray="6 5" stroke-linejoin="round"></polyline><polyline points="196.0,190.0 196.0,49.1" fill="none" stroke="var(--texte2)" stroke-width="1.4" stroke-dasharray="6 5" stroke-linejoin="round"></polyline><polyline points="196.0,49.1 276.5,122.7" fill="none" stroke="var(--domaine)" stroke-width="3" stroke-linejoin="round"></polyline><polyline points="196.0,49.1 167.6,85.7" fill="none" stroke="var(--domaine)" stroke-width="3" stroke-linejoin="round"></polyline><polyline points="276.5,122.7 357.0,216.4" fill="none" stroke="var(--domaine)" stroke-width="3" stroke-linejoin="round"></polyline><polyline points="276.5,122.7 167.6,85.7" fill="none" stroke="var(--domaine)" stroke-width="3" stroke-linejoin="round"></polyline><polyline points="357.0,216.4 82.5,256.0" fill="none" stroke="var(--domaine)" stroke-width="3" stroke-linejoin="round"></polyline><polyline points="167.6,85.7 82.5,256.0" fill="none" stroke="var(--domaine)" stroke-width="3" stroke-linejoin="round"></polyline><circle cx="196.0" cy="190.0" r="5" fill="var(--texte)"></circle><circle cx="82.5" cy="256.0" r="5" fill="var(--texte)"></circle><circle cx="196.0" cy="49.1" r="5" fill="var(--texte)"></circle><circle cx="167.6" cy="85.7" r="5" fill="var(--texte)"></circle><circle cx="357.0" cy="216.4" r="7" fill="var(--erreur)"></circle><circle cx="276.5" cy="122.7" r="7" fill="var(--erreur)"></circle><polygon points="452.5,256.0 727.0,216.4 509.2,142.5" fill="var(--domaine)" fill-opacity="0.3"></polygon><polygon points="566.0,69.2 509.2,142.5 727.0,216.4" fill="var(--domaine)" fill-opacity="0.55"></polygon><polyline points="566.0,190.0 452.5,256.0" fill="none" stroke="var(--texte2)" stroke-width="1.4" stroke-dasharray="6 5" stroke-linejoin="round"></polyline><polyline points="566.0,190.0 727.0,216.4" fill="none" stroke="var(--texte2)" stroke-width="1.4" stroke-dasharray="6 5" stroke-linejoin="round"></polyline><polyline points="566.0,190.0 566.0,69.2" fill="none" stroke="var(--texte2)" stroke-width="1.4" stroke-dasharray="6 5" stroke-linejoin="round"></polyline><polyline points="566.0,69.2 727.0,216.4" fill="none" stroke="var(--domaine)" stroke-width="3" stroke-linejoin="round"></polyline><polyline points="566.0,69.2 509.2,142.5" fill="none" stroke="var(--domaine)" stroke-width="3" stroke-linejoin="round"></polyline><polyline points="727.0,216.4 509.2,142.5" fill="none" stroke="var(--domaine)" stroke-width="3" stroke-linejoin="round"></polyline><polyline points="727.0,216.4 452.5,256.0" fill="none" stroke="var(--domaine)" stroke-width="3" stroke-linejoin="round"></polyline><polyline points="509.2,142.5 452.5,256.0" fill="none" stroke="var(--domaine)" stroke-width="3" stroke-linejoin="round"></polyline><circle cx="566.0" cy="190.0" r="5" fill="var(--texte)"></circle><circle cx="452.5" cy="256.0" r="5" fill="var(--texte)"></circle><circle cx="566.0" cy="69.2" r="5" fill="var(--texte)"></circle><circle cx="509.2" cy="142.5" r="5" fill="var(--texte)"></circle><circle cx="727.0" cy="216.4" r="8" fill="var(--erreur)"></circle><text x="196.0" y="22.0" text-anchor="middle" style="font:600 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">70 heures de cuisson</text><text x="566.0" y="22.0" text-anchor="middle" style="font:600 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">60 heures de cuisson</text><text x="196.0" y="282.0" text-anchor="middle" style="font:600 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--erreur)">deux sommets voisins</text><text x="566.0" y="282.0" text-anchor="middle" style="font:600 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--erreur)">un seul point, quatre choix</text></svg><figcaption>
+<strong>Figure&nbsp;2.4.</strong> À gauche, deux sommets différents. À droite, un seul point, où quatre faces se croisent.
+</figcaption></figure>
+<p>Au point <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mn>0</mn><mo>,</mo><mn>20</mn><mo>,</mo><mn>0</mn><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(0,20,0)</annotation></semantics></math>, les tomates sont épuisées, car <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><mo>×</mo><mn>20</mn><mo>=</mo><mn>40</mn></mrow><annotation encoding="application/x-tex">2\times20=40</annotation></semantics></math>. La cuisson aussi, car <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>3</mn><mo>×</mo><mn>20</mn><mo>=</mo><mn>60</mn></mrow><annotation encoding="application/x-tex">3\times20=60</annotation></semantics></math>. Il n’y a ni jus ni sauce. <strong>Quatre</strong> inconnues sont nulles&nbsp;: <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>x</mi><mn>1</mn></msub><annotation encoding="application/x-tex">x_1</annotation></semantics></math>, <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>x</mi><mn>3</mn></msub><annotation encoding="application/x-tex">x_3</annotation></semantics></math>, <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>e</mi><mn>1</mn></msub><annotation encoding="application/x-tex">e_1</annotation></semantics></math> et <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>e</mi><mn>2</mn></msub><annotation encoding="application/x-tex">e_2</annotation></semantics></math>. Trois suffisaient. On peut donc laisser de côté n’importe laquelle des quatre, et quatre bases donnent le même point.</p>
+<div id="defi-degenere" class="definition enonce">
+<p>Définition 2.10 <em>Sommet dégénéré</em></p>
+<p>Une solution de base est <strong>dégénérée</strong> si l’une de ses inconnues de base est nulle.</p>
+</div>
+<p>Ce n’est pas un problème pour le théorème. Mais c’est un piège pour un algorithme&nbsp;: il peut changer de base sans changer de point, et croire qu’il avance.</p>
+<div class="reperes enonce">
+<p>Repères <em>Bouger un peu les données</em></p>
+<p>En 1952, Abraham Charnes propose de modifier très légèrement les quantités disponibles, pour séparer les sommets confondus <span class="citation" data-cites="charnes1952deg">(<a href="#ref-charnes1952deg" role="doc-biblioref">Charnes, 1952</a>)</span>. Ici, avec 60,3 heures de cuisson, les quatre faces ne se croisent plus au même point.</p>
+</div>
+</section>
+<section id="nombre" class="level1">
+<h1>Trop de sommets</h1>
+<p>Nous avons une méthode sûre&nbsp;: calculer toutes les solutions de base, garder celles qui sont réalisables, comparer. Est-ce une bonne méthode&nbsp;?</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th style="text-align: right;">Produits</th>
+<th style="text-align: right;">Ressources</th>
+<th style="text-align: right;">Choix possibles</th>
+<th style="text-align: left;">À un million par seconde</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">20</td>
+<td style="text-align: left;">immédiat</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">10</td>
+<td style="text-align: right;">10</td>
+<td style="text-align: right;">184&nbsp;756</td>
+<td style="text-align: left;">0,2 seconde</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">30</td>
+<td style="text-align: right;">20</td>
+<td style="text-align: right;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>4</mn><mo>,</mo><mn>7</mn><mo>×</mo><msup><mn>10</mn><mn>13</mn></msup></mrow><annotation encoding="application/x-tex">4{,}7\times10^{13}</annotation></semantics></math></td>
+<td style="text-align: left;">1 an et demi</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">50</td>
+<td style="text-align: right;">50</td>
+<td style="text-align: right;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mo>,</mo><mn>0</mn><mo>×</mo><msup><mn>10</mn><mn>29</mn></msup></mrow><annotation encoding="application/x-tex">1{,}0\times10^{29}</annotation></semantics></math></td>
+<td style="text-align: left;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>3</mn><mo>×</mo><msup><mn>10</mn><mn>15</mn></msup></mrow><annotation encoding="application/x-tex">3\times10^{15}</annotation></semantics></math> années</td>
+</tr>
+</tbody>
+</table>
+<p>Une vraie usine a des milliers de variables. Cette méthode est donc juste, mais inutilisable. Il faut choisir <strong>quels</strong> sommets visiter. La marche de tout à l’heure donne l’idée&nbsp;: aller d’un sommet à un sommet voisin, en montant toujours. C’est l’algorithme du simplexe.</p>
+<div class="attention enonce">
+<p>Attention <em>Un polyèdre peut n'avoir aucun sommet</em></p>
+<p>La bande <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0</mn><mo>≤</mo><msub><mi>x</mi><mn>1</mn></msub><mo>−</mo><msub><mi>x</mi><mn>2</mn></msub><mo>≤</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">0\le x_1-x_2\le1</annotation></semantics></math>, sans autre condition, est un polyèdre. On peut y avancer sans fin dans les deux sens, et elle n’a aucun coin. Avec la forme standard, cela n’arrive pas&nbsp;: la condition <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi><mo>≥</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">x\ge0</annotation></semantics></math> arrête toujours l’un des deux sens.</p>
+</div>
+</section>
+<section id="calcul" class="level1">
+<h1>Vérifier par le calcul</h1>
+<section id="avec-r" class="level2">
+<h2 class="anchored" data-anchor-id="avec-r">Avec R</h2>
+<p>On essaie les vingt choix. La fonction <code>combn</code> donne toutes les façons de choisir trois inconnues de base.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a>A <span class="ot">&lt;-</span> <span class="fu">cbind</span>(<span class="at">x1 =</span> <span class="fu">c</span>(<span class="dv">1</span>, <span class="dv">1</span>, <span class="dv">1</span>), <span class="at">x2 =</span> <span class="fu">c</span>(<span class="dv">2</span>, <span class="dv">3</span>, <span class="dv">3</span>), <span class="at">x3 =</span> <span class="fu">c</span>(<span class="dv">1</span>, <span class="dv">2</span>, <span class="dv">1</span>),</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>           <span class="at">e1 =</span> <span class="fu">c</span>(<span class="dv">1</span>, <span class="dv">0</span>, <span class="dv">0</span>), <span class="at">e2 =</span> <span class="fu">c</span>(<span class="dv">0</span>, <span class="dv">1</span>, <span class="dv">0</span>), <span class="at">e3 =</span> <span class="fu">c</span>(<span class="dv">0</span>, <span class="dv">0</span>, <span class="dv">1</span>))</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>b <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="dv">40</span>, <span class="dv">70</span>, <span class="dv">80</span>)</span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>gain <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="dv">4</span>, <span class="dv">9</span>, <span class="dv">6</span>, <span class="dv">0</span>, <span class="dv">0</span>, <span class="dv">0</span>)</span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>essai <span class="ot">&lt;-</span> <span class="cf">function</span>(J) {</span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>  <span class="cf">if</span> (<span class="fu">abs</span>(<span class="fu">det</span>(A[, J])) <span class="sc">&lt;</span> <span class="fl">1e-9</span>) <span class="fu">return</span>(<span class="cn">NULL</span>)   <span class="co"># colonnes liées</span></span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>  x <span class="ot">&lt;-</span> <span class="fu">numeric</span>(<span class="dv">6</span>)</span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>  x[J] <span class="ot">&lt;-</span> <span class="fu">solve</span>(A[, J], b)</span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a>  <span class="cf">if</span> (<span class="fu">min</span>(x) <span class="sc">&lt;</span> <span class="sc">-</span><span class="fl">1e-9</span>) <span class="fu">return</span>(<span class="cn">NULL</span>)            <span class="co"># valeur négative</span></span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a>  <span class="fu">c</span>(x, <span class="at">gain =</span> <span class="fu">sum</span>(gain <span class="sc">*</span> x))</span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a>S <span class="ot">&lt;-</span> <span class="fu">do.call</span>(rbind, <span class="fu">combn</span>(<span class="dv">6</span>, <span class="dv">3</span>, essai, <span class="at">simplify =</span> <span class="cn">FALSE</span>))</span>
+<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a><span class="fu">colnames</span>(S)[<span class="dv">1</span><span class="sc">:</span><span class="dv">6</span>] <span class="ot">&lt;-</span> <span class="fu">colnames</span>(A)</span>
+<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a>S[<span class="fu">order</span>(<span class="sc">-</span>S[, <span class="st">"gain"</span>]), ]</span></code></pre></div><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></div>
+<pre class="sortie">     x1 x2 x3 e1 e2 e3 gain
+[1,] 10  0 30  0  0 40  220
+[2,]  0 10 20  0  0 30  210
+[3,]  0  0 35  5  0 45  210
+[4,]  0 20  0  0 10 20  180
+[5,] 40  0  0  0 30 40  160
+[6,]  0  0  0 40 70 80    0</pre>
+<p>On retrouve les six sommets. Chaque ligne a trois inconnues nulles, sauf si le sommet est dégénéré.</p>
+</section>
+<section id="avec-python" class="level2">
+<h2 class="anchored" data-anchor-id="avec-python">Avec Python</h2>
+<p>On refait le calcul avec 70, puis 60 heures de cuisson. On compte combien de bases donnent chaque sommet.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> collections <span class="im">import</span> Counter</span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> itertools <span class="im">import</span> combinations</span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a>A <span class="op">=</span> np.array([[<span class="dv">1</span>, <span class="dv">2</span>, <span class="dv">1</span>, <span class="dv">1</span>, <span class="dv">0</span>, <span class="dv">0</span>], [<span class="dv">1</span>, <span class="dv">3</span>, <span class="dv">2</span>, <span class="dv">0</span>, <span class="dv">1</span>, <span class="dv">0</span>],</span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a>              [<span class="dv">1</span>, <span class="dv">3</span>, <span class="dv">1</span>, <span class="dv">0</span>, <span class="dv">0</span>, <span class="dv">1</span>]], <span class="bu">float</span>)</span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> sommets(cuisson):</span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a>    b, vus <span class="op">=</span> np.array([<span class="dv">40</span>, cuisson, <span class="fl">80.</span>]), Counter()</span>
+<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> J <span class="kw">in</span> combinations(<span class="bu">range</span>(<span class="dv">6</span>), <span class="dv">3</span>):</span>
+<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a>        B <span class="op">=</span> A[:, J]</span>
+<span id="cb2-10"><a href="#cb2-10" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> <span class="bu">abs</span>(np.linalg.det(B)) <span class="op">&gt;</span> <span class="fl">1e-9</span>:</span>
+<span id="cb2-11"><a href="#cb2-11" aria-hidden="true" tabindex="-1"></a>            x <span class="op">=</span> np.zeros(<span class="dv">6</span>)</span>
+<span id="cb2-12"><a href="#cb2-12" aria-hidden="true" tabindex="-1"></a>            x[<span class="bu">list</span>(J)] <span class="op">=</span> np.linalg.solve(B, b)</span>
+<span id="cb2-13"><a href="#cb2-13" aria-hidden="true" tabindex="-1"></a>            <span class="cf">if</span> x.<span class="bu">min</span>() <span class="op">&gt;</span> <span class="op">-</span><span class="fl">1e-9</span>:</span>
+<span id="cb2-14"><a href="#cb2-14" aria-hidden="true" tabindex="-1"></a>                vus[<span class="bu">tuple</span>(<span class="bu">int</span>(v) <span class="cf">for</span> v <span class="kw">in</span> x[:<span class="dv">3</span>].<span class="bu">round</span>())] <span class="op">+=</span> <span class="dv">1</span></span>
+<span id="cb2-15"><a href="#cb2-15" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> vus</span>
+<span id="cb2-16"><a href="#cb2-16" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> h <span class="kw">in</span> (<span class="dv">70</span>, <span class="dv">60</span>):</span>
+<span id="cb2-17"><a href="#cb2-17" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(h, <span class="st">"heures :"</span>, <span class="bu">len</span>(sommets(h)), <span class="st">"sommets"</span>)</span>
+<span id="cb2-18"><a href="#cb2-18" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> s, k <span class="kw">in</span> <span class="bu">sorted</span>(sommets(h).items()):</span>
+<span id="cb2-19"><a href="#cb2-19" aria-hidden="true" tabindex="-1"></a>        <span class="bu">print</span>(<span class="st">"  "</span>, s, <span class="st">":"</span>, k, <span class="st">"base"</span> <span class="op">+</span> <span class="st">"s"</span> <span class="op">*</span> (k <span class="op">&gt;</span> <span class="dv">1</span>))</span></code></pre></div><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></div>
+<pre class="sortie">70 heures : 6 sommets
+   (0, 0, 0) : 1 base
+   (0, 0, 35) : 1 base
+   (0, 10, 20) : 1 base
+   (0, 20, 0) : 1 base
+   (10, 0, 30) : 1 base
+   (40, 0, 0) : 1 base
+60 heures : 5 sommets
+   (0, 0, 0) : 1 base
+   (0, 0, 30) : 1 base
+   (0, 20, 0) : 4 bases
+   (20, 0, 20) : 1 base
+   (40, 0, 0) : 1 base</pre>
+<p>Avec 60 heures, il y a un sommet de moins, et quatre bases pour <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mn>0</mn><mo>,</mo><mn>20</mn><mo>,</mo><mn>0</mn><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(0,20,0)</annotation></semantics></math>.</p>
+</section>
+</section>
+<section id="synthese" class="level1">
+<h1>Synthèse</h1>
+<div class="retenir enonce">
+<p>À retenir</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th style="text-align: left;">Sur le dessin</th>
+<th style="text-align: left;">Dans le calcul</th>
+<th style="text-align: left;">Conserverie</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Une face</td>
+<td style="text-align: left;">une inconnue nulle</td>
+<td style="text-align: left;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>e</mi><mn>1</mn></msub><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">e_1=0</annotation></semantics></math>&nbsp;: tomates</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Un sommet</td>
+<td style="text-align: left;">solution de base, <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi><mo>≥</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">x\ge0</annotation></semantics></math></td>
+<td style="text-align: left;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>x</mi><mn>2</mn></msub><mo>=</mo><msub><mi>e</mi><mn>1</mn></msub><mo>=</mo><msub><mi>e</mi><mn>2</mn></msub><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">x_2=e_1=e_2=0</annotation></semantics></math></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Hors du solide</td>
+<td style="text-align: left;">une valeur négative</td>
+<td style="text-align: left;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>x</mi><mn>1</mn></msub><mo>=</mo><mn>70</mn></mrow><annotation encoding="application/x-tex">x_1=70</annotation></semantics></math>, <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>e</mi><mn>1</mn></msub><mo>=</mo><mi>−</mi><mn>30</mn></mrow><annotation encoding="application/x-tex">e_1=-30</annotation></semantics></math></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Faces parallèles</td>
+<td style="text-align: left;">colonnes liées</td>
+<td style="text-align: left;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>x</mi><mn>2</mn></msub><mo>=</mo><msub><mi>e</mi><mn>1</mn></msub><mo>=</mo><msub><mi>e</mi><mn>3</mn></msub><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">x_2=e_1=e_3=0</annotation></semantics></math></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Marcher tout droit</td>
+<td style="text-align: left;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>A</mi><mi>d</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">Ad=0</annotation></semantics></math></td>
+<td style="text-align: left;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>d</mi><mo>=</mo><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo>,</mo><mi>−</mi><mn>1</mn><mo>,</mo><mn>1</mn><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">d=(1,-1,1)</annotation></semantics></math></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Quatre faces au même point</td>
+<td style="text-align: left;">base dégénérée</td>
+<td style="text-align: left;">60 heures</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>Le meilleur plan se trouve sur un sommet, et l’on sait calculer les sommets. Le chapitre 3 montre comment aller de sommet en sommet, sans les visiter tous.</p>
+</section>
+<section id="exercices" class="level1">
+<h1>Questions et exercices</h1>
+<section id="questions-de-compréhension" class="level2">
+<h2 class="anchored" data-anchor-id="questions-de-compréhension">Questions de compréhension</h2>
+<ol type="1">
+<li>Pourquoi le milieu de deux plans différents n’est-il jamais un sommet&nbsp;?</li>
+<li>Que veut dire <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>e</mi><mn>2</mn></msub><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">e_2=0</annotation></semantics></math> sur le dessin&nbsp;? Et dans l’atelier&nbsp;?</li>
+<li>Pourquoi une solution de base peut-elle être en dehors du solide&nbsp;?</li>
+<li>Le meilleur plan est-il toujours un sommet&nbsp;? Répondez avec soin.</li>
+<li>Pourquoi ne calcule-t-on pas simplement tous les sommets&nbsp;?</li>
+</ol>
+</section>
+<section id="exercices-1" class="level2">
+<h2 class="anchored" data-anchor-id="exercices-1">Exercices</h2>
+<div class="exercice enonce">
+<p>Exercice 2.1 <em>Facile</em></p>
+<p>Pour chaque plan de la conserverie, calculez les écarts et dites si c’est un sommet. Sinon, donnez deux plans dont il est le milieu.</p>
+<ol type="1">
+<li><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mn>0</mn><mo>,</mo><mn>0</mn><mo>,</mo><mn>35</mn><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(0,0,35)</annotation></semantics></math></li>
+<li><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mn>20</mn><mo>,</mo><mn>0</mn><mo>,</mo><mn>20</mn><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(20,0,20)</annotation></semantics></math></li>
+<li><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mn>0</mn><mo>,</mo><mn>10</mn><mo>,</mo><mn>20</mn><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(0,10,20)</annotation></semantics></math></li>
+<li><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mn>0</mn><mo>,</mo><mn>0</mn><mo>,</mo><mn>20</mn><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(0,0,20)</annotation></semantics></math></li>
+</ol>
+</div>
+<div class="exercice enonce">
+<p>Exercice 2.2 <em>Facile</em></p>
+<p>La laiterie du premier volume maximise <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>300</mn><mi>x</mi><mo>+</mo><mn>800</mn><mi>y</mi></mrow><annotation encoding="application/x-tex">300x+800y</annotation></semantics></math>, avec <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi><mo>+</mo><mn>2</mn><mi>y</mi><mo>≤</mo><mn>40</mn></mrow><annotation encoding="application/x-tex">x+2y\le40</annotation></semantics></math>, <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>3</mn><mi>x</mi><mo>+</mo><mn>14</mn><mi>y</mi><mo>≤</mo><mn>168</mn></mrow><annotation encoding="application/x-tex">3x+14y\le168</annotation></semantics></math> et <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi><mo>,</mo><mi>y</mi><mo>≥</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">x,y\ge0</annotation></semantics></math>.</p>
+<ol type="1">
+<li>Écrivez la forme standard. Combien y a-t-il de choix de deux inconnues nulles&nbsp;?</li>
+<li>Calculez toutes les solutions de base.</li>
+<li>Lesquelles sont des sommets&nbsp;? Retrouvez le meilleur plan.</li>
+</ol>
+</div>
+<div class="exercice enonce">
+<p>Exercice 2.3 <em>Facile</em></p>
+<p>On a <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi><mo>+</mo><mi>y</mi><mo>≤</mo><mn>10</mn></mrow><annotation encoding="application/x-tex">x+y\le10</annotation></semantics></math> et <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi><mo>,</mo><mi>y</mi><mo>≥</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">x,y\ge0</annotation></semantics></math>. On ajoute une contrainte. Dans chaque cas, dites si elle est inutile, et si sa droite touche le domaine.</p>
+<ol type="1">
+<li><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi><mo>+</mo><mn>3</mn><mi>y</mi><mo>≤</mo><mn>40</mn></mrow><annotation encoding="application/x-tex">x+3y\le40</annotation></semantics></math></li>
+<li><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><mi>x</mi><mo>+</mo><mn>3</mn><mi>y</mi><mo>≤</mo><mn>30</mn></mrow><annotation encoding="application/x-tex">2x+3y\le30</annotation></semantics></math></li>
+<li><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi><mo>≤</mo><mn>8</mn></mrow><annotation encoding="application/x-tex">x\le8</annotation></semantics></math></li>
+</ol>
+</div>
+<div class="exercice enonce">
+<p>Exercice 2.4 <em>Facile</em></p>
+<p>Écrivez chaque plan comme le milieu de deux sommets de la conserverie. Calculez son gain de deux façons.</p>
+<ol type="1">
+<li><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mn>25</mn><mo>,</mo><mn>0</mn><mo>,</mo><mn>15</mn><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(25,0,15)</annotation></semantics></math></li>
+<li><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mn>0</mn><mo>,</mo><mn>15</mn><mo>,</mo><mn>10</mn><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(0,15,10)</annotation></semantics></math></li>
+</ol>
+</div>
+<div class="exercice enonce">
+<p>Exercice 2.5 <em>Moyen</em></p>
+<p>On part du plan <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mn>8</mn><mo>,</mo><mn>6</mn><mo>,</mo><mn>20</mn><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(8,6,20)</annotation></semantics></math> de la conserverie.</p>
+<ol type="1">
+<li>Calculez son gain et ses écarts. Combien a-t-il d’inconnues positives&nbsp;?</li>
+<li>Remplacez des lots de jus par des lots de sauce, tant que c’est possible. Où arrivez-vous&nbsp;?</li>
+<li>Continuez jusqu’à un sommet, sans jamais baisser le gain.</li>
+</ol>
+</div>
+<div class="exercice enonce">
+<p>Exercice 2.6 <em>Moyen</em></p>
+<p>Un lot de concentré rapporte maintenant 10.</p>
+<ol type="1">
+<li>Quels sommets donnent le plus grand gain&nbsp;?</li>
+<li>Montrez que tous les plans <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mn>10</mn><mo>−</mo><mi>t</mi><mo>,</mo><mspace width="0.222em"></mspace><mi>t</mi><mo>,</mo><mspace width="0.222em"></mspace><mn>30</mn><mo>−</mo><mi>t</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(10-t,\ t,\ 30-t)</annotation></semantics></math>, avec <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0</mn><mo>≤</mo><mi>t</mi><mo>≤</mo><mn>10</mn></mrow><annotation encoding="application/x-tex">0\le t\le10</annotation></semantics></math>, sont des meilleurs plans.</li>
+<li>La directrice veut fabriquer les trois produits. Donnez-lui un meilleur plan. Est-ce un sommet&nbsp;?</li>
+</ol>
+</div>
+<div class="exercice enonce">
+<p>Exercice 2.7 <em>Moyen</em></p>
+<p>On considère les points <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi><mo>,</mo><mi>y</mi><mo>≥</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">x,y\ge0</annotation></semantics></math> tels que <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi><mo>−</mo><mi>y</mi><mo>≤</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">x-y\le2</annotation></semantics></math>.</p>
+<ol type="1">
+<li>Trouvez les deux sommets. Ce polyèdre est-il borné&nbsp;?</li>
+<li>On maximise <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi><mo>+</mo><mi>y</mi></mrow><annotation encoding="application/x-tex">x+y</annotation></semantics></math>. Que valent les sommets&nbsp;? Y a-t-il un meilleur plan&nbsp;? Quelle condition du théorème fondamental manque&nbsp;?</li>
+<li>On maximise <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi><mo>−</mo><mn>2</mn><mi>y</mi></mrow><annotation encoding="application/x-tex">x-2y</annotation></semantics></math>. Montrez que le gain ne dépasse pas 2, et donnez le meilleur plan.</li>
+</ol>
+</div>
+<div class="exercice enonce">
+<p>Exercice 2.8 <em>Moyen</em></p>
+<p>La conserverie n’a plus que 60 heures de mise en boîte. Elle a toujours 40 tonnes de tomates et 70 heures de cuisson.</p>
+<ol type="1">
+<li>Montrez, avec les tomates et <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>x</mi><mn>2</mn></msub><mo>≤</mo><mn>20</mn></mrow><annotation encoding="application/x-tex">x_2\le20</annotation></semantics></math>, que la contrainte de mise en boîte est encore inutile.</li>
+<li>Quelles inconnues sont nulles au point <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mn>0</mn><mo>,</mo><mn>20</mn><mo>,</mo><mn>0</mn><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(0,20,0)</annotation></semantics></math>&nbsp;? Ce sommet est-il dégénéré&nbsp;?</li>
+<li>Le meilleur plan change-t-il&nbsp;?</li>
+</ol>
+</div>
+<div class="exercice enonce">
+<p>Exercice 2.9 <em>Moyen</em></p>
+<p>Une usine a 10 produits et 5 ressources.</p>
+<ol type="1">
+<li>Combien y a-t-il de choix à essayer&nbsp;?</li>
+<li>Dans un sommet, combien d’inconnues sont positives au plus&nbsp;?</li>
+<li>Pour la conserverie, il y a 20 choix mais 6 sommets. Où sont passés les autres&nbsp;?</li>
+</ol>
+</div>
+<div class="exercice enonce">
+<p>Exercice 2.10 <em>Avancé</em></p>
+<ol type="1">
+<li>Montrez que la bande <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0</mn><mo>≤</mo><msub><mi>x</mi><mn>1</mn></msub><mo>−</mo><msub><mi>x</mi><mn>2</mn></msub><mo>≤</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">0\le x_1-x_2\le1</annotation></semantics></math> n’a pas de sommet. <em>Indication&nbsp;: avancez dans la direction <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo>,</mo><mn>1</mn><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(1,1)</annotation></semantics></math>.</em></li>
+<li>On ajoute <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>x</mi><mn>1</mn></msub><mo>≥</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">x_1\ge0</annotation></semantics></math> et <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>x</mi><mn>2</mn></msub><mo>≥</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">x_2\ge0</annotation></semantics></math>. Trouvez les sommets.</li>
+<li>Un polyèdre contient une droite entière. Montrez qu’il n’a pas de sommet.</li>
+</ol>
+</div>
+<div class="exercice enonce">
+<p>Exercice 2.11 <em>Avancé</em></p>
+<p>Tout sommet peut être le seul meilleur plan, si l’on choisit bien les gains. Soit <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>x</mi><annotation encoding="application/x-tex">x</annotation></semantics></math> une solution de base réalisable. On maximise l’opposé de la somme des inconnues hors base.</p>
+<ol type="1">
+<li>Quel est le gain de <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>x</mi><annotation encoding="application/x-tex">x</annotation></semantics></math>&nbsp;? Montrez qu’aucun plan ne fait mieux.</li>
+<li>Montrez que <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>x</mi><annotation encoding="application/x-tex">x</annotation></semantics></math> est le seul meilleur plan.</li>
+<li>Pour le sommet <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mn>0</mn><mo>,</mo><mn>10</mn><mo>,</mo><mn>20</mn><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(0,10,20)</annotation></semantics></math> de la conserverie, montrez que ce gain est <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>x</mi><mn>1</mn></msub><mo>+</mo><mn>5</mn><msub><mi>x</mi><mn>2</mn></msub><mo>+</mo><mn>3</mn><msub><mi>x</mi><mn>3</mn></msub><mo>−</mo><mn>110</mn></mrow><annotation encoding="application/x-tex">x_1+5x_2+3x_3-110</annotation></semantics></math>. Vérifiez sur les autres sommets.</li>
+</ol>
+</div>
+<div class="exercice enonce">
+<p>Exercice 2.12 <em>Avancé</em></p>
+<p>Une usine a 100 produits possibles et 3 ressources, avec des contraintes «&nbsp;au plus&nbsp;». Le gain a une limite.</p>
+<ol type="1">
+<li>Montrez qu’il existe un meilleur plan qui fabrique au plus 3 produits.</li>
+<li>Dans la conserverie, on n’en fabrique que 2. Quelle est la troisième inconnue de base&nbsp;?</li>
+<li>Le directeur commercial veut 10 produits au catalogue. Que lui dit ce résultat&nbsp;? Que ne lui dit-il pas&nbsp;?</li>
+</ol>
+</div>
+<p>Les solutions détaillées sont dans <a href="../../documents/lin-02-cor.html">un document séparé</a>.</p>
+</section>
+</section>
+<section id="références" class="level1">
+<h1>Références</h1>
+<div id="refs" class="references csl-bib-body hanging-indent" data-entry-spacing="0" data-line-spacing="2" role="list">
+<div id="ref-caratheodory1911" class="csl-entry" role="listitem">
+Carathéodory, C. (1911). Über den Variabilitätsbereich der <span>Fourier’schen</span> Konstanten von positiven harmonischen Funktionen. <em>Rendiconti del Circolo Matematico di Palermo</em>, <em>32</em>, 193‑217. <a href="https://doi.org/10.1007/BF03014795">https://doi.org/10.1007/BF03014795</a>
+</div>
+<div id="ref-charnes1952deg" class="csl-entry" role="listitem">
+Charnes, A. (1952). Optimality and Degeneracy in Linear Programming. <em>Econometrica</em>, <em>20</em>(2), 160‑170. <a href="https://doi.org/10.2307/1907845">https://doi.org/10.2307/1907845</a>
+</div>
+<div id="ref-weyl1935" class="csl-entry" role="listitem">
+Weyl, H. (1935). Elementare Theorie der konvexen Polyeder. <em>Commentarii Mathematici Helvetici</em>, <em>7</em>, 290‑306. <a href="https://doi.org/10.1007/BF01292722">https://doi.org/10.1007/BF01292722</a>
+</div>
+</div>
+<nav class="suite" aria-label="Chapitres voisins"><div><span>Chapitre précédent</span><a href="01-formuler.html">Formuler un programme linéaire</a></div><div><span>Chapitre suivant</span>L'algorithme du simplexe, prévu</div></nav>
+
+
+</section>
+
+</main> <!-- /main -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    // Ensure there is a toggle, if there isn't float one in the top right
+    if (window.document.querySelector('.quarto-color-scheme-toggle') === null) {
+      const toggle = window.document.createElement('button');
+      toggle.type = "button";
+      toggle.setAttribute("role", "switch");
+      toggle.setAttribute("aria-checked", "false");
+      toggle.classList.add('top-right');
+      toggle.classList.add('quarto-color-scheme-toggle');
+      toggle.setAttribute("aria-label", "Basculer le mode sombre");
+      toggle.onclick = function() { try { window.quartoToggleColorScheme(); } catch {} return false; };
+      const i = window.document.createElement("i");
+      i.classList.add('bi');
+      toggle.appendChild(i);
+      // Put the toggle in a landmark of its own, so that landmark navigation
+      // can reach it.
+      //
+      // The container is always a fresh direct child of body, and the toggle is
+      // never moved into page furniture that the theme or the author controls.
+      // The toggle is positioned against the page, so any ancestor that
+      // establishes a containing block captures it: a positioned element or a
+      // grid for position: absolute, and transform, filter, will-change or
+      // contain for position: fixed. A direct child of body has none of these
+      // to inherit, and the shift when one appears is silent and visual.
+      //
+      // ARIA says a document should have at most one banner, and axe reports a
+      // duplicate whether or not the banners carry distinct labels. So use a
+      // header when the page has no banner yet, and a named region otherwise.
+      //
+      // A header is a banner wherever it sits, unless it is inside sectioning
+      // content, so this cannot just look at the children of body: a custom
+      // page layout wraps the title block header in a plain div. An explicit
+      // role="banner" always counts.
+      const sectioning = 'article, aside, main, nav, section, [role="article"], [role="complementary"], [role="main"], [role="navigation"], [role="region"]';
+      const hasBanner = Array.from(
+        window.document.querySelectorAll('header:not([role]), [role="banner"]')
+      ).some(function(el) {
+        return el.hasAttribute("role") || el.closest(sectioning) === null;
+      });
+      const container = window.document.createElement(hasBanner ? "div" : "header");
+      if (hasBanner) {
+        container.setAttribute("role", "region");
+        container.setAttribute("aria-label", "Basculer le mode sombre");
+      }
+      container.classList.add('quarto-color-scheme-toggle-container');
+      container.appendChild(toggle);
+      window.document.body.appendChild(container);
+    }
+    setColorSchemeToggle(hasAlternateSentinel())
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copié");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copié");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp("https:\/\/kebhic\.github\.io\/optim\/");
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+      window.quartoDecorateExternalLinks = function (root) {
+     var links = (root || window.document).querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+          if (!link.classList.contains('no-external-icon')) {
+          }
+        }
+      }
+      };
+      window.quartoDecorateExternalLinks(window.document);
+    // Esc closes the popup (WCAG 1.4.13) and focus leaving both trigger and
+    // popup closes it (WCAG 2.4.11); tippy handles neither for interactive popups.
+    const hideOnEscAndFocusOut = {
+      name: 'hideOnEscAndFocusOut',
+      defaultValue: true,
+      fn(instance) {
+        const dismiss = () => {
+          // A show scheduled by the trigger delay would otherwise reopen it
+          instance.clearDelayTimeouts();
+          instance.hide();
+        };
+        const onKeyDown = (event) => {
+          if (event.key !== 'Escape') {
+            return;
+          }
+          // Keep Esc from also reaching page handlers (e.g. reveal.js overview),
+          // except an open reveal.js slide menu, which Esc should close too.
+          // The menu handles keys only when its keyboard option is on.
+          const menuHandlesEsc = window.Reveal?.getPlugin?.('menu')?.isOpen() &&
+            window.Reveal.getConfig().menu?.keyboard !== false;
+          if (!menuHandlesEsc) {
+            event.stopPropagation();
+          }
+          if (instance.popper.contains(window.document.activeElement)) {
+            // Disabled while refocusing so the focus trigger does not reopen it
+            instance.disable();
+            instance.reference.focus();
+            instance.enable();
+          }
+          dismiss();
+        };
+        const onFocusOut = (event) => {
+          const target = event.relatedTarget;
+          if (target && !instance.reference.contains(target) &&
+              !instance.popper.contains(target)) {
+            dismiss();
+          }
+        };
+        // On the trigger too: a click trigger (code-annotations: select) has no
+        // blur handling. Attached for the instance's lifetime so leaving the
+        // trigger also cancels a show still pending on the trigger delay.
+        instance.reference.addEventListener('focusout', onFocusOut);
+        return {
+          onShow() {
+            window.document.addEventListener('keydown', onKeyDown, true);
+            instance.popper.addEventListener('focusout', onFocusOut);
+          },
+          onHide() {
+            window.document.removeEventListener('keydown', onKeyDown, true);
+            instance.popper.removeEventListener('focusout', onFocusOut);
+          },
+          onDestroy() {
+            instance.reference.removeEventListener('focusout', onFocusOut);
+          },
+        };
+      },
+    };
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+        plugins: [hideOnEscAndFocusOut],
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          // Each band is positioned against its own containing block, which is
+          // not the offsetParent of the lines, so place it from client rects.
+          const placeBand = (band, firstEl, lastEl, codeBlock) => {
+            const container = band.offsetParent;
+            if (container === null) {
+              return;
+            }
+            const containerRect = container.getBoundingClientRect();
+            // Reveal.js scales slides with a transform, so convert client
+            // pixels back to the CSS pixels of the container.
+            const scale = containerRect.height / container.offsetHeight || 1;
+            const firstRect = firstEl.getBoundingClientRect();
+            const lastRect = lastEl.getBoundingClientRect();
+            const top = (firstRect.top - containerRect.top) / scale - container.clientTop + container.scrollTop;
+            const height = (lastRect.bottom - firstRect.top) / scale;
+            band.style.top = top - 2 + "px";
+            band.style.height = height + 4 + "px";
+            if (codeBlock) {
+              // Without the copy button wrapper, the containing block is wider
+              // than the code block, so span the code block explicitly.
+              const blockRect = codeBlock.getBoundingClientRect();
+              band.style.left = (blockRect.left - containerRect.left) / scale - container.clientLeft + container.scrollLeft + "px";
+              band.style.width = blockRect.width / scale + "px";
+            }
+          };
+          if (lineIds.length > 0) {
+            const el = window.document.getElementById(lineIds[0]);
+            const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+            const parent = el.parentElement.parentElement;
+            // cook up a div (if necessary) and position it
+            let div = window.document.getElementById("code-annotation-line-highlight");
+            if (div === null) {
+              div = window.document.createElement("div");
+              div.setAttribute("id", "code-annotation-line-highlight");
+              div.style.position = 'absolute';
+              parent.appendChild(div);
+            }
+            placeBand(div, el, lastEl, parent.closest("div.sourceCode") || parent);
+            let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+            if (gutterDiv === null) {
+              gutterDiv = window.document.createElement("div");
+              gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+              gutterDiv.style.position = 'absolute';
+              const codeCell = window.document.getElementById(targetCell);
+              const gutter = codeCell.querySelector('.code-annotation-gutter');
+              gutter.appendChild(gutterDiv);
+            }
+            placeBand(gutterDiv, el, lastEl);
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+  <script type="application/javascript">
+  window.quartoScrollableRegionsLabels = {"code":"Code défilable","output":"Sortie défilable"};
+  </script>
+</div> <!-- /content -->
+<footer class="footer">
+  <div class="nav-footer">
+    <div class="nav-footer-left">
+      &nbsp;
+    </div>   
+    <div class="nav-footer-center">
+<div class="pied">
+<div>
+<p>
+<strong>OPTIM</strong>
+</p>
+<p>
+Hicham Kebieche, Université Abderrahmane Mira de Béjaïa
+</p>
+<p>
+Textes&nbsp;: <a class="ligne" href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.fr">CC BY-NC-SA 4.0</a>. Programmes&nbsp;: MIT.
+</p>
+</div>
+<div>
+<a href="../../projet/index.html">Le projet</a><a href="../../projet/avancement.html">Avancement</a><a href="https://github.com/kebhic/optim">Sources du site</a>
+</div>
+<div>
+<a href="https://kebhic.github.io/mathematics/">Mathématiques</a><a href="https://kebhic.github.io/micro/">Microéconomie</a><a href="https://kebhic.github.io/macro/">Macroéconomie</a><a href="https://kebhic.github.io/stat_proba/">Statistique et probabilités</a><a href="https://kebhic.github.io/econometrics/">Econometrics</a>
+</div>
+</div>
+</div>
+    <div class="nav-footer-right">
+      &nbsp;
+    </div>
+  </div>
+</footer>
+
+
+
+
+</body></html>
