@@ -1,0 +1,329 @@
+---
+title: "Hypothèses et limites d'un modèle"
+chapitre: 7
+metadata-files: [../../../commun/latex/pdf.yml]
+include-before-body:
+  text: '\ouverture{Introduction à la recherche opérationnelle, chapitre 7}{Hypothèses et limites\newline d’un modèle}{Licence 2}{Introduction à la recherche opérationnelle, chapitre 7}'
+---
+
+::: {.objectifs}
+Après ce chapitre, vous saurez :
+
+- nommer les quatre hypothèses d'un modèle linéaire ;
+- corriger un modèle quand le gain dépend de la quantité ;
+- reconnaître une astuce de calcul qui donne un résultat faux ;
+- mesurer ce que coûte une hypothèse fausse ;
+- écrire la fiche d'identité d'un modèle.
+
+Il faut avoir lu les chapitres 3 à 6.
+:::
+
+# Trois objections {#probleme}
+
+La laiterie fabrique $x$ caisses de yaourt et $y$ caisses de fromage :
+$$\text{maximiser}\ 300x+800y\quad\text{avec}\quad x+2y\le40,\quad3x+14y\le168,\quad x,y\ge0 .$$
+Le meilleur plan est $(28,6)$, pour 13 200 dinars. C'est démontré. La directrice regarde le résultat, puis elle dit :
+
+1. « Je ne peux pas vendre 28 caisses de yaourt au même prix. Après 20 caisses, je dois baisser mon prix. »
+2. « Vous oubliez le nettoyage. Pour passer du yaourt au fromage, il faut laver les cuves. »
+3. « Mon plus ancien client veut toujours 10 caisses de fromage. Je ne veux pas le perdre. »
+
+La démonstration n'est pas fausse. Mais elle parle du **modèle**, et la directrice parle de la **laiterie**. Entre les deux, il y a des hypothèses que personne n'a dites. Tous les nombres sont fictifs. On accepte des caisses fractionnaires.
+
+# Quatre hypothèses cachées {#hypotheses}
+
+::: {#defi-hypotheses .definition titre="Les hypothèses d'un modèle linéaire"}
+- **Proportionnalité** : deux fois plus de caisses rapportent deux fois plus, et consomment deux fois plus.
+- **Additivité** : les gains et les consommations de chaque activité s'ajoutent, sans se gêner ni s'aider.
+- **Divisibilité** : les quantités peuvent être fractionnaires.
+- **Certitude** : les données sont connues au moment de décider.
+:::
+
+Le chapitre 5 a traité la certitude, et le chapitre 6 la divisibilité. Il reste les deux premières. Elles sont cachées dans la forme même de l'expression $ax+by$.
+
+::: {#prop-lineaire .proposition titre="Ce que dit une expression linéaire"}
+Le gain $G(x,y)$ est de la forme $ax+by$ si et seulement si il est proportionnel pour chaque produit et additif, c'est-à-dire si $G(x,0)=x\,G(1,0)$, $G(0,y)=y\,G(0,1)$ et $G(x,y)=G(x,0)+G(0,y)$ pour tous $x,y\ge0$.
+:::
+
+::: {.preuve}
+Si $G(x,y)=ax+by$, alors $G(1,0)=a$ et $G(0,1)=b$, et les trois égalités sont immédiates. Réciproquement, les trois égalités donnent $G(x,y)=x\,G(1,0)+y\,G(0,1)$.
+:::
+
+Écrire $300x+800y$, c'est donc **affirmer** deux choses. La première objection attaque la proportionnalité. La deuxième attaque l'additivité.
+
+# Quand le gain baisse avec la quantité {#baisse}
+
+Les 20 premières caisses de yaourt rapportent 300 dinars chacune. Les suivantes n'en rapportent plus que 150. Le vrai gain du plan $(28,6)$ est
+$$20\times300+8\times150+6\times800=12\,000\ \text{dinars},$$
+et non 13 200. Est-ce encore le meilleur plan ?
+
+L'idée est de couper $x$ en deux morceaux : $u$ caisses au bon prix, et $v$ caisses au prix réduit.
+$$\begin{aligned}\text{maximiser}\quad&300u+150v+800y\\\text{avec}\quad&u+v+2y\le40,\qquad3(u+v)+14y\le168,\\&0\le u\le20,\qquad v\ge0,\qquad y\ge0 .\end{aligned}$$
+
+Ce modèle est linéaire. Mais une question se pose : rien n'oblige le solveur à remplir $u$ avant $v$. Pourrait-il vendre au prix réduit alors qu'il reste de la place au bon prix ?
+
+::: {#th-morceaux .theoreme titre="Deux morceaux, si le gain baisse"}
+Si une caisse du second morceau rapporte au plus autant qu'une caisse du premier, le modèle à deux morceaux donne le bon gain maximal, et un bon plan.
+:::
+
+::: {.preuve}
+Le vrai partage, $u=\min(x,20)$ et $v=x-u$, est permis dans le modèle. Le modèle annonce donc au moins le meilleur gain réel.
+
+Prenons maintenant une solution du modèle avec $v>0$ et $u<20$. Déplaçons des caisses de $v$ vers $u$, jusqu'à avoir $u=20$ ou $v=0$. La somme $u+v$ ne change pas, donc les contraintes restent respectées. Le gain ne baisse pas, car chaque caisse déplacée rapporte au moins autant. On arrive ainsi au vrai partage. Le modèle n'annonce donc jamais plus que ce que l'on peut vraiment gagner.
+:::
+
+::: {#ex-baisse .exemple titre="Résoudre à la main"}
+On suit la limite du travail, $3x+14y=168$. Une caisse de yaourt y prend la place de $\frac3{14}$ de caisse de fromage, soit $\frac3{14}\times800\approx171$ dinars.
+
+- Les 20 premières caisses rapportent $300>171$ : on les fabrique.
+- Les suivantes rapportent $150<171$ : on s'arrête à 20.
+
+Il reste du travail pour $y=\frac{168-60}{14}\approx7{,}71$ caisses de fromage. Le lait suffit, car $20+15{,}4\le40$. Le gain est $6\,000+6\,171=12\,171$ dinars.
+:::
+
+On vérifie que ce plan est le meilleur avec un certificat. Grâce au travail, $800y+171{,}4\,(u+v)\le9\,600$. Il reste au plus $(300-171{,}4)\times20\approx2\,571$ dinars pour $u$, et rien pour $v$. Le total est au plus 12 171.
+
+La bonne décision a changé : moins de yaourt, plus de fromage.
+
+# Quand le gain augmente avec la quantité {#hausse}
+
+Changeons l'histoire. Un grand magasin propose une prime. Les 20 premières caisses de yaourt rapportent 150 dinars. Mais à partir de la 21^e^, chaque caisse en rapporte **450**.
+
+On garde la même astuce. On coupe $x$ en $u$ et $v$, avec $u\le20$ et $v\le20$, car $x$ ne dépasse jamais 40. Le solveur répond :
+$$u=0,\quad v=20,\quad y\approx7{,}71,\qquad\text{gain annoncé : }15\,171\ \text{dinars}.$$
+
+Regardons bien. Il fabrique 20 caisses, et il les vend **toutes** à 450 dinars. Il a pris la prime sans vendre les 20 premières caisses. En réalité, ces 20 caisses rapportent 150 dinars chacune, et le plan rapporte $3\,000+6\,171=9\,171$ dinars.
+
+Le solveur n'a pas fait d'erreur. Il a résolu exactement ce que nous avons écrit. C'est **nous** qui n'avons pas écrit la règle : « d'abord les 20 premières ».
+
+::: {.methode titre="Interdire la triche"}
+On ajoute une variable $z$ égale à 0 ou 1, qui dit si l'on a droit à la prime :
+$$u\ge20\,z,\qquad v\le20\,z .$$
+Si $z=0$, alors $v=0$ : pas de prime. Si $z=1$, alors $u=20$ : les 20 premières caisses sont bien vendues au petit prix.
+:::
+
+::: {#prop-prime .proposition titre="Le meilleur plan avec la prime"}
+Avec la prime, le meilleur gain est de 12 000 dinars, avec le plan $(40,0)$.
+:::
+
+::: {.preuve}
+*Si $x\le20$*, le gain est $150x+800y$. Le travail donne $171{,}4\,x+800y\le9\,600$. Le gain est donc au plus 9 600.
+
+*Si $x\ge20$*, le gain est
+$$3\,000+450\,(x-20)+800y=450x+800y-6\,000 .$$
+Le lait donne $400x+800y\le16\,000$. Comme $x\le40$, on a aussi $50x\le2\,000$. Le gain est donc au plus $18\,000-6\,000=12\,000$.
+
+Le plan $(40,0)$ rapporte $3\,000+9\,000=12\,000$ dinars.
+:::
+
+![À gauche, le gain ralentit : les deux morceaux se remplissent dans l'ordre. À droite, le gain accélère : le solveur voudrait commencer par le second morceau.](../figures/morceaux.svg){#dessin-morceaux}
+
+::: {.attention titre="Trop beau pour être vrai"}
+Un résultat bien meilleur que d'habitude est rarement une bonne nouvelle. Avant de le croire, on calcule **à la main** le gain du plan proposé, avec les vraies règles. Ici, une seule multiplication montre l'erreur.
+:::
+
+::: {.content-visible when-format="html"}
+```{=html}
+<div class="essai" id="essai"><p class="essai-t">Essayez : changez le gain du yaourt après la 20ᵉ caisse</p><label for="es-q">Les 20 premières rapportent 300 DA. Les suivantes : <output id="es-v">150</output> DA<input type="range" id="es-q" min="0" max="500" step="10" value="150"></label><svg id="es-svg" role="img" aria-label="Gain annoncé, gain réel et meilleur gain"></svg><p id="es-lu" aria-live="polite"></p></div>
+<script src="../../_commun/essai-morceaux.js"></script>
+```
+:::
+
+# Quand les activités se gênent {#gene}
+
+Passons à la deuxième objection. On revient aux gains de 300 et 800 dinars. Si l'on fabrique **les deux** produits le même jour, le nettoyage prend 60 minutes. Le travail total n'est plus la somme des deux travaux : l'additivité est fausse.
+
+Avec les deux produits, il reste $840-60=780$ minutes :
+$$x+2y=40\qquad\text{et}\qquad15x+70y=780 .$$
+Le croisement est $(31\,;4{,}5)$, pour 12 900 dinars.
+
+Sans fromage, il n'y a pas de nettoyage, et $(40,0)$ rapporte 12 000 dinars. On garde donc les deux produits, mais on fabrique moins de fromage.
+
+Chaque minute de nettoyage coûte $300\div60=5$ dinars. C'est la valeur d'une minute de travail, déjà vue au chapitre 2. Si le nettoyage prend plus de 240 minutes, il coûte plus de 1 200 dinars. Il vaut alors mieux fabriquer un seul produit.
+
+![Le meilleur gain selon la durée du nettoyage. Au-delà de 240 minutes, on ne fabrique plus que du yaourt.](../figures/nettoyage.svg){#dessin-nettoyage}
+
+Dans un modèle, on écrit ce nettoyage avec une variable 0 ou 1, comme un coût de lancement :
+$$15x+70y+60\,z\le840,\qquad y\le12\,z .$$
+
+# Le domaine de validité {#validite}
+
+Au chapitre 2, nous avons mesuré la durée du travail pendant six journées. On y fabriquait entre 10 et 30 caisses de yaourt, et entre 2 et 9 caisses de fromage.
+
+![Les six journées observées et deux plans. Le plan $(40,0)$ est loin de tout ce que l'on a mesuré.](../figures/validite.svg){#dessin-validite}
+
+::: {#defi-validite .definition titre="Domaine de validité"}
+Le **domaine de validité** d'un modèle est l'ensemble des situations où ses hypothèses ont été vérifiées. Utiliser le modèle en dehors s'appelle **extrapoler**.
+:::
+
+Le plan $(28,6)$ ressemble aux journées observées. On peut avoir confiance. Le plan $(40,0)$ n'y ressemble pas : jamais la laiterie n'a fabriqué 40 caisses de yaourt en un jour. Les cuves suivront-elles ? Le modèle répond oui, mais il n'en sait rien.
+
+Le solveur aime les cas extrêmes, car les solutions optimales sont des sommets. Il propose donc souvent un plan que personne n'a jamais essayé. C'est là qu'il faut être le plus prudent.
+
+# Combien coûte une hypothèse fausse ? {#cout}
+
+Un modèle est toujours un peu faux. La bonne question est : **de combien se trompe-t-on ?** Il y a trois gains à comparer.
+
+::: {#defi-couts .definition titre="Trois gains, deux écarts"}
+- Le gain **annoncé** : celui que le modèle donne à son meilleur plan.
+- Le gain **réel** : celui que ce plan rapporte vraiment.
+- Le **meilleur gain réel** : celui du meilleur plan possible.
+
+La **déception** est la différence entre le gain annoncé et le gain réel. La **perte** est la différence entre le meilleur gain réel et le gain réel.
+:::
+
+| Cas | Annoncé | Réel | Meilleur | Déception | Perte |
+|:-----|----:|----:|----:|----:|----:|
+| 1 | 13 200 | 12 000 | 12 171 | 1 200 | 171 |
+| 2 | 12 171 | 12 171 | 12 171 | 0 | 0 |
+| 3 | 15 171 | 9 171 | 12 000 | 6 000 | 2 829 |
+
+*Cas 1* : le gain baisse, et l'on garde le modèle ancien. *Cas 2* : le gain baisse, avec deux morceaux. *Cas 3* : le gain monte, avec deux morceaux et sans la règle.
+
+![Les trois gains, pour les trois modèles. Le trait vertical marque le meilleur gain réel.](../figures/ecarts.svg){#dessin-ecarts}
+
+Le premier cas est instructif. Le modèle ancien se trompe de 1 200 dinars sur le **gain**, mais de 171 dinars seulement sur la **décision**. Un modèle faux peut donner une bonne décision. Le troisième cas est grave : le gain et la décision sont faux tous les deux.
+
+::: {#th-perte .theoreme titre="Un petit défaut, une petite perte"}
+Supposons que, pour chaque plan réalisable, le gain du modèle et le gain réel diffèrent au plus de $\varepsilon$. Alors la déception est au plus $\varepsilon$, et la perte est au plus $2\varepsilon$.
+:::
+
+::: {.preuve}
+Notons $M(p)$ le gain du modèle pour un plan $p$, et $R(p)$ le gain réel. Soit $m$ le plan choisi par le modèle, et $r$ le meilleur plan réel. La déception est $M(m)-R(m)\le\varepsilon$. Ensuite,
+$$R(m)\ \ge\ M(m)-\varepsilon\ \ge\ M(r)-\varepsilon\ \ge\ R(r)-2\varepsilon .$$
+L'inégalité du milieu est vraie, car $m$ est le meilleur plan du modèle. La perte $R(r)-R(m)$ est donc au plus $2\varepsilon$.
+:::
+
+Ce théorème rassure : un modèle presque juste donne une décision presque bonne. Mais il a lui aussi une hypothèse. Il faut que l'erreur soit petite pour **tous** les plans, pas seulement pour ceux que l'on a observés.
+
+::: {.reperes titre="Simple, mais efficace"}
+En 1976, le statisticien George Box décrit la science comme un va-et-vient entre la théorie et la pratique. Il conseille des modèles économes, et demande de choisir les défauts dont on s'inquiète, au lieu de les craindre tous [@box1976].
+:::
+
+# Ce que l'on ne calcule pas {#hors-calcul}
+
+La troisième objection parle d'un ancien client. On peut l'écrire : $y\ge10$. Mais si on lui en donne 10, il reste $168-140=28$ unités de travail, donc $x\approx9{,}3$ et un gain de 10 800 dinars. Servir ce client coûte 2 400 dinars par jour. Vaut-il ce prix ? Le modèle donne le prix. Il ne donne pas la réponse.
+
+D'autres choses n'ont même pas de prix : la fatigue des ouvriers, l'ambiance de l'atelier, une rivière propre, la confiance. Les oublier dans le modèle ne les fait pas disparaître. Il y a trois façons honnêtes de les traiter :
+
+- en faire une **contrainte**, si l'on peut fixer une limite : « pas plus de 8 heures par personne » ;
+- montrer **plusieurs plans** et leurs conséquences, pour laisser choisir ;
+- écrire clairement que le modèle **n'en tient pas compte**.
+
+::: {.reperes titre="Une critique venue de l'intérieur"}
+Russell Ackoff est l'un des auteurs d'un manuel d'introduction à la recherche opérationnelle, paru en 1957 [@churchman1957]. En 1979, il publie pourtant un article très critique. Il juge insuffisantes la façon dont on y pratique l'optimisation et sa recherche de l'objectivité, et il demande de repenser la discipline et son enseignement [@ackoff1979]. Tout le monde n'est pas d'accord avec lui. Mais ses questions restent utiles : optimiser quoi, et pour qui ?
+:::
+
+Le calcul **propose**. Une personne **décide**, et elle en est responsable. « L'ordinateur l'a dit » n'est pas une raison.
+
+# La fiche d'identité d'un modèle {#fiche}
+
+Un résultat sans ses hypothèses est dangereux : la personne suivante l'utilisera hors de son domaine. On joint donc à chaque modèle une fiche d'une page.
+
+| Rubrique | Exemple de la laiterie |
+|:----------------------|:---------------------------------------|
+| Question | combien fabriquer chaque jour ? |
+| Décisions | caisses de yaourt et de fromage |
+| Objectif | gain d'une journée, en dinars |
+| Contraintes | lait, travail |
+| Origine des données | six journées observées, prix du mois |
+| Domaine de validité | 10 à 30 yaourt, 2 à 9 fromage |
+| Hypothèses à surveiller | prix fixe, pas de nettoyage |
+| Ce qui est oublié | fatigue, fidélité des clients |
+| Vérifié par, le | un nom et une date |
+| À refaire si | un prix ou une durée change |
+
+La ligne « ce qui est oublié » est la plus difficile à écrire, et la plus utile à lire.
+
+# Vérifier par le calcul {#calcul}
+
+## Avec R
+
+On calcule, pour chaque plan en caisses entières, le gain du modèle ancien et le gain réel, quand le gain du yaourt passe de 300 à 150 dinars après 20 caisses.
+
+```r
+p <- expand.grid(x = 0:40, y = 0:12)
+p <- subset(p, x + 2 * y <= 40 & 3 * x + 14 * y <= 168)
+p$modele <- 300 * p$x + 800 * p$y
+yaourt <- 300 * pmin(p$x, 20) + 150 * pmax(p$x - 20, 0)
+p$reel <- yaourt + 800 * p$y
+p[which.max(p$modele), ]
+p[which.max(p$reel), ]
+max(abs(p$modele - p$reel))
+```
+
+::: {.sortie}
+```
+     x y modele  reel
+275 28 6  13200 12000
+     x y modele  reel
+311 23 7  12500 12050
+[1] 3000
+```
+:::
+
+Avec des caisses entières, le meilleur plan réel est $(23,7)$, pour 12 050 dinars. La perte n'est que de 50 dinars. L'erreur du modèle atteint pourtant 3 000 dinars pour le plan $(40,0)$ : le théorème ne promet donc qu'une perte d'au plus 6 000. Il est très prudent.
+
+## Avec Python
+
+Voici la prime, d'abord sans la variable $z$, puis avec elle. Les variables sont $u$, $v$, $y$ et $z$.
+
+```python
+from scipy.optimize import linprog
+c = [-150, -450, -800, 0]
+A = [[1, 1, 2, 0], [3, 3, 14, 0]]
+b = [40, 168]
+lim = [(0, 20), (0, 20), (0, None), (0, 1)]
+def reel(x, y):
+    return 150 * min(x, 20) + 450 * max(x - 20, 0) + 800 * y
+regle = [[-1, 0, 0, 20], [0, 1, 0, -20]]    # u >= 20 z, v <= 20 z
+def essai(M, d):
+    r = linprog(c, M, d, bounds=lim, integrality=[0, 0, 0, 1])
+    u, v, y, z = r.x
+    return round(-r.fun), round(reel(u + v, y))
+print("sans z, annoncé et réel :", *essai(A, b))
+print("avec z, annoncé et réel :", *essai(A + regle, b + [0, 0]))
+```
+
+::: {.sortie}
+```
+sans z, annoncé et réel : 15171 9171
+avec z, annoncé et réel : 12000 12000
+```
+:::
+
+# Synthèse {#synthese}
+
+::: {.retenir}
+| À surveiller | Question à poser | Si c'est faux |
+|:-----------------|:-----------------------|:-------------------|
+| Proportionnalité | le prix change-t-il ? | couper en morceaux |
+| Additivité | se gênent-ils ? | variable 0 ou 1 |
+| Divisibilité | peut-on couper ? | nombres entiers |
+| Certitude | qui le sait ? | scénarios |
+| Validité | l'a-t-on déjà vu ? | mesurer |
+| Objectif | qu'a-t-on oublié ? | l'écrire |
+:::
+
+Nous avons tous les outils : poser la question, écrire, résoudre, vérifier, douter. Le chapitre 8 les réunit dans un projet complet, du premier rendez-vous jusqu'au rapport.
+
+# Questions et exercices {#exercices}
+
+## Questions de compréhension
+
+1. Une démonstration peut-elle être juste, et le plan mauvais ? Expliquez.
+2. Pourquoi l'astuce des deux morceaux marche-t-elle quand le gain baisse, et pas quand il augmente ?
+3. Quelle différence y a-t-il entre la déception et la perte ?
+4. Pourquoi les plans optimaux sont-ils souvent loin des plans observés ?
+5. Que répondre à quelqu'un qui dit : « c'est l'ordinateur qui a décidé » ?
+
+## Exercices
+
+{{< include ../exercices/_07-enonces.qmd >}}
+
+Les solutions détaillées sont dans un document séparé.
+
+# Références {.unnumbered}
+
+::: {#refs}
+:::
