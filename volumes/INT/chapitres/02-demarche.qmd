@@ -1,0 +1,360 @@
+---
+title: "La démarche de la recherche opérationnelle"
+chapitre: 2
+metadata-files: [../../../commun/latex/pdf.yml]
+include-before-body:
+  text: '\ouverture{Introduction à la recherche opérationnelle, chapitre 2}{La démarche\newline de la recherche\newline opérationnelle}{Licence 2}{Introduction à la recherche opérationnelle, chapitre 2}'
+---
+
+::: {.objectifs}
+Après ce chapitre, vous saurez :
+
+- suivre les six étapes d'une étude, et revenir en arrière quand il le faut ;
+- transformer une plainte vague en question précise ;
+- estimer une donnée à partir de journées observées ;
+- vérifier un modèle avant de lui faire confiance ;
+- reconnaître les données qui méritent d'être précises.
+
+Il faut avoir lu le chapitre 1. On utilise la dérivée d'un polynôme du second degré, et deux équations à deux inconnues.
+:::
+
+# Le plan échoue {#probleme}
+
+Au chapitre 1, nous avons trouvé le meilleur plan de la laiterie : 24 caisses de yaourt et 8 caisses de fromage, pour 13 600 dinars. Nous l'avons même **démontré**.
+
+La directrice affiche le plan un lundi matin. Le soir, tout est fabriqué, mais il a fallu **1 h 20 de travail en trop**. Elle appelle : « Votre calcul est faux. »
+
+Le calcul est juste. Nous l'avons vérifié de trois façons. C'est un **nombre** qui est faux : une caisse de fromage ne demande pas une heure de travail. Personne ne l'avait mesuré. Le chef d'atelier avait répondu : « Oh, une heure, à peu près. »
+
+Un calcul exact sur une donnée fausse donne une mauvaise décision. Ce chapitre s'occupe donc de tout ce qui entoure le calcul : la question, les données, la vérification, la décision. Tous les nombres sont fictifs, y compris les journées observées.
+
+# Six étapes {#etapes}
+
+::: {#defi-etapes .definition titre="La démarche"}
+Une étude de recherche opérationnelle passe par six étapes.
+
+1. **Comprendre** la question, avec la personne qui décide.
+2. **Réunir** les données, et les mesurer si nécessaire.
+3. **Écrire** le modèle : décision, objectif, contraintes.
+4. **Calculer** une bonne décision.
+5. **Vérifier** que le modèle ressemble assez à la réalité.
+6. **Décider et suivre** : expliquer, appliquer, surveiller.
+:::
+
+![Les six étapes. Une vérification qui échoue renvoie vers les données, le modèle, ou la question elle-même.](../figures/etapes.svg){#dessin-etapes}
+
+Le chapitre 1 s'est occupé des étapes 3 et 4. L'échec de lundi vient de l'étape 2, et nous avons sauté l'étape 5.
+
+Les étapes ne se suivent pas en ligne droite. Il est normal de revenir en arrière. Ce qui n'est pas normal, c'est de ne jamais le faire.
+
+::: {.reperes titre="Un découpage parmi d'autres"}
+Il n'existe pas de liste officielle. Le manuel américain de Churchman, Ackoff et Arnoff présentait déjà la démarche en étapes [@churchman1957]. D'autres auteurs en comptent cinq ou sept. Les noms changent, les idées restent : la question avant le calcul, et la vérification après.
+:::
+
+# Comprendre la question {#question}
+
+La directrice avait d'abord dit : « Nous perdons de l'argent. » Ce n'est pas un problème de calcul. C'est une plainte, et il faut l'écouter jusqu'au bout.
+
+| Question à poser | Réponse de la directrice | Dans le modèle |
+|:------------------------|:------------------------|:------------------|
+| Que pouvez-vous changer ? | Les quantités fabriquées | la décision |
+| Que voulez-vous améliorer ? | Le gain de chaque jour | l'objectif |
+| Qu'est-ce qui vous arrête ? | Le lait, et les heures | les contraintes |
+| Qu'avez-vous déjà essayé ? | Plus de fromage | un plan à comparer |
+| Qui appliquera le plan ? | Le chef d'atelier | la personne à écouter |
+
+La dernière question est souvent oubliée. Si on l'avait posée, on aurait parlé au chef d'atelier, et il aurait peut-être mesuré le temps du fromage.
+
+::: {.attention titre="Résoudre le mauvais problème"}
+Une bonne réponse à une mauvaise question ne sert à rien. Avant de calculer, on écrit la question en une phrase, et on la fait lire à la personne qui décide. Par exemple : « Combien de caisses de chaque produit fabriquer par jour, pour gagner le plus possible, avec 240 litres de lait et 14 heures de travail ? »
+:::
+
+# Réunir les données {#donnees}
+
+## Regarder quatre journées
+
+Le chef d'atelier retrouve ses fiches. Il a noté, pour quatre journées, le nombre de caisses et la durée totale du travail.
+
+| Jour | Yaourt $x$ | Fromage $y$ | Durée $m$ (minutes) |
+|:--|--:|--:|--:|
+| 1 | 10 | 9 | 782 |
+| 2 | 30 | 4 | 731 |
+| 3 | 20 | 6 | 716 |
+| 4 | 30 | 2 | 591 |
+
+Le modèle du chapitre 1 annonçait $15x+60y$ minutes. Pour le premier jour, cela fait $150+540=690$ minutes. Il manque 92 minutes. L'erreur est toujours dans le même sens : 92, 41, 56 et 21 minutes. Ce n'est pas le hasard. Le modèle se trompe.
+
+## Une seule inconnue
+
+Supposons d'abord que le temps du yaourt est juste : 15 minutes. On retire ce temps, et il reste le temps du fromage, $r=m-15x$.
+
+| Jour | Fromage $y$ | Reste $r$ | Temps d'une caisse $r/y$ |
+|:--|--:|--:|--:|
+| 1 | 9 | 632 | 70,2 |
+| 2 | 4 | 281 | 70,3 |
+| 3 | 6 | 416 | 69,3 |
+| 4 | 2 | 141 | 70,5 |
+
+Les quatre jours disent presque la même chose : **70 minutes**, et non 60. Mais ils ne sont pas tout à fait d'accord. Quel nombre choisir ? L'usage le plus courant est de rendre la somme des **carrés** des erreurs la plus petite possible.
+
+::: {#th-carres .theoreme titre="Moindres carrés, une inconnue"}
+On observe $n$ couples $(y_i,r_i)$, avec au moins un $y_i$ non nul. Le nombre $b$ qui rend minimale la somme $E(b)=\sum_i(r_i-b\,y_i)^{2}$ est unique :
+$$b=\frac{\sum_iy_ir_i}{\sum_iy_i^{2}} .$$
+:::
+
+::: {.preuve}
+On développe :
+$$E(b)=\sum_ir_i^{2}-2b\sum_iy_ir_i+b^{2}\sum_iy_i^{2} .$$
+C'est un polynôme du second degré en $b$, et le coefficient de $b^{2}$ est strictement positif. Il a un seul minimum, là où la dérivée est nulle : $-2\sum_iy_ir_i+2b\sum_iy_i^{2}=0$.
+:::
+
+::: {#ex-fromage .exemple titre="Le temps du fromage"}
+$$b=\frac{9\times632+4\times281+6\times416+2\times141}{81+16+36+4}=\frac{9\,590}{137}=70\ \text{minutes}.$$
+Un jour où l'on fait beaucoup de fromage compte davantage : il renseigne mieux sur le fromage.
+:::
+
+## Deux inconnues
+
+Le temps du yaourt n'a pas été mesuré non plus. On cherche donc **deux** nombres, $a$ pour le yaourt et $b$ pour le fromage, qui rendent $\sum_i(m_i-a\,x_i-b\,y_i)^{2}$ minimal. En annulant les deux dérivées, on trouve deux équations :
+$$\begin{cases}a\sum x_i^{2}+b\sum x_iy_i=\sum x_im_i\\a\sum x_iy_i+b\sum y_i^{2}=\sum y_im_i\end{cases}$$
+
+::: {#ex-deux .exemple titre="Les deux temps ensemble"}
+Avec les quatre journées,
+$$\begin{cases}2\,300\,a+390\,b=61\,800\\390\,a+137\,b=15\,440\end{cases}\qquad\text{donne}\qquad a=15,\quad b=70 .$$
+Le yaourt était bien estimé. Le fromage ne l'était pas. Les erreurs du nouveau modèle sont de 2, 1, −4 et 1 minutes.
+:::
+
+Avec quatre journées, le résultat reste fragile. L'[](#exo-paires) montre qu'avec deux journées seulement, le résultat dépend des jours choisis.
+
+# Corriger le modèle {#correction}
+
+On remplace 60 par 70. La contrainte du travail devient $15x+70y\le840$. En divisant par 5 :
+$$x+2y\le40\quad\text{(lait)},\qquad3x+14y\le168\quad\text{(travail)}.$$
+Le plan qui utilise tout vérifie $3(40-2y)+14y=168$, donc $8y=48$. On trouve $y=6$ et $x=28$, pour un gain de $8\,400+4\,800=13\,200$ dinars.
+
+::: {#prop-corrige .proposition titre="Le meilleur plan corrigé"}
+Avec une caisse de fromage en 70 minutes, aucun plan possible ne rapporte plus de 13 200 dinars. Le plan $(28,6)$ est le seul qui les rapporte.
+:::
+
+::: {.preuve}
+Comme au chapitre 1, on cherche $u$ et $v$ tels que $u+3v=300$ et $2u+14v=800$. On trouve $v=25$ et $u=225$. Pour tout plan possible,
+$$300x+800y=225\,(x+2y)+25\,(3x+14y)\le225\times40+25\times168=13\,200 .$$
+Il y a égalité seulement si les deux contraintes sont des égalités, donc pour $(28,6)$.
+:::
+
+| Modèle | Plan | Gain annoncé | Travail réel |
+|:------------------------|:--------:|-----------:|:----------------|
+| Fromage en 60 minutes | $(24,8)$ | 13 600 DA | 15 h 20, trop long |
+| Fromage en 70 minutes | $(28,6)$ | [13 200 DA]{.optimum} | 14 h |
+
+Le nouveau gain est plus petit. Ce n'est pas une perte : les 13 600 dinars n'existaient pas.
+
+# Vérifier un modèle {#verifier}
+
+Un modèle qui décrit bien les journées qui ont servi à le régler n'a encore rien prouvé. Trois contrôles sont utiles.
+
+**1. Des journées nouvelles.** Le chef d'atelier retrouve deux autres fiches. On ne les a **pas** utilisées pour calculer 15 et 70.
+
+| Journée | Observé | Ancien modèle | Nouveau modèle |
+|:--------------|-------:|-------:|-------:|
+| $(25,5)$ | 729 min | 675 min | 725 min |
+| $(16,8)$ | 795 min | 720 min | 800 min |
+
+L'ancien modèle se trompe de 54 et 75 minutes. Le nouveau se trompe de 4 et 5 minutes, moins de 1 %. On peut lui faire confiance pour ces quantités.
+
+![Durée annoncée et durée observée, pour les six journées. Un bon modèle met les points sur la droite.](../figures/verifier.svg){#dessin-verifier}
+
+**2. Des cas extrêmes.** Sans lait, le modèle doit donner un gain nul. Avec le double de lait et le double d'heures, il doit donner le double du gain. Si la réponse est absurde, il y a une erreur d'écriture ou d'unité.
+
+**3. Le bon sens des gens du métier.** On montre le plan au chef d'atelier. « Six caisses de fromage ? Oui, c'est ce qu'on arrive à faire. » S'il s'étonne, il faut chercher pourquoi.
+
+::: {.attention titre="Un modèle n'est jamais vrai"}
+On ne demande pas à un modèle d'être vrai. On lui demande d'être **assez bon pour la décision**. Ici, une erreur de 5 minutes par jour ne change rien. Une erreur de 80 minutes change tout.
+:::
+
+# Quelles données méritent d'être précises ? {#precision}
+
+Mesurer prend du temps. Il faut donc savoir quelles données comptent. Commençons par les gains de 300 et 800 dinars, qui sont eux aussi des estimations.
+
+::: {#th-marge .theoreme titre="Marge sur les gains"}
+Une unité du produit 1 utilise $a_1$ et $b_1$ de deux ressources, une unité du produit 2 en utilise $a_2$ et $b_2$, tous strictement positifs, avec $\dfrac{a_2}{a_1}<\dfrac{b_2}{b_1}$. Soit un plan qui fabrique les deux produits et épuise les deux ressources. Il est le meilleur, pour des gains $g_1>0$ et $g_2>0$, si et seulement si
+$$\frac{a_2}{a_1}\ \le\ \frac{g_2}{g_1}\ \le\ \frac{b_2}{b_1} .$$
+:::
+
+::: {.preuve}
+*La condition suffit.* On cherche des prix tels que $a_1u+b_1v=g_1$ et $a_2u+b_2v=g_2$. On trouve
+$$u=\frac{b_2g_1-b_1g_2}{a_1b_2-a_2b_1},\qquad v=\frac{a_1g_2-a_2g_1}{a_1b_2-a_2b_1} .$$
+Le dénominateur est positif, car $\frac{a_2}{a_1}<\frac{b_2}{b_1}$. Les deux prix sont donc positifs ou nuls exactement quand la condition est vraie. Le chapitre 1 montre alors qu'aucun plan ne fait mieux que la valeur des ressources, et notre plan l'atteint.
+
+*La condition est nécessaire.* Supposons $\frac{g_2}{g_1}>\frac{b_2}{b_1}$. Fabriquons un peu plus du produit 2, de $\varepsilon$, et retirons $\frac{b_2}{b_1}\varepsilon$ du produit 1. La deuxième ressource reste épuisée. La première est moins utilisée, car $a_2<\frac{b_2}{b_1}a_1$. Le nouveau plan est donc possible, et le gain augmente de $\left(g_2-\frac{b_2}{b_1}g_1\right)\varepsilon>0$. L'autre cas se traite de la même façon.
+:::
+
+::: {#ex-marge .exemple titre="Le gain du fromage"}
+Pour le lait, $\dfrac{a_2}{a_1}=\dfrac{12}{6}=2$. Pour le travail, $\dfrac{b_2}{b_1}=\dfrac{70}{15}\approx4{,}67$. Avec un yaourt à 300 dinars, le plan $(28,6)$ reste le meilleur si le gain du fromage est entre **600 et 1 400 dinars**. On l'avait estimé à 800. On peut se tromper de 200 dinars en moins, ou de 600 en plus : la décision ne change pas. Inutile de le mesurer mieux.
+:::
+
+Le temps du fromage est bien plus délicat. Il entre dans une **contrainte**. S'il est plus long que prévu, le plan devient impossible.
+
+::: {#prop-temps .proposition titre="Le meilleur plan selon le temps du fromage"}
+Une caisse de fromage demande $b$ minutes, avec $b\ge42$. En caisses fractionnaires, le meilleur plan contient $y=\dfrac{240}{b-30}$ caisses de fromage et $x=40-2y$ caisses de yaourt. Le gain est
+$$G(b)=12\,000+\frac{48\,000}{b-30}\ \text{dinars}.$$
+:::
+
+::: {.preuve}
+Avec $x=40-2y$, le travail demande $15(40-2y)+by=600+(b-30)y$ minutes. Il vaut 840 pour $y=\dfrac{240}{b-30}$, et alors $x\ge0$ si et seulement si $b\ge42$. Le plan épuise les deux ressources. Le rapport des gains, $\frac{800}{300}\approx2{,}67$, est entre $\frac{12}6=2$ et $\frac b{15}\ge2{,}8$. Le [](#th-marge) dit que ce plan est le meilleur ; si $x=0$, ce sont les mêmes prix qui le montrent. Son gain est $300(40-2y)+800y=12\,000+200y$.
+:::
+
+![Le meilleur gain selon le temps d'une caisse de fromage. La pente est forte à gauche : gagner du temps rapporte de plus en plus.](../figures/temps.svg){#dessin-temps}
+
+| Donnée | Si elle est un peu fausse | Il faut la mesurer |
+|:---------------------|:-----------------------------|:-----------------|
+| Gain du fromage | la décision ne change pas | à peu près |
+| Temps du fromage | le plan devient impossible | avec soin |
+| Lait disponible | le plan devient impossible | chaque matin |
+
+::: {.methode titre="Où mettre son effort"}
+1. Chercher un premier plan avec des données approximatives.
+2. Changer chaque donnée, une par une, en plus et en moins.
+3. Regarder si la décision change, ou si elle devient impossible.
+4. Mesurer avec soin seulement les données qui comptent.
+:::
+
+# Décider {#decider}
+
+## Une machine à fromage
+
+Un vendeur propose une machine. Avec elle, une caisse de fromage demande 50 minutes au lieu de 70. Faut-il la louer, et à quel prix ?
+
+La [](#prop-temps) répond. Avec $b=50$, on fabrique $y=\dfrac{240}{20}=12$ caisses de fromage et $x=16$ caisses de yaourt. Le gain est de 14 400 dinars.
+
+::: {#ex-machine .exemple titre="Le prix maximal"}
+| | Plan | Gain par jour |
+|:---------------|:-------:|--------:|
+| Sans machine | $(28,6)$ | 13 200 DA |
+| Avec machine | $(16,12)$ | 14 400 DA |
+| Différence | | 1 200 DA |
+
+La machine vaut **au plus 1 200 dinars par jour**. Si sa location coûte 700 dinars, la laiterie gagne 500 dinars de plus. À 1 500 dinars, elle y perd.
+:::
+
+Si l'on garde l'ancien plan, la machine fait gagner 2 heures par jour, mais aucun dinar. Une nouvelle machine demande un nouveau plan.
+
+::: {.content-visible when-format="html"}
+```{=html}
+<div class="essai" id="essai"><p class="essai-t">Essayez : changez le temps d’une caisse de fromage</p><label for="es-q">Une caisse de fromage demande <output id="es-v">70</output> minutes<input type="range" id="es-q" min="42" max="90" step="1" value="70"></label><svg id="es-svg" role="img" aria-label="Durée de travail du plan du chapitre 1 et du meilleur plan"></svg><p id="es-lu" aria-live="polite"></p></div>
+<script src="../../_commun/essai-demarche.js"></script>
+```
+:::
+
+## Expliquer, puis suivre
+
+La directrice n'a pas besoin des équations. Elle a besoin de quelques phrases.
+
+> Fabriquez 28 caisses de yaourt et 6 de fromage par jour. Vous gagnerez environ 13 200 dinars, sans heures supplémentaires. Ce plan reste bon si le gain d'une caisse de fromage change un peu. Il ne l'est plus si le fromage demande plus de 70 minutes, ou si le lait manque. La machine est intéressante à moins de 1 200 dinars par jour.
+
+On y trouve la décision, le résultat attendu, et surtout **ce qui la rendrait mauvaise**. C'est cette dernière partie qui permet de suivre. Chaque semaine, le chef d'atelier note la durée réelle. Si elle s'éloigne de 14 heures, on reprend l'étape 2.
+
+::: {.reperes titre="Un modèle pour les gestionnaires"}
+En 1970, John Little demande pourquoi les gestionnaires utilisent si peu les modèles. Selon lui, un bon modèle doit être simple, robuste, facile à contrôler, adaptable, assez complet, et facile à utiliser dans un dialogue [@little1970]. C'est le même Little que celui de la loi présentée dans le volume *Gestion des stocks*.
+:::
+
+# Les limites {#limites}
+
+**Le passé n'est pas l'avenir.** Les journées observées sont celles d'une équipe, avec ses habitudes. Un nouvel ouvrier ira moins vite.
+
+**Mesurer change les gens.** Un ouvrier qui se sait observé travaille autrement. Il faut lui dire pourquoi l'on mesure.
+
+**Le travail n'est pas toujours une somme.** Nous avons supposé que dix caisses demandent dix fois plus de temps qu'une seule. Il peut y avoir un temps de préparation, ou de la fatigue. Les six journées ne le montrent pas, mais elles sont peu nombreuses.
+
+**Une étude coûte aussi.** Si la décision ne porte que sur quelques centaines de dinars, un essai sur place vaut mieux qu'un long calcul.
+
+# Vérifier par le calcul {#calcul}
+
+Le raisonnement est terminé. L'ordinateur sert maintenant à le contrôler.
+
+## Avec R
+
+On estime les deux temps avec `lm`, sans constante, puis on compare avec les deux journées nouvelles.
+
+```r
+jours <- data.frame(x = c(10, 30, 20, 30), y = c(9, 4, 6, 2),
+                    minutes = c(782, 731, 716, 591))
+modele <- lm(minutes ~ 0 + x + y, data = jours)
+round(coef(modele), 2)
+nouveaux <- data.frame(x = c(25, 16), y = c(5, 8))
+data.frame(nouveaux, observe = c(729, 795),
+           prevu = round(predict(modele, nouveaux)))
+```
+
+::: {.sortie}
+```
+ x  y 
+15 70 
+   x y observe prevu
+1 25 5     729   725
+2 16 8     795   800
+```
+:::
+
+## Avec Python
+
+On cherche le meilleur plan entier pour plusieurs temps du fromage, en essayant tous les plans.
+
+```python
+def meilleur(b):
+    return max((300 * x + 800 * y, x, y)
+               for x in range(41) for y in range(21)
+               if x + 2 * y <= 40 and 15 * x + b * y <= 840)
+for b in (50, 60, 65, 70, 71, 80):
+    g, x, y = meilleur(b)
+    print(b, "minutes :", x, "yaourt,", y, "fromage,", g, "DA")
+```
+
+::: {.sortie}
+```
+50 minutes : 16 yaourt, 12 fromage, 14400 DA
+60 minutes : 24 yaourt, 8 fromage, 13600 DA
+65 minutes : 28 yaourt, 6 fromage, 13200 DA
+70 minutes : 28 yaourt, 6 fromage, 13200 DA
+71 minutes : 30 yaourt, 5 fromage, 13000 DA
+80 minutes : 32 yaourt, 4 fromage, 12800 DA
+```
+:::
+
+En caisses entières, le plan $(28,6)$ reste le meilleur de 65 à 70 minutes. À 71 minutes, il n'est plus possible.
+
+# Synthèse {#synthese}
+
+::: {.retenir}
+| Étape | Dans la laiterie | Erreur à éviter |
+|:-------------|:----------------------------|:-----------------------|
+| Comprendre | combien fabriquer par jour ? | oublier le chef d'atelier |
+| Réunir | 15 et 70 minutes | croire « à peu près » |
+| Écrire | $15x+70y\le840$ | mélanger les unités |
+| Calculer | $(28,6)$, 13 200 DA | s'arrêter là |
+| Vérifier | erreur de 5 minutes | réutiliser les mêmes jours |
+| Décider | machine : au plus 1 200 DA | ne pas dire les limites |
+:::
+
+La démarche est en place. Il faut maintenant apprendre à écrire des modèles plus variés. Le chapitre 3 montre comment choisir les variables, l'objectif et les contraintes.
+
+# Questions et exercices {#exercices}
+
+## Questions de compréhension
+
+1. Le calcul du chapitre 1 était-il faux ?
+2. Pourquoi ne faut-il pas vérifier un modèle avec les journées qui ont servi à le régler ?
+3. Le gain du fromage est peut-être de 900 dinars. Faut-il refaire toute l'étude ?
+4. Pourquoi le temps du fromage est-il plus important que son prix ?
+5. Que doit contenir une réponse donnée à une directrice pressée ?
+
+## Exercices
+
+{{< include ../exercices/_02-enonces.qmd >}}
+
+Les solutions détaillées sont dans un document séparé.
+
+# Références {.unnumbered}
+
+::: {#refs}
+:::
