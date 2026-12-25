@@ -1,0 +1,1517 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="fr" xml:lang="fr"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.11.10">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+<meta name="description" content="Introduction à la recherche opérationnelle, chapitre 6.">
+
+<title>Le temps et les quantités entières – OPTIM</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+/* CSS for citations */
+div.csl-bib-body { }
+div.csl-entry {
+  clear: both;
+  margin-bottom: 0em;
+}
+.hanging-indent div.csl-entry {
+  margin-left:2em;
+  text-indent:-2em;
+}
+div.csl-left-margin {
+  min-width:2em;
+  float:left;
+}
+div.csl-right-inline {
+  margin-left:2em;
+  padding-left:1em;
+}
+div.csl-indent {
+  margin-left: 2em;
+}</style>
+
+
+<script src="../../site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="../../site_libs/quarto-nav/headroom.min.js"></script>
+<script src="../../site_libs/clipboard/clipboard.min.js"></script>
+<script src="../../site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="../../site_libs/quarto-search/fuse.min.js"></script>
+<script src="../../site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="../../">
+<script src="../../site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="../../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="../../site_libs/quarto-html/scrollable-regions/scrollable-regions.js" type="module"></script>
+<script src="../../site_libs/quarto-html/popper.min.js"></script>
+<script src="../../site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="../../site_libs/quarto-html/anchor.min.js"></script>
+<link href="../../site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="../../site_libs/quarto-html/quarto-syntax-highlighting-f464d875ff700da5945df5f7ee5c383a.css" rel="stylesheet" class="quarto-color-scheme" id="quarto-text-highlighting-styles">
+<link href="../../site_libs/quarto-html/quarto-syntax-highlighting-dark-415d9d4835c8cb3f7f86b86795a7156b.css" rel="stylesheet" class="quarto-color-scheme quarto-color-alternate" id="quarto-text-highlighting-styles">
+<link href="../../site_libs/quarto-html/quarto-syntax-highlighting-f464d875ff700da5945df5f7ee5c383a.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
+<script src="../../site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="../../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="../../site_libs/bootstrap/bootstrap-3a33d8d969700d01769455d857638825.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="../../site_libs/bootstrap/bootstrap-dark-b1ff1ba9860619438314f42559710dbe.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<link href="../../site_libs/bootstrap/bootstrap-3a33d8d969700d01769455d857638825.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "navbar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "end",
+  "type": "overlay",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "language": {
+    "search-no-results-text": "Pas de résultats",
+    "search-matching-documents-text": "documents trouvés",
+    "search-copy-link-title": "Copier le lien vers la recherche",
+    "search-hide-matches-text": "Cacher les correspondances additionnelles",
+    "search-more-match-text": "correspondance de plus dans ce document",
+    "search-more-matches-text": "correspondances de plus dans ce document",
+    "search-clear-button-title": "Effacer",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Annuler",
+    "search-submit-button-title": "Envoyer",
+    "search-label": "Recherche"
+  }
+}</script>
+
+
+<link rel="stylesheet" href="../../_commun/jetons.css">
+<link rel="stylesheet" href="../../_commun/site.css">
+<link rel="canonical" href="https://kebhic.github.io/optim/lire/int/06-temps-et-entiers.html">
+</head>
+
+<body class="nav-fixed chapitre lecture quarto-light"><a id="quarto-skip-link" class="visually-hidden-focusable" href="#quarto-document-content">Aller au contenu principal</a><script id="quarto-html-before-body" type="application/javascript">
+    const toggleBodyColorMode = (bsSheetEl) => {
+      const mode = bsSheetEl.getAttribute("data-mode");
+      const bodyEl = window.document.querySelector("body");
+      if (mode === "dark") {
+        bodyEl.classList.add("quarto-dark");
+        bodyEl.classList.remove("quarto-light");
+      } else {
+        bodyEl.classList.add("quarto-light");
+        bodyEl.classList.remove("quarto-dark");
+      }
+    }
+    const toggleBodyColorPrimary = () => {
+      const bsSheetEl = window.document.querySelector("link#quarto-bootstrap:not([rel=disabled-stylesheet])");
+      if (bsSheetEl) {
+        toggleBodyColorMode(bsSheetEl);
+      }
+    }
+    const setColorSchemeToggle = (alternate) => {
+      const toggles = window.document.querySelectorAll('.quarto-color-scheme-toggle');
+      for (let i=0; i < toggles.length; i++) {
+        const toggle = toggles[i];
+        if (toggle) {
+          toggle.setAttribute("aria-checked", alternate ? "true" : "false");
+          if (alternate) {
+            toggle.classList.add("alternate");
+          } else {
+            toggle.classList.remove("alternate");
+          }
+        }
+      }
+    };
+    const toggleColorMode = (alternate) => {
+      // Switch the stylesheets
+      const primaryStylesheets = window.document.querySelectorAll('link.quarto-color-scheme:not(.quarto-color-alternate)');
+      const alternateStylesheets = window.document.querySelectorAll('link.quarto-color-scheme.quarto-color-alternate');
+      manageTransitions('#quarto-margin-sidebar .nav-link', false);
+      if (alternate) {
+        // note: dark is layered on light, we don't disable primary!
+        enableStylesheet(alternateStylesheets);
+        for (const sheetNode of alternateStylesheets) {
+          if (sheetNode.id === "quarto-bootstrap") {
+            toggleBodyColorMode(sheetNode);
+          }
+        }
+      } else {
+        disableStylesheet(alternateStylesheets);
+        enableStylesheet(primaryStylesheets)
+        toggleBodyColorPrimary();
+      }
+      manageTransitions('#quarto-margin-sidebar .nav-link', true);
+      // Switch the toggles
+      setColorSchemeToggle(alternate)
+    }
+    // Hack to workaround the fact that safari doesn't
+    // properly recolor the scrollbar when toggling (#1455).
+    // Not run on load: stylesheets are set before first paint there, and
+    // scrolling would undo the scroll to a URL fragment (#14973).
+    // The one pixel nudge keeps the reader where they were.
+    const refreshSafariScrollbar = () => {
+      if (navigator.userAgent.indexOf('Safari') > 0 && navigator.userAgent.indexOf('Chrome') == -1) {
+        manageTransitions("body", false);
+        const scrollY = window.scrollY;
+        window.scrollTo(0, scrollY > 0 ? scrollY - 1 : 1);
+        setTimeout(() => {
+          window.scrollTo(0, scrollY);
+          manageTransitions("body", true);
+        }, 40);
+      }
+    }
+    const disableStylesheet = (stylesheets) => {
+      for (let i=0; i < stylesheets.length; i++) {
+        const stylesheet = stylesheets[i];
+        stylesheet.rel = 'disabled-stylesheet';
+      }
+    }
+    const enableStylesheet = (stylesheets) => {
+      for (let i=0; i < stylesheets.length; i++) {
+        const stylesheet = stylesheets[i];
+        if(stylesheet.rel !== 'stylesheet') { // for Chrome, which will still FOUC without this check
+          stylesheet.rel = 'stylesheet';
+        }
+      }
+    }
+    const manageTransitions = (selector, allowTransitions) => {
+      const els = window.document.querySelectorAll(selector);
+      for (let i=0; i < els.length; i++) {
+        const el = els[i];
+        if (allowTransitions) {
+          el.classList.remove('notransition');
+        } else {
+          el.classList.add('notransition');
+        }
+      }
+    }
+    const isFileUrl = () => {
+      return window.location.protocol === 'file:';
+    }
+    const hasAlternateSentinel = () => {
+      let styleSentinel = getColorSchemeSentinel();
+      if (styleSentinel !== null) {
+        return styleSentinel === "alternate";
+      } else {
+        return false;
+      }
+    }
+    const setStyleSentinel = (alternate) => {
+      const value = alternate ? "alternate" : "default";
+      if (!isFileUrl()) {
+        window.localStorage.setItem("quarto-color-scheme", value);
+      } else {
+        localAlternateSentinel = value;
+      }
+    }
+    const getColorSchemeSentinel = () => {
+      if (!isFileUrl()) {
+        const storageValue = window.localStorage.getItem("quarto-color-scheme");
+        return storageValue != null ? storageValue : localAlternateSentinel;
+      } else {
+        return localAlternateSentinel;
+      }
+    }
+    const toggleGiscusIfUsed = (isAlternate, darkModeDefault) => {
+      const baseTheme = document.querySelector('#giscus-base-theme')?.value ?? 'light';
+      const alternateTheme = document.querySelector('#giscus-alt-theme')?.value ?? 'dark';
+      let newTheme = '';
+      if(authorPrefersDark) {
+        newTheme = isAlternate ? baseTheme : alternateTheme;
+      } else {
+        newTheme = isAlternate ? alternateTheme : baseTheme;
+      }
+      const changeGiscusTheme = () => {
+        // From: https://github.com/giscus/giscus/issues/336
+        const sendMessage = (message) => {
+          const iframe = document.querySelector('iframe.giscus-frame');
+          if (!iframe) return;
+          iframe.contentWindow.postMessage({ giscus: message }, 'https://giscus.app');
+        }
+        sendMessage({
+          setConfig: {
+            theme: newTheme
+          }
+        });
+      }
+      const isGiscussLoaded = window.document.querySelector('iframe.giscus-frame') !== null;
+      if (isGiscussLoaded) {
+        changeGiscusTheme();
+      }
+    };
+    const authorPrefersDark = false;
+    const queryPrefersDark = window.matchMedia('(prefers-color-scheme: dark)');
+    const darkModeDefault = queryPrefersDark.matches;
+      document.querySelector('link#quarto-text-highlighting-styles.quarto-color-scheme-extra').rel = 'disabled-stylesheet';
+      document.querySelector('link#quarto-bootstrap.quarto-color-scheme-extra').rel = 'disabled-stylesheet';
+    let localAlternateSentinel = darkModeDefault ? 'alternate' : 'default';
+    // Dark / light mode switch
+    window.quartoToggleColorScheme = () => {
+      // Read the current dark / light value
+      let toAlternate = !hasAlternateSentinel();
+      toggleColorMode(toAlternate);
+      refreshSafariScrollbar();
+      setStyleSentinel(toAlternate);
+      toggleGiscusIfUsed(toAlternate, darkModeDefault);
+      window.dispatchEvent(new Event('resize'));
+    };
+    queryPrefersDark.addEventListener("change", e => {
+      if(window.localStorage.getItem("quarto-color-scheme") !== null)
+        return;
+      const alternate = e.matches
+      toggleColorMode(alternate);
+      refreshSafariScrollbar();
+      localAlternateSentinel = e.matches ? 'alternate' : 'default'; // this is used alongside local storage!
+      toggleGiscusIfUsed(alternate, darkModeDefault);
+    });
+    // Switch to dark mode if need be
+    if (hasAlternateSentinel()) {
+      toggleColorMode(true);
+    } else {
+      toggleColorMode(false);
+    }
+  </script>
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+    <nav class="navbar navbar-expand-lg " data-bs-theme="dark" aria-label="Site web">
+      <div class="navbar-container container-fluid">
+      <div class="navbar-brand-container mx-auto">
+    <a class="navbar-brand" href="../../index.html">
+    <span class="navbar-title">OPTIM</span>
+    </a>
+  </div>
+          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" aria-expanded="false" aria-label="Basculer la navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+  <span class="navbar-toggler-icon"></span>
+</button>
+          <div class="collapse navbar-collapse" id="navbarCollapse">
+            <ul class="navbar-nav navbar-nav-scroll me-auto">
+  <li class="nav-item">
+    <a class="nav-link" href="../../collections/index.html"> 
+<span class="menu-text">Collections</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../parcours.html"> 
+<span class="menu-text">Parcours</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../applications.html"> 
+<span class="menu-text">Applications</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../logiciels.html"> 
+<span class="menu-text">Logiciels</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../documents.html"> 
+<span class="menu-text">Documents</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../projet/index.html"> 
+<span class="menu-text">Le projet</span></a>
+  </li>  
+</ul>
+          </div> <!-- /navcollapse -->
+            <div class="quarto-navbar-tools">
+  <button type="button" role="switch" aria-checked="false" class="quarto-color-scheme-toggle quarto-navigation-tool  px-1" onclick="window.quartoToggleColorScheme(); return false;" title="Basculer le mode sombre" aria-label="Basculer le mode sombre"><i class="bi"></i></button>
+</div>
+            <div id="quarto-search" class="" title="Recherche"></div>
+      </div> <!-- /container-fluid -->
+    </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article page-navbar">
+<!-- sidebar -->
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" aria-labelledby="toc-title" class="toc-active">
+    <h2 id="toc-title">Dans ce chapitre</h2>
+   
+  <ul class="collapse">
+  <li><a href="#probleme" id="toc-probleme" class="nav-link active" data-scroll-target="#probleme">Deux questions de la directrice</a></li>
+  <li><a href="#temps" id="toc-temps" class="nav-link" data-scroll-target="#temps">Quand le temps entre dans le modèle</a></li>
+  <li><a href="#livrer" id="toc-livrer" class="nav-link" data-scroll-target="#livrer">Peut-on tout livrer&nbsp;?</a></li>
+  <li><a href="#tard" id="toc-tard" class="nav-link" data-scroll-target="#tard">Fabriquer le plus tard possible</a></li>
+  <li><a href="#entiers" id="toc-entiers" class="nav-link" data-scroll-target="#entiers">Quand les quantités sont entières</a></li>
+  <li><a href="#arrondi" id="toc-arrondi" class="nav-link" data-scroll-target="#arrondi">Le piège de l’arrondi</a></li>
+  <li><a href="#oui-non" id="toc-oui-non" class="nav-link" data-scroll-target="#oui-non">Oui ou non</a>
+  <ul class="collapse">
+  <li><a href="#le-temps-et-les-entiers-ensemble" id="toc-le-temps-et-les-entiers-ensemble" class="nav-link" data-scroll-target="#le-temps-et-les-entiers-ensemble">Le temps et les entiers ensemble</a></li>
+  </ul></li>
+  <li><a href="#couper" id="toc-couper" class="nav-link" data-scroll-target="#couper">Couper en deux</a></li>
+  <li><a href="#calcul" id="toc-calcul" class="nav-link" data-scroll-target="#calcul">Vérifier par le calcul</a>
+  <ul class="collapse">
+  <li><a href="#avec-r" id="toc-avec-r" class="nav-link" data-scroll-target="#avec-r">Avec R</a></li>
+  <li><a href="#avec-python" id="toc-avec-python" class="nav-link" data-scroll-target="#avec-python">Avec Python</a></li>
+  </ul></li>
+  <li><a href="#synthese" id="toc-synthese" class="nav-link" data-scroll-target="#synthese">Synthèse</a></li>
+  <li><a href="#exercices" id="toc-exercices" class="nav-link" data-scroll-target="#exercices">Questions et exercices</a>
+  <ul class="collapse">
+  <li><a href="#questions-de-compréhension" id="toc-questions-de-compréhension" class="nav-link" data-scroll-target="#questions-de-compréhension">Questions de compréhension</a></li>
+  <li><a href="#exercices-1" id="toc-exercices-1" class="nav-link" data-scroll-target="#exercices-1">Exercices</a></li>
+  </ul></li>
+  <li><a href="#références" id="toc-références" class="nav-link" data-scroll-target="#références">Références</a></li>
+  </ul>
+</nav>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content" tabindex="-1">
+
+
+<header id="title-block-header" class="quarto-title-block default">
+<div class="quarto-title">
+<h1 class="title">Le temps et les quantités entières</h1>
+</div>
+
+<div>
+  <div class="description">
+    Introduction à la recherche opérationnelle, chapitre 6.
+  </div>
+</div>
+
+
+<div class="quarto-title-meta">
+
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<nav class="langues" aria-label="Langue"><ul><li><span aria-current="true" lang="fr">FR</span></li><li><a href="../../en/index.html" lang="en" hreflang="en" title="English">EN</a></li></ul></nav><nav class="fil" aria-label="Fil d’Ariane"><ol><li><a href="../../volumes/int.html">Introduction à la recherche opérationnelle</a></li><li aria-current="page">Le temps et les quantités entières</li></ol></nav><script defer="" src="../../_commun/site.js"></script>
+<div class="autour"><a class="bt bt-1" href="../../telechargements/INT-06-NOT.pdf">Télécharger le PDF</a><a href="../../documents/int-06-bea.html">Beamer</a><a href="../../documents/int-06-ani.html">Animation</a><a href="../../documents/int-06-exe.html">Exercices</a><a href="../../documents/int-06-cor.html">Corrigés</a><a href="../../documents/int-06-cod.html">Code</a></div>
+<div class="objectifs enonce">
+<p>Objectifs</p>
+<p>Après ce chapitre, vous saurez&nbsp;:</p>
+<ul>
+<li>écrire un modèle sur plusieurs périodes, avec un stock&nbsp;;</li>
+<li>dire si une suite de commandes peut être livrée&nbsp;;</li>
+<li>expliquer pourquoi arrondir une solution peut tromper&nbsp;;</li>
+<li>traduire une décision «&nbsp;oui ou non&nbsp;» par une variable 0 ou 1&nbsp;;</li>
+<li>résoudre à la main un petit problème en nombres entiers.</li>
+</ul>
+<p>Il faut avoir lu les chapitres 3 et 4.</p>
+</div>
+<section id="probleme" class="level1">
+<h1>Deux questions de la directrice</h1>
+<p>«&nbsp;J’ai deux soucis, dit la directrice de la laiterie. Dans quatre semaines, j’ai une très grosse commande de fromage. Je ne pourrai pas tout fabriquer cette semaine-là. Et je veux acheter des camions. Votre calcul me dit d’en acheter quatre et demi.&nbsp;»</p>
+<p>Nos modèles avaient deux défauts. Ils décidaient pour <strong>un seul jour</strong>, comme si demain n’existait pas. Et ils acceptaient des quantités <strong>fractionnaires</strong>. Ce chapitre corrige les deux. Tous les nombres sont fictifs.</p>
+</section>
+<section id="temps" class="level1">
+<h1>Quand le temps entre dans le modèle</h1>
+<div id="defi-dynamique" class="definition enonce">
+<p>Définition 6.1 <em>Statique ou dynamique</em></p>
+<p>Un modèle est <strong>statique</strong> s’il décide pour une seule période. Il est <strong>dynamique</strong> s’il décide pour plusieurs périodes liées entre elles, de sorte qu’une décision d’aujourd’hui change ce que l’on pourra faire demain.</p>
+</div>
+<p>Répéter le même calcul chaque jour ne fait pas un modèle dynamique. Il faut un <strong>lien</strong> entre les jours. Le plus fréquent est un stock&nbsp;: ce que l’on garde aujourd’hui servira demain.</p>
+<p>Voici la demande de fromage, en caisses.</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th style="text-align: left;">Semaine <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>t</mi><annotation encoding="application/x-tex">t</annotation></semantics></math></th>
+<th style="text-align: right;">1</th>
+<th style="text-align: right;">2</th>
+<th style="text-align: right;">3</th>
+<th style="text-align: right;">4</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Demande <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>d</mi><mi>t</mi></msub><annotation encoding="application/x-tex">d_t</annotation></semantics></math></td>
+<td style="text-align: right;">10</td>
+<td style="text-align: right;">20</td>
+<td style="text-align: right;">15</td>
+<td style="text-align: right;">35</td>
+</tr>
+</tbody>
+</table>
+<p>La laiterie peut fabriquer 25 caisses par semaine. Garder une caisse d’une semaine à la suivante coûte 10 dinars. Le stock est nul au départ. On livre toute la demande, chaque semaine.</p>
+<p><strong>Les variables.</strong> Il en faut une par semaine&nbsp;: <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>p</mi><mi>t</mi></msub><annotation encoding="application/x-tex">p_t</annotation></semantics></math> est la production de la semaine <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>t</mi><annotation encoding="application/x-tex">t</annotation></semantics></math>, et <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>s</mi><mi>t</mi></msub><annotation encoding="application/x-tex">s_t</annotation></semantics></math> le stock à la fin de la semaine <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>t</mi><annotation encoding="application/x-tex">t</annotation></semantics></math>.</p>
+<p><strong>Le lien.</strong> Le stock de fin est le stock de début, plus ce que l’on fabrique, moins ce que l’on livre&nbsp;: <math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>s</mi><mi>t</mi></msub><mo>=</mo><msub><mi>s</mi><mrow><mi>t</mi><mo>−</mo><mn>1</mn></mrow></msub><mo>+</mo><msub><mi>p</mi><mi>t</mi></msub><mo>−</mo><msub><mi>d</mi><mi>t</mi></msub><mo>,</mo><mspace width="2.0em"></mspace><mi>t</mi><mo>=</mo><mn>1</mn><mo>,</mo><mi>…</mi><mo>,</mo><mn>4</mn><mo>,</mo><mspace width="2.0em"></mspace><msub><mi>s</mi><mn>0</mn></msub><mo>=</mo><mn>0</mn><mi>.</mi></mrow><annotation encoding="application/x-tex">s_t=s_{t-1}+p_t-d_t,\qquad t=1,\dots,4,\qquad s_0=0 .</annotation></semantics></math></p>
+<p><strong>Le modèle complet</strong> est un programme linéaire&nbsp;: <math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mtext mathvariant="normal">minimiser</mtext><mspace width="0.222em"></mspace><mn>10</mn><mspace width="0.167em"></mspace><mo stretchy="false" form="prefix">(</mo><msub><mi>s</mi><mn>1</mn></msub><mo>+</mo><msub><mi>s</mi><mn>2</mn></msub><mo>+</mo><msub><mi>s</mi><mn>3</mn></msub><mo>+</mo><msub><mi>s</mi><mn>4</mn></msub><mo stretchy="false" form="postfix">)</mo><mspace width="1.0em"></mspace><mtext mathvariant="normal">avec ces équilibres,</mtext><mspace width="1.0em"></mspace><mn>0</mn><mo>≤</mo><msub><mi>p</mi><mi>t</mi></msub><mo>≤</mo><mn>25</mn><mo>,</mo><mspace width="1.0em"></mspace><msub><mi>s</mi><mi>t</mi></msub><mo>≥</mo><mn>0</mn><mi>.</mi></mrow><annotation encoding="application/x-tex">\text{minimiser}\ 10\,(s_1+s_2+s_3+s_4)\quad\text{avec ces équilibres,}\quad0\le p_t\le25,\quad s_t\ge0 .</annotation></semantics></math></p>
+<p>La condition <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>s</mi><mi>t</mi></msub><mo>≥</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">s_t\ge0</annotation></semantics></math> est essentielle. Sans elle, on livrerait des caisses qui n’existent pas encore.</p>
+</section>
+<section id="livrer" class="level1">
+<h1>Peut-on tout livrer&nbsp;?</h1>
+<p>Le chef d’atelier travaille au jour le jour. Il fabrique 10, 20, puis 15 caisses. La quatrième semaine, on lui en demande 35 et il ne peut en faire que 25. Il en manque 10.</p>
+<p>Pourtant, la capacité totale est de <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>4</mn><mo>×</mo><mn>25</mn><mo>=</mo><mn>100</mn></mrow><annotation encoding="application/x-tex">4\times25=100</annotation></semantics></math> caisses, pour une demande totale de 80. Le problème n’est pas la quantité. C’est la <strong>date</strong>.</p>
+<div id="th-livraison" class="theoreme enonce">
+<p>Théorème 6.2 <em>Quand peut-on tout livrer ?</em></p>
+<p>Avec une capacité <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>C</mi><annotation encoding="application/x-tex">C</annotation></semantics></math> par semaine et un stock nul au départ, on peut livrer toute la demande à temps si et seulement si, pour chaque semaine <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>t</mi><annotation encoding="application/x-tex">t</annotation></semantics></math>, <math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>d</mi><mn>1</mn></msub><mo>+</mo><msub><mi>d</mi><mn>2</mn></msub><mo>+</mo><mi>…</mi><mo>+</mo><msub><mi>d</mi><mi>t</mi></msub><mo>≤</mo><mi>t</mi><mspace width="0.167em"></mspace><mi>C</mi><mi>.</mi></mrow><annotation encoding="application/x-tex">d_1+d_2+\dots+d_t\le t\,C .</annotation></semantics></math></p>
+</div>
+<div class="preuve enonce">
+<p>Démonstration</p>
+<p><em>C’est nécessaire.</em> Tout ce que l’on livre avant la fin de la semaine <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>t</mi><annotation encoding="application/x-tex">t</annotation></semantics></math> a été fabriqué avant la fin de la semaine <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>t</mi><annotation encoding="application/x-tex">t</annotation></semantics></math>. Or on a fabriqué au plus <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>t</mi><mspace width="0.167em"></mspace><mi>C</mi></mrow><annotation encoding="application/x-tex">t\,C</annotation></semantics></math> caisses.</p>
+<p><em>C’est suffisant.</em> Fabriquons <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>C</mi><annotation encoding="application/x-tex">C</annotation></semantics></math> caisses chaque semaine. Le stock à la fin de la semaine <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>t</mi><annotation encoding="application/x-tex">t</annotation></semantics></math> est <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>t</mi><mspace width="0.167em"></mspace><mi>C</mi><mo>−</mo><mo stretchy="false" form="prefix">(</mo><msub><mi>d</mi><mn>1</mn></msub><mo>+</mo><mi>…</mi><mo>+</mo><msub><mi>d</mi><mi>t</mi></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">t\,C-(d_1+\dots+d_t)</annotation></semantics></math>. Il n’est jamais négatif&nbsp;: on livre donc tout.</p>
+</div>
+<p>Ici, les demandes cumulées sont 10, 30, 45 et 80. Les capacités cumulées sont 25, 50, 75 et 100. On peut tout livrer, à condition de <strong>préparer</strong> la quatrième semaine.</p>
+</section>
+<section id="tard" class="level1">
+<h1>Fabriquer le plus tard possible</h1>
+<p>Fabriquer 25 caisses chaque semaine livre tout, mais remplit l’entrepôt. Pour stocker le moins possible, on part de la <strong>fin</strong> et l’on remonte le temps.</p>
+<ul>
+<li><em>Semaine 4</em>&nbsp;: il faut 35 caisses, on en fabrique 25. Il faut donc 10 caisses en stock à la fin de la semaine 3.</li>
+<li><em>Semaine 3</em>&nbsp;: il faut <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>15</mn><mo>+</mo><mn>10</mn><mo>=</mo><mn>25</mn></mrow><annotation encoding="application/x-tex">15+10=25</annotation></semantics></math> caisses. On les fabrique toutes. Aucun stock n’est nécessaire à la fin de la semaine 2.</li>
+<li><em>Semaines 2 et 1</em>&nbsp;: on fabrique la demande, 20 puis 10.</li>
+</ul>
+<p>Le plan est <strong>10, 20, 25, 25</strong>. Il garde 10 caisses pendant une semaine, pour 100 dinars.</p>
+<div id="th-tard" class="theoreme enonce">
+<p>Théorème 6.3 <em>Le stock le plus petit</em></p>
+<p>On pose <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>r</mi><mn>4</mn></msub><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">r_4=0</annotation></semantics></math>, puis, en remontant, <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>r</mi><mrow><mi>t</mi><mo>−</mo><mn>1</mn></mrow></msub><mo>=</mo><mrow><mi mathvariant="normal">max</mi><mo>⁡</mo></mrow><mo stretchy="false" form="prefix">(</mo><mn>0</mn><mo>,</mo><mspace width="0.222em"></mspace><msub><mi>d</mi><mi>t</mi></msub><mo>+</mo><msub><mi>r</mi><mi>t</mi></msub><mo>−</mo><mi>C</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">r_{t-1}=\max(0,\ d_t+r_t-C)</annotation></semantics></math>. Si l’on peut tout livrer, le plan <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>p</mi><mi>t</mi></msub><mo>=</mo><msub><mi>d</mi><mi>t</mi></msub><mo>+</mo><msub><mi>r</mi><mi>t</mi></msub><mo>−</mo><msub><mi>r</mi><mrow><mi>t</mi><mo>−</mo><mn>1</mn></mrow></msub></mrow><annotation encoding="application/x-tex">p_t=d_t+r_t-r_{t-1}</annotation></semantics></math> est réalisable. À chaque date, son stock <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>r</mi><mi>t</mi></msub><annotation encoding="application/x-tex">r_t</annotation></semantics></math> est le plus petit possible. Son coût de stockage est donc minimal.</p>
+</div>
+<div class="preuve enonce">
+<p>Démonstration</p>
+<p><em>Aucun plan ne stocke moins.</em> Soit un plan qui livre tout, de stocks <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>s</mi><mi>t</mi></msub><annotation encoding="application/x-tex">s_t</annotation></semantics></math>. À la fin, <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>s</mi><mn>4</mn></msub><mo>≥</mo><mn>0</mn><mo>=</mo><msub><mi>r</mi><mn>4</mn></msub></mrow><annotation encoding="application/x-tex">s_4\ge0=r_4</annotation></semantics></math>. Supposons <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>s</mi><mi>t</mi></msub><mo>≥</mo><msub><mi>r</mi><mi>t</mi></msub></mrow><annotation encoding="application/x-tex">s_t\ge r_t</annotation></semantics></math>. L’équilibre donne <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>s</mi><mrow><mi>t</mi><mo>−</mo><mn>1</mn></mrow></msub><mo>=</mo><msub><mi>s</mi><mi>t</mi></msub><mo>+</mo><msub><mi>d</mi><mi>t</mi></msub><mo>−</mo><msub><mi>p</mi><mi>t</mi></msub><mo>≥</mo><msub><mi>r</mi><mi>t</mi></msub><mo>+</mo><msub><mi>d</mi><mi>t</mi></msub><mo>−</mo><mi>C</mi></mrow><annotation encoding="application/x-tex">s_{t-1}=s_t+d_t-p_t\ge r_t+d_t-C</annotation></semantics></math>, car <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>p</mi><mi>t</mi></msub><mo>≤</mo><mi>C</mi></mrow><annotation encoding="application/x-tex">p_t\le C</annotation></semantics></math>. On a aussi <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>s</mi><mrow><mi>t</mi><mo>−</mo><mn>1</mn></mrow></msub><mo>≥</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">s_{t-1}\ge0</annotation></semantics></math>. Donc <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>s</mi><mrow><mi>t</mi><mo>−</mo><mn>1</mn></mrow></msub><mo>≥</mo><msub><mi>r</mi><mrow><mi>t</mi><mo>−</mo><mn>1</mn></mrow></msub></mrow><annotation encoding="application/x-tex">s_{t-1}\ge r_{t-1}</annotation></semantics></math>. On remonte ainsi jusqu’à la première semaine. En particulier, comme <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>s</mi><mn>0</mn></msub><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">s_0=0</annotation></semantics></math>, on a <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>r</mi><mn>0</mn></msub><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">r_0=0</annotation></semantics></math>.</p>
+<p><em>Le plan est réalisable.</em> Si <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>r</mi><mrow><mi>t</mi><mo>−</mo><mn>1</mn></mrow></msub><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">r_{t-1}=0</annotation></semantics></math>, alors <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>d</mi><mi>t</mi></msub><mo>+</mo><msub><mi>r</mi><mi>t</mi></msub><mo>≤</mo><mi>C</mi></mrow><annotation encoding="application/x-tex">d_t+r_t\le C</annotation></semantics></math>, et <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>p</mi><mi>t</mi></msub><mo>=</mo><msub><mi>d</mi><mi>t</mi></msub><mo>+</mo><msub><mi>r</mi><mi>t</mi></msub></mrow><annotation encoding="application/x-tex">p_t=d_t+r_t</annotation></semantics></math> est entre 0 et <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>C</mi><annotation encoding="application/x-tex">C</annotation></semantics></math>. Sinon, <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>r</mi><mrow><mi>t</mi><mo>−</mo><mn>1</mn></mrow></msub><mo>=</mo><msub><mi>d</mi><mi>t</mi></msub><mo>+</mo><msub><mi>r</mi><mi>t</mi></msub><mo>−</mo><mi>C</mi></mrow><annotation encoding="application/x-tex">r_{t-1}=d_t+r_t-C</annotation></semantics></math>, et <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>p</mi><mi>t</mi></msub><mo>=</mo><mi>C</mi></mrow><annotation encoding="application/x-tex">p_t=C</annotation></semantics></math>. Ses stocks sont les <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>r</mi><mi>t</mi></msub><annotation encoding="application/x-tex">r_t</annotation></semantics></math>, qui ne sont jamais négatifs.</p>
+</div>
+<figure id="dessin-semaines" class="figure"><svg xmlns="http://www.w3.org/2000/svg" class="fig" viewbox="0 0 760 292" role="img" aria-label="Au jour le jour, il manque 10 caisses la quatrième semaine ; en fabriquant 25 la troisième, tout est livré"><text x="44.0" y="22.0" text-anchor="start" style="font:600 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">Au jour le jour</text><polyline points="44.0,42.0 44.0,226.0 366.0,226.0" fill="none" stroke="var(--texte)" stroke-width="1.5" stroke-linejoin="round"></polyline><polyline points="44.0,108.5 366.0,108.5" fill="none" stroke="var(--texte2)" stroke-width="1.3" stroke-dasharray="6 5" stroke-linejoin="round"></polyline><text x="37.0" y="113.5" text-anchor="end" style="font:400 13px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">25</text><rect x="58" y="179.0" width="56" height="47.0" fill="var(--domaine)" fill-opacity=".62"></rect><rect x="58" y="179.0" width="56" height="47.0" fill="none" stroke="var(--texte)" stroke-width="1.6" stroke-dasharray="5 4"></rect><text x="86.0" y="246.0" text-anchor="middle" style="font:400 13px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">sem. 1</text><text x="86.0" y="217.0" text-anchor="middle" style="font:600 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">10</text><rect x="136" y="132.0" width="56" height="94.0" fill="var(--domaine)" fill-opacity=".62"></rect><rect x="136" y="132.0" width="56" height="94.0" fill="none" stroke="var(--texte)" stroke-width="1.6" stroke-dasharray="5 4"></rect><text x="164.0" y="246.0" text-anchor="middle" style="font:400 13px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">sem. 2</text><text x="164.0" y="217.0" text-anchor="middle" style="font:600 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">20</text><rect x="214" y="155.5" width="56" height="70.5" fill="var(--domaine)" fill-opacity=".62"></rect><rect x="214" y="155.5" width="56" height="70.5" fill="none" stroke="var(--texte)" stroke-width="1.6" stroke-dasharray="5 4"></rect><text x="242.0" y="246.0" text-anchor="middle" style="font:400 13px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">sem. 3</text><text x="242.0" y="217.0" text-anchor="middle" style="font:600 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">15</text><rect x="292" y="108.5" width="56" height="117.5" fill="var(--domaine)" fill-opacity=".62"></rect><rect x="292" y="61.5" width="56" height="164.5" fill="none" stroke="var(--texte)" stroke-width="1.6" stroke-dasharray="5 4"></rect><text x="320.0" y="246.0" text-anchor="middle" style="font:400 13px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">sem. 4</text><text x="320.0" y="217.0" text-anchor="middle" style="font:600 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">25</text><text x="320.0" y="90.0" text-anchor="middle" style="font:600 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--erreur)">− 10</text><text x="420.0" y="22.0" text-anchor="start" style="font:600 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">Préparer la semaine 4</text><polyline points="420.0,42.0 420.0,226.0 742.0,226.0" fill="none" stroke="var(--texte)" stroke-width="1.5" stroke-linejoin="round"></polyline><polyline points="420.0,108.5 742.0,108.5" fill="none" stroke="var(--texte2)" stroke-width="1.3" stroke-dasharray="6 5" stroke-linejoin="round"></polyline><text x="413.0" y="113.5" text-anchor="end" style="font:400 13px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">25</text><rect x="434" y="179.0" width="56" height="47.0" fill="var(--domaine)" fill-opacity=".62"></rect><rect x="434" y="179.0" width="56" height="47.0" fill="none" stroke="var(--texte)" stroke-width="1.6" stroke-dasharray="5 4"></rect><text x="462.0" y="246.0" text-anchor="middle" style="font:400 13px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">sem. 1</text><text x="462.0" y="217.0" text-anchor="middle" style="font:600 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">10</text><rect x="512" y="132.0" width="56" height="94.0" fill="var(--domaine)" fill-opacity=".62"></rect><rect x="512" y="132.0" width="56" height="94.0" fill="none" stroke="var(--texte)" stroke-width="1.6" stroke-dasharray="5 4"></rect><text x="540.0" y="246.0" text-anchor="middle" style="font:400 13px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">sem. 2</text><text x="540.0" y="217.0" text-anchor="middle" style="font:600 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">20</text><rect x="590" y="108.5" width="56" height="117.5" fill="var(--domaine)" fill-opacity=".62"></rect><rect x="590" y="155.5" width="56" height="70.5" fill="none" stroke="var(--texte)" stroke-width="1.6" stroke-dasharray="5 4"></rect><text x="618.0" y="246.0" text-anchor="middle" style="font:400 13px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">sem. 3</text><text x="618.0" y="217.0" text-anchor="middle" style="font:600 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">25</text><rect x="668" y="108.5" width="56" height="117.5" fill="var(--domaine)" fill-opacity=".62"></rect><rect x="668" y="61.5" width="56" height="164.5" fill="none" stroke="var(--texte)" stroke-width="1.6" stroke-dasharray="5 4"></rect><text x="696.0" y="246.0" text-anchor="middle" style="font:400 13px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">sem. 4</text><text x="696.0" y="217.0" text-anchor="middle" style="font:600 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">25</text><polyline points="618.0,102.5 618.0,75.6 660.0,75.6" fill="none" stroke="var(--domaine)" stroke-width="2.5" stroke-linejoin="round"></polyline><polygon points="668.0,75.6 657.0,69.0 657.0,82.2" fill="var(--domaine)" fill-opacity="1"></polygon><text x="612.0" y="80.6" text-anchor="end" style="font:600 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--domaine)">10 en stock</text><rect x="44" y="266" width="18" height="16" fill="var(--domaine)" fill-opacity=".62"></rect><text x="70.0" y="279.0" text-anchor="start" style="font:400 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">production</text><rect x="200" y="266" width="18" height="16" fill="none" stroke="var(--texte)" stroke-width="1.5" stroke-dasharray="4 3"></rect><text x="226.0" y="279.0" text-anchor="start" style="font:400 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">demande</text><polyline points="330.0,274.0 366.0,274.0" fill="none" stroke="var(--texte2)" stroke-width="1.3" stroke-dasharray="6 5" stroke-linejoin="round"></polyline><text x="374.0" y="279.0" text-anchor="start" style="font:400 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">capacité</text></svg><figcaption>
+<strong>Figure&nbsp;6.1.</strong> À gauche, le jour le jour&nbsp;: il manque 10 caisses. À droite, on prépare la quatrième semaine dès la troisième.
+</figcaption></figure>
+<p>Une grosse commande lointaine change donc la décision d’une semaine calme. C’est tout l’intérêt d’un modèle dynamique.</p>
+</section>
+<section id="entiers" class="level1">
+<h1>Quand les quantités sont entières</h1>
+<p>Passons aux camions. On achète <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>x</mi><annotation encoding="application/x-tex">x</annotation></semantics></math> petits et <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>y</mi><annotation encoding="application/x-tex">y</annotation></semantics></math> grands camions. Le parking a 6 places. Le budget est de 36 unités&nbsp;: un petit camion en coûte 5, un grand en coûte 9. Un petit rapporte 4 unités par an, un grand en rapporte 7. <math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mtext mathvariant="normal">maximiser</mtext><mspace width="0.222em"></mspace><mn>4</mn><mi>x</mi><mo>+</mo><mn>7</mn><mi>y</mi><mspace width="1.0em"></mspace><mtext mathvariant="normal">avec</mtext><mspace width="1.0em"></mspace><mi>x</mi><mo>+</mo><mi>y</mi><mo>≤</mo><mn>6</mn><mo>,</mo><mspace width="1.0em"></mspace><mn>5</mn><mi>x</mi><mo>+</mo><mn>9</mn><mi>y</mi><mo>≤</mo><mn>36</mn><mo>,</mo><mspace width="1.0em"></mspace><mi>x</mi><mo>,</mo><mi>y</mi><mo>≥</mo><mn>0</mn><mi>.</mi></mrow><annotation encoding="application/x-tex">\text{maximiser}\ 4x+7y\quad\text{avec}\quad x+y\le6,\quad5x+9y\le36,\quad x,y\ge0 .</annotation></semantics></math></p>
+<p>La méthode graphique donne le sommet <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mn>4</mn><mo>,</mo><mn>5</mn><mspace width="0.167em"></mspace><mo>;</mo><mn>1</mn><mo>,</mo><mn>5</mn><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(4{,}5\,;1{,}5)</annotation></semantics></math>, pour un gain de 28,5. On ne peut pas acheter ce plan.</p>
+<div id="defi-entier" class="definition enonce">
+<p>Définition 6.4 <em>Continu ou discret</em></p>
+<p>Une variable est <strong>continue</strong> si elle peut prendre toutes les valeurs d’un intervalle, comme des litres ou des heures. Elle est <strong>discrète</strong> si ses valeurs sont séparées, comme un nombre de camions. Un <strong>programme linéaire en nombres entiers</strong> est un programme linéaire dont certaines variables doivent être entières.</p>
+</div>
+<p>Faut-il toujours s’inquiéter&nbsp;? Non.</p>
+<div id="prop-arrondi" class="proposition enonce">
+<p>Proposition 6.5 <em>Quand l'arrondi est sans danger</em></p>
+<p>On rend maximal <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>g</mi><mn>1</mn></msub><msub><mi>x</mi><mn>1</mn></msub><mo>+</mo><mi>…</mi><mo>+</mo><msub><mi>g</mi><mi>n</mi></msub><msub><mi>x</mi><mi>n</mi></msub></mrow><annotation encoding="application/x-tex">g_1x_1+\dots+g_nx_n</annotation></semantics></math>, avec des gains positifs, et des contraintes «&nbsp;au plus&nbsp;» dont les coefficients sont positifs ou nuls. Si l’on arrondit la solution optimale <strong>vers le bas</strong>, on obtient une solution réalisable, et l’on perd moins de <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>g</mi><mn>1</mn></msub><mo>+</mo><mi>…</mi><mo>+</mo><msub><mi>g</mi><mi>n</mi></msub></mrow><annotation encoding="application/x-tex">g_1+\dots+g_n</annotation></semantics></math>.</p>
+</div>
+<div class="preuve enonce">
+<p>Démonstration</p>
+<p>Diminuer une variable diminue le côté gauche de chaque contrainte, ou ne le change pas. Les contraintes restent donc respectées. Chaque variable diminue de moins de 1, donc le gain baisse de moins de <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>g</mi><mn>1</mn></msub><mo>+</mo><mi>…</mi><mo>+</mo><msub><mi>g</mi><mi>n</mi></msub></mrow><annotation encoding="application/x-tex">g_1+\dots+g_n</annotation></semantics></math>.</p>
+</div>
+<p>Si l’on fabrique 2&nbsp;804,6 bouteilles, on en fabrique 2&nbsp;804, et la perte est ridicule. Si l’on achète 1,5 avion, l’arrondi change tout. <strong>L’arrondi est dangereux quand les nombres sont petits.</strong></p>
+</section>
+<section id="arrondi" class="level1">
+<h1>Le piège de l’arrondi</h1>
+<p>Autour de <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mn>4</mn><mo>,</mo><mn>5</mn><mspace width="0.167em"></mspace><mo>;</mo><mn>1</mn><mo>,</mo><mn>5</mn><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(4{,}5\,;1{,}5)</annotation></semantics></math>, il y a quatre plans entiers.</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th style="text-align: left;">Plan <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo>,</mo><mi>y</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(x,y)</annotation></semantics></math></th>
+<th style="text-align: right;">Places</th>
+<th style="text-align: right;">Budget</th>
+<th style="text-align: left;">Réalisable&nbsp;?</th>
+<th style="text-align: right;">Gain</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mn>4</mn><mo>,</mo><mn>1</mn><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(4,1)</annotation></semantics></math></td>
+<td style="text-align: right;">5</td>
+<td style="text-align: right;">29</td>
+<td style="text-align: left;">oui</td>
+<td style="text-align: right;">23</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mn>5</mn><mo>,</mo><mn>1</mn><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(5,1)</annotation></semantics></math></td>
+<td style="text-align: right;">6</td>
+<td style="text-align: right;">34</td>
+<td style="text-align: left;">oui</td>
+<td style="text-align: right;">27</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mn>4</mn><mo>,</mo><mn>2</mn><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(4,2)</annotation></semantics></math></td>
+<td style="text-align: right;">6</td>
+<td style="text-align: right;">38</td>
+<td style="text-align: left;">non, trop cher</td>
+<td style="text-align: right;"></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mn>5</mn><mo>,</mo><mn>2</mn><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(5,2)</annotation></semantics></math></td>
+<td style="text-align: right;">7</td>
+<td style="text-align: right;">43</td>
+<td style="text-align: left;">non</td>
+<td style="text-align: right;"></td>
+</tr>
+</tbody>
+</table>
+<p>Le meilleur arrondi est <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mn>5</mn><mo>,</mo><mn>1</mn><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(5,1)</annotation></semantics></math>, avec un gain de 27. Est-ce le meilleur plan&nbsp;? Non. Le plan <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mn>0</mn><mo>,</mo><mn>4</mn><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(0,4)</annotation></semantics></math> coûte <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>4</mn><mo>×</mo><mn>9</mn><mo>=</mo><mn>36</mn></mrow><annotation encoding="application/x-tex">4\times9=36</annotation></semantics></math> et rapporte <strong>28</strong>. Il est très loin du sommet, et ne contient aucun petit camion.</p>
+<figure id="dessin-arrondi" class="figure"><svg xmlns="http://www.w3.org/2000/svg" class="fig" viewbox="0 0 760 326" role="img" aria-label="Vingt plans entiers ; le sommet fractionnaire (4,5 ; 1,5) est loin du meilleur plan entier (0, 4)"><polygon points="76.0,276.0 604.0,276.0 472.0,195.0 76.0,60.0" fill="var(--domaine)" fill-opacity="0.22"></polygon><polyline points="76.0,27.6 76.0,276.0 727.2,276.0" fill="none" stroke="var(--texte)" stroke-width="1.5" stroke-linejoin="round"></polyline><polyline points="76.0,56.1 703.0,276.0" fill="none" stroke="var(--texte2)" stroke-width="1.5" stroke-dasharray="7 5" stroke-linejoin="round"></polyline><circle cx="76.0" cy="276.0" r="5" fill="var(--texte)"></circle><circle cx="76.0" cy="222.0" r="5" fill="var(--texte)"></circle><circle cx="76.0" cy="168.0" r="5" fill="var(--texte)"></circle><circle cx="76.0" cy="114.0" r="5" fill="var(--texte)"></circle><circle cx="76.0" cy="60.0" r="5" fill="var(--texte)"></circle><circle cx="164.0" cy="276.0" r="5" fill="var(--texte)"></circle><circle cx="164.0" cy="222.0" r="5" fill="var(--texte)"></circle><circle cx="164.0" cy="168.0" r="5" fill="var(--texte)"></circle><circle cx="164.0" cy="114.0" r="5" fill="var(--texte)"></circle><circle cx="252.0" cy="276.0" r="5" fill="var(--texte)"></circle><circle cx="252.0" cy="222.0" r="5" fill="var(--texte)"></circle><circle cx="252.0" cy="168.0" r="5" fill="var(--texte)"></circle><circle cx="340.0" cy="276.0" r="5" fill="var(--texte)"></circle><circle cx="340.0" cy="222.0" r="5" fill="var(--texte)"></circle><circle cx="340.0" cy="168.0" r="5" fill="var(--texte)"></circle><circle cx="428.0" cy="276.0" r="5" fill="var(--texte)"></circle><circle cx="428.0" cy="222.0" r="5" fill="var(--texte)"></circle><circle cx="516.0" cy="276.0" r="5" fill="var(--texte)"></circle><circle cx="516.0" cy="222.0" r="5" fill="var(--texte)"></circle><circle cx="604.0" cy="276.0" r="5" fill="var(--texte)"></circle><text x="76.0" y="296.0" text-anchor="middle" style="font:400 13px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">0</text><text x="164.0" y="296.0" text-anchor="middle" style="font:400 13px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">1</text><text x="252.0" y="296.0" text-anchor="middle" style="font:400 13px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">2</text><text x="340.0" y="296.0" text-anchor="middle" style="font:400 13px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">3</text><text x="428.0" y="296.0" text-anchor="middle" style="font:400 13px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">4</text><text x="516.0" y="296.0" text-anchor="middle" style="font:400 13px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">5</text><text x="604.0" y="296.0" text-anchor="middle" style="font:400 13px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">6</text><text x="692.0" y="296.0" text-anchor="middle" style="font:400 13px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">7</text><text x="66.0" y="227.0" text-anchor="end" style="font:400 13px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">1</text><text x="66.0" y="173.0" text-anchor="end" style="font:400 13px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">2</text><text x="66.0" y="119.0" text-anchor="end" style="font:400 13px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">3</text><text x="66.0" y="65.0" text-anchor="end" style="font:400 13px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">4</text><circle cx="472.0" cy="195.0" r="7" fill="var(--fond)" stroke="var(--erreur)" stroke-width="3"></circle><text x="486.0" y="186.0" text-anchor="start" style="font:600 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--erreur)">(4,5 ; 1,5) : 28,5</text><text x="510.0" y="244.0" text-anchor="end" style="font:400 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">(5, 1) : 27</text><rect x="112.3" y="27.0" width="111.3" height="28" fill="var(--optimum)"></rect><text x="168.0" y="46.0" text-anchor="middle" style="font:600 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--suropt)">(0, 4) : 28</text><circle cx="76.0" cy="60.0" r="7.5" fill="var(--optimum)" stroke="var(--suropt)" stroke-width="2"></circle><text x="727.2" y="318.0" text-anchor="end" style="font:400 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">petits camions</text><text x="86.0" y="14.0" text-anchor="start" style="font:400 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">grands camions</text></svg><figcaption>
+<strong>Figure&nbsp;6.2.</strong> Les 20 plans entiers réalisables. Le meilleur n’est pas près du sommet.
+</figcaption></figure>
+<p>Comment être sûr qu’il n’y a pas mieux que 28&nbsp;? La solution sans entiers va nous servir, mais autrement.</p>
+<div id="prop-borne" class="proposition enonce">
+<p>Proposition 6.6 <em>Le problème sans entiers donne une limite</em></p>
+<p>Le meilleur gain avec des variables entières ne dépasse jamais le meilleur gain sans cette condition. Si tous les gains sont des nombres entiers, il ne dépasse pas non plus sa partie entière.</p>
+</div>
+<div class="preuve enonce">
+<p>Démonstration</p>
+<p>Une solution entière est aussi une solution du problème sans entiers. Elle ne peut donc pas faire mieux que la meilleure de celui-ci. Si les gains sont entiers et les variables aussi, le gain total est entier. Un entier qui ne dépasse pas un nombre ne dépasse pas sa partie entière.</p>
+</div>
+<p>Ici, le gain entier ne dépasse pas 28,5, donc il ne dépasse pas 28. Le plan <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mn>0</mn><mo>,</mo><mn>4</mn><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(0,4)</annotation></semantics></math> atteint 28&nbsp;: il est optimal. Encore un certificat, en une ligne.</p>
+</section>
+<section id="oui-non" class="level1">
+<h1>Oui ou non</h1>
+<p>Une variable qui ne vaut que 0 ou 1 permet d’écrire des décisions&nbsp;: ouvrir ou non, acheter ou non, commencer ou non. On note <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>z</mi><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">z=1</annotation></semantics></math> pour oui et <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>z</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">z=0</annotation></semantics></math> pour non.</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th style="text-align: left;">Ce que l’on dit</th>
+<th style="text-align: left;">Ce que l’on écrit</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Au plus deux projets sur trois</td>
+<td style="text-align: left;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>z</mi><mn>1</mn></msub><mo>+</mo><msub><mi>z</mi><mn>2</mn></msub><mo>+</mo><msub><mi>z</mi><mn>3</mn></msub><mo>≤</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">z_1+z_2+z_3\le2</annotation></semantics></math></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Si l’on fait A, alors on fait B</td>
+<td style="text-align: left;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>z</mi><mi>A</mi></msub><mo>≤</mo><msub><mi>z</mi><mi>B</mi></msub></mrow><annotation encoding="application/x-tex">z_A\le z_B</annotation></semantics></math></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">A ou B, mais pas les deux</td>
+<td style="text-align: left;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>z</mi><mi>A</mi></msub><mo>+</mo><msub><mi>z</mi><mi>B</mi></msub><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">z_A+z_B=1</annotation></semantics></math></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">On ne fabrique que si l’on a lancé la machine</td>
+<td style="text-align: left;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo>≤</mo><mi>C</mi><mspace width="0.167em"></mspace><mi>z</mi></mrow><annotation encoding="application/x-tex">p\le C\,z</annotation></semantics></math></td>
+</tr>
+</tbody>
+</table>
+<p>Vérifions la deuxième ligne. Si <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>z</mi><mi>A</mi></msub><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">z_A=1</annotation></semantics></math>, il faut <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>z</mi><mi>B</mi></msub><mo>≥</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">z_B\ge1</annotation></semantics></math>, donc <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>z</mi><mi>B</mi></msub><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">z_B=1</annotation></semantics></math>. Si <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>z</mi><mi>A</mi></msub><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">z_A=0</annotation></semantics></math>, il n’y a aucune condition sur B. C’est bien le sens de la phrase.</p>
+<section id="le-temps-et-les-entiers-ensemble" class="level2">
+<h2 class="anchored" data-anchor-id="le-temps-et-les-entiers-ensemble">Le temps et les entiers ensemble</h2>
+<p>La laiterie achète une nouvelle machine. Elle fabrique jusqu’à 40 caisses par semaine. Mais chaque semaine où on l’utilise, il faut la nettoyer et la régler&nbsp;: cela coûte 500 dinars, pour une caisse comme pour quarante. La demande est toujours 10, 20, 15 et 35.</p>
+<p>On ajoute une variable <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>z</mi><mi>t</mi></msub><annotation encoding="application/x-tex">z_t</annotation></semantics></math> par semaine, et l’on écrit&nbsp;: <math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mtable><mtr><mtd columnalign="right" style="text-align: right; padding-right: 0"><mtext mathvariant="normal">minimiser</mtext><mspace width="1.0em"></mspace></mtd><mtd columnalign="left" style="text-align: left; padding-left: 0"><mn>500</mn><mspace width="0.167em"></mspace><mo stretchy="false" form="prefix">(</mo><msub><mi>z</mi><mn>1</mn></msub><mo>+</mo><msub><mi>z</mi><mn>2</mn></msub><mo>+</mo><msub><mi>z</mi><mn>3</mn></msub><mo>+</mo><msub><mi>z</mi><mn>4</mn></msub><mo stretchy="false" form="postfix">)</mo><mo>+</mo><mn>10</mn><mspace width="0.167em"></mspace><mo stretchy="false" form="prefix">(</mo><msub><mi>s</mi><mn>1</mn></msub><mo>+</mo><msub><mi>s</mi><mn>2</mn></msub><mo>+</mo><msub><mi>s</mi><mn>3</mn></msub><mo>+</mo><msub><mi>s</mi><mn>4</mn></msub><mo stretchy="false" form="postfix">)</mo></mtd></mtr><mtr><mtd columnalign="right" style="text-align: right; padding-right: 0"><mtext mathvariant="normal">avec</mtext><mspace width="1.0em"></mspace></mtd><mtd columnalign="left" style="text-align: left; padding-left: 0"><msub><mi>s</mi><mi>t</mi></msub><mo>=</mo><msub><mi>s</mi><mrow><mi>t</mi><mo>−</mo><mn>1</mn></mrow></msub><mo>+</mo><msub><mi>p</mi><mi>t</mi></msub><mo>−</mo><msub><mi>d</mi><mi>t</mi></msub><mo>,</mo><mspace width="2.0em"></mspace><msub><mi>s</mi><mi>t</mi></msub><mo>≥</mo><mn>0</mn><mo>,</mo></mtd></mtr><mtr><mtd columnalign="right" style="text-align: right; padding-right: 0"></mtd><mtd columnalign="left" style="text-align: left; padding-left: 0"><mn>0</mn><mo>≤</mo><msub><mi>p</mi><mi>t</mi></msub><mo>≤</mo><mn>40</mn><mspace width="0.167em"></mspace><msub><mi>z</mi><mi>t</mi></msub><mo>,</mo><mspace width="2.0em"></mspace><msub><mi>z</mi><mi>t</mi></msub><mo>∈</mo><mo stretchy="false" form="prefix">{</mo><mn>0</mn><mo>,</mo><mn>1</mn><mo stretchy="false" form="postfix">}</mo><mi>.</mi></mtd></mtr></mtable><annotation encoding="application/x-tex">\begin{aligned}\text{minimiser}\quad&amp;500\,(z_1+z_2+z_3+z_4)+10\,(s_1+s_2+s_3+s_4)\\\text{avec}\quad&amp;s_t=s_{t-1}+p_t-d_t,\qquad s_t\ge0,\\&amp;0\le p_t\le40\,z_t,\qquad z_t\in\{0,1\} .\end{aligned}</annotation></semantics></math></p>
+<p>Fabriquer chaque semaine évite le stock, mais coûte 2&nbsp;000 dinars de lancements. Fabriquer rarement fait l’inverse.</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th style="text-align: left;">Plan</th>
+<th style="text-align: center;">Lancements</th>
+<th style="text-align: left;">Stock de fin</th>
+<th style="text-align: right;">Coût (DA)</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">10, 20, 15, 35</td>
+<td style="text-align: center;">4</td>
+<td style="text-align: left;">0, 0, 0, 0</td>
+<td style="text-align: right;">2&nbsp;000</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">40, 0, 40, 0</td>
+<td style="text-align: center;">2</td>
+<td style="text-align: left;">30, 10, 35, 0</td>
+<td style="text-align: right;">1&nbsp;750</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><strong>10, 35, 0, 35</strong></td>
+<td style="text-align: center;">3</td>
+<td style="text-align: left;">0, 15, 0, 0</td>
+<td style="text-align: right;"><strong>1&nbsp;650</strong></td>
+</tr>
+</tbody>
+</table>
+<div id="prop-lancement" class="proposition enonce">
+<p>Proposition 6.7 <em>Le meilleur plan coûte 1 650 dinars</em></p>
+<p>Aucun plan qui livre toute la demande ne coûte moins de 1&nbsp;650 dinars.</p>
+</div>
+<div class="preuve enonce">
+<p>Démonstration</p>
+<p>On compte les lancements. Il y en a au moins deux, car il faut 80 caisses et la machine en fait 40. La première semaine en est toujours une.</p>
+<p><em>Quatre lancements</em>&nbsp;: ils coûtent déjà 2&nbsp;000 dinars.</p>
+<p><em>Trois lancements</em>&nbsp;: ils coûtent 1&nbsp;500 dinars. Une semaine est sans production&nbsp;: la 2, la 3 ou la 4. Sa demande de 20, 15 ou 35 caisses a été gardée au moins une semaine. Cela coûte au moins 150 dinars. Le total est au moins 1&nbsp;650.</p>
+<p><em>Deux lancements</em>&nbsp;: ils coûtent 1&nbsp;000 dinars, et chacun doit fabriquer 40 caisses. Après la première semaine, il reste 30 caisses. Le deuxième lancement a lieu en semaine 2 ou 3, car il ne resterait pas assez pour livrer la semaine 3. S’il a lieu en semaine 3, les stocks sont 30, 10 et 35, soit 750 dinars. S’il a lieu en semaine 2, ils sont 30, 50 et 35, donc plus chers. Le total est au moins 1&nbsp;750.</p>
+</div>
+<figure id="dessin-lancements" class="figure"><svg xmlns="http://www.w3.org/2000/svg" class="fig" viewbox="0 0 760 258" role="img" aria-label="Quatre lancements : 2 000 ; trois : 1 650 ; deux : 1 750 dinars"><text x="198.0" y="55.0" text-anchor="end" style="font:600 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">10, 20, 15, 35</text><rect x="210" y="28" width="470.0" height="42" fill="var(--domaine)" fill-opacity=".62"></rect><rect x="680.0" y="28" width="0.0" height="42" fill="var(--texte2)" fill-opacity=".5"></rect><text x="690.0" y="55.0" text-anchor="start" style="font:600 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">2&nbsp;000</text><text x="198.0" y="121.0" text-anchor="end" style="font:600 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">10, 35, 0, 35</text><rect x="210" y="94" width="352.5" height="42" fill="var(--domaine)" fill-opacity=".62"></rect><rect x="562.5" y="94" width="35.2" height="42" fill="var(--texte2)" fill-opacity=".5"></rect><rect x="613.8" y="101" width="62" height="28" fill="var(--optimum)"></rect><text x="644.8" y="120.0" text-anchor="middle" style="font:600 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--suropt)">1&nbsp;650</text><text x="198.0" y="187.0" text-anchor="end" style="font:600 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">40, 0, 40, 0</text><rect x="210" y="160" width="235.0" height="42" fill="var(--domaine)" fill-opacity=".62"></rect><rect x="445.0" y="160" width="176.2" height="42" fill="var(--texte2)" fill-opacity=".5"></rect><text x="631.2" y="187.0" text-anchor="start" style="font:600 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">1&nbsp;750</text><rect x="210" y="232" width="18" height="16" fill="var(--domaine)" fill-opacity=".62"></rect><text x="236.0" y="245.0" text-anchor="start" style="font:400 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">lancements</text><rect x="370" y="232" width="18" height="16" fill="var(--texte2)" fill-opacity=".5"></rect><text x="396.0" y="245.0" text-anchor="start" style="font:400 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">stockage</text><text x="730.0" y="245.0" text-anchor="end" style="font:400 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">en dinars</text></svg><figcaption>
+<strong>Figure&nbsp;6.3.</strong> Peu de lancements ou peu de stock&nbsp;: le meilleur plan est entre les deux.
+</figcaption></figure>
+<div class="essai" id="essai"><p class="essai-t">Essayez : livrez tout pour le plus petit coût</p><div class="arrivees"><label for="es-q">Semaine 1 : <output>10</output><input type="range" id="es-q" min="0" max="40" step="5" value="10"></label><label for="es-2">Semaine 2 : <output>20</output><input type="range" id="es-2" min="0" max="40" step="5" value="20"></label><label for="es-3">Semaine 3 : <output>15</output><input type="range" id="es-3" min="0" max="40" step="5" value="15"></label><label for="es-4">Semaine 4 : <output>35</output><input type="range" id="es-4" min="0" max="40" step="5" value="35"></label></div><svg id="es-svg" role="img" aria-label="Production, demande et stock de chaque semaine"></svg><p id="es-lu" aria-live="polite"></p><p>En vert, la production. En pointillé, la demande. En gris, le stock à la fin de la semaine.</p></div>
+<script src="../../_commun/essai-semaines.js"></script>
+</section>
+</section>
+<section id="couper" class="level1">
+<h1>Couper en deux</h1>
+<p>Avec quatre semaines, il y a <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mn>2</mn><mn>4</mn></msup><mo>=</mo><mn>16</mn></mrow><annotation encoding="application/x-tex">2^4=16</annotation></semantics></math> choix de lancements. On peut tous les essayer. Avec 52 semaines, il y en a plus de <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>4</mn><mo>×</mo><msup><mn>10</mn><mn>15</mn></msup></mrow><annotation encoding="application/x-tex">4\times10^{15}</annotation></semantics></math>. Il faut être plus adroit.</p>
+<p>Prenons un problème plus simple. Une ville a 180 millions de dinars pour des projets. Chaque projet se fait en entier, ou pas du tout.</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th style="text-align: left;">Projet</th>
+<th style="text-align: right;">A</th>
+<th style="text-align: right;">B</th>
+<th style="text-align: right;">C</th>
+<th style="text-align: right;">D</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Coût, en millions</td>
+<td style="text-align: right;">30</td>
+<td style="text-align: right;">40</td>
+<td style="text-align: right;">70</td>
+<td style="text-align: right;">80</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Bénéfice, en points</td>
+<td style="text-align: right;">22</td>
+<td style="text-align: right;">19</td>
+<td style="text-align: right;">28</td>
+<td style="text-align: right;">30</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Points par million</td>
+<td style="text-align: right;">0,73</td>
+<td style="text-align: right;">0,48</td>
+<td style="text-align: right;">0,40</td>
+<td style="text-align: right;">0,38</td>
+</tr>
+</tbody>
+</table>
+<p>L’idée naturelle est de prendre d’abord les meilleurs rapports&nbsp;: A, puis B, puis C. Il reste 40 millions, et D en coûte 80. On obtient 69 points.</p>
+<div class="methode enonce">
+<p>Méthode <em>Séparation et évaluation</em></p>
+<ol type="1">
+<li><strong>Évaluer</strong>&nbsp;: résoudre sans la condition 0 ou 1. On obtient une limite.</li>
+<li><strong>Séparer</strong>&nbsp;: choisir une variable fractionnaire et créer deux problèmes, un où elle vaut 1, un où elle vaut 0.</li>
+<li><strong>Fermer</strong> une branche si elle est impossible, si sa solution est entière, ou si sa limite ne dépasse pas la meilleure solution déjà trouvée.</li>
+<li>Recommencer jusqu’à ce que toutes les branches soient fermées.</li>
+</ol>
+</div>
+<p>Sans la condition 0 ou 1, on remplit le budget dans l’ordre des rapports, et l’on coupe le dernier projet.</p>
+<ul>
+<li><strong>Départ</strong>&nbsp;: A, B, C et la moitié de D. La limite est <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>69</mn><mo>+</mo><mn>15</mn><mo>=</mo><mn>84</mn></mrow><annotation encoding="application/x-tex">69+15=84</annotation></semantics></math> points. On sépare sur D.</li>
+<li><strong>Sans D</strong>&nbsp;: A, B et C entiers, pour <strong>69</strong> points. Branche fermée.</li>
+<li><strong>Avec D</strong>&nbsp;: il reste 100 millions. On prend A, B et <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mfrac><mn>3</mn><mn>7</mn></mfrac><annotation encoding="application/x-tex">\frac37</annotation></semantics></math> de C. La limite est <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>30</mn><mo>+</mo><mn>22</mn><mo>+</mo><mn>19</mn><mo>+</mo><mn>12</mn><mo>=</mo><mn>83</mn></mrow><annotation encoding="application/x-tex">30+22+19+12=83</annotation></semantics></math>. On sépare sur C.</li>
+<li><strong>Avec D, sans C</strong>&nbsp;: A, B et D entiers, pour <strong>71</strong> points. Branche fermée.</li>
+<li><strong>Avec D et C</strong>&nbsp;: il reste 30 millions, juste assez pour A. On obtient <strong>80</strong> points. Branche fermée.</li>
+</ul>
+<p>Tout est fermé. Le meilleur choix est <strong>A, C et D</strong>, avec 80 points. On a résolu 5 petits problèmes, au lieu d’essayer 16 choix.</p>
+<figure id="dessin-arbre" class="figure"><svg xmlns="http://www.w3.org/2000/svg" class="fig" viewbox="0 0 760 282" role="img" aria-label="Cinq problèmes : limite 84, puis 69 sans D, limite 83 avec D, 71 sans C, 80 avec C et D"><polyline points="380.0,68.0 190.0,116.0" fill="none" stroke="var(--texte)" stroke-width="1.8" stroke-linejoin="round"></polyline><polyline points="380.0,68.0 560.0,116.0" fill="none" stroke="var(--texte)" stroke-width="1.8" stroke-linejoin="round"></polyline><polyline points="560.0,168.0 430.0,220.0" fill="none" stroke="var(--texte)" stroke-width="1.8" stroke-linejoin="round"></polyline><polyline points="560.0,168.0 660.0,220.0" fill="none" stroke="var(--texte)" stroke-width="1.8" stroke-linejoin="round"></polyline><text x="262.0" y="88.0" text-anchor="end" style="font:400 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">sans D</text><text x="496.0" y="88.0" text-anchor="start" style="font:400 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">avec D</text><text x="478.0" y="194.0" text-anchor="end" style="font:400 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">sans C</text><text x="624.0" y="194.0" text-anchor="start" style="font:400 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">avec C</text><rect x="308" y="16" width="144" height="52" fill="var(--fond)" stroke="var(--domaine)" stroke-width="2"></rect><text x="380.0" y="38.0" text-anchor="middle" style="font:600 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">limite 84</text><text x="380.0" y="58.0" text-anchor="middle" style="font:400 14px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">A, B, C, ½ D</text><rect x="118" y="116" width="144" height="52" fill="var(--fond)" stroke="var(--texte)" stroke-width="2"></rect><text x="190.0" y="138.0" text-anchor="middle" style="font:600 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">69 points</text><text x="190.0" y="158.0" text-anchor="middle" style="font:400 14px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">A, B, C</text><rect x="488" y="116" width="144" height="52" fill="var(--fond)" stroke="var(--domaine)" stroke-width="2"></rect><text x="560.0" y="138.0" text-anchor="middle" style="font:600 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">limite 83</text><text x="560.0" y="158.0" text-anchor="middle" style="font:400 14px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">D, A, B, 3/7 C</text><rect x="358" y="220" width="144" height="52" fill="var(--fond)" stroke="var(--texte)" stroke-width="2"></rect><text x="430.0" y="242.0" text-anchor="middle" style="font:600 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">71 points</text><text x="430.0" y="262.0" text-anchor="middle" style="font:400 14px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">A, B, D</text><rect x="588" y="220" width="144" height="52" fill="var(--optimum)" stroke="var(--suropt)" stroke-width="2"></rect><text x="660.0" y="242.0" text-anchor="middle" style="font:600 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--suropt)">80 points</text><text x="660.0" y="262.0" text-anchor="middle" style="font:400 14px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--suropt)">A, C, D</text></svg><figcaption>
+<strong>Figure&nbsp;6.4.</strong> L’arbre des calculs. Une branche fermée n’est plus jamais ouverte.
+</figcaption></figure>
+<p>Pourquoi est-on sûr du résultat&nbsp;? Parce que les deux branches contiennent ensemble <strong>tous</strong> les choix possibles. Rien n’est oublié quand on sépare. Et une branche fermée ne peut rien donner de mieux que ce que l’on a.</p>
+<div class="reperes enonce">
+<p>Repères <em>Une méthode de 1960</em></p>
+<p>Ailsa Land et Alison Doig publient en 1960 un algorithme pour les problèmes où certaines variables ne prennent que des valeurs discrètes. Il n’utilise que des calculs de programmation linéaire ordinaire, et se prête au calcul automatique <span class="citation" data-cites="land1960">(<a href="#ref-land1960" role="doc-biblioref">Land et Doig, 1960</a>)</span>.</p>
+</div>
+<div class="attention enonce">
+<p>Attention <em>Entier ne veut pas dire facile</em></p>
+<p>On pourrait croire qu’un problème entier est plus simple, car il a moins de solutions. C’est souvent l’inverse. On perd les droites que l’on pousse et les sommets que l’on compare. Certains problèmes entiers, avec quelques centaines de variables, restent très longs à résoudre. On n’impose donc des entiers que si c’est utile.</p>
+</div>
+<p>Pour les problèmes qui avancent dans le temps, il existe une autre méthode, la <strong>programmation dynamique</strong>. Elle remonte le temps, comme nous l’avons fait pour le stock. Un volume de la collection lui est réservé.</p>
+</section>
+<section id="calcul" class="level1">
+<h1>Vérifier par le calcul</h1>
+<section id="avec-r" class="level2">
+<h2 class="anchored" data-anchor-id="avec-r">Avec R</h2>
+<p>Il n’y a que 20 achats de camions possibles. On les essaie tous.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a>plans <span class="ot">&lt;-</span> <span class="fu">expand.grid</span>(<span class="at">x =</span> <span class="dv">0</span><span class="sc">:</span><span class="dv">6</span>, <span class="at">y =</span> <span class="dv">0</span><span class="sc">:</span><span class="dv">4</span>)</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>plans <span class="ot">&lt;-</span> <span class="fu">subset</span>(plans, x <span class="sc">+</span> y <span class="sc">&lt;=</span> <span class="dv">6</span> <span class="sc">&amp;</span> <span class="dv">5</span> <span class="sc">*</span> x <span class="sc">+</span> <span class="dv">9</span> <span class="sc">*</span> y <span class="sc">&lt;=</span> <span class="dv">36</span>)</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>plans<span class="sc">$</span>gain <span class="ot">&lt;-</span> <span class="dv">4</span> <span class="sc">*</span> plans<span class="sc">$</span>x <span class="sc">+</span> <span class="dv">7</span> <span class="sc">*</span> plans<span class="sc">$</span>y</span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="fu">nrow</span>(plans)</span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a><span class="fu">head</span>(plans[<span class="fu">order</span>(<span class="sc">-</span>plans<span class="sc">$</span>gain), ], <span class="dv">3</span>)</span></code></pre></div><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></div>
+<pre class="sortie">[1] 20
+   x y gain
+29 0 4   28
+13 5 1   27
+18 3 2   26</pre>
+</section>
+<section id="avec-python" class="level2">
+<h2 class="anchored" data-anchor-id="avec-python">Avec Python</h2>
+<p>On donne au solveur les quatre semaines avec coût de lancement. Les variables sont <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>p</mi><mn>1</mn></msub><mo>,</mo><mi>…</mi><mo>,</mo><msub><mi>p</mi><mn>4</mn></msub></mrow><annotation encoding="application/x-tex">p_1,\dots,p_4</annotation></semantics></math>, puis <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>s</mi><mn>1</mn></msub><mo>,</mo><mi>…</mi><mo>,</mo><msub><mi>s</mi><mn>4</mn></msub></mrow><annotation encoding="application/x-tex">s_1,\dots,s_4</annotation></semantics></math>, puis <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>z</mi><mn>1</mn></msub><mo>,</mo><mi>…</mi><mo>,</mo><msub><mi>z</mi><mn>4</mn></msub></mrow><annotation encoding="application/x-tex">z_1,\dots,z_4</annotation></semantics></math>. L’option <code>integrality</code> indique les variables entières.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> scipy.optimize <span class="im">import</span> linprog</span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>d, n <span class="op">=</span> [<span class="dv">10</span>, <span class="dv">20</span>, <span class="dv">15</span>, <span class="dv">35</span>], <span class="dv">4</span></span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>c <span class="op">=</span> [<span class="dv">0</span>] <span class="op">*</span> n <span class="op">+</span> [<span class="dv">10</span>] <span class="op">*</span> n <span class="op">+</span> [<span class="dv">500</span>] <span class="op">*</span> n</span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a>eg <span class="op">=</span> [[<span class="dv">0</span>] <span class="op">*</span> <span class="dv">12</span> <span class="cf">for</span> _ <span class="kw">in</span> d]  <span class="co"># s[t] = s[t-1] + p[t] - d[t]</span></span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a>ma <span class="op">=</span> [[<span class="dv">0</span>] <span class="op">*</span> <span class="dv">12</span> <span class="cf">for</span> _ <span class="kw">in</span> d]  <span class="co"># p[t] &lt;= 40 z[t]</span></span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> t <span class="kw">in</span> <span class="bu">range</span>(n):</span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a>    eg[t][t], eg[t][n <span class="op">+</span> t] <span class="op">=</span> <span class="dv">1</span>, <span class="op">-</span><span class="dv">1</span></span>
+<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> t: eg[t][n <span class="op">+</span> t <span class="op">-</span> <span class="dv">1</span>] <span class="op">=</span> <span class="dv">1</span></span>
+<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a>    ma[t][t], ma[t][<span class="dv">2</span> <span class="op">*</span> n <span class="op">+</span> t] <span class="op">=</span> <span class="dv">1</span>, <span class="op">-</span><span class="dv">40</span></span>
+<span id="cb2-10"><a href="#cb2-10" aria-hidden="true" tabindex="-1"></a>r <span class="op">=</span> linprog(c, ma, [<span class="dv">0</span>] <span class="op">*</span> n, eg, d, integrality<span class="op">=</span>[<span class="dv">0</span>] <span class="op">*</span> <span class="dv">8</span> <span class="op">+</span> [<span class="dv">1</span>] <span class="op">*</span> <span class="dv">4</span>,</span>
+<span id="cb2-11"><a href="#cb2-11" aria-hidden="true" tabindex="-1"></a>            bounds<span class="op">=</span>[(<span class="dv">0</span>, <span class="va">None</span>)] <span class="op">*</span> <span class="dv">8</span> <span class="op">+</span> [(<span class="dv">0</span>, <span class="dv">1</span>)] <span class="op">*</span> <span class="dv">4</span>)</span>
+<span id="cb2-12"><a href="#cb2-12" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"production :"</span>, r.x[:<span class="dv">4</span>].<span class="bu">round</span>(), <span class="st">" coût :"</span>, <span class="bu">round</span>(r.fun))</span></code></pre></div><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></div>
+<pre class="sortie">production : [10. 35.  0. 35.]  coût : 1650</pre>
+</section>
+</section>
+<section id="synthese" class="level1">
+<h1>Synthèse</h1>
+<div class="retenir enonce">
+<p>À retenir</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th style="text-align: left;">Question</th>
+<th style="text-align: left;">Réponse</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Comment relier deux semaines&nbsp;?</td>
+<td style="text-align: left;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>s</mi><mi>t</mi></msub><mo>=</mo><msub><mi>s</mi><mrow><mi>t</mi><mo>−</mo><mn>1</mn></mrow></msub><mo>+</mo><msub><mi>p</mi><mi>t</mi></msub><mo>−</mo><msub><mi>d</mi><mi>t</mi></msub></mrow><annotation encoding="application/x-tex">s_t=s_{t-1}+p_t-d_t</annotation></semantics></math></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Peut-on tout livrer&nbsp;?</td>
+<td style="text-align: left;">comparer les cumuls</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Comment stocker peu&nbsp;?</td>
+<td style="text-align: left;">partir de la fin, fabriquer tard</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Peut-on arrondir&nbsp;?</td>
+<td style="text-align: left;">oui, si les nombres sont grands</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">À quoi sert la solution fractionnaire&nbsp;?</td>
+<td style="text-align: left;">elle donne une limite</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Comment écrire oui ou non&nbsp;?</td>
+<td style="text-align: left;">une variable 0 ou 1</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Comment éviter d’essayer tous les choix&nbsp;?</td>
+<td style="text-align: left;">séparer, évaluer, fermer</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>Nous savons écrire beaucoup de modèles. Mais un modèle oublie toujours une partie de la réalité. Quelles hypothèses faisons-nous sans le dire&nbsp;? C’est le sujet du chapitre 7.</p>
+</section>
+<section id="exercices" class="level1">
+<h1>Questions et exercices</h1>
+<section id="questions-de-compréhension" class="level2">
+<h2 class="anchored" data-anchor-id="questions-de-compréhension">Questions de compréhension</h2>
+<ol type="1">
+<li>Pourquoi la condition <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>s</mi><mi>t</mi></msub><mo>≥</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">s_t\ge0</annotation></semantics></math> est-elle nécessaire&nbsp;?</li>
+<li>La capacité totale dépasse la demande totale. Peut-on toujours livrer à temps&nbsp;?</li>
+<li>Pourquoi est-il plus dangereux d’arrondir 1,5 avion que 2&nbsp;804,6 bouteilles&nbsp;?</li>
+<li>Que signifie <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>z</mi><mi>A</mi></msub><mo>≤</mo><msub><mi>z</mi><mi>B</mi></msub></mrow><annotation encoding="application/x-tex">z_A\le z_B</annotation></semantics></math> quand <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>z</mi><mi>A</mi></msub><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">z_A=0</annotation></semantics></math>&nbsp;?</li>
+<li>Pourquoi peut-on fermer une branche dont la limite est plus petite que la meilleure solution connue&nbsp;?</li>
+</ol>
+</section>
+<section id="exercices-1" class="level2">
+<h2 class="anchored" data-anchor-id="exercices-1">Exercices</h2>
+<div class="exercice enonce">
+<p>Exercice 6.1 <em>Facile</em></p>
+<p>Dites si la variable est continue ou discrète, et si l’on peut arrondir sans danger.</p>
+<ol type="1">
+<li>Les litres de lait achetés chaque jour, environ 240.</li>
+<li>Le nombre d’ambulances d’un petit hôpital.</li>
+<li>Le nombre de briques d’une maison, environ 12&nbsp;000.</li>
+<li>Ouvrir ou non une nouvelle école.</li>
+</ol>
+</div>
+<div class="exercice enonce">
+<p>Exercice 6.2 <em>Facile</em></p>
+<p>On garde la demande 10, 20, 15, 35 et la capacité de 25 caisses. On propose le plan 20, 15, 20, 25. Calculez le stock à la fin de chaque semaine. Le plan est-il réalisable&nbsp;? Combien coûte le stockage, à 10 dinars par caisse et par semaine&nbsp;?</p>
+</div>
+<div class="exercice enonce">
+<p>Exercice 6.3 <em>Facile</em></p>
+<p>Une entreprise peut ouvrir des dépôts dans les villes 1, 2, 3 et 4. Traduisez chaque phrase avec des variables <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>z</mi><mn>1</mn></msub><mo>,</mo><mi>…</mi><mo>,</mo><msub><mi>z</mi><mn>4</mn></msub></mrow><annotation encoding="application/x-tex">z_1,\dots,z_4</annotation></semantics></math> égales à 0 ou 1.</p>
+<ol type="1">
+<li>On ouvre au moins deux dépôts.</li>
+<li>On n’ouvre pas à la fois dans les villes 1 et 2.</li>
+<li>Si l’on ouvre dans la ville 3, on ouvre aussi dans la ville 4.</li>
+<li>Le dépôt 1 envoie <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>x</mi><annotation encoding="application/x-tex">x</annotation></semantics></math> tonnes, au plus 80, et seulement s’il est ouvert.</li>
+</ol>
+</div>
+<div class="exercice enonce">
+<p>Exercice 6.4 <em>Facile</em></p>
+<p>On veut maximiser <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>3</mn><mi>x</mi><mo>+</mo><mn>2</mn><mi>y</mi></mrow><annotation encoding="application/x-tex">3x+2y</annotation></semantics></math> avec <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><mi>x</mi><mo>+</mo><mn>2</mn><mi>y</mi><mo>≤</mo><mn>9</mn></mrow><annotation encoding="application/x-tex">2x+2y\le9</annotation></semantics></math>, et <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>x</mi><annotation encoding="application/x-tex">x</annotation></semantics></math> et <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>y</mi><annotation encoding="application/x-tex">y</annotation></semantics></math> entiers positifs ou nuls.</p>
+<ol type="1">
+<li>Quelle est la solution sans la condition entière&nbsp;?</li>
+<li>Montrez que <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi><mo>+</mo><mi>y</mi><mo>≤</mo><mn>4</mn></mrow><annotation encoding="application/x-tex">x+y\le4</annotation></semantics></math> pour toute solution entière. Quel est alors le meilleur gain&nbsp;?</li>
+</ol>
+</div>
+<div class="exercice enonce">
+<p>Exercice 6.5 <em>Moyen</em></p>
+<p>La demande des quatre semaines est 15, 30, 20 et 40 caisses. Le stock est nul au départ.</p>
+<ol type="1">
+<li>Peut-on tout livrer avec une capacité de 25 caisses par semaine&nbsp;?</li>
+<li>Quelle est la plus petite capacité, en caisses entières, qui le permet&nbsp;?</li>
+</ol>
+</div>
+<div class="exercice enonce">
+<p>Exercice 6.6 <em>Moyen</em></p>
+<p>La demande est 5, 30, 10 et 30 caisses, et la capacité de 20 caisses par semaine. Garder une caisse coûte 10 dinars par semaine. Trouvez le plan qui fabrique le plus tard possible, en remontant le temps. Calculez son coût.</p>
+</div>
+<div class="exercice enonce">
+<p>Exercice 6.7 <em>Moyen</em></p>
+<p>On reprend la machine à 40 caisses. Un lancement coûte maintenant <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>F</mi><annotation encoding="application/x-tex">F</annotation></semantics></math> dinars au lieu de 500.</p>
+<ol type="1">
+<li>Écrivez en fonction de <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>F</mi><annotation encoding="application/x-tex">F</annotation></semantics></math> le coût des trois plans du tableau.</li>
+<li>Lequel de ces trois plans est le moins cher selon la valeur de <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>F</mi><annotation encoding="application/x-tex">F</annotation></semantics></math>&nbsp;?</li>
+</ol>
+</div>
+<div class="exercice enonce">
+<p>Exercice 6.8 <em>Moyen</em></p>
+<p>On reprend les quatre projets de la ville&nbsp;: coûts 30, 40, 70 et 80, bénéfices 22, 19, 28 et 30, budget 180.</p>
+<ol type="1">
+<li>On ajoute&nbsp;: «&nbsp;si l’on fait D, on doit faire B&nbsp;». Écrivez cette condition. Quel est le meilleur choix&nbsp;?</li>
+<li>Combien de points cette condition coûte-t-elle&nbsp;?</li>
+<li>Sans cette condition, mais avec au plus deux projets, quel est le meilleur choix&nbsp;?</li>
+</ol>
+</div>
+<div class="exercice enonce">
+<p>Exercice 6.9 <em>Avancé</em></p>
+<p>Retrouvez la meilleure solution du problème des camions sans solveur ni dessin. <em>Indication&nbsp;: pour chaque valeur de <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>y</mi><annotation encoding="application/x-tex">y</annotation></semantics></math>, quel est le plus grand <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>x</mi><annotation encoding="application/x-tex">x</annotation></semantics></math> possible&nbsp;?</em> Expliquez pourquoi cette méthode ne marche plus avec vingt sortes de camions.</p>
+</div>
+<div class="exercice enonce">
+<p>Exercice 6.10 <em>Avancé</em></p>
+<p>Un fournisseur accepte la commande si <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi><mo>≤</mo><mn>10</mn></mrow><annotation encoding="application/x-tex">x\le10</annotation></semantics></math> <strong>ou</strong> si <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>y</mi><mo>≤</mo><mn>5</mn></mrow><annotation encoding="application/x-tex">y\le5</annotation></semantics></math>. On sait que <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>x</mi><annotation encoding="application/x-tex">x</annotation></semantics></math> et <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>y</mi><annotation encoding="application/x-tex">y</annotation></semantics></math> sont compris entre 0 et 40. Le chapitre 4 a montré que des contraintes linéaires seules ne suffisent pas.</p>
+<ol type="1">
+<li>Écrivez deux contraintes linéaires avec une variable <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>z</mi><annotation encoding="application/x-tex">z</annotation></semantics></math> égale à 0 ou 1.</li>
+<li>Vérifiez votre réponse avec les commandes <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mn>10</mn><mo>,</mo><mn>20</mn><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(10,20)</annotation></semantics></math>, <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mn>12</mn><mo>,</mo><mn>5</mn><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(12,5)</annotation></semantics></math> et <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mn>11</mn><mo>,</mo><mn>12</mn><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(11,12)</annotation></semantics></math>.</li>
+</ol>
+</div>
+<div class="exercice enonce">
+<p>Exercice 6.11 <em>Avancé</em></p>
+<p>Le jour le jour consiste à fabriquer exactement la demande de la semaine.</p>
+<ol type="1">
+<li>À quelle condition ce plan est-il réalisable&nbsp;?</li>
+<li>Montrez que, dans ce cas, c’est le plan du théorème du stock le plus petit.</li>
+<li>Donnez une demande de quatre semaines, avec <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>C</mi><mo>=</mo><mn>25</mn></mrow><annotation encoding="application/x-tex">C=25</annotation></semantics></math>, que l’on peut livrer entièrement, mais seulement en gardant du stock dès la première semaine.</li>
+</ol>
+</div>
+<div class="exercice enonce">
+<p>Exercice 6.12 <em>Avancé</em></p>
+<p>On choisit des projets avec un budget <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>B</mi><annotation encoding="application/x-tex">B</annotation></semantics></math>. La <strong>règle des rapports</strong> prend les projets dans l’ordre du bénéfice par dinar, et s’arrête au premier qui ne rentre pas. Chaque projet, seul, tient dans le budget.</p>
+<ol type="1">
+<li>Deux projets&nbsp;: le premier coûte 1 et rapporte 2, le second coûte 100 et rapporte 100. Le budget est 100. Que donne la règle&nbsp;? Quelle est la meilleure solution&nbsp;?</li>
+<li>On garde la meilleure de deux solutions&nbsp;: celle de la règle, ou le seul premier projet qui n’est pas rentré. Montrez que l’on obtient toujours au moins la moitié du meilleur bénéfice.</li>
+</ol>
+</div>
+<p>Les solutions détaillées sont dans <a href="../../documents/int-06-cor.html">un document séparé</a>.</p>
+</section>
+</section>
+<section id="références" class="level1">
+<h1>Références</h1>
+<div id="refs" class="references csl-bib-body hanging-indent" data-entry-spacing="0" data-line-spacing="2" role="list">
+<div id="ref-land1960" class="csl-entry" role="listitem">
+Land, A. H., et Doig, A. G. (1960). An Automatic Method of Solving Discrete Programming Problems. <em>Econometrica</em>, <em>28</em>(3), 497‑520. <a href="https://doi.org/10.2307/1910129">https://doi.org/10.2307/1910129</a>
+</div>
+</div>
+<nav class="suite" aria-label="Chapitres voisins"><div><span>Chapitre précédent</span><a href="05-hasard-ou-certitude.html">Hasard ou certitude</a></div><div><span>Chapitre suivant</span>Hypothèses et limites d'un modèle, prévu</div></nav>
+
+
+</section>
+
+</main> <!-- /main -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    // Ensure there is a toggle, if there isn't float one in the top right
+    if (window.document.querySelector('.quarto-color-scheme-toggle') === null) {
+      const toggle = window.document.createElement('button');
+      toggle.type = "button";
+      toggle.setAttribute("role", "switch");
+      toggle.setAttribute("aria-checked", "false");
+      toggle.classList.add('top-right');
+      toggle.classList.add('quarto-color-scheme-toggle');
+      toggle.setAttribute("aria-label", "Basculer le mode sombre");
+      toggle.onclick = function() { try { window.quartoToggleColorScheme(); } catch {} return false; };
+      const i = window.document.createElement("i");
+      i.classList.add('bi');
+      toggle.appendChild(i);
+      // Put the toggle in a landmark of its own, so that landmark navigation
+      // can reach it.
+      //
+      // The container is always a fresh direct child of body, and the toggle is
+      // never moved into page furniture that the theme or the author controls.
+      // The toggle is positioned against the page, so any ancestor that
+      // establishes a containing block captures it: a positioned element or a
+      // grid for position: absolute, and transform, filter, will-change or
+      // contain for position: fixed. A direct child of body has none of these
+      // to inherit, and the shift when one appears is silent and visual.
+      //
+      // ARIA says a document should have at most one banner, and axe reports a
+      // duplicate whether or not the banners carry distinct labels. So use a
+      // header when the page has no banner yet, and a named region otherwise.
+      //
+      // A header is a banner wherever it sits, unless it is inside sectioning
+      // content, so this cannot just look at the children of body: a custom
+      // page layout wraps the title block header in a plain div. An explicit
+      // role="banner" always counts.
+      const sectioning = 'article, aside, main, nav, section, [role="article"], [role="complementary"], [role="main"], [role="navigation"], [role="region"]';
+      const hasBanner = Array.from(
+        window.document.querySelectorAll('header:not([role]), [role="banner"]')
+      ).some(function(el) {
+        return el.hasAttribute("role") || el.closest(sectioning) === null;
+      });
+      const container = window.document.createElement(hasBanner ? "div" : "header");
+      if (hasBanner) {
+        container.setAttribute("role", "region");
+        container.setAttribute("aria-label", "Basculer le mode sombre");
+      }
+      container.classList.add('quarto-color-scheme-toggle-container');
+      container.appendChild(toggle);
+      window.document.body.appendChild(container);
+    }
+    setColorSchemeToggle(hasAlternateSentinel())
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copié");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copié");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp("https:\/\/kebhic\.github\.io\/optim\/");
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+      window.quartoDecorateExternalLinks = function (root) {
+     var links = (root || window.document).querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+          if (!link.classList.contains('no-external-icon')) {
+          }
+        }
+      }
+      };
+      window.quartoDecorateExternalLinks(window.document);
+    // Esc closes the popup (WCAG 1.4.13) and focus leaving both trigger and
+    // popup closes it (WCAG 2.4.11); tippy handles neither for interactive popups.
+    const hideOnEscAndFocusOut = {
+      name: 'hideOnEscAndFocusOut',
+      defaultValue: true,
+      fn(instance) {
+        const dismiss = () => {
+          // A show scheduled by the trigger delay would otherwise reopen it
+          instance.clearDelayTimeouts();
+          instance.hide();
+        };
+        const onKeyDown = (event) => {
+          if (event.key !== 'Escape') {
+            return;
+          }
+          // Keep Esc from also reaching page handlers (e.g. reveal.js overview),
+          // except an open reveal.js slide menu, which Esc should close too.
+          // The menu handles keys only when its keyboard option is on.
+          const menuHandlesEsc = window.Reveal?.getPlugin?.('menu')?.isOpen() &&
+            window.Reveal.getConfig().menu?.keyboard !== false;
+          if (!menuHandlesEsc) {
+            event.stopPropagation();
+          }
+          if (instance.popper.contains(window.document.activeElement)) {
+            // Disabled while refocusing so the focus trigger does not reopen it
+            instance.disable();
+            instance.reference.focus();
+            instance.enable();
+          }
+          dismiss();
+        };
+        const onFocusOut = (event) => {
+          const target = event.relatedTarget;
+          if (target && !instance.reference.contains(target) &&
+              !instance.popper.contains(target)) {
+            dismiss();
+          }
+        };
+        // On the trigger too: a click trigger (code-annotations: select) has no
+        // blur handling. Attached for the instance's lifetime so leaving the
+        // trigger also cancels a show still pending on the trigger delay.
+        instance.reference.addEventListener('focusout', onFocusOut);
+        return {
+          onShow() {
+            window.document.addEventListener('keydown', onKeyDown, true);
+            instance.popper.addEventListener('focusout', onFocusOut);
+          },
+          onHide() {
+            window.document.removeEventListener('keydown', onKeyDown, true);
+            instance.popper.removeEventListener('focusout', onFocusOut);
+          },
+          onDestroy() {
+            instance.reference.removeEventListener('focusout', onFocusOut);
+          },
+        };
+      },
+    };
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+        plugins: [hideOnEscAndFocusOut],
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          // Each band is positioned against its own containing block, which is
+          // not the offsetParent of the lines, so place it from client rects.
+          const placeBand = (band, firstEl, lastEl, codeBlock) => {
+            const container = band.offsetParent;
+            if (container === null) {
+              return;
+            }
+            const containerRect = container.getBoundingClientRect();
+            // Reveal.js scales slides with a transform, so convert client
+            // pixels back to the CSS pixels of the container.
+            const scale = containerRect.height / container.offsetHeight || 1;
+            const firstRect = firstEl.getBoundingClientRect();
+            const lastRect = lastEl.getBoundingClientRect();
+            const top = (firstRect.top - containerRect.top) / scale - container.clientTop + container.scrollTop;
+            const height = (lastRect.bottom - firstRect.top) / scale;
+            band.style.top = top - 2 + "px";
+            band.style.height = height + 4 + "px";
+            if (codeBlock) {
+              // Without the copy button wrapper, the containing block is wider
+              // than the code block, so span the code block explicitly.
+              const blockRect = codeBlock.getBoundingClientRect();
+              band.style.left = (blockRect.left - containerRect.left) / scale - container.clientLeft + container.scrollLeft + "px";
+              band.style.width = blockRect.width / scale + "px";
+            }
+          };
+          if (lineIds.length > 0) {
+            const el = window.document.getElementById(lineIds[0]);
+            const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+            const parent = el.parentElement.parentElement;
+            // cook up a div (if necessary) and position it
+            let div = window.document.getElementById("code-annotation-line-highlight");
+            if (div === null) {
+              div = window.document.createElement("div");
+              div.setAttribute("id", "code-annotation-line-highlight");
+              div.style.position = 'absolute';
+              parent.appendChild(div);
+            }
+            placeBand(div, el, lastEl, parent.closest("div.sourceCode") || parent);
+            let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+            if (gutterDiv === null) {
+              gutterDiv = window.document.createElement("div");
+              gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+              gutterDiv.style.position = 'absolute';
+              const codeCell = window.document.getElementById(targetCell);
+              const gutter = codeCell.querySelector('.code-annotation-gutter');
+              gutter.appendChild(gutterDiv);
+            }
+            placeBand(gutterDiv, el, lastEl);
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+  <script type="application/javascript">
+  window.quartoScrollableRegionsLabels = {"code":"Code défilable","output":"Sortie défilable"};
+  </script>
+</div> <!-- /content -->
+<footer class="footer">
+  <div class="nav-footer">
+    <div class="nav-footer-left">
+      &nbsp;
+    </div>   
+    <div class="nav-footer-center">
+<div class="pied">
+<div>
+<p>
+<strong>OPTIM</strong>
+</p>
+<p>
+Hicham Kebieche, Université Abderrahmane Mira de Béjaïa
+</p>
+<p>
+Textes&nbsp;: <a class="ligne" href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.fr">CC BY-NC-SA 4.0</a>. Programmes&nbsp;: MIT.
+</p>
+</div>
+<div>
+<a href="../../projet/index.html">Le projet</a><a href="../../projet/avancement.html">Avancement</a><a href="https://github.com/kebhic/optim">Sources du site</a>
+</div>
+<div>
+<a href="https://kebhic.github.io/mathematics/">Mathématiques</a><a href="https://kebhic.github.io/micro/">Microéconomie</a><a href="https://kebhic.github.io/macro/">Macroéconomie</a><a href="https://kebhic.github.io/stat_proba/">Statistique et probabilités</a><a href="https://kebhic.github.io/econometrics/">Econometrics</a>
+</div>
+</div>
+</div>
+    <div class="nav-footer-right">
+      &nbsp;
+    </div>
+  </div>
+</footer>
+
+
+
+
+</body></html>
