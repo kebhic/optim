@@ -1,0 +1,393 @@
+---
+title: "Le juste-à-temps"
+chapitre: 10
+metadata-files: [../../../commun/latex/pdf.yml]
+include-before-body:
+  text: '\ouverture{Gestion des stocks, chapitre 10}{Le juste-à-temps}{Licence 3}{Gestion des stocks, chapitre 10}'
+---
+
+::: {.objectifs}
+Après ce chapitre, vous saurez :
+
+- expliquer pourquoi de petits lots demandent des commandes peu coûteuses ;
+- calculer jusqu'où il est rentable de réduire ce coût ;
+- calculer un nombre d'étiquettes kanban ;
+- mesurer la fragilité d'une organisation presque sans stock, et y répondre.
+
+Il faut connaître la quantité économique (chapitre 2), le point de commande (chapitre 4), le stock de sécurité (chapitre 6) et le vendeur de journaux (chapitre 7).
+:::
+
+# Changer de question {#probleme}
+
+Depuis neuf chapitres, nous cherchons la meilleure quantité à garder. Nous avons pris comme données le coût d'une commande, le délai du camion et l'incertitude des ventes.
+
+Un autre gérant pose une autre question : **pourquoi sont-ils si grands ?** Pourquoi une commande coûte-t-elle 5 000 dinars ? Pourquoi le camion met-il 15 jours ? Si l'on pouvait commander pour presque rien et recevoir le lendemain, le dépôt serait presque vide, et les clients auraient quand même leur ciment.
+
+| Raison de garder du stock | Chapitre | Pour la réduire |
+|:-----------------------------|:------:|:---------------------------|
+| Commander coûte cher | 2 | simplifier les commandes |
+| Le délai est long | 4 | rapprocher le fournisseur |
+| Le délai est irrégulier | 6 | travailler avec lui |
+| Les ventes sont incertaines | 6 | mieux prévoir |
+
+C'est l'idée du **juste-à-temps** : recevoir ce qu'il faut, quand il le faut, dans la quantité qu'il faut. Le stock n'est plus une solution. Il est le signe d'un problème à résoudre.
+
+Ce chapitre prend cette idée au sérieux. Il calcule ce qu'elle rapporte, puis ce qu'elle risque. Tous les nombres sont fictifs.
+
+::: {.reperes titre="Chez Toyota"}
+Le juste-à-temps a grandi chez le constructeur automobile japonais Toyota, sous la direction de Taiichi Ohno. En 1977, un article l'a présenté dans une revue internationale [@sugimori1977]. Il le lie à une seconde idée, moins souvent citée : le respect des ouvriers, qui participent eux-mêmes à l'amélioration de leur atelier.
+:::
+
+# Des commandes moins chères {#commandes}
+
+## La racine carrée, encore
+
+Le chapitre 2 donne la quantité économique et le coût annuel :
+$$Q^{*}=\sqrt{\frac{2KD}{h}},\qquad C^{*}=\sqrt{2KDh} .$$
+Les deux suivent la racine carrée de $K$.
+
+::: {#ex-lots .exemple titre="Des lots de plus en plus petits"}
+Pour le ciment, $D=1\,200$ sacs par an et $h=300$ dinars.
+
+| Coût $K$ (DA) | Lot | Commandes par an | Coût annuel |
+|-----:|-------:|----------:|---------:|
+| 5 000 | 200 | 6 | 60 000 |
+| 1 250 | 100 | 12 | 30 000 |
+| 200 | 40 | 30 | 12 000 |
+| 50 | 20 | 60 | 6 000 |
+
+Pour diviser les lots par 10, il faut diviser le coût d'une commande par 100.
+:::
+
+Un gérant qui commande 20 sacs à la fois **sans** réduire $K$ ne fait pas du juste-à-temps. Il paie 60 commandes à 5 000 dinars, soit 300 000 dinars par an. Les petits lots sont une conséquence, et non un point de départ.
+
+## Jusqu'où aller ?
+
+Réduire $K$ demande un effort : un contrat annuel, un logiciel de commande, un quai mieux organisé. Le premier effort est facile, les suivants le sont moins. Nous supposons que **chaque division de $K$ par deux coûte la même somme** par an. C'est une hypothèse simple ; l'[](#exo-lineaire) et l'[](#exo-puissance) montrent ce que donnent deux autres hypothèses.
+
+Passer de $K_0$ à $K$ coûte alors $\beta\ln\dfrac{K_0}{K}$ dinars par an, où $\beta$ mesure la difficulté. Diviser $K$ par deux coûte $\beta\ln2\approx0{,}69\,\beta$.
+
+::: {#th-investir .theoreme titre="Le meilleur coût de commande"}
+On note $C_0=\sqrt{2K_0Dh}$ le coût annuel de départ. On cherche $K$, avec $0<K\le K_0$, qui rend minimal
+$$T(K)=\sqrt{2KDh}+\beta\ln\frac{K_0}{K} .$$
+
+1. Si $C_0\le2\beta$, il ne faut rien changer.
+2. Si $C_0>2\beta$, le meilleur choix est $K^{*}=\dfrac{2\beta^{2}}{Dh}$. Le lot devient $Q^{*}=\dfrac{2\beta}{h}$, et le coût total
+$$T(K^{*})=2\beta\left(1+\ln\frac{C_0}{2\beta}\right).$$
+:::
+
+::: {.preuve}
+On note $C=\sqrt{2KDh}$ le coût de commande et de garde. Comme $K$ est proportionnel à $C^{2}$, on a $\ln\dfrac{K_0}{K}=2\ln\dfrac{C_0}{C}$. Il suffit donc de minimiser
+$$C+2\beta\ln\frac{C_0}{C}\qquad\text{pour}\qquad0<C\le C_0 .$$
+La dérivée est $1-\dfrac{2\beta}{C}$. Elle est négative avant $C=2\beta$ et positive après.
+
+Si $C_0\le2\beta$, la fonction décroît sur tout l'intervalle : on garde $C_0$. Sinon, le minimum est atteint pour $C=2\beta$. Alors $K^{*}=\dfrac{(2\beta)^{2}}{2Dh}=\dfrac{2\beta^{2}}{Dh}$. Au chapitre 2, le coût vaut $h\,Q^{*}$, donc $Q^{*}=\dfrac{2\beta}{h}$.
+:::
+
+::: {#ex-investir .exemple titre="Le ciment"}
+Prenons $\beta=6\,000$ dinars. Diviser $K$ par deux coûte donc environ 4 160 dinars par an. Au départ, $C_0=60\,000$, bien plus que $2\beta=12\,000$ : il faut investir.
+
+On trouve $K^{*}=\dfrac{2\times6\,000^{2}}{1\,200\times300}=200$ dinars et des lots de $\dfrac{12\,000}{300}=40$ sacs. Le coût total est $12\,000\,(1+\ln5)\approx31\,313$ dinars. L'économie est de 28 687 dinars par an, presque la moitié.
+:::
+
+![Le coût total selon le coût d'une commande. À gauche de l'optimum, l'effort coûte plus qu'il ne rapporte.](../figures/investir.svg){#dessin-investir}
+
+**Le meilleur stock n'est pas nul.** Aller jusqu'à $K=50$ dinars réduirait encore les lots, mais le coût total remonterait à 33 631 dinars.
+
+**Le meilleur lot ne dépend pas des ventes.** La demande $D$ a disparu de $Q^{*}=2\beta/h$. Un magasin qui vend deux fois plus commande les mêmes 40 sacs, deux fois plus souvent.
+
+::: {.reperes titre="Un modèle de 1985"}
+Evan Porteus a proposé un calcul de ce type : il ajoute au coût du chapitre 2 le prix de l'effort qui réduit $K$ [@porteus1985]. Il trouve lui aussi un lot qui ne dépend plus des ventes, une fois l'investissement fait. Il précise que son modèle laisse de côté d'autres avantages, comme la qualité et la souplesse.
+:::
+
+# Des délais courts et réguliers {#delais}
+
+Il reste la réserve. Le chapitre 6 donne sa taille, pour 95 % de service, avec 4 sacs par jour et un écart-type de 2.
+
+| Délai | Réserve (sacs) |
+|:-----------------------------------|-------:|
+| 15 jours, écart-type de 2 jours | 18,3 |
+| 15 jours, toujours | 12,7 |
+| 5 jours, toujours | 7,4 |
+| 2 jours, toujours | 4,7 |
+
+Un fournisseur proche et ponctuel divise la réserve par quatre. Avec des lots de 40 sacs et un délai de 2 jours, le stock moyen passe de $100+12{,}7\approx113$ sacs à $20+4{,}7\approx25$ sacs.
+
+Un stock plus petit tourne aussi plus vite. D'après la loi de Little (chapitre 1), un sac reste au dépôt $113/4\approx28$ jours en moyenne dans le premier cas, et $25/4\approx6$ jours dans le second. Si un lot a un défaut, on le découvre au bout d'une semaine, et non d'un mois.
+
+# Tirer au lieu de pousser {#kanban}
+
+## Des étiquettes qui circulent
+
+Dans un atelier, comment dire au poste précédent ce qu'il doit fabriquer, et quand ? On peut **pousser** : un bureau calcule un programme, et chacun produit d'avance. On peut aussi **tirer** : chacun ne produit que pour remplacer ce qui vient d'être utilisé.
+
+::: {#defi-kanban .definition titre="Système kanban"}
+Les pièces circulent dans des bacs de $c$ pièces. Il existe $N$ étiquettes, ou **kanbans**, et chaque bac plein en porte une. Quand on ouvre un bac, on détache son étiquette et on l'envoie au fournisseur. Elle est un ordre : fabriquer et livrer un bac, ni plus ni moins. Sans étiquette, on ne fabrique rien.
+:::
+
+![Le circuit des étiquettes. Un bac ouvert libère son étiquette, qui commande un nouveau bac.](../figures/kanban.svg){#dessin-kanban}
+
+Aucun ordinateur n'est nécessaire. Le nombre $N$ règle tout.
+
+::: {#th-kanban .theoreme titre="Ce que garantissent les étiquettes"}
+Un bac arrive exactement $L$ après l'envoi de son étiquette. On part avec $N$ bacs pleins.
+
+1. Le stock ne dépasse jamais $(N+1)\,c$ pièces.
+2. Il n'y a jamais de rupture si la demande pendant toute durée $L$ est au plus $N\,c$.
+:::
+
+::: {.preuve}
+*Point 1.* Chaque bac plein porte une étiquette : il y en a donc au plus $N$. S'y ajoute le bac ouvert, qui contient au plus $c$ pièces.
+
+*Point 2.* Une étiquette est toujours soit sur un bac plein, soit en route pour un bac commandé. Les bacs pleins et les bacs commandés représentent donc toujours $N\,c$ pièces. Tant qu'il n'y a pas eu de rupture, le bac ouvert s'y ajoute : la position de stock est au moins $N\,c$. D'après le chapitre 4, le stock à l'instant $t+L$ est la position à l'instant $t$, moins la demande entre $t$ et $t+L$. Il est positif ou nul si cette demande ne dépasse pas $N\,c$.
+
+Le stock de départ suffit donc jusqu'à l'instant $L$. Comme il n'y a pas de rupture avant $L$, il n'y en a pas avant $2L$, et ainsi de suite.
+:::
+
+Le kanban est donc une politique que nous connaissons déjà : un **point de commande** $r=N\,c$, avec des lots de $c$ pièces. Les étiquettes suivent la position sans que personne ne compte. Une seule différence : pendant une rupture, toutes les étiquettes sont déjà parties, et l'on ne peut plus rien commander de plus.
+
+::: {.methode titre="Nombre d'étiquettes"}
+Si l'on utilise $d$ pièces par heure et que l'on veut une marge $\alpha$,
+$$N=\left\lceil\frac{d\,L\,(1+\alpha)}{c}\right\rceil ,$$
+où $\lceil x\rceil$ est le plus petit entier supérieur ou égal à $x$. Si la demande est aléatoire, on remplace $d\,L\,(1+\alpha)$ par le point de commande du chapitre 6.
+:::
+
+::: {#ex-kanban .exemple titre="Un atelier de menuiserie"}
+Un poste de montage utilise 40 poignées par heure. Un bac en contient 20 et revient 1 h 30 après l'envoi de l'étiquette. Avec une marge de 20 %, il faut
+$$N=\left\lceil\frac{40\times1{,}5\times1{,}2}{20}\right\rceil=\lceil3{,}6\rceil=4\ \text{étiquettes}.$$
+Il n'y aura jamais plus de 100 poignées à côté du poste. Si l'on ramène le délai à 45 minutes, $N=\lceil1{,}8\rceil=2$, et le maximum tombe à 60.
+:::
+
+## Retirer une étiquette
+
+Le kanban sert aussi à progresser. Quand tout va bien, le chef d'atelier **retire** une étiquette. Le stock baisse d'un bac. Si rien ne se passe, il recommence un peu plus tard. Si une rupture apparaît, elle montre un problème : une machine qui s'arrête, un réglage trop long, un fournisseur en retard. On règle le problème, puis on continue.
+
+On compare souvent le stock au niveau de l'eau d'une rivière, et les problèmes à des rochers. Tant que l'eau est haute, le bateau passe sans voir les rochers. Quand elle baisse, ils apparaissent. On peut remettre de l'eau, ou enlever le rocher.
+
+L'image est utile, mais elle ne dit pas tout. Enlever un rocher a un prix, et certains rochers ne s'enlèvent pas.
+
+# La fragilité {#fragilite}
+
+## La route est coupée
+
+Une inondation, une grève, une panne chez le fournisseur : rien n'arrive pendant $B$ jours. Combien de sacs vont manquer ?
+
+::: {#prop-blocage .proposition titre="Manque moyen pendant un blocage"}
+Les ventes sont régulières. Au début du blocage, le stock est au hasard entre $s$ et $s+Q$, avec la même probabilité partout. La demande pendant le blocage est $m=d\,B$. Le manque moyen est
+$$n(s)=\frac{\max(m-s,0)^{2}-\max(m-s-Q,0)^{2}}{2Q} .$$
+:::
+
+::: {.preuve}
+Le stock au début du blocage est $X$, uniforme sur $[s,s+Q]$, et il manque $\max(m-X,0)$. On calcule
+$$n(s)=\frac1Q\int_{s}^{s+Q}\max(m-x,0)\,dx .$$
+Une primitive de $x\mapsto\max(m-x,0)$ est $-\frac12\max(m-x,0)^{2}$.
+:::
+
+L'hypothèse sur $X$ vient du chapitre 2 : le stock baisse régulièrement de $s+Q$ à $s$, et le blocage commence à un moment quelconque. On suppose aussi que les camions déjà en route sont arrêtés.
+
+::: {#ex-blocage .exemple titre="Vingt jours sans camion"}
+La demande pendant 20 jours est de 80 sacs. Le tableau donne le manque moyen, en sacs, pour plusieurs durées.
+
+| Durée du blocage | Lots de 200, $s=12{,}7$ | Lots de 40, $s=4{,}7$ |
+|:-------|-----------:|----------:|
+| 5 jours | 0,1 | 2,9 |
+| 10 jours | 1,9 | 15,6 |
+| 20 jours | 11,3 | 55,3 |
+| 30 jours | 28,8 | 95,3 |
+
+L'ancienne organisation garde 113 sacs en moyenne, la nouvelle 25. En 20 jours, il manque cinq fois plus de sacs avec le juste-à-temps.
+:::
+
+![Le même blocage de 20 jours, face aux deux organisations.](../figures/blocage.svg){#dessin-blocage}
+
+## Faut-il renoncer ?
+
+Pas forcément. Comparons les coûts. Le juste-à-temps revient à $31\,313+300\times4{,}65\approx32\,700$ dinars par an, réserve comprise, contre 63 800 pour l'ancienne organisation. Il fait gagner environ 31 100 dinars par an. Un blocage de 20 jours fait manquer 44 sacs de plus. Si un sac manquant coûte 1 000 dinars, comme au chapitre 7, c'est une perte de 44 000 dinars.
+
+Le juste-à-temps reste donc gagnant si un tel blocage arrive moins d'une fois tous les 17 mois environ. Mais si un sac manquant coûte 5 000 dinars, il faut plus de sept ans entre deux blocages.
+
+## Une réserve stratégique
+
+Il y a mieux que de choisir entre les deux : garder les petits lots, et ajouter une réserve **contre les blocages**.
+
+::: {#th-strategique .theoreme titre="Réserve contre les blocages"}
+Un blocage arrive en moyenne $f$ fois par an, et chaque sac manquant coûte $\pi$ dinars. On cherche la réserve $s\ge0$ qui rend minimal $h\,s+f\,\pi\,n(s)$. Si $h\ge f\,\pi$, il ne faut pas de réserve. Si $h<f\,\pi$, il faut
+$$\mathbb P(X<m)=\frac{h}{f\,\pi},\qquad\text{donc}\qquad s^{*}=m-Q\,\frac{h}{f\,\pi},$$
+pourvu que ce nombre soit positif ; sinon, $s^{*}=0$.
+:::
+
+::: {.preuve}
+En dérivant la [](#prop-blocage), on trouve
+$$n'(s)=-\frac{\max(m-s,0)-\max(m-s-Q,0)}{Q}=-\mathbb P(X<m).$$
+C'est naturel : une unité de réserve en plus sert exactement quand le stock du début ne suffit pas.
+
+La dérivée du coût est $h-f\,\pi\,\mathbb P(X<m)$. Elle augmente avec $s$, donc le coût est convexe. Si $h\ge f\,\pi$, elle n'est jamais négative, et $s=0$ est le meilleur choix. Sinon, elle s'annule pour la probabilité annoncée. Pour $s$ entre $m-Q$ et $m$, $\mathbb P(X<m)=\dfrac{m-s}{Q}$, ce qui donne $s^{*}$. Si $s^{*}<0$, la dérivée est déjà positive en $0$.
+:::
+
+C'est encore le vendeur de journaux. Une unité de réserve coûte $h$ par an à coup sûr, et rapporte $\pi$ à chaque blocage où elle sert.
+
+::: {#ex-strategique .exemple titre="Un blocage tous les deux ans"}
+Avec $f=0{,}5$, $\pi=1\,000$ et des lots de 40 sacs, $\dfrac{h}{f\,\pi}=\dfrac{300}{500}=0{,}6$ et $s^{*}=80-40\times0{,}6=56$ sacs.
+
+| Coût annuel (DA) | Ancienne | Petits lots | Avec 56 sacs |
+|:----------------------|--------:|--------:|--------:|
+| Lots et effort | 60 000 | 31 313 | 31 313 |
+| Réserve | 3 822 | 1 396 | 16 800 |
+| Blocages, en moyenne | 5 655 | 27 674 | 3 600 |
+| **Total** | 69 477 | 60 383 | [51 713]{.optimum} |
+
+La meilleure solution n'est ni l'ancienne, ni le juste-à-temps le plus strict. Elle garde de petits lots et une vraie réserve.
+:::
+
+Tout dépend de $f$, de $\pi$ et de la durée du blocage, que l'on connaît mal. Il faut donc refaire le calcul avec plusieurs valeurs, et regarder si la décision change.
+
+::: {.reperes titre="Un stock, ou un second fournisseur ?"}
+Brian Tomlin a comparé deux protections : garder un stock, ou acheter aussi chez un fournisseur plus sûr et plus cher [@tomlin2006]. Pour une même part de temps perdu, le second fournisseur devient plus intéressant, par rapport au stock, quand les blocages sont plus rares mais plus longs.
+:::
+
+::: {.content-visible when-format="html"}
+```{=html}
+<div class="essai" id="essai"><p class="essai-t">Essayez : changez le coût d’une commande</p><label for="es-q">Une commande coûte <output id="es-v">5 000</output> DA<input type="range" id="es-q" min="0" max="7" step="1" value="0"></label><svg id="es-svg" role="img" aria-label="Stock pendant une année, avec le coût de commande choisi"></svg><p id="es-lu" aria-live="polite"></p></div>
+<script src="../../_commun/essai-jat.js"></script>
+```
+:::
+
+# Quand choisir quoi ? {#choix}
+
+| Situation | Conseil |
+|:--------------------------------------|:--------------------|
+| Ventes régulières | peu de stock |
+| Fournisseur proche et ponctuel | peu de stock |
+| Commandes ou réglages rapides | peu de stock |
+| Article cher, ou qui se périme | peu de stock |
+| Importation, délai long | un vrai stock |
+| Route ou fournisseur peu sûrs | un vrai stock |
+| Article vital (médicament, pièce rare) | un vrai stock |
+
+Ce tableau donne des tendances, et non des règles. Un même magasin peut travailler en juste-à-temps pour ses briques, fabriquées dans la ville, et garder plusieurs mois de robinets importés.
+
+# Les limites {#limites}
+
+**Le stock ne disparaît pas toujours : il se déplace.** Si le fournisseur garde lui-même 200 sacs pour en livrer 40 à la fois, la chaîne entière n'a pas gagné grand-chose. Le progrès est réel si le fournisseur réduit aussi ses propres coûts.
+
+**Le transport compte.** Cinq fois plus de livraisons, ce sont cinq fois plus de trajets. Notre modèle les compte dans $K$. Il ne compte ni les embouteillages ni la pollution, que d'autres paient.
+
+**Une hypothèse forte.** Le coût de l'effort est difficile à mesurer. On peut refaire le calcul avec plusieurs valeurs de $\beta$. Heureusement, près de l'optimum, le coût total change peu : avec $K=400$ dinars au lieu de 200, il augmente de 812 dinars, soit 2,6 %.
+
+**Des blocages tous semblables.** Nous avons supposé une durée connue. Une crise longue et générale, qui touche tous les fournisseurs à la fois, demande d'autres outils que ceux de ce chapitre.
+
+# Vérifier par le calcul {#calcul}
+
+Le raisonnement est terminé. L'ordinateur sert maintenant à le contrôler.
+
+## Avec R
+
+On cherche le meilleur coût de commande avec `optimize`, sans utiliser le théorème.
+
+```r
+D <- 1200; h <- 300; K0 <- 5000; beta <- 6000
+total <- function(K) sqrt(2 * K * D * h) + beta * log(K0 / K)
+o <- optimize(total, c(1, K0), tol = 1e-6)
+round(c(K = o$minimum, lot = sqrt(2 * o$minimum * D / h),
+        cout = o$objective))
+K <- c(5000, 1250, 200, 50)
+data.frame(K, lot = sqrt(2 * K * D / h), total = round(total(K)))
+```
+
+::: {.sortie}
+```
+    K   lot  cout 
+  200    40 31313 
+     K lot total
+1 5000 200 60000
+2 1250 100 38318
+3  200  40 31313
+4   50  20 33631
+```
+:::
+
+## Avec Python
+
+On simule l'atelier pendant 2 000 heures. La demande de chaque quart d'heure est tirée au hasard. On note le stock le plus haut, le stock le plus bas et le nombre de poignées qui ont manqué.
+
+```python
+import random
+def atelier(N, c=20, L=6, quarts=8000):   # L : 6 quarts d'heure
+    random.seed(10)
+    pleins, ouvert, route, manque = N, 0, [], 0
+    haut = bas = N * c
+    for t in range(quarts):
+        pleins += route.count(t)           # les bacs livrés
+        route = [a for a in route if a > t]
+        haut = max(haut, pleins * c + ouvert)
+        ouvert -= random.choice((8, 9, 10, 11, 12))
+        while ouvert < 0 and pleins > 0:   # on ouvre un bac
+            pleins -= 1; ouvert += c; route.append(t + L)
+        if ouvert < 0:                     # plus rien : un manque
+            manque -= ouvert; ouvert = 0
+        bas = min(bas, pleins * c + ouvert)
+    return haut, bas, manque
+for N in (2, 3, 4, 5):
+    print(N, "étiquettes :", *atelier(N))
+```
+
+::: {.sortie}
+```
+2 étiquettes : 40 0 26834
+3 étiquettes : 60 0 1249
+4 étiquettes : 80 9 0
+5 étiquettes : 100 29 0
+```
+:::
+
+En 1 h 30, la demande ne dépasse jamais $6\times12=72$ poignées. Quatre étiquettes, soit 80 pièces, suffisent donc à coup sûr. Avec deux ou trois étiquettes, le poste manque de pièces.
+
+# Synthèse {#synthese}
+
+::: {.retenir}
+| Notion | Formule | Exemple |
+|:------------------------|:------------------------:|------------:|
+| Lot et coût | proportionnels à $\sqrt K$ | |
+| Meilleur coût de commande | $2\beta^{2}/(Dh)$ | 200 DA |
+| Meilleur lot | $2\beta/h$ | 40 sacs |
+| Étiquettes kanban | $\lceil dL(1+\alpha)/c\rceil$ | 4 |
+| Réserve stratégique | $m-Q\,h/(f\pi)$ | 56 sacs |
+:::
+
+## Tout le volume en un tableau {#volume}
+
+| Chapitre | Question | Réponse courte |
+|:--:|:----------------------------|:----------------------------|
+| 1 | Pourquoi garder ? | relier deux rythmes différents |
+| 2 | Combien commander ? | $\sqrt{2KD/h}$ |
+| 3 | Et avec une remise ? | comparer quelques quantités |
+| 4 | Quand commander ? | quand la position vaut $dL$ |
+| 5 | Quels articles suivre ? | d'abord ceux qui valent cher |
+| 6 | Quelle réserve ? | $z\,\sigma\sqrt L$ |
+| 7 | Quel risque accepter ? | le rapport de deux coûts |
+| 8 | Surveiller, ou attendre ? | couvrir $L$, ou $R+L$ |
+| 9 | Et si la place manque ? | lui donner un prix |
+| 10 | Peut-on s'en passer ? | réduire les causes, et protéger |
+
+Une même idée traverse ces dix chapitres : au meilleur choix, **deux effets opposés s'équilibrent**. Un sac de plus coûte alors exactement ce qu'il rapporte. Les données changent, la méthode reste.
+
+# Questions et exercices {#exercices}
+
+## Questions de compréhension
+
+1. Un gérant divise ses lots par quatre sans changer le coût d'une commande. Est-ce du juste-à-temps ?
+2. Pourquoi le meilleur lot ne dépend-il plus des ventes, une fois l'investissement fait ?
+3. Dans un système kanban, que se passe-t-il si personne n'utilise de pièces pendant une journée ?
+4. Quelle différence y a-t-il entre la réserve du chapitre 6 et la réserve stratégique ?
+5. Un hôpital doit-il gérer ses médicaments d'urgence en juste-à-temps ?
+
+## Exercices
+
+{{< include ../exercices/_10-enonces.qmd >}}
+
+Les solutions détaillées sont dans un document séparé.
+
+# Références {.unnumbered}
+
+::: {#refs}
+:::
