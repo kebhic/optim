@@ -1,0 +1,397 @@
+---
+title: "Plusieurs projets"
+chapitre: 8
+metadata-files: [../../../commun/latex/pdf.yml]
+include-before-body:
+  text: '\ouverture{Gestion de projet, chapitre 8}{Plusieurs projets}{Licence 3}{Gestion de projet, chapitre 8}'
+---
+
+::: {.objectifs}
+Après ce chapitre, vous saurez :
+
+- mesurer ce que coûte l'attente d'un projet ;
+- choisir le meilleur ordre, quand les projets passent l'un après l'autre ;
+- expliquer pourquoi tout mener de front retarde les projets ;
+- tenir des dates promises ;
+- mélanger les tâches de plusieurs projets, sans dépasser l'équipe.
+
+Il faut avoir lu les chapitres 1, 2 et 7.
+:::
+
+# Trois projets, une seule équipe {#probleme}
+
+La mairie n'a pas qu'une crèche à construire. Elle doit aussi réparer une école et bâtir une salle de sport. Elle a toujours les **mêmes 5 personnes**. Voici les tâches des deux nouveaux projets : de U à X pour l'école, et de P à R pour la salle.
+
+| | Tâche | Durée | Après | Pers. |
+|:--|:----------|--:|:--|--:|
+| U | Vider les classes | 2 | | 2 |
+| V | Réparer le toit | 3 | U | 3 |
+| W | Changer les fenêtres | 2 | U | 2 |
+| X | Nettoyer | 1 | V, W | 1 |
+| P | Préparer le terrain | 3 | | 3 |
+| Q | Monter le bâtiment | 5 | P | 4 |
+| R | Poser le sol | 2 | Q | 2 |
+
+Les durées sont en semaines. « Pers. » est le nombre de personnes occupées. Les tâches de la crèche, de A à J, sont celles du chapitre 7. Aucune tâche n'est interrompue. Tous ces nombres sont fictifs.
+
+Chaque semaine d'attente coûte de l'argent à la ville. Il faut louer des classes, garder les enfants ailleurs, payer un autre gymnase.
+
+::: {#defi-attente .definition titre="Coût d'attente"}
+Le **coût d'attente** $h_i$ du projet $i$ est ce que la ville paie chaque semaine, tant que ce projet n'est pas fini. Si le projet finit à la semaine $F_i$, on paie $h_iF_i$.
+:::
+
+| Projet | Durée seul | Travail | Attente |
+|:-------|--:|--:|--:|
+| École | 6 | 18 | 20 |
+| Crèche | 20 | 69 | 48 |
+| Salle | 10 | 33 | 20 |
+
+La « durée seul » est la meilleure durée quand le projet a les 5 personnes pour lui. Le travail est en semaines de travail (chapitre 7). La dernière colonne est le coût d'attente, en milliers de dinars par semaine. Le coût total est
+$$h_1F_1+h_2F_2+h_3F_3 .$$
+
+Quel projet doit passer en premier ?
+
+# L'un après l'autre {#suite}
+
+Commençons par une règle simple : on finit un projet avant de commencer le suivant. Notons $D_i$ la durée du projet $i$. Il y a six ordres possibles.
+
+Prenons l'ordre école, crèche, salle. L'école finit à 6, la crèche à $6+20=26$ et la salle à $26+10=36$. Le coût est
+$$20\times6+48\times26+20\times36=2\,088 .$$
+
+![Le même travail, dans deux ordres. Les coûts sont en milliers de dinars.](../figures/suite.svg){#dessin-suite}
+
+| Ordre | École | Crèche | Salle | Coût |
+|:----------------------|--:|--:|--:|--:|
+| école, crèche, salle | 6 | 26 | 36 | 2 088 |
+| école, salle, crèche | 6 | 36 | 16 | 2 168 |
+| crèche, école, salle | 26 | 20 | 36 | 2 200 |
+| salle, école, crèche | 16 | 36 | 10 | 2 248 |
+| crèche, salle, école | 36 | 20 | 30 | 2 280 |
+| salle, crèche, école | 36 | 30 | 10 | 2 360 |
+
+L'équipe travaille 36 semaines dans tous les cas. Pourtant, le bon ordre économise 272 milliers de dinars par rapport au pire.
+
+## Le coût est une surface
+
+![Le coût total est la surface du dessin. Une bande est longue si le projet finit tard. Elle est haute si son attente coûte cher.](../figures/aire.svg){#dessin-aire}
+
+Au début, les trois projets attendent. La ville paie 88 par semaine. Après l'école, elle paie 68. Après la crèche, elle paie 20. Pour réduire la surface, il faut faire **baisser l'escalier vite**. Un projet aide beaucoup s'il est court, et si son attente coûte cher.
+
+## La règle de Smith
+
+Pour chaque projet, on calcule ce que l'on économise par semaine de travail : $h_i/D_i$.
+
+| Projet | $h_i$ | $D_i$ | $h_i/D_i$ |
+|:-------|--:|--:|--:|
+| École | 20 | 6 | 3,33 |
+| Crèche | 48 | 20 | 2,40 |
+| Salle | 20 | 10 | 2,00 |
+
+::: {#th-smith .theoreme titre="Règle de Smith"}
+Les projets passent l'un après l'autre. Le coût total est le plus petit quand on les range par $h_i/D_i$, du plus grand au plus petit.
+:::
+
+::: {.preuve}
+Prenons deux projets qui se suivent : $i$, puis $j$. Le projet $i$ commence à la semaine $t$. À eux deux, ils coûtent
+$$h_i(t+D_i)+h_j(t+D_i+D_j).$$
+Échangeons-les. Les autres projets ne bougent pas. Le coût des deux devient
+$$h_j(t+D_j)+h_i(t+D_j+D_i).$$
+Le changement, nouveau coût moins ancien coût, est
+$$h_iD_j-h_jD_i .$$
+Il est négatif exactement quand $h_i/D_i<h_j/D_j$.
+
+Si un ordre n'est pas rangé, deux projets qui se suivent sont dans le mauvais sens. En les échangeant, on réduit le coût. Cet ordre n'est donc pas le meilleur. Le meilleur ordre est rangé. Si deux rapports sont égaux, l'échange ne change rien : tous les ordres rangés ont le même coût.
+:::
+
+Cette règle vient d'un article de W. E. Smith [@smith1956]. Elle évite d'essayer tous les ordres. Avec 10 projets, il y en aurait plus de trois millions.
+
+::: {.exemple titre="Vérifier sur la crèche"}
+Passons de l'ordre école, crèche, salle à l'ordre crèche, école, salle. Le changement est $20\times20-48\times6=112$. C'est bien $2\,200-2\,088$.
+:::
+
+# Tout mener de front {#partage}
+
+Une autre idée plaît beaucoup : avancer un peu partout, pour ne fâcher personne. Oublions la crèche un moment. L'équipe fait une semaine pour l'école, une semaine pour la salle, et ainsi de suite.
+
+![En haut, l'équipe change de projet chaque semaine. En bas, elle finit l'école d'abord.](../figures/alternance.svg){#dessin-alternance}
+
+L'école finit à 11 au lieu de 6. La salle finit à 16 dans les deux cas. **L'école perd 5 semaines, et la salle ne gagne rien.**
+
+::: {#th-partage .theoreme titre="Partager ne fait rien gagner"}
+Le projet $i$ demande $D_i$ semaines de toute l'équipe. Pour tout partage de l'équipe, il existe un ordre « l'un après l'autre » où aucun projet ne finit plus tard.
+:::
+
+::: {.preuve}
+On numérote les projets selon leur fin dans le partage : $F_1\le F_2\le\dots\le F_n$. À la date $F_k$, les projets $1$ à $k$ sont tous finis. L'équipe a donc déjà fourni au moins $D_1+\dots+D_k$ semaines, et
+$$F_k\ \ge\ D_1+\dots+D_k .$$
+Faisons les projets l'un après l'autre, dans l'ordre $1,2,\dots,n$. Le projet $k$ finit exactement à $D_1+\dots+D_k$. Il ne finit donc jamais plus tard que dans le partage.
+:::
+
+La règle de Smith est donc plus forte qu'elle en a l'air. Elle bat aussi **tous les partages**, tant qu'un projet occupe toute l'équipe.
+
+# Tenir des dates promises {#dates}
+
+Le maire a promis des dates : l'école à la semaine 8, la crèche à 22 et la salle à 30. Notons $P_i$ la date promise du projet $i$. Son **retard** est $F_i-P_i$. Un retard négatif est une avance.
+
+On cherche l'ordre où le **pire retard** est le plus petit possible.
+
+::: {#th-dates .theoreme titre="La date la plus proche d'abord"}
+Les projets passent l'un après l'autre. Le pire retard est le plus petit quand on les range par date promise, de la plus proche à la plus lointaine.
+:::
+
+::: {.preuve}
+Prenons deux projets qui se suivent, dans le mauvais sens : $i$, puis $j$, avec $P_i>P_j$. Ils commencent à $t$. Le projet $j$ finit à $e=t+D_i+D_j$. Son retard est $e-P_j$.
+
+Échangeons-les. Le projet $j$ finit plus tôt : son retard baisse. Le projet $i$ finit maintenant à $e$. Son retard est $e-P_i$, plus petit que $e-P_j$. Les autres ne bougent pas. Le pire retard n'a donc pas augmenté.
+
+On répète ces échanges jusqu'à ce que l'ordre soit rangé. En partant du meilleur ordre, on arrive à l'ordre rangé, sans jamais augmenter le pire retard. L'ordre rangé est donc lui aussi le meilleur.
+:::
+
+La durée des projets ne compte pas dans cette règle. C'est surprenant, mais la démonstration le montre.
+
+Ici, l'ordre est école, crèche, salle.
+
+| Projet | Fin | Date promise | Retard |
+|:-------|--:|--:|--:|
+| École | 6 | 8 | −2 |
+| Crèche | 26 | 22 | 4 |
+| Salle | 36 | 30 | 6 |
+
+Le pire retard est de 6 semaines. Aucun autre ordre ne fait mieux. Il faut donc quitter la règle « l'un après l'autre ».
+
+# Occuper les personnes libres {#melanger}
+
+Jusqu'ici, un projet bloque toute l'équipe. En réalité, la crèche occupe souvent 2 personnes sur 5 : les trois autres attendent. Elles peuvent avancer un autre projet.
+
+Nous savons déjà le faire. Il suffit de mettre **toutes les tâches dans une seule liste** (chapitre 7).
+
+::: {.methode titre="Une liste pour tous les projets"}
+1. On range les projets, du premier au dernier.
+2. On écrit une seule liste : toutes les tâches du premier projet, puis celles du deuxième, et ainsi de suite.
+3. On place les tâches une par une, dès que possible, avec les personnes libres.
+:::
+
+Dans chaque projet, on garde l'ordre « la plus urgente d'abord ». Pour l'ordre école, crèche, salle, la liste est U, V, W, X, puis A, B, C, D, E, F, G, I, H, J, et enfin P, Q, R.
+
+Plaçons les premières tâches.
+
+- **L'école** a toute l'équipe pour elle. U commence à 0, V et W à 2, et X à 5.
+- **A** veut 2 personnes pendant 3 semaines. De 2 à 4, V et W occupent les 5 personnes. A attend 4.
+- **B et D** attendent la fin de A. Elles commencent à 7.
+- **P** veut 3 personnes. À partir de 6, A en occupe 2, puis B et D en occupent 2. Il en reste 3. P commence à 6, alors que la salle est le **dernier** projet.
+
+![Les trois projets mélangés, dans l'ordre école, crèche, salle. Une case est une personne pendant une semaine.](../figures/melange.svg){#dessin-melange}
+
+L'école ne perd rien. La crèche finit à 24 au lieu de 26, et la salle à 30 au lieu de 36. Le coût passe de 2 088 à **1 872**. Voici les six ordres.
+
+| Ordre | École | Crèche | Salle | Coût |
+|:----------------------|--:|--:|--:|--:|
+| école, crèche, salle | 6 | 24 | 30 | 1 872 |
+| crèche, école, salle | 18 | 20 | 28 | 1 880 |
+| salle, crèche, école | 26 | 25 | 10 | 1 920 |
+| salle, école, crèche | 13 | 31 | 10 | 1 948 |
+| école, salle, crèche | 6 | 33 | 15 | 2 004 |
+| crèche, salle, école | 28 | 20 | 26 | 2 040 |
+
+Mélanger améliore les six ordres. Le meilleur est encore celui de Smith. Mais attention : la règle n'est plus démontrée, car un projet n'occupe plus toute l'équipe.
+
+# Le meilleur calendrier {#exacte}
+
+Rien n'oblige à mettre les projets en blocs dans la liste. On peut alterner leurs tâches. Le programme avec des variables 0 ou 1 du chapitre 7 trouve le meilleur calendrier. On ajoute seulement une inconnue $F_i$ par projet, avec deux changements.
+
+- **Les fins :** pour chaque tâche $j$ du projet $i$, $F_i\ge\sum_t t\,x_{jt}+d_j$.
+- **Le but :** rendre $\sum_i h_iF_i$ le plus petit possible.
+
+![Le calendrier le moins cher. L'équipe est complète de la semaine 2 à la semaine 21.](../figures/meilleur.svg){#dessin-meilleur}
+
+Le coût descend à **1 668**. L'école finit à 6, la salle à 15 et la crèche à 26. Plusieurs calendriers ont ce coût ; en voici un.
+
+::: {.exemple titre="Pourquoi la crèche finit-elle la dernière ?"}
+La crèche commence par de petites tâches. L'autorisation B, la commande D et la livraison E prennent une personne chacune. Pendant ce temps, la salle utilise les autres.
+
+Comparons avec le mélange précédent. La crèche finit 2 semaines plus tard : on perd $2\times48=96$. La salle finit 15 semaines plus tôt : on gagne $15\times20=300$. Le gain net est 204, et $1\,872-204=1\,668$.
+:::
+
+La règle de Smith disait : la crèche avant la salle. Ici, c'est le contraire. **Une règle démontrée pour un cas simple devient un bon conseil dans un cas plus riche, pas une vérité.**
+
+## Une limite pour le coût
+
+::: {#prop-limite .proposition titre="Une limite pour tout calendrier"}
+Le projet $i$ demande $W_i$ semaines de travail, et l'équipe compte $K$ personnes. Aucun calendrier ne coûte moins que l'ordre de Smith, calculé avec les durées $W_i/K$.
+:::
+
+::: {.preuve}
+On numérote les projets selon leur fin. À $F_k$, le travail des projets $1$ à $k$ est fait. L'équipe fournit au plus $K$ semaines de travail par semaine, donc $F_k\ge(W_1+\dots+W_k)/K$. Le coût est donc au moins celui de l'ordre $1,\dots,n$ avec les durées $W_i/K$. L'ordre de Smith coûte encore moins, ou autant.
+:::
+
+Ici, les durées $W_i/K$ sont 3,6 pour l'école, 13,8 pour la crèche et 6,6 pour la salle. L'ordre de Smith est encore école, crèche, salle, avec des fins à 3,6, à 17,4 et à 24. La limite est
+$$\begin{aligned}&20\times3{,}6+48\times17{,}4+20\times24\\&\quad=1\,387{,}2 .\end{aligned}$$
+Elle est loin de 1 668. Le calcul exact dit pourtant que 1 668 est le meilleur coût. Une limite rapide n'est pas toujours proche.
+
+## Trois buts, trois calendriers
+
+On peut aussi chercher à tout finir au plus vite, ou à tenir les dates promises. On change alors le but du programme.
+
+| | Moins cher | Plus vite | À l'heure |
+|:------------|--:|--:|--:|
+| École | 6 | 24 | 7 |
+| Crèche | 26 | 25 | 21 |
+| Salle | 15 | 25 | 27 |
+| Coût | 1 668 | 2 180 | 1 688 |
+| Pire retard | 4 | 16 | −1 |
+
+- **Plus vite.** Le travail total est de 120. Il faut donc au moins $120/5=24$ semaines. Le calcul exact en trouve 25, et pas moins. Mais les trois projets finissent presque ensemble, et l'attente coûte très cher.
+- **À l'heure.** Chaque projet a au moins une semaine d'avance. Et ce calendrier coûte seulement 20 de plus que le moins cher.
+
+::: {.attention titre="Choisir le but d'abord"}
+« Le meilleur calendrier » n'existe pas tout seul. Il faut dire : le meilleur **pour quoi** ? Ici, le deuxième but est tentant, car l'équipe finit une semaine plus tôt. Les habitants, eux, attendent leur école 18 semaines de plus.
+:::
+
+::: {.content-visible when-format="html"}
+```{=html}
+<div class="essai" id="essai"><p class="essai-t">Essayez : qui passe en premier ?</p><p id="es-q">Changez l’ordre, la façon de travailler et le coût d’attente de la salle.</p><div class="arrivees"><label for="es-o">Ordre : <select id="es-o"><option value="ECS">école, crèche, salle</option><option value="ESC">école, salle, crèche</option><option value="CES">crèche, école, salle</option><option value="CSE">crèche, salle, école</option><option value="SEC">salle, école, crèche</option><option value="SCE">salle, crèche, école</option></select></label><label for="es-m">Façon : <select id="es-m"><option value="1">l’un après l’autre</option><option value="0">projets mélangés</option></select></label><label for="es-h">Attente de la salle : <output id="es-ho">20</output><input type="range" id="es-h" min="0" max="80" step="5" value="20"></label></div><svg id="es-svg" role="img" aria-label="Personnes occupées par chaque projet, semaine par semaine"></svg><p id="es-lu" aria-live="polite"></p></div>
+<script src="../../_commun/essai-trois-projets.js"></script>
+```
+:::
+
+# Vérifier par le calcul {#calcul}
+
+## Avec R
+
+On compare les six ordres, quand les projets passent l'un après l'autre. E est l'école, C la crèche et S la salle.
+
+```r
+duree   <- c(E = 6, C = 20, S = 10)      # ecole, creche, salle
+attente <- c(E = 20, C = 48, S = 20)     # cout par semaine
+promis  <- c(E = 8, C = 22, S = 30)
+bilan <- function(ordre) {
+  fin <- cumsum(duree[ordre])
+  c(fin[names(duree)], cout = sum(attente[ordre] * fin),
+    pire = max(fin - promis[ordre]))
+}
+ordres <- list(c("C","E","S"), c("C","S","E"), c("E","C","S"),
+               c("E","S","C"), c("S","C","E"), c("S","E","C"))
+tableau <- t(sapply(ordres, bilan))
+rownames(tableau) <- sapply(ordres, paste, collapse = " ")
+print(tableau)
+cat("Smith :", names(sort(-attente / duree)), "\n")
+cat("Dates :", names(sort(promis)), "\n")
+```
+
+::: {.sortie}
+```
+       E  C  S cout pire
+C E S 26 20 36 2200   18
+C S E 36 20 30 2280   28
+E C S  6 26 36 2088    6
+E S C  6 36 16 2168   14
+S C E 36 30 10 2360   28
+S E C 16 36 10 2248   14
+Smith : E C S
+Dates : E C S
+```
+:::
+
+Les deux règles donnent le même ordre ici. Ce n'est pas toujours vrai (exercice 6).
+
+## Avec Python
+
+On écrit le programme avec les variables 0 ou 1, pour les trois buts.
+
+```python
+import numpy as np
+from scipy.optimize import milp, LinearConstraint
+T = "ABCDEFGHIJUVWXPQR"
+duree = dict(zip(T, (3,4,8,2,6,5,3,2,4,1, 2,3,2,1, 3,5,2)))
+besoin = dict(zip(T, (2,1,3,1,1,2,2,3,1,1, 2,3,2,1, 3,4,2)))
+liens = """AB AD BC BF BI CH DE EH FG GJ HJ
+           UV UW VX WX PQ QR""".split()
+projets = {"école": "UVWX", "crèche": "ABCDEFGHIJ",
+           "salle": "PQR"}
+attente = {"école": 20, "crèche": 48, "salle": 20}
+promis = {"école": 8, "crèche": 22, "salle": 30}
+def meilleur(but, K=5, horizon=32):
+    v = [(j, t) for j in T for t in range(horizon - duree[j] + 1)]
+    v += [(p, 0) for p in projets] + [("pire", 0)]
+    regles = []
+    def regle(coef, bas, haut=np.inf):
+        regles.append(LinearConstraint(np.array(coef, float),
+                                       bas, haut))
+    debut = {j: np.array([t * (i == j) for i, t in v]) for j in T}
+    fin = {p: np.array([float(i == p) for i, _ in v])
+           for p in [*projets, "pire"]}
+    for j in T:
+        regle([i == j for i, _ in v], 1, 1)      # un seul début
+    for i, j in liens:                           # j attend i
+        regle(debut[j] - debut[i], duree[i])
+    for p, taches in projets.items():
+        for j in taches:                         # fin du projet p
+            regle(fin[p] - debut[j], duree[j])
+        date = promis[p] if but == "dates" else 0
+        regle(fin["pire"] - fin[p], -date)
+    for s in range(horizon):                     # K personnes
+        regle([i in duree and besoin[i] * (t <= s < t + duree[i])
+               for i, t in v], 0, K)
+    if but == "coût":
+        c = sum(attente[p] * fin[p] for p in projets)
+    else:
+        c = fin["pire"]
+    entier = np.array([float(i in duree) for i, _ in v])
+    bas = np.array([-99.0 if i == "pire" else 0 for i, _ in v])
+    r = milp(c, constraints=regles, integrality=entier,
+             bounds=(bas, np.inf))
+    return round(r.fun)
+print("coût le plus bas        :", meilleur("coût"))
+print("fin de tous les projets :", meilleur("fin"))
+print("pire retard             :", meilleur("dates"))
+```
+
+::: {.sortie}
+```
+coût le plus bas        : 1668
+fin de tous les projets : 25
+pire retard             : -1
+```
+:::
+
+Ce sont les trois valeurs du tableau : 1 668, 25 semaines, et une semaine d'avance.
+
+# Synthèse {#synthese}
+
+::: {.retenir}
+- Un projet en attente coûte de l'argent chaque semaine.
+- L'un après l'autre : on range par coût d'attente divisé par durée.
+- Pour des dates promises : la date la plus proche d'abord.
+- Partager toute l'équipe entre deux projets ne fait rien gagner.
+- Occuper les personnes **libres** fait gagner beaucoup.
+
+| Façon de travailler | Coût |
+|:---------------------------|--:|
+| L'un après l'autre, pire ordre | 2 360 |
+| L'un après l'autre, règle de Smith | 2 088 |
+| Projets mélangés, même ordre | 1 872 |
+| Meilleur calendrier | 1 668 |
+:::
+
+Nous avons supposé que les trois projets se feront tous. Souvent, l'argent manque, et il faut en refuser certains. Lesquels garder ? Le chapitre 9 choisit un portefeuille de projets.
+
+# Questions et exercices {#exercices}
+
+## Questions de compréhension
+
+1. Pourquoi l'ordre des projets change-t-il le coût, alors que le travail est le même ?
+2. Un projet long doit-il toujours passer après un projet court ?
+3. Partager l'équipe retarde un projet, mais mélanger les tâches en avance un. Quelle est la différence ?
+4. Pourquoi la durée ne compte-t-elle pas dans la règle des dates promises ?
+5. Pourquoi « tout finir au plus vite » peut-il être un mauvais but ?
+
+## Exercices
+
+{{< include ../exercices/_08-enonces.qmd >}}
+
+Les solutions détaillées sont dans un document séparé.
+
+# Références {.unnumbered}
+
+::: {#refs}
+:::
