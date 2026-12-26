@@ -1,0 +1,358 @@
+---
+title: "PERT et durées incertaines"
+chapitre: 4
+metadata-files: [../../../commun/latex/pdf.yml]
+include-before-body:
+  text: '\ouverture{Gestion de projet, chapitre 4}{PERT et durées\newline incertaines}{Licence 3}{Gestion de projet, chapitre 4}'
+---
+
+::: {.objectifs}
+Après ce chapitre, vous saurez :
+
+- décrire une durée incertaine avec trois nombres ;
+- calculer la moyenne et l'écart-type de la durée d'un chemin ;
+- estimer la chance de tenir une date ;
+- expliquer pourquoi le calcul PERT est souvent trop optimiste ;
+- simuler un projet, et choisir une date à annoncer.
+
+Il faut avoir lu les chapitres 1 à 3, et connaître la moyenne, la variance et la loi normale.
+:::
+
+# Peut-on promettre 18 semaines ? {#probleme}
+
+La directrice a promis d'ouvrir la crèche après 18 semaines. Un parent demande : « Vous en êtes sûre ? »
+
+Non. Le chiffre de 4 semaines pour l'autorisation est une **prévision**. Si le dossier est parfait, 3 semaines suffisent. S'il manque un papier, il en faut 8. Et l'autorisation est sur le chemin critique.
+
+Il y a donc deux nouvelles questions.
+
+1. Quelle est la **chance** d'ouvrir après 18 semaines ?
+2. Quelle date peut-on annoncer sans prendre trop de risque ?
+
+# Trois durées au lieu d'une {#trois}
+
+La directrice demande trois nombres à chaque responsable.
+
+- La durée **optimiste** $a$ : tout va bien.
+- La durée **la plus probable** $m$ : le cas le plus courant.
+- La durée **pessimiste** $b$ : les ennuis s'accumulent.
+
+Voici ses réponses, en semaines. Les durées les plus probables sont celles des chapitres 1 à 3. Tous ces nombres sont fictifs.
+
+| | Tâche | $a$ | $m$ | $b$ |
+|:--|:-----------------------------|--:|--:|--:|
+| A | Dessiner les plans | 2 | 3 | 4 |
+| B | Obtenir l'autorisation | 3 | 4 | 8 |
+| C | Faire les travaux | 7 | 8 | 12 |
+| D | Commander les meubles | 1 | 2 | 3 |
+| E | Attendre la livraison | 4 | 6 | 11 |
+| F | Recruter l'équipe | 3 | 5 | 10 |
+| G | Former l'équipe | 3 | 3 | 3 |
+| H | Installer les meubles | 1 | 2 | 3 |
+| I | Inscrire les enfants | 3 | 4 | 5 |
+| J | Passer la visite de sécurité | 1 | 1 | 1 |
+
+La formation G et la visite J ont une durée sûre. Pour B, C, E et F, le mauvais côté est plus long que le bon. C'est courant : un retard peut être très grand, une avance est toujours petite.
+
+Avec toutes les durées optimistes, le projet dure 14 semaines. Avec toutes les durées pessimistes, il en dure 28. Mais ces deux cas sont presque impossibles : il faudrait que **toutes** les tâches aient de la chance, ou de la malchance, en même temps.
+
+::: {.attention titre="Une lettre, deux sens"}
+Au chapitre 3, $m_j$ était la marge. Ici, $m$ est la durée la plus probable. C'est l'usage dans les livres. Les marges ne servent pas dans ce chapitre.
+:::
+
+# La moyenne et l'écart-type d'une tâche {#tache}
+
+::: {#defi-pert .definition titre="Règles de PERT"}
+Pour une tâche de durées $a$, $m$ et $b$, on prend comme moyenne et comme variance :
+$$\mu=\frac{a+4m+b}{6},\qquad \sigma^2=\left(\frac{b-a}{6}\right)^2 .$$
+:::
+
+La première règle donne un poids 4 à la durée la plus probable, et un poids 1 à chaque extrême. La seconde dit que l'écart entre $a$ et $b$ vaut six écarts-types.
+
+Pour l'autorisation :
+$$\mu_B=\frac{3+4\times4+8}{6}=4{,}5\,,\qquad \sigma_B^2=\left(\frac{8-3}{6}\right)^2=\frac{25}{36}\approx0{,}69\,.$$
+
+![Une courbe possible pour la durée de l'autorisation. La moyenne est à droite de la valeur la plus probable.](../figures/trois-durees.svg){#dessin-trois}
+
+La moyenne, 4,5, est plus grande que la durée la plus probable, 4. Le risque de grand retard la tire vers la droite.
+
+::: {.attention titre="Ce sont des règles pratiques, pas des théorèmes"}
+Trois nombres ne suffisent pas pour connaître une loi de probabilité. Les règles de PERT sont un **choix** simple. Elles viennent de l'équipe qui a créé la méthode [@malcolm1959]. La courbe du dessin est une loi bêta. L'exercice 10 montre qu'elle a exactement la moyenne $\mu$, mais pas exactement la variance $\sigma^2$.
+:::
+
+Voici les résultats pour toutes les tâches. Les variances sont en trente-sixièmes, pour garder des nombres exacts.
+
+| Tâche | A | B | C | D | E | F | G | H | I | J |
+|:-----------|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|
+| $\mu$ | 3 | 4,5 | 8,5 | 2 | 6,5 | 5,5 | 3 | 2 | 4 | 1 |
+| $36\,\sigma^2$ | 4 | 25 | 25 | 4 | 49 | 49 | 0 | 4 | 4 | 0 |
+
+# La durée d'un chemin {#chemin}
+
+Un chemin est une suite de tâches. Sa durée est la **somme** de leurs durées.
+
+::: {#prop-somme .proposition titre="Moyenne et variance d'une somme"}
+La moyenne d'une somme est la somme des moyennes. Si les durées sont **indépendantes**, la variance de la somme est la somme des variances.
+:::
+
+::: {.preuve}
+On le montre pour deux durées $X$ et $Y$ de moyennes $\mu_X$ et $\mu_Y$. On ajoute ensuite les tâches une par une.
+
+*La moyenne* est une somme, ou une intégrale, et l'on peut séparer les deux termes : $E(X+Y)=\mu_X+\mu_Y$.
+
+*La variance.* L'écart à la moyenne de $X+Y$ est $(X-\mu_X)+(Y-\mu_Y)$. Son carré a pour moyenne
+$$\begin{aligned}\operatorname{var}(X+Y)&=\operatorname{var}(X)+\operatorname{var}(Y)\\&\quad+2\,E\big[(X-\mu_X)(Y-\mu_Y)\big].\end{aligned}$$
+Si $X$ et $Y$ sont indépendantes, la moyenne du produit est le produit des moyennes. Or $E(X-\mu_X)=0$. Le dernier terme est nul.
+:::
+
+On ajoute les variances, **jamais** les écarts-types.
+
+Calculons pour le chemin A, B, C, H, J :
+$$\begin{aligned}\mu&=3+4{,}5+8{,}5+2+1=19,\\\sigma^2&=\frac{4+25+25+4+0}{36}=\frac{58}{36}\approx1{,}61,\\\sigma&\approx1{,}27 .\end{aligned}$$
+
+| Chemin | Durée du chapitre 2 | Moyenne | Écart-type |
+|:------------------|---------------:|----------:|----------:|
+| A, B, C, H, J | 18 | 19 | 1,27 |
+| A, B, F, G, J | 16 | 17 | 1,47 |
+| A, D, E, H, J | 14 | 14,5 | 1,30 |
+| A, B, I | 11 | 11,5 | 0,96 |
+
+Première surprise : avec les durées moyennes, le projet dure **19** semaines, et non 18. Les durées « les plus probables » ne donnent pas la durée moyenne du projet.
+
+# La chance de tenir une date {#chance}
+
+La durée du chemin critique est une somme de plusieurs durées. PERT suppose qu'elle suit à peu près une **loi normale**. C'est l'idée du théorème central limite : une somme de nombreuses quantités indépendantes ressemble à une loi normale. Avec cinq tâches seulement, c'est une approximation.
+
+Pour une date $x$, on calcule le nombre d'écarts-types entre la moyenne et $x$ :
+$$z=\frac{x-\mu}{\sigma}\,.$$
+
+Puis on lit la chance, en pour cent, dans la table de la loi normale.
+
+| $z$ | % | $z$ | % | $z$ | % |
+|----:|-----:|----:|-----:|----:|-----:|
+| 0 | 50 | 0,75 | 77 | 1,5 | 93 |
+| 0,25 | 60 | 1 | 84 | 1,64 | 95 |
+| 0,5 | 69 | 1,28 | 90 | 2 | 98 |
+
+Pour un $z$ négatif, on prend 100 moins la chance de $-z$.
+
+*Pour 20 semaines :* $z=(20-19)/1{,}27\approx0{,}79$. La chance est de 78 %.
+
+*Pour 18 semaines :* $z\approx-0{,}79$. La chance est de $100-78=22$ %.
+
+![La surface à gauche de 20 est la chance de finir en 20 semaines ou moins, selon PERT.](../figures/cloche.svg){#dessin-cloche}
+
+La promesse de 18 semaines n'a donc qu'**une chance sur cinq environ** d'être tenue. Pourtant, chaque durée utilisée était la plus probable.
+
+Pour 21 semaines, le même calcul donne 94 %.
+
+# Ce que PERT oublie {#oubli}
+
+Le calcul précédent regarde **un seul** chemin. Mais le recrutement F peut durer 10 semaines. Dans ce cas, c'est le chemin de l'équipe qui décide. PERT ne le voit pas.
+
+::: {#th-optimiste .theoreme titre="PERT est trop optimiste, ou exact"}
+Soit $D$ la durée du projet, avec des durées de tâches au hasard.
+
+1. La moyenne de $D$ est au moins égale à la moyenne de chaque chemin.
+2. Pour toute date $x$, la chance de finir le projet avant $x$ est au plus égale à celle de chaque chemin.
+:::
+
+::: {.preuve}
+À chaque tirage, $D$ est la longueur du plus long chemin. Donc $D\ge L$, où $L$ est la longueur d'un chemin quelconque.
+
+*1.* L'inégalité est vraie à chaque tirage, donc elle est vraie pour les moyennes : $E(D)\ge E(L)$.
+
+*2.* Si $D\le x$, alors $L\le x$. Le premier événement est contenu dans le second. Sa probabilité est donc au plus égale : $P(D\le x)\le P(L\le x)$.
+:::
+
+L'égalité est possible : c'est le cas quand le même chemin est toujours le plus long.
+
+Ce théorème suppose que l'on connaît les vraies lois des durées. Il ne corrige pas les autres faiblesses de PERT : les trois nombres peuvent être mal estimés, et la loi normale est une approximation.
+
+::: {.reperes titre="Une critique ancienne"}
+Dès 1964, Kenneth MacCrimmon et Charles Ryavec ont étudié les hypothèses de PERT [@maccrimmon1964]. Ils cherchaient la taille et le sens des erreurs que ces hypothèses produisent.
+:::
+
+# Simuler le projet {#simulation}
+
+Pour tenir compte de tous les chemins, on peut **jouer** le projet un grand nombre de fois.
+
+::: {.methode titre="La simulation d'un projet"}
+1. On tire une durée au hasard pour chaque tâche, entre $a$ et $b$.
+2. On calcule la durée du projet, comme au chapitre 2.
+3. On recommence un grand nombre de fois.
+4. On compte : combien de projets finissent à temps ?
+:::
+
+Voici trois tirages, arrondis, pour comprendre. Dans les trois, G dure 3 semaines, H en dure 2 et J en dure 1. Les autres tâches ne changent pas le résultat.
+
+| Tirage | A | B | C | F | Travaux | Équipe | Projet |
+|-----:|--:|--:|--:|--:|--:|--:|--:|
+| 1 | 3 | 4 | 9 | 5 | 19 | 16 | 19 |
+| 2 | 3 | 6 | 8 | 6 | 20 | 19 | 20 |
+| 3 | 3 | 4 | 8 | 9 | 18 | 20 | 20 |
+
+Au troisième tirage, les travaux sont rapides, mais le recrutement est long. Le projet dure 20 semaines à cause de l'équipe.
+
+L'ordinateur joue un million de projets. Il tire les durées selon la loi bêta du premier dessin.
+
+![Un million de projets simulés. La courbe est la loi normale de PERT.](../figures/simulation.svg){#dessin-simulation}
+
+La moyenne simulée est de **19,1** semaines, un peu plus que 19. La chance de finir en 20 semaines est de **76 %**, au lieu de 78 %. Ici, l'écart est petit, car le chemin des travaux est presque toujours le plus long. Quand plusieurs chemins se valent, l'écart devient grand. L'exercice 5 le montre.
+
+## Le chemin critique est incertain aussi
+
+À chaque tirage, on note le plus long chemin. Il n'est pas toujours le même.
+
+![La part des tirages où chaque tâche est sur le plus long chemin.](../figures/souvent.svg){#dessin-souvent}
+
+Les travaux C sont critiques dans 89 % des tirages. Le recrutement F l'est dans 11 %. Au chapitre 3, F avait une marge, et l'on pouvait croire que ce n'était pas une tâche dangereuse. Il faut quand même la surveiller.
+
+# Quelle date annoncer ? {#annoncer}
+
+La directrice choisit la chance qu'elle accepte. Puis elle cherche la date.
+
+*Avec PERT.* Pour 90 %, la table donne $z=1{,}28$. La date est
+$$x=\mu+z\,\sigma=19+1{,}28\times1{,}27\approx20{,}6 .$$
+
+*Avec la simulation.* On range les durées simulées, et l'on prend celle qui est dépassée une fois sur dix : 20,8 semaines.
+
+![La chance de tenir la date, selon la date annoncée.](../figures/annoncer.svg){#dessin-annoncer}
+
+Annoncer **21 semaines** donne donc un peu plus de 90 % de chances. Cela fait trois semaines de plus que la première promesse. C'est le prix de la prudence.
+
+::: {.attention titre="Des durées indépendantes ?"}
+Nous avons supposé que les retards n'ont pas de cause commune. Mais un hiver difficile, ou une hausse des prix, peut ralentir plusieurs tâches à la fois. Alors les retards s'ajoutent plus souvent, et le risque est plus grand. L'exercice 9 mesure cet effet.
+:::
+
+::: {.content-visible when-format="html"}
+```{=html}
+<div class="essai" id="essai"><p class="essai-t">Essayez : choisissez la date à annoncer</p><p id="es-q">Déplacez la date. Quelle est la chance de la tenir ?</p><div class="arrivees"><label for="es-d">Date annoncée : <output id="es-do">18</output> semaines<input type="range" id="es-d" min="15" max="24" step="0.5" value="18"></label></div><svg id="es-svg" role="img" aria-label="Histogramme des projets simulés, avec la date annoncée"></svg><p id="es-lu" aria-live="polite"></p></div>
+<script src="../../_commun/essai-promesse.js"></script>
+```
+:::
+
+# Vérifier par le calcul {#calcul}
+
+## Avec R
+
+On refait le calcul PERT pour les quatre chemins.
+
+```r
+a <- c(A=2, B=3, C=7,  D=1, E=4,  F=3,  G=3, H=1, I=3, J=1)
+m <- c(A=3, B=4, C=8,  D=2, E=6,  F=5,  G=3, H=2, I=4, J=1)
+b <- c(A=4, B=8, C=12, D=3, E=11, F=10, G=3, H=3, I=5, J=1)
+mu <- (a + 4 * m + b) / 6
+v  <- ((b - a) / 6)^2
+chemins <- c("ABCHJ", "ABFGJ", "ADEHJ", "ABI")
+x <- strsplit(chemins, "")
+moyenne <- sapply(x, function(k) sum(mu[k]))
+ecart   <- sapply(x, function(k) sqrt(sum(v[k])))
+names(moyenne) <- chemins
+print(round(rbind(moyenne, ecart,
+  p18 = pnorm(18, moyenne, ecart),
+  p20 = pnorm(20, moyenne, ecart)), 3))
+cat("date a 90 % :", round(qnorm(0.9, 19, ecart[1]), 1), "\n")
+```
+
+::: {.sortie}
+```
+         ABCHJ  ABFGJ  ADEHJ    ABI
+moyenne 19.000 17.000 14.500 11.500
+ecart    1.269  1.472  1.302  0.957
+p18      0.215  0.752  0.996  1.000
+p20      0.785  0.979  1.000  1.000
+date a 90 % : 20.6
+```
+:::
+
+Les lignes `p18` et `p20` donnent la chance de chaque chemin. La plus petite est celle du chemin des travaux.
+
+## Avec Python
+
+On joue le projet 200 000 fois. Chaque durée suit la loi bêta de PERT, que l'on étudie dans l'exercice 10.
+
+```python
+import random
+trois = dict(A=(2, 3, 4), B=(3, 4, 8), C=(7, 8, 12), D=(1, 2, 3),
+             E=(4, 6, 11), F=(3, 5, 10), G=(3, 3, 3), H=(1, 2, 3),
+             I=(3, 4, 5), J=(1, 1, 1))
+chemins = ["ABCHJ", "ABFGJ", "ADEHJ", "ABI"]
+def tirer(a, m, b):
+    """Une durée au hasard, selon la loi bêta de PERT."""
+    if a == b:
+        return a
+    p, q = 1 + 4 * (m - a) / (b - a), 1 + 4 * (b - m) / (b - a)
+    return a + (b - a) * random.betavariate(p, q)
+random.seed(1)
+n, fins, critique = 200_000, [], dict.fromkeys(chemins, 0)
+for _ in range(n):
+    d = {x: tirer(*trois[x]) for x in trois}
+    long = {c: sum(d[x] for x in c) for c in chemins}
+    pire = max(long, key=long.get)
+    fins.append(long[pire])
+    critique[pire] += 1
+print("durée moyenne", round(sum(fins) / n, 1))
+for k in (18, 20, 21):
+    part = sum(f <= k for f in fins) / n
+    print("finir en", k, ":", round(part, 2))
+print("date à 90 % :", round(sorted(fins)[int(0.9 * n)], 1))
+for c in chemins:
+    print(c.ljust(5), "le plus long :", round(critique[c] / n, 3))
+```
+
+::: {.sortie}
+```
+durée moyenne 19.1
+finir en 18 : 0.21
+finir en 20 : 0.76
+finir en 21 : 0.92
+date à 90 % : 20.8
+ABCHJ le plus long : 0.885
+ABFGJ le plus long : 0.111
+ADEHJ le plus long : 0.004
+ABI   le plus long : 0.0
+```
+:::
+
+On retrouve les résultats du cours. Avec un autre tirage, le dernier chiffre peut changer un peu.
+
+# Synthèse {#synthese}
+
+::: {.retenir}
+- Moyenne : $\mu=(a+4m+b)/6$.
+- Variance : $\sigma^2=(b-a)^2/36$.
+- On additionne les moyennes et les variances.
+- PERT oublie les autres chemins : il est trop optimiste, ou exact.
+- On n'annonce pas une durée seule, mais une date et une chance.
+
+| | Calcul PERT | Simulation |
+|:----------|:----------------|:----------------|
+| Regarde | un chemin | tous les chemins |
+| Demande | une table | un ordinateur |
+| Moyenne | 19 | 19,1 |
+| En 20 semaines | 78 % | 76 % |
+:::
+
+La directrice sait maintenant que 18 semaines est une promesse risquée. Mais elle a de l'argent. Peut-elle **payer** pour aller plus vite ? Quelle tâche faut-il accélérer en premier ? C'est le sujet du chapitre 5.
+
+# Questions et exercices {#exercices}
+
+## Questions de compréhension
+
+1. Pourquoi la moyenne de l'autorisation est-elle plus grande que sa durée la plus probable ?
+2. Pourquoi additionne-t-on les variances, et non les écarts-types ?
+3. Pourquoi la promesse de 18 semaines est-elle risquée, alors que chaque durée est la plus probable ?
+4. Que voit la simulation, et que PERT ne voit pas ?
+5. Une tâche avec une marge peut-elle devenir critique ?
+
+## Exercices
+
+{{< include ../exercices/_04-enonces.qmd >}}
+
+Les solutions détaillées sont dans un document séparé.
+
+# Références {.unnumbered}
+
+::: {#refs}
+:::
