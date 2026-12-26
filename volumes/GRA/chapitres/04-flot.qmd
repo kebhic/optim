@@ -1,0 +1,379 @@
+---
+title: "Flot maximal et coupe minimale"
+chapitre: 4
+metadata-files: [../../../commun/latex/pdf.yml]
+include-before-body:
+  text: '\ouverture{Graphes, flots et réseaux, chapitre 4}{Flot maximal\newline et coupe minimale}{Licence 3}{Graphes, flots et réseaux, chapitre 4}'
+---
+
+::: {.objectifs}
+Après ce chapitre, vous saurez :
+
+- vérifier qu'un flot est possible ;
+- trouver le plus grand flot, à la main ;
+- prouver que personne ne peut faire mieux, avec une coupe ;
+- dire quel tuyau il faut agrandir ;
+- dire quelle panne est la plus grave.
+
+Il faut connaître les mots des chapitres 1 et 3 : sommet, arc, connexe, trajet.
+:::
+
+# Combien d'eau à l'hôpital ? {#probleme}
+
+La société des eaux envoie l'eau du réservoir R à l'hôpital H. L'eau peut se partager entre plusieurs tuyaux. Mais chaque tuyau a une limite.
+
+![Les dix tuyaux. Chaque nombre est une capacité, en mètres cubes par heure. L'eau va dans le sens des flèches.](../figures/capacites.svg){#dessin-capacites}
+
+Ces nombres sont fictifs. Ce ne sont plus des kilomètres. Un tuyau court peut être étroit.
+
+**Combien de mètres cubes par heure peuvent arriver à l'hôpital, au maximum ?**
+
+On voit tout de suite deux limites. Il ne peut pas sortir plus de $5+9=14$ du réservoir. Il ne peut pas entrer plus de $9+2=11$ à l'hôpital. La réponse est donc 11 au plus. Mais est-ce possible ?
+
+Dans ce chapitre, les villages ne prennent pas d'eau. Elle passe seulement. L'exercice 5 change cette règle.
+
+# Un flot {#flot}
+
+::: {#defi-flot .definition titre="Flot"}
+Chaque arc $xy$ a une **capacité** $c_{xy}\ge0$. Un **flot** de R à H donne à chaque arc un nombre $f_{xy}$, avec deux règles :
+
+- $0\le f_{xy}\le c_{xy}$ : on ne dépasse pas la capacité ;
+- dans chaque lieu, sauf R et H, il entre autant qu'il sort.
+
+La **valeur** $v$ du flot est ce qui sort de R, moins ce qui y revient.
+:::
+
+La deuxième règle dit que rien ne se perd en route. La valeur est donc aussi ce qui arrive en H.
+
+::: {.exemple titre="Vérifier un flot"}
+On envoie 5 par R, A, C, D, H et 2 par R, B, E, H. En C, il entre 5 par AC, et il sort 5 par CD. En B, il entre 2 et il sort 2. Aucune capacité n'est dépassée. C'est un flot de valeur 7.
+:::
+
+On dit qu'un arc est **plein** si $f_{xy}=c_{xy}$.
+
+# Remplir, puis corriger {#corriger}
+
+## On est bloqué à 7
+
+Partons de l'exemple. Peut-on ajouter de l'eau, sans rien changer d'autre ? Le tuyau RA est plein. Par RB, on arrive en B, puis en C ou en E. Mais CD et EH sont pleins. On est bloqué.
+
+![Un flot de 7. En rouge, les tuyaux pleins. On ne peut plus rien ajouter.](../figures/bloque.svg){#dessin-bloque}
+
+Pourtant, 7 n'est pas le maximum. Le début était mauvais : toute l'eau de A est passée par C, et elle a pris la place dans CD. Le tuyau AD, lui, est vide.
+
+## Le droit de revenir en arrière
+
+On va corriger, sans tout recommencer. L'eau de B arrive en C, avec 3 de plus. En C, on garde ces 3 pour CD. On demande alors à A d'envoyer **3 de moins** vers C. Ces 3 partent de A vers D, puis vers H.
+
+| Tuyau | Avant | Après |
+|:---|--:|--:|
+| RB | 2 | 5 |
+| BC | 0 | 3 |
+| AC | 5 | **2** |
+| AD | 0 | 3 |
+| DH | 5 | 8 |
+
+Le flot passe de 7 à **10**. Un seul tuyau a baissé, AC. On écrit cette correction comme un trajet : R, B, C, A, D, H. Entre C et A, on va **contre** la flèche : on retire de l'eau.
+
+![Un flot de 10. Chaque étiquette donne l'eau qui passe, puis la capacité. En rouge, les tuyaux pleins.](../figures/flot.svg){#dessin-flot}
+
+# La méthode {#methode}
+
+À chaque moment, chaque arc $xy$ donne deux possibilités :
+
+- **ajouter** au plus $c_{xy}-f_{xy}$, de $x$ vers $y$ ;
+- **retirer** au plus $f_{xy}$, donc avancer de $y$ vers $x$.
+
+Ces possibilités forment le **réseau des restes**. On dit aussi « réseau résiduel ».
+
+::: {.methode titre="La méthode de Ford-Fulkerson"}
+1. Partir d'un flot, par exemple 0 partout.
+2. Chercher un trajet de R à H dans le réseau des restes.
+3. S'il existe, prendre le plus petit reste de ce trajet. L'ajouter aux arcs pris dans le bon sens, et le retirer des arcs pris à l'envers. Retourner à l'étape 2.
+4. S'il n'existe pas, s'arrêter : le flot est maximal.
+:::
+
+Voici notre calcul.
+
+| Trajet | On ajoute | Limité par | Flot |
+|:-------------|--:|:-----|--:|
+| R, A, C, D, H | 5 | RA et CD | 5 |
+| R, B, E, H | 2 | EH | 7 |
+| R, B, C, A, D, H | 3 | BC et AD | 10 |
+
+Le nouveau flot respecte toujours les règles. Dans un lieu du trajet, on ajoute la même quantité à l'entrée et à la sortie, ou bien on déplace l'eau d'un tuyau à l'autre. Rien ne se perd.
+
+Après 10, on cherche encore un trajet. Depuis R, on peut aller en B, car RB n'est pas plein. De B, on peut aller en E. Mais ensuite, tout est bloqué. RA, BC et EH sont pleins, et aucune eau ne vient de C vers E. On ne peut marquer que R, B et E.
+
+::: {.attention titre="Le choix du trajet"}
+La méthode est juste avec n'importe quel trajet. Mais un mauvais choix peut demander beaucoup d'étapes (exercice 12). Jack Edmonds et Richard Karp proposent de prendre chaque fois un trajet qui a **le moins d'arcs possible** [@edmonds1972]. Le nombre d'étapes ne dépend alors plus de la taille des capacités. Le programme en Python suit ce conseil.
+:::
+
+# La coupe : une preuve que l'on voit {#coupe}
+
+Comment convaincre le directeur que 10 est le maximum ? On lui montre une **coupe**.
+
+::: {#defi-coupe .definition titre="Coupe"}
+Une **coupe** sépare les lieux en deux groupes. Le groupe $S$ contient R, et l'autre contient H. La **capacité** de la coupe est la somme des capacités des arcs qui vont de $S$ vers l'autre groupe.
+:::
+
+Les arcs qui reviennent vers $S$ ne comptent pas. Avec 5 villages, il y a $2^5=32$ coupes, car chaque village est dans un groupe ou dans l'autre.
+
+| Groupe $S$ | Arcs qui sortent | Capacité |
+|:-------|:-------------|--:|
+| R | RA, RB | 14 |
+| R, A, B, C, D, E | DH, EH | 11 |
+| R, B, E | RA, BC, EH | **10** |
+| R, A, B, C, E | AD, CD, EH | **10** |
+
+::: {#th-faible .theoreme titre="Un flot ne dépasse pas une coupe"}
+La valeur de tout flot est inférieure ou égale à la capacité de toute coupe.
+:::
+
+::: {.preuve}
+On additionne, pour tous les lieux de $S$, ce qui sort moins ce qui entre. Pour R, on trouve $v$. Pour les autres lieux de $S$, on trouve 0. Le total est donc $v$.
+
+Dans cette somme, un arc entre deux lieux de $S$ compte une fois en plus et une fois en moins : il disparaît. Il reste les arcs qui traversent :
+$$v=\sum_{\text{sortent de }S}f-\sum_{\text{entrent dans }S}f .$$
+La première somme est au plus la capacité de la coupe. La seconde est positive ou nulle. Donc $v$ est au plus la capacité.
+:::
+
+Nous avons un flot de 10 et une coupe de 10. Tout flot est au plus 10. **Notre flot est donc maximal.** Le directeur n'a pas besoin de suivre le calcul. Il lui suffit d'additionner trois tuyaux : $5+3+2=10$.
+
+![Les deux coupes de capacité 10. À gauche, RA, BC et EH. À droite, AD, CD et EH.](../figures/coupes.svg){#dessin-coupes}
+
+A-t-on eu de la chance ? Non. Une telle coupe existe toujours.
+
+::: {#th-flot-coupe .theoreme titre="Flot maximal et coupe minimale"}
+La valeur du plus grand flot est égale à la capacité de la plus petite coupe.
+:::
+
+::: {.preuve}
+Prenons un flot maximal. (Il existe : les flots sont les solutions d'un programme linéaire, et les capacités les limitent.) Dans son réseau des restes, il n'y a pas de trajet de R à H, sinon on pourrait augmenter le flot.
+
+Soit $S$ l'ensemble des lieux que l'on peut atteindre depuis R dans ce réseau. H n'est pas dans $S$. On a donc une coupe. Regardons les arcs qui traversent.
+
+- Un arc $xy$ qui sort de $S$ est **plein**. Sinon, on pourrait atteindre $y$.
+- Un arc $yx$ qui entre dans $S$ est **vide**. Sinon, on pourrait retirer de l'eau, et atteindre $y$.
+
+D'après la formule de la preuve précédente, $v$ est donc égal à la capacité de cette coupe. D'après le théorème précédent, aucune coupe n'est plus petite.
+:::
+
+Cette preuve donne aussi une règle pratique. Quand la méthode s'arrête, les lieux marqués forment une plus petite coupe. Ici, ce sont R, B et E.
+
+::: {#th-entier .theoreme titre="Des nombres entiers"}
+Si toutes les capacités sont des nombres entiers, la méthode s'arrête, et elle donne un flot maximal en nombres entiers.
+:::
+
+::: {.preuve}
+On part de 0 partout. À chaque étape, les restes sont des entiers. On ajoute donc un entier, au moins 1. Le flot reste entier. Il ne peut pas dépasser la capacité d'une coupe. Le nombre d'étapes est donc limité.
+:::
+
+Ce résultat semble petit. Il sera très utile aux chapitres 7 et 8, quand on enverra des personnes, et non de l'eau : on ne coupe pas une personne en deux.
+
+::: {.reperes titre="Un réseau de chemins de fer"}
+Lester Ford et Delbert Fulkerson publient le théorème en 1956 [@ford1956]. Le problème leur vient de T. E. Harris : combien de trains peuvent passer d'une ville à une autre ? Alexander Schrijver a étudié cette histoire [@schrijver2002]. Le rapport de T. E. Harris et F. S. Ross, écrit en 1955, était secret. Il parlait du réseau ferré soviétique.
+:::
+
+::: {.content-visible when-format="html"}
+```{=html}
+<div class="essai" id="essai"><p class="essai-t">Essayez : changez un tuyau</p><p id="es-q">Choisissez un tuyau et changez sa capacité. Le flot augmente-t-il&nbsp;?</p><div class="arrivees"><label for="es-x">Tuyau : <select id="es-x"><option>RA</option><option>RB</option><option>AC</option><option>BC</option><option>AD</option><option>BE</option><option>CD</option><option>CE</option><option>DH</option><option selected>EH</option></select></label><label for="es-c">Capacité : <output id="es-co">2</output><input type="range" id="es-c" min="0" max="12" step="1" value="2"></label></div><svg id="es-svg" role="img" aria-label="Plan des dix tuyaux, avec l'eau qui passe et une plus petite coupe"></svg><p id="es-lu" aria-live="polite"></p></div>
+<script src="../../_commun/essai-flot.js"></script>
+```
+:::
+
+# Deux décisions {#decisions}
+
+## Quel tuyau agrandir ?
+
+La société peut agrandir **un** tuyau. Cinq tuyaux sont pleins : RA, BC, AD, CD et EH. Un ingénieur propose le plus long, un autre le plus vieux. Que dit le calcul ?
+
+Pour augmenter le flot, il faut agrandir **toutes** les plus petites coupes. Un seul tuyau est dans les deux coupes : **EH**. Il est donc le seul qui aide.
+
+| Capacité de EH | 2 | 3 | 4 | 5 | 6 | 7 |
+|:-----|--:|--:|--:|--:|--:|--:|
+| Flot maximal | 10 | 11 | 12 | 13 | **14** | 14 |
+
+Chaque mètre cube de capacité en plus donne un mètre cube de plus à l'hôpital, jusqu'à 14. Ensuite, c'est le réservoir qui limite : la coupe RA, RB vaut 14. Il faut donc porter EH à 6, et pas plus.
+
+![Le flot maximal, quand on agrandit EH. Après 6, il ne se passe plus rien.](../figures/agrandir.svg){#dessin-agrandir}
+
+Agrandir RA, BC, AD ou CD tout seul ne sert à **rien**. Pourtant, ils sont pleins. Un tuyau plein n'est pas toujours un tuyau à changer.
+
+## Quelle panne est la plus grave ?
+
+On ferme chaque tuyau, l'un après l'autre, et l'on recommence le calcul.
+
+| Tuyau fermé | Flot | Perte |
+|:-------|--:|--:|
+| DH | **2** | 8 |
+| RA, RB ou CD | 5 | 5 |
+| BC ou AD | 7 | 3 |
+| AC, BE ou EH | 8 | 2 |
+| CE | 10 | 0 |
+
+La panne de DH est la plus grave. C'est lui qu'il faut surveiller. Remarquez deux choses.
+
+- DH n'est **pas plein** : il porte 8, et il peut porter 9. L'agrandir ne sert à rien. Le perdre est une catastrophe.
+- CE ne sert à rien aujourd'hui. Sa panne ne change pas le flot.
+
+Agrandir et protéger sont donc deux questions différentes.
+
+# Le lien avec la programmation linéaire {#dualite}
+
+Chercher le plus grand flot, c'est résoudre un programme linéaire. Les variables sont les $f_{xy}$. On maximise $v$, avec les capacités et l'équilibre de chaque lieu.
+
+Le volume « Programmation linéaire » montre que chaque programme a un **dual**, et que les deux ont la même valeur. Ici, chaque coupe donne une solution du dual : le prix d'un arc est 1 s'il sort de $S$, et 0 sinon. Le théorème du flot et de la coupe est donc un cas particulier de la dualité, que l'on peut **dessiner**.
+
+Le prix dit ce que rapporte une unité de capacité en plus. Quand il y a deux plus petites coupes, il y a deux listes de prix. Une unité de plus rapporte le plus petit des deux prix. Pour EH, les deux prix valent 1 : on gagne 1. Pour RA, ils valent 1 et 0 : on ne gagne rien.
+
+# Vérifier par le calcul {#calcul}
+
+## Avec R
+
+On contrôle le flot trouvé à la main. Puis on calcule les 32 coupes.
+
+```r
+cap <- c(RA=5, RB=9, AC=7, BC=3, AD=3, BE=6, CD=5, CE=4,
+         DH=9, EH=2)
+flot <- c(RA=5, RB=5, AC=2, BC=3, AD=3, BE=2, CD=5, CE=0,
+          DH=8, EH=2)                  # fait a la main
+a <- substr(names(cap), 1, 1); b <- substr(names(cap), 2, 2)
+cat("Capacites respectees :", all(flot >= 0 & flot <= cap), "\n")
+for (x in c("A","B","C","D","E"))      # rien ne se perd
+  cat(x, ": entre", sum(flot[b == x]), ", sort", sum(flot[a == x]),
+      "\n")
+cat("Arrive en H :", sum(flot[b == "H"]), "\n")
+# toutes les coupes : R avec certains villages
+villages <- c("A","B","C","D","E")
+valeur <- c()
+for (k in 0:31) {
+  avec <- villages[bitwAnd(k, 2^(0:4)) > 0]
+  S <- c("R", avec)
+  nom <- paste(S, collapse = "")
+  valeur[nom] <- sum(cap[a %in% S & !(b %in% S)])
+}
+cat("Nombre de coupes :", length(valeur), "\n")
+print(sort(valeur)[1:5])
+```
+
+::: {.sortie}
+```
+Capacites respectees : TRUE
+A : entre 5 , sort 5
+B : entre 5 , sort 5
+C : entre 5 , sort 5
+D : entre 8 , sort 8
+E : entre 2 , sort 2
+Arrive en H : 10
+Nombre de coupes : 32
+   RBE  RABCE RABCDE   RBCE      R
+    10     10     11     12     14
+```
+:::
+
+Le flot est possible, et il vaut 10. La plus petite coupe vaut 10 aussi. Tout est prouvé.
+
+## Avec Python
+
+On écrit la méthode, avec le trajet qui a le moins d'arcs. Puis on agrandit, et l'on ferme, chaque tuyau.
+
+```python
+cap = dict(RA=5, RB=9, AC=7, BC=3, AD=3, BE=6, CD=5, CE=4,
+           DH=9, EH=2)
+def flot_max(cap, detail=False):
+    reste = dict(cap)                    # ce que l'on peut ajouter
+    for t in cap:
+        reste[t[::-1]] = 0               # ce que l'on peut renvoyer
+    total = 0
+    while True:
+        trajets = ["R"]                  # marquer depuis R
+        for p in trajets:
+            for (x, y), c in reste.items():
+                if x == p[-1] and c > 0:
+                    if all(q[-1] != y for q in trajets):
+                        trajets.append(p + y)
+        fin = [p for p in trajets if p[-1] == "H"]
+        if not fin:                      # bloqué : c'est fini
+            return total, sorted(q[-1] for q in trajets)
+        t = [x + y for x, y in zip(fin[0], fin[0][1:])]
+        plus = min(reste[e] for e in t)
+        for e in t:
+            reste[e] -= plus
+            reste[e[::-1]] += plus
+        total += plus
+        if detail:
+            print(fin[0], "+", plus, "=", total)
+total, marques = flot_max(cap, True)
+print("flot :", total, " lieux marqués :", *marques)
+print("tuyau, un de plus, en panne")
+for t in cap:
+    print(t, flot_max({**cap, t: cap[t] + 1})[0],
+          flot_max({**cap, t: 0})[0])
+print("EH de 2 à 8 :", *(flot_max({**cap, "EH": c})[0]
+                         for c in range(2, 9)))
+```
+
+::: {.sortie}
+```
+RADH + 3 = 3
+RBEH + 2 = 5
+RACDH + 2 = 7
+RBCDH + 3 = 10
+flot : 10  lieux marqués : B E R
+tuyau, un de plus, en panne
+RA 10 5
+RB 10 5
+AC 10 8
+BC 10 7
+AD 10 7
+BE 10 8
+CD 10 5
+CE 10 10
+DH 10 2
+EH 11 8
+EH de 2 à 8 : 10 11 12 13 14 14 14
+```
+:::
+
+Les trajets ne sont pas les mêmes que les nôtres, mais le flot est le même.
+
+# Synthèse {#synthese}
+
+::: {.retenir}
+- Un flot respecte les capacités, et ne perd rien en route.
+- Pour améliorer un flot, on peut ajouter dans un tuyau, ou **retirer** dans un autre.
+- Une coupe donne une limite. Le plus grand flot est égal à la plus petite coupe.
+- Avec des capacités entières, il y a un flot maximal entier.
+- Agrandir un seul tuyau aide seulement s'il est dans **toutes** les plus petites coupes.
+
+| Notre réseau | m³ par heure |
+|:-----------------------|--:|
+| Sans revenir en arrière | 7 |
+| Flot maximal | 10 |
+| Avec EH à 6 | 14 |
+| Sans DH | 2 |
+:::
+
+Nous savons combien d'eau peut passer. Mais plusieurs flots donnent la même quantité, et certains tuyaux coûtent plus cher que d'autres : il faut payer les pompes. Comment envoyer 10 mètres cubes au plus petit prix ? C'est la question du chapitre 5.
+
+# Questions et exercices {#exercices}
+
+## Questions de compréhension
+
+1. Que veut dire « rien ne se perd » dans un lieu ?
+2. Pourquoi a-t-on besoin de revenir en arrière ?
+3. Pourquoi une coupe donne-t-elle une limite à tous les flots ?
+4. Un tuyau est plein. Faut-il toujours l'agrandir ?
+5. Comment trouver une plus petite coupe, quand la méthode s'arrête ?
+
+## Exercices
+
+{{< include ../exercices/_04-enonces.qmd >}}
+
+Les solutions détaillées sont dans un document séparé.
+
+# Références {.unnumbered}
+
+::: {#refs}
+:::
