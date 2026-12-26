@@ -1,0 +1,1625 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="fr" xml:lang="fr"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.11.10">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+<meta name="description" content="Graphes, flots et réseaux, chapitre 4.">
+
+<title>Flot maximal et coupe minimale – OPTIM</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+/* CSS for citations */
+div.csl-bib-body { }
+div.csl-entry {
+  clear: both;
+  margin-bottom: 0em;
+}
+.hanging-indent div.csl-entry {
+  margin-left:2em;
+  text-indent:-2em;
+}
+div.csl-left-margin {
+  min-width:2em;
+  float:left;
+}
+div.csl-right-inline {
+  margin-left:2em;
+  padding-left:1em;
+}
+div.csl-indent {
+  margin-left: 2em;
+}</style>
+
+
+<script src="../../site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="../../site_libs/quarto-nav/headroom.min.js"></script>
+<script src="../../site_libs/clipboard/clipboard.min.js"></script>
+<script src="../../site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="../../site_libs/quarto-search/fuse.min.js"></script>
+<script src="../../site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="../../">
+<script src="../../site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="../../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="../../site_libs/quarto-html/scrollable-regions/scrollable-regions.js" type="module"></script>
+<script src="../../site_libs/quarto-html/popper.min.js"></script>
+<script src="../../site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="../../site_libs/quarto-html/anchor.min.js"></script>
+<link href="../../site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="../../site_libs/quarto-html/quarto-syntax-highlighting-f464d875ff700da5945df5f7ee5c383a.css" rel="stylesheet" class="quarto-color-scheme" id="quarto-text-highlighting-styles">
+<link href="../../site_libs/quarto-html/quarto-syntax-highlighting-dark-415d9d4835c8cb3f7f86b86795a7156b.css" rel="stylesheet" class="quarto-color-scheme quarto-color-alternate" id="quarto-text-highlighting-styles">
+<link href="../../site_libs/quarto-html/quarto-syntax-highlighting-f464d875ff700da5945df5f7ee5c383a.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
+<script src="../../site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="../../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="../../site_libs/bootstrap/bootstrap-3a33d8d969700d01769455d857638825.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="../../site_libs/bootstrap/bootstrap-dark-b1ff1ba9860619438314f42559710dbe.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<link href="../../site_libs/bootstrap/bootstrap-3a33d8d969700d01769455d857638825.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "navbar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "end",
+  "type": "overlay",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "language": {
+    "search-no-results-text": "Pas de résultats",
+    "search-matching-documents-text": "documents trouvés",
+    "search-copy-link-title": "Copier le lien vers la recherche",
+    "search-hide-matches-text": "Cacher les correspondances additionnelles",
+    "search-more-match-text": "correspondance de plus dans ce document",
+    "search-more-matches-text": "correspondances de plus dans ce document",
+    "search-clear-button-title": "Effacer",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Annuler",
+    "search-submit-button-title": "Envoyer",
+    "search-label": "Recherche"
+  }
+}</script>
+
+
+<link rel="stylesheet" href="../../_commun/jetons.css">
+<link rel="stylesheet" href="../../_commun/site.css">
+<link rel="canonical" href="https://kebhic.github.io/optim/lire/gra/04-flot.html">
+</head>
+
+<body class="nav-fixed chapitre lecture quarto-light"><a id="quarto-skip-link" class="visually-hidden-focusable" href="#quarto-document-content">Aller au contenu principal</a><script id="quarto-html-before-body" type="application/javascript">
+    const toggleBodyColorMode = (bsSheetEl) => {
+      const mode = bsSheetEl.getAttribute("data-mode");
+      const bodyEl = window.document.querySelector("body");
+      if (mode === "dark") {
+        bodyEl.classList.add("quarto-dark");
+        bodyEl.classList.remove("quarto-light");
+      } else {
+        bodyEl.classList.add("quarto-light");
+        bodyEl.classList.remove("quarto-dark");
+      }
+    }
+    const toggleBodyColorPrimary = () => {
+      const bsSheetEl = window.document.querySelector("link#quarto-bootstrap:not([rel=disabled-stylesheet])");
+      if (bsSheetEl) {
+        toggleBodyColorMode(bsSheetEl);
+      }
+    }
+    const setColorSchemeToggle = (alternate) => {
+      const toggles = window.document.querySelectorAll('.quarto-color-scheme-toggle');
+      for (let i=0; i < toggles.length; i++) {
+        const toggle = toggles[i];
+        if (toggle) {
+          toggle.setAttribute("aria-checked", alternate ? "true" : "false");
+          if (alternate) {
+            toggle.classList.add("alternate");
+          } else {
+            toggle.classList.remove("alternate");
+          }
+        }
+      }
+    };
+    const toggleColorMode = (alternate) => {
+      // Switch the stylesheets
+      const primaryStylesheets = window.document.querySelectorAll('link.quarto-color-scheme:not(.quarto-color-alternate)');
+      const alternateStylesheets = window.document.querySelectorAll('link.quarto-color-scheme.quarto-color-alternate');
+      manageTransitions('#quarto-margin-sidebar .nav-link', false);
+      if (alternate) {
+        // note: dark is layered on light, we don't disable primary!
+        enableStylesheet(alternateStylesheets);
+        for (const sheetNode of alternateStylesheets) {
+          if (sheetNode.id === "quarto-bootstrap") {
+            toggleBodyColorMode(sheetNode);
+          }
+        }
+      } else {
+        disableStylesheet(alternateStylesheets);
+        enableStylesheet(primaryStylesheets)
+        toggleBodyColorPrimary();
+      }
+      manageTransitions('#quarto-margin-sidebar .nav-link', true);
+      // Switch the toggles
+      setColorSchemeToggle(alternate)
+    }
+    // Hack to workaround the fact that safari doesn't
+    // properly recolor the scrollbar when toggling (#1455).
+    // Not run on load: stylesheets are set before first paint there, and
+    // scrolling would undo the scroll to a URL fragment (#14973).
+    // The one pixel nudge keeps the reader where they were.
+    const refreshSafariScrollbar = () => {
+      if (navigator.userAgent.indexOf('Safari') > 0 && navigator.userAgent.indexOf('Chrome') == -1) {
+        manageTransitions("body", false);
+        const scrollY = window.scrollY;
+        window.scrollTo(0, scrollY > 0 ? scrollY - 1 : 1);
+        setTimeout(() => {
+          window.scrollTo(0, scrollY);
+          manageTransitions("body", true);
+        }, 40);
+      }
+    }
+    const disableStylesheet = (stylesheets) => {
+      for (let i=0; i < stylesheets.length; i++) {
+        const stylesheet = stylesheets[i];
+        stylesheet.rel = 'disabled-stylesheet';
+      }
+    }
+    const enableStylesheet = (stylesheets) => {
+      for (let i=0; i < stylesheets.length; i++) {
+        const stylesheet = stylesheets[i];
+        if(stylesheet.rel !== 'stylesheet') { // for Chrome, which will still FOUC without this check
+          stylesheet.rel = 'stylesheet';
+        }
+      }
+    }
+    const manageTransitions = (selector, allowTransitions) => {
+      const els = window.document.querySelectorAll(selector);
+      for (let i=0; i < els.length; i++) {
+        const el = els[i];
+        if (allowTransitions) {
+          el.classList.remove('notransition');
+        } else {
+          el.classList.add('notransition');
+        }
+      }
+    }
+    const isFileUrl = () => {
+      return window.location.protocol === 'file:';
+    }
+    const hasAlternateSentinel = () => {
+      let styleSentinel = getColorSchemeSentinel();
+      if (styleSentinel !== null) {
+        return styleSentinel === "alternate";
+      } else {
+        return false;
+      }
+    }
+    const setStyleSentinel = (alternate) => {
+      const value = alternate ? "alternate" : "default";
+      if (!isFileUrl()) {
+        window.localStorage.setItem("quarto-color-scheme", value);
+      } else {
+        localAlternateSentinel = value;
+      }
+    }
+    const getColorSchemeSentinel = () => {
+      if (!isFileUrl()) {
+        const storageValue = window.localStorage.getItem("quarto-color-scheme");
+        return storageValue != null ? storageValue : localAlternateSentinel;
+      } else {
+        return localAlternateSentinel;
+      }
+    }
+    const toggleGiscusIfUsed = (isAlternate, darkModeDefault) => {
+      const baseTheme = document.querySelector('#giscus-base-theme')?.value ?? 'light';
+      const alternateTheme = document.querySelector('#giscus-alt-theme')?.value ?? 'dark';
+      let newTheme = '';
+      if(authorPrefersDark) {
+        newTheme = isAlternate ? baseTheme : alternateTheme;
+      } else {
+        newTheme = isAlternate ? alternateTheme : baseTheme;
+      }
+      const changeGiscusTheme = () => {
+        // From: https://github.com/giscus/giscus/issues/336
+        const sendMessage = (message) => {
+          const iframe = document.querySelector('iframe.giscus-frame');
+          if (!iframe) return;
+          iframe.contentWindow.postMessage({ giscus: message }, 'https://giscus.app');
+        }
+        sendMessage({
+          setConfig: {
+            theme: newTheme
+          }
+        });
+      }
+      const isGiscussLoaded = window.document.querySelector('iframe.giscus-frame') !== null;
+      if (isGiscussLoaded) {
+        changeGiscusTheme();
+      }
+    };
+    const authorPrefersDark = false;
+    const queryPrefersDark = window.matchMedia('(prefers-color-scheme: dark)');
+    const darkModeDefault = queryPrefersDark.matches;
+      document.querySelector('link#quarto-text-highlighting-styles.quarto-color-scheme-extra').rel = 'disabled-stylesheet';
+      document.querySelector('link#quarto-bootstrap.quarto-color-scheme-extra').rel = 'disabled-stylesheet';
+    let localAlternateSentinel = darkModeDefault ? 'alternate' : 'default';
+    // Dark / light mode switch
+    window.quartoToggleColorScheme = () => {
+      // Read the current dark / light value
+      let toAlternate = !hasAlternateSentinel();
+      toggleColorMode(toAlternate);
+      refreshSafariScrollbar();
+      setStyleSentinel(toAlternate);
+      toggleGiscusIfUsed(toAlternate, darkModeDefault);
+      window.dispatchEvent(new Event('resize'));
+    };
+    queryPrefersDark.addEventListener("change", e => {
+      if(window.localStorage.getItem("quarto-color-scheme") !== null)
+        return;
+      const alternate = e.matches
+      toggleColorMode(alternate);
+      refreshSafariScrollbar();
+      localAlternateSentinel = e.matches ? 'alternate' : 'default'; // this is used alongside local storage!
+      toggleGiscusIfUsed(alternate, darkModeDefault);
+    });
+    // Switch to dark mode if need be
+    if (hasAlternateSentinel()) {
+      toggleColorMode(true);
+    } else {
+      toggleColorMode(false);
+    }
+  </script>
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+    <nav class="navbar navbar-expand-lg " data-bs-theme="dark" aria-label="Site web">
+      <div class="navbar-container container-fluid">
+      <div class="navbar-brand-container mx-auto">
+    <a class="navbar-brand" href="../../index.html">
+    <span class="navbar-title">OPTIM</span>
+    </a>
+  </div>
+          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" aria-expanded="false" aria-label="Basculer la navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+  <span class="navbar-toggler-icon"></span>
+</button>
+          <div class="collapse navbar-collapse" id="navbarCollapse">
+            <ul class="navbar-nav navbar-nav-scroll me-auto">
+  <li class="nav-item">
+    <a class="nav-link" href="../../collections/index.html"> 
+<span class="menu-text">Collections</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../parcours.html"> 
+<span class="menu-text">Parcours</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../applications.html"> 
+<span class="menu-text">Applications</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../logiciels.html"> 
+<span class="menu-text">Logiciels</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../documents.html"> 
+<span class="menu-text">Documents</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../projet/index.html"> 
+<span class="menu-text">Le projet</span></a>
+  </li>  
+</ul>
+          </div> <!-- /navcollapse -->
+            <div class="quarto-navbar-tools">
+  <button type="button" role="switch" aria-checked="false" class="quarto-color-scheme-toggle quarto-navigation-tool  px-1" onclick="window.quartoToggleColorScheme(); return false;" title="Basculer le mode sombre" aria-label="Basculer le mode sombre"><i class="bi"></i></button>
+</div>
+            <div id="quarto-search" class="" title="Recherche"></div>
+      </div> <!-- /container-fluid -->
+    </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article page-navbar">
+<!-- sidebar -->
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" aria-labelledby="toc-title" class="toc-active">
+    <h2 id="toc-title">Dans ce chapitre</h2>
+   
+  <ul class="collapse">
+  <li><a href="#probleme" id="toc-probleme" class="nav-link active" data-scroll-target="#probleme">Combien d’eau à l’hôpital&nbsp;?</a></li>
+  <li><a href="#flot" id="toc-flot" class="nav-link" data-scroll-target="#flot">Un flot</a></li>
+  <li><a href="#corriger" id="toc-corriger" class="nav-link" data-scroll-target="#corriger">Remplir, puis corriger</a>
+  <ul class="collapse">
+  <li><a href="#on-est-bloqué-à-7" id="toc-on-est-bloqué-à-7" class="nav-link" data-scroll-target="#on-est-bloqué-à-7">On est bloqué à 7</a></li>
+  <li><a href="#le-droit-de-revenir-en-arrière" id="toc-le-droit-de-revenir-en-arrière" class="nav-link" data-scroll-target="#le-droit-de-revenir-en-arrière">Le droit de revenir en arrière</a></li>
+  </ul></li>
+  <li><a href="#methode" id="toc-methode" class="nav-link" data-scroll-target="#methode">La méthode</a></li>
+  <li><a href="#coupe" id="toc-coupe" class="nav-link" data-scroll-target="#coupe">La coupe&nbsp;: une preuve que l’on voit</a></li>
+  <li><a href="#decisions" id="toc-decisions" class="nav-link" data-scroll-target="#decisions">Deux décisions</a>
+  <ul class="collapse">
+  <li><a href="#quel-tuyau-agrandir" id="toc-quel-tuyau-agrandir" class="nav-link" data-scroll-target="#quel-tuyau-agrandir">Quel tuyau agrandir&nbsp;?</a></li>
+  <li><a href="#quelle-panne-est-la-plus-grave" id="toc-quelle-panne-est-la-plus-grave" class="nav-link" data-scroll-target="#quelle-panne-est-la-plus-grave">Quelle panne est la plus grave&nbsp;?</a></li>
+  </ul></li>
+  <li><a href="#dualite" id="toc-dualite" class="nav-link" data-scroll-target="#dualite">Le lien avec la programmation linéaire</a></li>
+  <li><a href="#calcul" id="toc-calcul" class="nav-link" data-scroll-target="#calcul">Vérifier par le calcul</a>
+  <ul class="collapse">
+  <li><a href="#avec-r" id="toc-avec-r" class="nav-link" data-scroll-target="#avec-r">Avec R</a></li>
+  <li><a href="#avec-python" id="toc-avec-python" class="nav-link" data-scroll-target="#avec-python">Avec Python</a></li>
+  </ul></li>
+  <li><a href="#synthese" id="toc-synthese" class="nav-link" data-scroll-target="#synthese">Synthèse</a></li>
+  <li><a href="#exercices" id="toc-exercices" class="nav-link" data-scroll-target="#exercices">Questions et exercices</a>
+  <ul class="collapse">
+  <li><a href="#questions-de-compréhension" id="toc-questions-de-compréhension" class="nav-link" data-scroll-target="#questions-de-compréhension">Questions de compréhension</a></li>
+  <li><a href="#exercices-1" id="toc-exercices-1" class="nav-link" data-scroll-target="#exercices-1">Exercices</a></li>
+  </ul></li>
+  <li><a href="#références" id="toc-références" class="nav-link" data-scroll-target="#références">Références</a></li>
+  </ul>
+</nav>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content" tabindex="-1">
+
+
+<header id="title-block-header" class="quarto-title-block default">
+<div class="quarto-title">
+<h1 class="title">Flot maximal et coupe minimale</h1>
+</div>
+
+<div>
+  <div class="description">
+    Graphes, flots et réseaux, chapitre 4.
+  </div>
+</div>
+
+
+<div class="quarto-title-meta">
+
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<nav class="langues" aria-label="Langue"><ul><li><span aria-current="true" lang="fr">FR</span></li><li><a href="../../en/index.html" lang="en" hreflang="en" title="English">EN</a></li></ul></nav><nav class="fil" aria-label="Fil d’Ariane"><ol><li><a href="../../volumes/gra.html">Graphes, flots et réseaux</a></li><li aria-current="page">Flot maximal et coupe minimale</li></ol></nav><script defer="" src="../../_commun/site.js"></script>
+<div class="autour"><a class="bt bt-1" href="../../telechargements/GRA-04-NOT.pdf">Télécharger le PDF</a><a href="../../documents/gra-04-bea.html">Beamer</a><a href="../../documents/gra-04-ani.html">Animation</a><a href="../../documents/gra-04-exe.html">Exercices</a><a href="../../documents/gra-04-cor.html">Corrigés</a><a href="../../documents/gra-04-cod.html">Code</a></div>
+<div class="objectifs enonce">
+<p>Objectifs</p>
+<p>Après ce chapitre, vous saurez&nbsp;:</p>
+<ul>
+<li>vérifier qu’un flot est possible&nbsp;;</li>
+<li>trouver le plus grand flot, à la main&nbsp;;</li>
+<li>prouver que personne ne peut faire mieux, avec une coupe&nbsp;;</li>
+<li>dire quel tuyau il faut agrandir&nbsp;;</li>
+<li>dire quelle panne est la plus grave.</li>
+</ul>
+<p>Il faut connaître les mots des chapitres 1 et 3&nbsp;: sommet, arc, connexe, trajet.</p>
+</div>
+<section id="probleme" class="level1">
+<h1>Combien d’eau à l’hôpital&nbsp;?</h1>
+<p>La société des eaux envoie l’eau du réservoir R à l’hôpital H. L’eau peut se partager entre plusieurs tuyaux. Mais chaque tuyau a une limite.</p>
+<figure id="dessin-capacites" class="figure"><svg xmlns="http://www.w3.org/2000/svg" class="fig" viewbox="0 0 760 300" role="img" aria-label="Les dix tuyaux et leur capacité : RA 5, RB 9, AC 7, BC 3, AD 3, BE 6, CD 5, CE 4, DH 9, EH 2"><polyline points="70.0,149.0 194.0,65.0" fill="none" stroke="var(--texte2)" stroke-width="3" stroke-linejoin="round"></polyline><polygon points="205.1,57.5 198.0,71.0 189.9,59.1" fill="var(--texte2)" fill-opacity="1"></polygon><polyline points="70.0,149.0 194.0,233.0" fill="none" stroke="var(--texte2)" stroke-width="3" stroke-linejoin="round"></polyline><polygon points="205.1,240.5 189.9,238.9 198.0,227.0" fill="var(--texte2)" fill-opacity="1"></polygon><polyline points="225.0,44.0 349.0,128.0" fill="none" stroke="var(--texte2)" stroke-width="3" stroke-linejoin="round"></polyline><polygon points="360.1,135.5 344.9,133.9 353.0,122.0" fill="var(--texte2)" fill-opacity="1"></polygon><polyline points="225.0,254.0 349.0,170.0" fill="none" stroke="var(--texte2)" stroke-width="3" stroke-linejoin="round"></polyline><polygon points="360.1,162.5 353.0,176.0 344.9,164.1" fill="var(--texte2)" fill-opacity="1"></polygon><polyline points="225.0,44.0 497.5,44.0" fill="none" stroke="var(--texte2)" stroke-width="3" stroke-linejoin="round"></polyline><polygon points="511.0,44.0 497.5,51.2 497.5,36.8" fill="var(--texte2)" fill-opacity="1"></polygon><polyline points="225.0,254.0 497.5,254.0" fill="none" stroke="var(--texte2)" stroke-width="3" stroke-linejoin="round"></polyline><polygon points="511.0,254.0 497.5,261.2 497.5,246.8" fill="var(--texte2)" fill-opacity="1"></polygon><polyline points="380.0,149.0 504.0,65.0" fill="none" stroke="var(--texte2)" stroke-width="3" stroke-linejoin="round"></polyline><polygon points="515.1,57.5 508.0,71.0 499.9,59.1" fill="var(--texte2)" fill-opacity="1"></polygon><polyline points="380.0,149.0 504.0,233.0" fill="none" stroke="var(--texte2)" stroke-width="3" stroke-linejoin="round"></polyline><polygon points="515.1,240.5 499.9,238.9 508.0,227.0" fill="var(--texte2)" fill-opacity="1"></polygon><polyline points="535.0,44.0 659.0,128.0" fill="none" stroke="var(--texte2)" stroke-width="3" stroke-linejoin="round"></polyline><polygon points="670.1,135.5 654.9,133.9 663.0,122.0" fill="var(--texte2)" fill-opacity="1"></polygon><polyline points="535.0,254.0 659.0,170.0" fill="none" stroke="var(--texte2)" stroke-width="3" stroke-linejoin="round"></polyline><polygon points="670.1,162.5 663.0,176.0 654.9,164.1" fill="var(--texte2)" fill-opacity="1"></polygon><rect x="129.8" y="86.7" width="26" height="26" fill="var(--fond)"></rect><text x="142.8" y="105.7" text-anchor="middle" style="font:600 17px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">5</text><rect x="129.8" y="185.3" width="26" height="26" fill="var(--fond)"></rect><text x="142.8" y="204.3" text-anchor="middle" style="font:600 17px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">9</text><rect x="284.9" y="80.3" width="26" height="26" fill="var(--fond)"></rect><text x="297.9" y="99.3" text-anchor="middle" style="font:600 17px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">7</text><rect x="284.9" y="191.7" width="26" height="26" fill="var(--fond)"></rect><text x="297.9" y="210.7" text-anchor="middle" style="font:600 17px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">3</text><rect x="357.7" y="31.0" width="26" height="26" fill="var(--fond)"></rect><text x="370.7" y="50.0" text-anchor="middle" style="font:600 17px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">3</text><rect x="357.7" y="241.0" width="26" height="26" fill="var(--fond)"></rect><text x="370.7" y="260.0" text-anchor="middle" style="font:600 17px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">6</text><rect x="439.9" y="86.7" width="26" height="26" fill="var(--fond)"></rect><text x="452.9" y="105.7" text-anchor="middle" style="font:600 17px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">5</text><rect x="439.9" y="185.3" width="26" height="26" fill="var(--fond)"></rect><text x="452.9" y="204.3" text-anchor="middle" style="font:600 17px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">4</text><rect x="594.9" y="80.3" width="26" height="26" fill="var(--fond)"></rect><text x="607.9" y="99.3" text-anchor="middle" style="font:600 17px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">9</text><rect x="594.9" y="191.7" width="26" height="26" fill="var(--fond)"></rect><text x="607.9" y="210.7" text-anchor="middle" style="font:600 17px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">2</text><circle cx="70.0" cy="149.0" r="22" fill="var(--domaine)"></circle><text x="70.0" y="155.3" text-anchor="middle" style="font:600 18px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--fond)">R</text><circle cx="225.0" cy="44.0" r="22" fill="var(--domaine)"></circle><text x="225.0" y="50.3" text-anchor="middle" style="font:600 18px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--fond)">A</text><circle cx="225.0" cy="254.0" r="22" fill="var(--domaine)"></circle><text x="225.0" y="260.3" text-anchor="middle" style="font:600 18px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--fond)">B</text><circle cx="380.0" cy="149.0" r="22" fill="var(--domaine)"></circle><text x="380.0" y="155.3" text-anchor="middle" style="font:600 18px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--fond)">C</text><circle cx="535.0" cy="44.0" r="22" fill="var(--domaine)"></circle><text x="535.0" y="50.3" text-anchor="middle" style="font:600 18px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--fond)">D</text><circle cx="535.0" cy="254.0" r="22" fill="var(--domaine)"></circle><text x="535.0" y="260.3" text-anchor="middle" style="font:600 18px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--fond)">E</text><circle cx="690.0" cy="149.0" r="22" fill="var(--domaine)"></circle><text x="690.0" y="155.3" text-anchor="middle" style="font:600 18px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--fond)">H</text></svg><figcaption>
+<strong>Figure&nbsp;4.1.</strong> Les dix tuyaux. Chaque nombre est une capacité, en mètres cubes par heure. L’eau va dans le sens des flèches.
+</figcaption></figure>
+<p>Ces nombres sont fictifs. Ce ne sont plus des kilomètres. Un tuyau court peut être étroit.</p>
+<p><strong>Combien de mètres cubes par heure peuvent arriver à l’hôpital, au maximum&nbsp;?</strong></p>
+<p>On voit tout de suite deux limites. Il ne peut pas sortir plus de <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>5</mn><mo>+</mo><mn>9</mn><mo>=</mo><mn>14</mn></mrow><annotation encoding="application/x-tex">5+9=14</annotation></semantics></math> du réservoir. Il ne peut pas entrer plus de <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>9</mn><mo>+</mo><mn>2</mn><mo>=</mo><mn>11</mn></mrow><annotation encoding="application/x-tex">9+2=11</annotation></semantics></math> à l’hôpital. La réponse est donc 11 au plus. Mais est-ce possible&nbsp;?</p>
+<p>Dans ce chapitre, les villages ne prennent pas d’eau. Elle passe seulement. L’exercice 5 change cette règle.</p>
+</section>
+<section id="flot" class="level1">
+<h1>Un flot</h1>
+<div id="defi-flot" class="definition enonce">
+<p>Définition 4.1 <em>Flot</em></p>
+<p>Chaque arc <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi><mi>y</mi></mrow><annotation encoding="application/x-tex">xy</annotation></semantics></math> a une <strong>capacité</strong> <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>c</mi><mrow><mi>x</mi><mi>y</mi></mrow></msub><mo>≥</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">c_{xy}\ge0</annotation></semantics></math>. Un <strong>flot</strong> de R à H donne à chaque arc un nombre <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>f</mi><mrow><mi>x</mi><mi>y</mi></mrow></msub><annotation encoding="application/x-tex">f_{xy}</annotation></semantics></math>, avec deux règles&nbsp;:</p>
+<ul>
+<li><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0</mn><mo>≤</mo><msub><mi>f</mi><mrow><mi>x</mi><mi>y</mi></mrow></msub><mo>≤</mo><msub><mi>c</mi><mrow><mi>x</mi><mi>y</mi></mrow></msub></mrow><annotation encoding="application/x-tex">0\le f_{xy}\le c_{xy}</annotation></semantics></math>&nbsp;: on ne dépasse pas la capacité&nbsp;;</li>
+<li>dans chaque lieu, sauf R et H, il entre autant qu’il sort.</li>
+</ul>
+<p>La <strong>valeur</strong> <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>v</mi><annotation encoding="application/x-tex">v</annotation></semantics></math> du flot est ce qui sort de R, moins ce qui y revient.</p>
+</div>
+<p>La deuxième règle dit que rien ne se perd en route. La valeur est donc aussi ce qui arrive en H.</p>
+<div class="exemple enonce">
+<p>Exemple 4.2 <em>Vérifier un flot</em></p>
+<p>On envoie 5 par R, A, C, D, H et 2 par R, B, E, H. En C, il entre 5 par AC, et il sort 5 par CD. En B, il entre 2 et il sort 2. Aucune capacité n’est dépassée. C’est un flot de valeur 7.</p>
+</div>
+<p>On dit qu’un arc est <strong>plein</strong> si <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>f</mi><mrow><mi>x</mi><mi>y</mi></mrow></msub><mo>=</mo><msub><mi>c</mi><mrow><mi>x</mi><mi>y</mi></mrow></msub></mrow><annotation encoding="application/x-tex">f_{xy}=c_{xy}</annotation></semantics></math>.</p>
+</section>
+<section id="corriger" class="level1">
+<h1>Remplir, puis corriger</h1>
+<section id="on-est-bloqué-à-7" class="level2">
+<h2 class="anchored" data-anchor-id="on-est-bloqué-à-7">On est bloqué à 7</h2>
+<p>Partons de l’exemple. Peut-on ajouter de l’eau, sans rien changer d’autre&nbsp;? Le tuyau RA est plein. Par RB, on arrive en B, puis en C ou en E. Mais CD et EH sont pleins. On est bloqué.</p>
+<figure id="dessin-bloque" class="figure"><svg xmlns="http://www.w3.org/2000/svg" class="fig" viewbox="0 0 760 300" role="img" aria-label="Un flot de 7 : 5 par R, A, C, D, H et 2 par R, B, E, H ; RA, CD et EH sont pleins"><polyline points="70.0,149.0 190.2,67.6" fill="none" stroke="var(--erreur)" stroke-width="6" stroke-linejoin="round"></polyline><polygon points="205.1,57.5 195.6,75.5 184.8,59.6" fill="var(--erreur)" fill-opacity="1"></polygon><polyline points="70.0,149.0 190.2,230.4" fill="none" stroke="var(--domaine)" stroke-width="6" stroke-linejoin="round"></polyline><polygon points="205.1,240.5 184.8,238.4 195.6,222.5" fill="var(--domaine)" fill-opacity="1"></polygon><polyline points="225.0,44.0 345.2,125.4" fill="none" stroke="var(--domaine)" stroke-width="6" stroke-linejoin="round"></polyline><polygon points="360.1,135.5 339.8,133.4 350.6,117.5" fill="var(--domaine)" fill-opacity="1"></polygon><polyline points="225.0,254.0 350.2,169.2" fill="none" stroke="var(--texte2)" stroke-width="2" stroke-dasharray="6 5" stroke-linejoin="round"></polyline><polygon points="360.1,162.5 353.8,174.5 346.6,163.9" fill="var(--texte2)" fill-opacity="1"></polygon><polyline points="225.0,44.0 499.0,44.0" fill="none" stroke="var(--texte2)" stroke-width="2" stroke-dasharray="6 5" stroke-linejoin="round"></polyline><polygon points="511.0,44.0 499.0,50.4 499.0,37.6" fill="var(--texte2)" fill-opacity="1"></polygon><polyline points="225.0,254.0 493.0,254.0" fill="none" stroke="var(--domaine)" stroke-width="6" stroke-linejoin="round"></polyline><polygon points="511.0,254.0 493.0,263.6 493.0,244.4" fill="var(--domaine)" fill-opacity="1"></polygon><polyline points="380.0,149.0 500.2,67.6" fill="none" stroke="var(--erreur)" stroke-width="6" stroke-linejoin="round"></polyline><polygon points="515.1,57.5 505.6,75.5 494.8,59.6" fill="var(--erreur)" fill-opacity="1"></polygon><polyline points="380.0,149.0 505.2,233.8" fill="none" stroke="var(--texte2)" stroke-width="2" stroke-dasharray="6 5" stroke-linejoin="round"></polyline><polygon points="515.1,240.5 501.6,239.1 508.8,228.5" fill="var(--texte2)" fill-opacity="1"></polygon><polyline points="535.0,44.0 655.2,125.4" fill="none" stroke="var(--domaine)" stroke-width="6" stroke-linejoin="round"></polyline><polygon points="670.1,135.5 649.8,133.4 660.6,117.5" fill="var(--domaine)" fill-opacity="1"></polygon><polyline points="535.0,254.0 655.2,172.6" fill="none" stroke="var(--erreur)" stroke-width="6" stroke-linejoin="round"></polyline><polygon points="670.1,162.5 660.6,180.5 649.8,164.6" fill="var(--erreur)" fill-opacity="1"></polygon><rect x="117.8" y="86.7" width="50" height="26" fill="var(--fond)"></rect><text x="142.8" y="105.7" text-anchor="middle" style="font:600 17px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--erreur)">5 / 5</text><rect x="117.8" y="185.3" width="50" height="26" fill="var(--fond)"></rect><text x="142.8" y="204.3" text-anchor="middle" style="font:600 17px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">2 / 9</text><rect x="272.9" y="80.3" width="50" height="26" fill="var(--fond)"></rect><text x="297.9" y="99.3" text-anchor="middle" style="font:600 17px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">5 / 7</text><rect x="272.9" y="191.7" width="50" height="26" fill="var(--fond)"></rect><text x="297.9" y="210.7" text-anchor="middle" style="font:600 17px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">0 / 3</text><rect x="345.7" y="31.0" width="50" height="26" fill="var(--fond)"></rect><text x="370.7" y="50.0" text-anchor="middle" style="font:600 17px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">0 / 3</text><rect x="345.7" y="241.0" width="50" height="26" fill="var(--fond)"></rect><text x="370.7" y="260.0" text-anchor="middle" style="font:600 17px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">2 / 6</text><rect x="427.9" y="86.7" width="50" height="26" fill="var(--fond)"></rect><text x="452.9" y="105.7" text-anchor="middle" style="font:600 17px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--erreur)">5 / 5</text><rect x="427.9" y="185.3" width="50" height="26" fill="var(--fond)"></rect><text x="452.9" y="204.3" text-anchor="middle" style="font:600 17px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">0 / 4</text><rect x="582.9" y="80.3" width="50" height="26" fill="var(--fond)"></rect><text x="607.9" y="99.3" text-anchor="middle" style="font:600 17px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">5 / 9</text><rect x="582.9" y="191.7" width="50" height="26" fill="var(--fond)"></rect><text x="607.9" y="210.7" text-anchor="middle" style="font:600 17px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--erreur)">2 / 2</text><circle cx="70.0" cy="149.0" r="22" fill="var(--domaine)"></circle><text x="70.0" y="155.3" text-anchor="middle" style="font:600 18px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--fond)">R</text><circle cx="225.0" cy="44.0" r="22" fill="var(--domaine)"></circle><text x="225.0" y="50.3" text-anchor="middle" style="font:600 18px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--fond)">A</text><circle cx="225.0" cy="254.0" r="22" fill="var(--domaine)"></circle><text x="225.0" y="260.3" text-anchor="middle" style="font:600 18px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--fond)">B</text><circle cx="380.0" cy="149.0" r="22" fill="var(--domaine)"></circle><text x="380.0" y="155.3" text-anchor="middle" style="font:600 18px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--fond)">C</text><circle cx="535.0" cy="44.0" r="22" fill="var(--domaine)"></circle><text x="535.0" y="50.3" text-anchor="middle" style="font:600 18px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--fond)">D</text><circle cx="535.0" cy="254.0" r="22" fill="var(--domaine)"></circle><text x="535.0" y="260.3" text-anchor="middle" style="font:600 18px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--fond)">E</text><circle cx="690.0" cy="149.0" r="22" fill="var(--domaine)"></circle><text x="690.0" y="155.3" text-anchor="middle" style="font:600 18px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--fond)">H</text></svg><figcaption>
+<strong>Figure&nbsp;4.2.</strong> Un flot de 7. En rouge, les tuyaux pleins. On ne peut plus rien ajouter.
+</figcaption></figure>
+<p>Pourtant, 7 n’est pas le maximum. Le début était mauvais&nbsp;: toute l’eau de A est passée par C, et elle a pris la place dans CD. Le tuyau AD, lui, est vide.</p>
+</section>
+<section id="le-droit-de-revenir-en-arrière" class="level2">
+<h2 class="anchored" data-anchor-id="le-droit-de-revenir-en-arrière">Le droit de revenir en arrière</h2>
+<p>On va corriger, sans tout recommencer. L’eau de B arrive en C, avec 3 de plus. En C, on garde ces 3 pour CD. On demande alors à A d’envoyer <strong>3 de moins</strong> vers C. Ces 3 partent de A vers D, puis vers H.</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th style="text-align: left;">Tuyau</th>
+<th style="text-align: right;">Avant</th>
+<th style="text-align: right;">Après</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">RB</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">5</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">BC</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">3</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">AC</td>
+<td style="text-align: right;">5</td>
+<td style="text-align: right;"><strong>2</strong></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">AD</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">3</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">DH</td>
+<td style="text-align: right;">5</td>
+<td style="text-align: right;">8</td>
+</tr>
+</tbody>
+</table>
+<p>Le flot passe de 7 à <strong>10</strong>. Un seul tuyau a baissé, AC. On écrit cette correction comme un trajet&nbsp;: R, B, C, A, D, H. Entre C et A, on va <strong>contre</strong> la flèche&nbsp;: on retire de l’eau.</p>
+<figure id="dessin-flot" class="figure"><svg xmlns="http://www.w3.org/2000/svg" class="fig" viewbox="0 0 760 300" role="img" aria-label="Un flot de 10 : RA 5 sur 5, RB 5 sur 9, AC 2 sur 7, BC 3 sur 3, AD 3 sur 3, BE 2 sur 6, CD 5 sur 5, CE 0 sur 4, DH 8 sur 9, EH 2 sur 2"><polyline points="70.0,149.0 190.2,67.6" fill="none" stroke="var(--erreur)" stroke-width="6" stroke-linejoin="round"></polyline><polygon points="205.1,57.5 195.6,75.5 184.8,59.6" fill="var(--erreur)" fill-opacity="1"></polygon><polyline points="70.0,149.0 190.2,230.4" fill="none" stroke="var(--domaine)" stroke-width="6" stroke-linejoin="round"></polyline><polygon points="205.1,240.5 184.8,238.4 195.6,222.5" fill="var(--domaine)" fill-opacity="1"></polygon><polyline points="225.0,44.0 345.2,125.4" fill="none" stroke="var(--domaine)" stroke-width="6" stroke-linejoin="round"></polyline><polygon points="360.1,135.5 339.8,133.4 350.6,117.5" fill="var(--domaine)" fill-opacity="1"></polygon><polyline points="225.0,254.0 345.2,172.6" fill="none" stroke="var(--erreur)" stroke-width="6" stroke-linejoin="round"></polyline><polygon points="360.1,162.5 350.6,180.5 339.8,164.6" fill="var(--erreur)" fill-opacity="1"></polygon><polyline points="225.0,44.0 493.0,44.0" fill="none" stroke="var(--erreur)" stroke-width="6" stroke-linejoin="round"></polyline><polygon points="511.0,44.0 493.0,53.6 493.0,34.4" fill="var(--erreur)" fill-opacity="1"></polygon><polyline points="225.0,254.0 493.0,254.0" fill="none" stroke="var(--domaine)" stroke-width="6" stroke-linejoin="round"></polyline><polygon points="511.0,254.0 493.0,263.6 493.0,244.4" fill="var(--domaine)" fill-opacity="1"></polygon><polyline points="380.0,149.0 500.2,67.6" fill="none" stroke="var(--erreur)" stroke-width="6" stroke-linejoin="round"></polyline><polygon points="515.1,57.5 505.6,75.5 494.8,59.6" fill="var(--erreur)" fill-opacity="1"></polygon><polyline points="380.0,149.0 505.2,233.8" fill="none" stroke="var(--texte2)" stroke-width="2" stroke-dasharray="6 5" stroke-linejoin="round"></polyline><polygon points="515.1,240.5 501.6,239.1 508.8,228.5" fill="var(--texte2)" fill-opacity="1"></polygon><polyline points="535.0,44.0 655.2,125.4" fill="none" stroke="var(--domaine)" stroke-width="6" stroke-linejoin="round"></polyline><polygon points="670.1,135.5 649.8,133.4 660.6,117.5" fill="var(--domaine)" fill-opacity="1"></polygon><polyline points="535.0,254.0 655.2,172.6" fill="none" stroke="var(--erreur)" stroke-width="6" stroke-linejoin="round"></polyline><polygon points="670.1,162.5 660.6,180.5 649.8,164.6" fill="var(--erreur)" fill-opacity="1"></polygon><rect x="117.8" y="86.7" width="50" height="26" fill="var(--fond)"></rect><text x="142.8" y="105.7" text-anchor="middle" style="font:600 17px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--erreur)">5 / 5</text><rect x="117.8" y="185.3" width="50" height="26" fill="var(--fond)"></rect><text x="142.8" y="204.3" text-anchor="middle" style="font:600 17px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">5 / 9</text><rect x="272.9" y="80.3" width="50" height="26" fill="var(--fond)"></rect><text x="297.9" y="99.3" text-anchor="middle" style="font:600 17px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">2 / 7</text><rect x="272.9" y="191.7" width="50" height="26" fill="var(--fond)"></rect><text x="297.9" y="210.7" text-anchor="middle" style="font:600 17px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--erreur)">3 / 3</text><rect x="345.7" y="31.0" width="50" height="26" fill="var(--fond)"></rect><text x="370.7" y="50.0" text-anchor="middle" style="font:600 17px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--erreur)">3 / 3</text><rect x="345.7" y="241.0" width="50" height="26" fill="var(--fond)"></rect><text x="370.7" y="260.0" text-anchor="middle" style="font:600 17px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">2 / 6</text><rect x="427.9" y="86.7" width="50" height="26" fill="var(--fond)"></rect><text x="452.9" y="105.7" text-anchor="middle" style="font:600 17px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--erreur)">5 / 5</text><rect x="427.9" y="185.3" width="50" height="26" fill="var(--fond)"></rect><text x="452.9" y="204.3" text-anchor="middle" style="font:600 17px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">0 / 4</text><rect x="582.9" y="80.3" width="50" height="26" fill="var(--fond)"></rect><text x="607.9" y="99.3" text-anchor="middle" style="font:600 17px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">8 / 9</text><rect x="582.9" y="191.7" width="50" height="26" fill="var(--fond)"></rect><text x="607.9" y="210.7" text-anchor="middle" style="font:600 17px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--erreur)">2 / 2</text><circle cx="70.0" cy="149.0" r="22" fill="var(--domaine)"></circle><text x="70.0" y="155.3" text-anchor="middle" style="font:600 18px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--fond)">R</text><circle cx="225.0" cy="44.0" r="22" fill="var(--domaine)"></circle><text x="225.0" y="50.3" text-anchor="middle" style="font:600 18px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--fond)">A</text><circle cx="225.0" cy="254.0" r="22" fill="var(--domaine)"></circle><text x="225.0" y="260.3" text-anchor="middle" style="font:600 18px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--fond)">B</text><circle cx="380.0" cy="149.0" r="22" fill="var(--domaine)"></circle><text x="380.0" y="155.3" text-anchor="middle" style="font:600 18px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--fond)">C</text><circle cx="535.0" cy="44.0" r="22" fill="var(--domaine)"></circle><text x="535.0" y="50.3" text-anchor="middle" style="font:600 18px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--fond)">D</text><circle cx="535.0" cy="254.0" r="22" fill="var(--domaine)"></circle><text x="535.0" y="260.3" text-anchor="middle" style="font:600 18px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--fond)">E</text><circle cx="690.0" cy="149.0" r="22" fill="var(--domaine)"></circle><text x="690.0" y="155.3" text-anchor="middle" style="font:600 18px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--fond)">H</text></svg><figcaption>
+<strong>Figure&nbsp;4.3.</strong> Un flot de 10. Chaque étiquette donne l’eau qui passe, puis la capacité. En rouge, les tuyaux pleins.
+</figcaption></figure>
+</section>
+</section>
+<section id="methode" class="level1">
+<h1>La méthode</h1>
+<p>À chaque moment, chaque arc <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi><mi>y</mi></mrow><annotation encoding="application/x-tex">xy</annotation></semantics></math> donne deux possibilités&nbsp;:</p>
+<ul>
+<li><strong>ajouter</strong> au plus <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>c</mi><mrow><mi>x</mi><mi>y</mi></mrow></msub><mo>−</mo><msub><mi>f</mi><mrow><mi>x</mi><mi>y</mi></mrow></msub></mrow><annotation encoding="application/x-tex">c_{xy}-f_{xy}</annotation></semantics></math>, de <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>x</mi><annotation encoding="application/x-tex">x</annotation></semantics></math> vers <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>y</mi><annotation encoding="application/x-tex">y</annotation></semantics></math>&nbsp;;</li>
+<li><strong>retirer</strong> au plus <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>f</mi><mrow><mi>x</mi><mi>y</mi></mrow></msub><annotation encoding="application/x-tex">f_{xy}</annotation></semantics></math>, donc avancer de <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>y</mi><annotation encoding="application/x-tex">y</annotation></semantics></math> vers <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>x</mi><annotation encoding="application/x-tex">x</annotation></semantics></math>.</li>
+</ul>
+<p>Ces possibilités forment le <strong>réseau des restes</strong>. On dit aussi «&nbsp;réseau résiduel&nbsp;».</p>
+<div class="methode enonce">
+<p>Méthode <em>La méthode de Ford-Fulkerson</em></p>
+<ol type="1">
+<li>Partir d’un flot, par exemple 0 partout.</li>
+<li>Chercher un trajet de R à H dans le réseau des restes.</li>
+<li>S’il existe, prendre le plus petit reste de ce trajet. L’ajouter aux arcs pris dans le bon sens, et le retirer des arcs pris à l’envers. Retourner à l’étape 2.</li>
+<li>S’il n’existe pas, s’arrêter&nbsp;: le flot est maximal.</li>
+</ol>
+</div>
+<p>Voici notre calcul.</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th style="text-align: left;">Trajet</th>
+<th style="text-align: right;">On ajoute</th>
+<th style="text-align: left;">Limité par</th>
+<th style="text-align: right;">Flot</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">R, A, C, D, H</td>
+<td style="text-align: right;">5</td>
+<td style="text-align: left;">RA et CD</td>
+<td style="text-align: right;">5</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">R, B, E, H</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: left;">EH</td>
+<td style="text-align: right;">7</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">R, B, C, A, D, H</td>
+<td style="text-align: right;">3</td>
+<td style="text-align: left;">BC et AD</td>
+<td style="text-align: right;">10</td>
+</tr>
+</tbody>
+</table>
+<p>Le nouveau flot respecte toujours les règles. Dans un lieu du trajet, on ajoute la même quantité à l’entrée et à la sortie, ou bien on déplace l’eau d’un tuyau à l’autre. Rien ne se perd.</p>
+<p>Après 10, on cherche encore un trajet. Depuis R, on peut aller en B, car RB n’est pas plein. De B, on peut aller en E. Mais ensuite, tout est bloqué. RA, BC et EH sont pleins, et aucune eau ne vient de C vers E. On ne peut marquer que R, B et E.</p>
+<div class="attention enonce">
+<p>Attention <em>Le choix du trajet</em></p>
+<p>La méthode est juste avec n’importe quel trajet. Mais un mauvais choix peut demander beaucoup d’étapes (exercice 12). Jack Edmonds et Richard Karp proposent de prendre chaque fois un trajet qui a <strong>le moins d’arcs possible</strong> <span class="citation" data-cites="edmonds1972">(<a href="#ref-edmonds1972" role="doc-biblioref">Edmonds et Karp, 1972</a>)</span>. Le nombre d’étapes ne dépend alors plus de la taille des capacités. Le programme en Python suit ce conseil.</p>
+</div>
+</section>
+<section id="coupe" class="level1">
+<h1>La coupe&nbsp;: une preuve que l’on voit</h1>
+<p>Comment convaincre le directeur que 10 est le maximum&nbsp;? On lui montre une <strong>coupe</strong>.</p>
+<div id="defi-coupe" class="definition enonce">
+<p>Définition 4.3 <em>Coupe</em></p>
+<p>Une <strong>coupe</strong> sépare les lieux en deux groupes. Le groupe <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>S</mi><annotation encoding="application/x-tex">S</annotation></semantics></math> contient R, et l’autre contient H. La <strong>capacité</strong> de la coupe est la somme des capacités des arcs qui vont de <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>S</mi><annotation encoding="application/x-tex">S</annotation></semantics></math> vers l’autre groupe.</p>
+</div>
+<p>Les arcs qui reviennent vers <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>S</mi><annotation encoding="application/x-tex">S</annotation></semantics></math> ne comptent pas. Avec 5 villages, il y a <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mn>2</mn><mn>5</mn></msup><mo>=</mo><mn>32</mn></mrow><annotation encoding="application/x-tex">2^5=32</annotation></semantics></math> coupes, car chaque village est dans un groupe ou dans l’autre.</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th style="text-align: left;">Groupe <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>S</mi><annotation encoding="application/x-tex">S</annotation></semantics></math></th>
+<th style="text-align: left;">Arcs qui sortent</th>
+<th style="text-align: right;">Capacité</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">R</td>
+<td style="text-align: left;">RA, RB</td>
+<td style="text-align: right;">14</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">R, A, B, C, D, E</td>
+<td style="text-align: left;">DH, EH</td>
+<td style="text-align: right;">11</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">R, B, E</td>
+<td style="text-align: left;">RA, BC, EH</td>
+<td style="text-align: right;"><strong>10</strong></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">R, A, B, C, E</td>
+<td style="text-align: left;">AD, CD, EH</td>
+<td style="text-align: right;"><strong>10</strong></td>
+</tr>
+</tbody>
+</table>
+<div id="th-faible" class="theoreme enonce">
+<p>Théorème 4.4 <em>Un flot ne dépasse pas une coupe</em></p>
+<p>La valeur de tout flot est inférieure ou égale à la capacité de toute coupe.</p>
+</div>
+<div class="preuve enonce">
+<p>Démonstration</p>
+<p>On additionne, pour tous les lieux de <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>S</mi><annotation encoding="application/x-tex">S</annotation></semantics></math>, ce qui sort moins ce qui entre. Pour R, on trouve <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>v</mi><annotation encoding="application/x-tex">v</annotation></semantics></math>. Pour les autres lieux de <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>S</mi><annotation encoding="application/x-tex">S</annotation></semantics></math>, on trouve 0. Le total est donc <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>v</mi><annotation encoding="application/x-tex">v</annotation></semantics></math>.</p>
+<p>Dans cette somme, un arc entre deux lieux de <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>S</mi><annotation encoding="application/x-tex">S</annotation></semantics></math> compte une fois en plus et une fois en moins&nbsp;: il disparaît. Il reste les arcs qui traversent&nbsp;: <math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>v</mi><mo>=</mo><munder><mo>∑</mo><mrow><mrow><mtext mathvariant="normal">sortent de </mtext><mspace width="0.333em"></mspace></mrow><mi>S</mi></mrow></munder><mi>f</mi><mo>−</mo><munder><mo>∑</mo><mrow><mrow><mtext mathvariant="normal">entrent dans </mtext><mspace width="0.333em"></mspace></mrow><mi>S</mi></mrow></munder><mi>f</mi><mi>.</mi></mrow><annotation encoding="application/x-tex">v=\sum_{\text{sortent de }S}f-\sum_{\text{entrent dans }S}f .</annotation></semantics></math> La première somme est au plus la capacité de la coupe. La seconde est positive ou nulle. Donc <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>v</mi><annotation encoding="application/x-tex">v</annotation></semantics></math> est au plus la capacité.</p>
+</div>
+<p>Nous avons un flot de 10 et une coupe de 10. Tout flot est au plus 10. <strong>Notre flot est donc maximal.</strong> Le directeur n’a pas besoin de suivre le calcul. Il lui suffit d’additionner trois tuyaux&nbsp;: <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>5</mn><mo>+</mo><mn>3</mn><mo>+</mo><mn>2</mn><mo>=</mo><mn>10</mn></mrow><annotation encoding="application/x-tex">5+3+2=10</annotation></semantics></math>.</p>
+<figure id="dessin-coupes" class="figure"><svg xmlns="http://www.w3.org/2000/svg" class="fig" viewbox="0 0 760 272" role="img" aria-label="Deux coupes de capacité 10 : à gauche RA, BC et EH ; à droite AD, CD et EH"><polyline points="40.0,160.0 89.9,106.1" fill="none" stroke="var(--erreur)" stroke-width="5" stroke-linejoin="round"></polyline><polygon points="101.1,93.9 96.4,112.0 83.4,100.1" fill="var(--erreur)" fill-opacity="1"></polygon><polyline points="40.0,160.0 92.4,216.7" fill="none" stroke="var(--filet)" stroke-width="2.5" stroke-linejoin="round"></polyline><polygon points="101.1,226.1 87.4,221.3 97.4,212.1" fill="var(--filet)" fill-opacity="1"></polygon><polyline points="114.0,80.0 166.4,136.7" fill="none" stroke="var(--filet)" stroke-width="2.5" stroke-linejoin="round"></polyline><polygon points="175.1,146.1 161.4,141.3 171.4,132.1" fill="var(--filet)" fill-opacity="1"></polygon><polyline points="114.0,240.0 163.9,186.1" fill="none" stroke="var(--erreur)" stroke-width="5" stroke-linejoin="round"></polyline><polygon points="175.1,173.9 170.4,192.0 157.4,180.1" fill="var(--erreur)" fill-opacity="1"></polygon><polyline points="114.0,80.0 230.2,80.0" fill="none" stroke="var(--filet)" stroke-width="2.5" stroke-linejoin="round"></polyline><polygon points="243.0,80.0 230.2,86.8 230.2,73.2" fill="var(--filet)" fill-opacity="1"></polygon><polyline points="114.0,240.0 230.2,240.0" fill="none" stroke="var(--filet)" stroke-width="2.5" stroke-linejoin="round"></polyline><polygon points="243.0,240.0 230.2,246.8 230.2,233.2" fill="var(--filet)" fill-opacity="1"></polygon><polyline points="188.0,160.0 240.4,103.3" fill="none" stroke="var(--filet)" stroke-width="2.5" stroke-linejoin="round"></polyline><polygon points="249.1,93.9 245.4,107.9 235.4,98.7" fill="var(--filet)" fill-opacity="1"></polygon><polyline points="188.0,160.0 240.4,216.7" fill="none" stroke="var(--filet)" stroke-width="2.5" stroke-linejoin="round"></polyline><polygon points="249.1,226.1 235.4,221.3 245.4,212.1" fill="var(--filet)" fill-opacity="1"></polygon><polyline points="262.0,80.0 314.4,136.7" fill="none" stroke="var(--filet)" stroke-width="2.5" stroke-linejoin="round"></polyline><polygon points="323.1,146.1 309.4,141.3 319.4,132.1" fill="var(--filet)" fill-opacity="1"></polygon><polyline points="262.0,240.0 311.9,186.1" fill="none" stroke="var(--erreur)" stroke-width="5" stroke-linejoin="round"></polyline><polygon points="323.1,173.9 318.4,192.0 305.4,180.1" fill="var(--erreur)" fill-opacity="1"></polygon><circle cx="40.0" cy="160.0" r="17" fill="var(--texte)"></circle><text x="40.0" y="165.2" text-anchor="middle" style="font:600 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--fond)">R</text><circle cx="114.0" cy="80.0" r="17" fill="var(--domaine)"></circle><text x="114.0" y="85.2" text-anchor="middle" style="font:600 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--fond)">A</text><circle cx="114.0" cy="240.0" r="17" fill="var(--texte)"></circle><text x="114.0" y="245.2" text-anchor="middle" style="font:600 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--fond)">B</text><circle cx="188.0" cy="160.0" r="17" fill="var(--domaine)"></circle><text x="188.0" y="165.2" text-anchor="middle" style="font:600 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--fond)">C</text><circle cx="262.0" cy="80.0" r="17" fill="var(--domaine)"></circle><text x="262.0" y="85.2" text-anchor="middle" style="font:600 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--fond)">D</text><circle cx="262.0" cy="240.0" r="17" fill="var(--texte)"></circle><text x="262.0" y="245.2" text-anchor="middle" style="font:600 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--fond)">E</text><circle cx="336.0" cy="160.0" r="17" fill="var(--domaine)"></circle><text x="336.0" y="165.2" text-anchor="middle" style="font:600 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--fond)">H</text><rect x="63.8" y="109.4" width="22" height="26" fill="var(--fond)"></rect><text x="74.8" y="128.4" text-anchor="middle" style="font:600 16px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--erreur)">5</text><rect x="137.8" y="189.4" width="22" height="26" fill="var(--fond)"></rect><text x="148.8" y="208.4" text-anchor="middle" style="font:600 16px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--erreur)">3</text><rect x="285.8" y="189.4" width="22" height="26" fill="var(--fond)"></rect><text x="296.8" y="208.4" text-anchor="middle" style="font:600 16px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--erreur)">2</text><text x="188.0" y="34.0" text-anchor="middle" style="font:600 19px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">5 + 3 + 2 = 10</text><polyline points="424.0,160.0 476.4,103.3" fill="none" stroke="var(--filet)" stroke-width="2.5" stroke-linejoin="round"></polyline><polygon points="485.1,93.9 481.4,107.9 471.4,98.7" fill="var(--filet)" fill-opacity="1"></polygon><polyline points="424.0,160.0 476.4,216.7" fill="none" stroke="var(--filet)" stroke-width="2.5" stroke-linejoin="round"></polyline><polygon points="485.1,226.1 471.4,221.3 481.4,212.1" fill="var(--filet)" fill-opacity="1"></polygon><polyline points="498.0,80.0 550.4,136.7" fill="none" stroke="var(--filet)" stroke-width="2.5" stroke-linejoin="round"></polyline><polygon points="559.1,146.1 545.4,141.3 555.4,132.1" fill="var(--filet)" fill-opacity="1"></polygon><polyline points="498.0,240.0 550.4,183.3" fill="none" stroke="var(--filet)" stroke-width="2.5" stroke-linejoin="round"></polyline><polygon points="559.1,173.9 555.4,187.9 545.4,178.7" fill="var(--filet)" fill-opacity="1"></polygon><polyline points="498.0,80.0 610.5,80.0" fill="none" stroke="var(--erreur)" stroke-width="5" stroke-linejoin="round"></polyline><polygon points="627.0,80.0 610.5,88.8 610.5,71.2" fill="var(--erreur)" fill-opacity="1"></polygon><polyline points="498.0,240.0 614.2,240.0" fill="none" stroke="var(--filet)" stroke-width="2.5" stroke-linejoin="round"></polyline><polygon points="627.0,240.0 614.2,246.8 614.2,233.2" fill="var(--filet)" fill-opacity="1"></polygon><polyline points="572.0,160.0 621.9,106.1" fill="none" stroke="var(--erreur)" stroke-width="5" stroke-linejoin="round"></polyline><polygon points="633.1,93.9 628.4,112.0 615.4,100.1" fill="var(--erreur)" fill-opacity="1"></polygon><polyline points="572.0,160.0 624.4,216.7" fill="none" stroke="var(--filet)" stroke-width="2.5" stroke-linejoin="round"></polyline><polygon points="633.1,226.1 619.4,221.3 629.4,212.1" fill="var(--filet)" fill-opacity="1"></polygon><polyline points="646.0,80.0 698.4,136.7" fill="none" stroke="var(--filet)" stroke-width="2.5" stroke-linejoin="round"></polyline><polygon points="707.1,146.1 693.4,141.3 703.4,132.1" fill="var(--filet)" fill-opacity="1"></polygon><polyline points="646.0,240.0 695.9,186.1" fill="none" stroke="var(--erreur)" stroke-width="5" stroke-linejoin="round"></polyline><polygon points="707.1,173.9 702.4,192.0 689.4,180.1" fill="var(--erreur)" fill-opacity="1"></polygon><circle cx="424.0" cy="160.0" r="17" fill="var(--texte)"></circle><text x="424.0" y="165.2" text-anchor="middle" style="font:600 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--fond)">R</text><circle cx="498.0" cy="80.0" r="17" fill="var(--texte)"></circle><text x="498.0" y="85.2" text-anchor="middle" style="font:600 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--fond)">A</text><circle cx="498.0" cy="240.0" r="17" fill="var(--texte)"></circle><text x="498.0" y="245.2" text-anchor="middle" style="font:600 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--fond)">B</text><circle cx="572.0" cy="160.0" r="17" fill="var(--texte)"></circle><text x="572.0" y="165.2" text-anchor="middle" style="font:600 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--fond)">C</text><circle cx="646.0" cy="80.0" r="17" fill="var(--domaine)"></circle><text x="646.0" y="85.2" text-anchor="middle" style="font:600 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--fond)">D</text><circle cx="646.0" cy="240.0" r="17" fill="var(--texte)"></circle><text x="646.0" y="245.2" text-anchor="middle" style="font:600 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--fond)">E</text><circle cx="720.0" cy="160.0" r="17" fill="var(--domaine)"></circle><text x="720.0" y="165.2" text-anchor="middle" style="font:600 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--fond)">H</text><rect x="556.6" y="67.0" width="22" height="26" fill="var(--fond)"></rect><text x="567.6" y="86.0" text-anchor="middle" style="font:600 16px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--erreur)">3</text><rect x="595.8" y="109.4" width="22" height="26" fill="var(--fond)"></rect><text x="606.8" y="128.4" text-anchor="middle" style="font:600 16px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--erreur)">5</text><rect x="669.8" y="189.4" width="22" height="26" fill="var(--fond)"></rect><text x="680.8" y="208.4" text-anchor="middle" style="font:600 16px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--erreur)">2</text><text x="572.0" y="34.0" text-anchor="middle" style="font:600 19px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">3 + 5 + 2 = 10</text></svg><figcaption>
+<strong>Figure&nbsp;4.4.</strong> Les deux coupes de capacité 10. À gauche, RA, BC et EH. À droite, AD, CD et EH.
+</figcaption></figure>
+<p>A-t-on eu de la chance&nbsp;? Non. Une telle coupe existe toujours.</p>
+<div id="th-flot-coupe" class="theoreme enonce">
+<p>Théorème 4.5 <em>Flot maximal et coupe minimale</em></p>
+<p>La valeur du plus grand flot est égale à la capacité de la plus petite coupe.</p>
+</div>
+<div class="preuve enonce">
+<p>Démonstration</p>
+<p>Prenons un flot maximal. (Il existe&nbsp;: les flots sont les solutions d’un programme linéaire, et les capacités les limitent.) Dans son réseau des restes, il n’y a pas de trajet de R à H, sinon on pourrait augmenter le flot.</p>
+<p>Soit <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>S</mi><annotation encoding="application/x-tex">S</annotation></semantics></math> l’ensemble des lieux que l’on peut atteindre depuis R dans ce réseau. H n’est pas dans <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>S</mi><annotation encoding="application/x-tex">S</annotation></semantics></math>. On a donc une coupe. Regardons les arcs qui traversent.</p>
+<ul>
+<li>Un arc <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi><mi>y</mi></mrow><annotation encoding="application/x-tex">xy</annotation></semantics></math> qui sort de <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>S</mi><annotation encoding="application/x-tex">S</annotation></semantics></math> est <strong>plein</strong>. Sinon, on pourrait atteindre <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>y</mi><annotation encoding="application/x-tex">y</annotation></semantics></math>.</li>
+<li>Un arc <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>y</mi><mi>x</mi></mrow><annotation encoding="application/x-tex">yx</annotation></semantics></math> qui entre dans <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>S</mi><annotation encoding="application/x-tex">S</annotation></semantics></math> est <strong>vide</strong>. Sinon, on pourrait retirer de l’eau, et atteindre <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>y</mi><annotation encoding="application/x-tex">y</annotation></semantics></math>.</li>
+</ul>
+<p>D’après la formule de la preuve précédente, <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>v</mi><annotation encoding="application/x-tex">v</annotation></semantics></math> est donc égal à la capacité de cette coupe. D’après le théorème précédent, aucune coupe n’est plus petite.</p>
+</div>
+<p>Cette preuve donne aussi une règle pratique. Quand la méthode s’arrête, les lieux marqués forment une plus petite coupe. Ici, ce sont R, B et E.</p>
+<div id="th-entier" class="theoreme enonce">
+<p>Théorème 4.6 <em>Des nombres entiers</em></p>
+<p>Si toutes les capacités sont des nombres entiers, la méthode s’arrête, et elle donne un flot maximal en nombres entiers.</p>
+</div>
+<div class="preuve enonce">
+<p>Démonstration</p>
+<p>On part de 0 partout. À chaque étape, les restes sont des entiers. On ajoute donc un entier, au moins 1. Le flot reste entier. Il ne peut pas dépasser la capacité d’une coupe. Le nombre d’étapes est donc limité.</p>
+</div>
+<p>Ce résultat semble petit. Il sera très utile aux chapitres 7 et 8, quand on enverra des personnes, et non de l’eau&nbsp;: on ne coupe pas une personne en deux.</p>
+<div class="reperes enonce">
+<p>Repères <em>Un réseau de chemins de fer</em></p>
+<p>Lester Ford et Delbert Fulkerson publient le théorème en 1956 <span class="citation" data-cites="ford1956">(<a href="#ref-ford1956" role="doc-biblioref">Ford et Fulkerson, 1956</a>)</span>. Le problème leur vient de T. E. Harris&nbsp;: combien de trains peuvent passer d’une ville à une autre&nbsp;? Alexander Schrijver a étudié cette histoire <span class="citation" data-cites="schrijver2002">(<a href="#ref-schrijver2002" role="doc-biblioref">Schrijver, 2002</a>)</span>. Le rapport de T. E. Harris et F. S. Ross, écrit en 1955, était secret. Il parlait du réseau ferré soviétique.</p>
+</div>
+<div class="essai" id="essai"><p class="essai-t">Essayez : changez un tuyau</p><p id="es-q">Choisissez un tuyau et changez sa capacité. Le flot augmente-t-il&nbsp;?</p><div class="arrivees"><label for="es-x">Tuyau : <select id="es-x"><option>RA</option><option>RB</option><option>AC</option><option>BC</option><option>AD</option><option>BE</option><option>CD</option><option>CE</option><option>DH</option><option selected="">EH</option></select></label><label for="es-c">Capacité : <output id="es-co">2</output><input type="range" id="es-c" min="0" max="12" step="1" value="2"></label></div><svg id="es-svg" role="img" aria-label="Plan des dix tuyaux, avec l'eau qui passe et une plus petite coupe"></svg><p id="es-lu" aria-live="polite"></p></div>
+<script src="../../_commun/essai-flot.js"></script>
+</section>
+<section id="decisions" class="level1">
+<h1>Deux décisions</h1>
+<section id="quel-tuyau-agrandir" class="level2">
+<h2 class="anchored" data-anchor-id="quel-tuyau-agrandir">Quel tuyau agrandir&nbsp;?</h2>
+<p>La société peut agrandir <strong>un</strong> tuyau. Cinq tuyaux sont pleins&nbsp;: RA, BC, AD, CD et EH. Un ingénieur propose le plus long, un autre le plus vieux. Que dit le calcul&nbsp;?</p>
+<p>Pour augmenter le flot, il faut agrandir <strong>toutes</strong> les plus petites coupes. Un seul tuyau est dans les deux coupes&nbsp;: <strong>EH</strong>. Il est donc le seul qui aide.</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th style="text-align: left;">Capacité de EH</th>
+<th style="text-align: right;">2</th>
+<th style="text-align: right;">3</th>
+<th style="text-align: right;">4</th>
+<th style="text-align: right;">5</th>
+<th style="text-align: right;">6</th>
+<th style="text-align: right;">7</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Flot maximal</td>
+<td style="text-align: right;">10</td>
+<td style="text-align: right;">11</td>
+<td style="text-align: right;">12</td>
+<td style="text-align: right;">13</td>
+<td style="text-align: right;"><strong>14</strong></td>
+<td style="text-align: right;">14</td>
+</tr>
+</tbody>
+</table>
+<p>Chaque mètre cube de capacité en plus donne un mètre cube de plus à l’hôpital, jusqu’à 14. Ensuite, c’est le réservoir qui limite&nbsp;: la coupe RA, RB vaut 14. Il faut donc porter EH à 6, et pas plus.</p>
+<figure id="dessin-agrandir" class="figure"><svg xmlns="http://www.w3.org/2000/svg" class="fig" viewbox="0 0 760 300" role="img" aria-label="Le flot maximal selon la capacité de EH : 10 pour 2, 11 pour 3, 12 pour 4, 13 pour 5, 14 pour 6, puis toujours 14"><polyline points="90.0,40.0 90.0,250.0 714.0,250.0" fill="none" stroke="var(--texte)" stroke-width="1.5" stroke-linejoin="round"></polyline><polyline points="90.0,229.0 714.0,229.0" fill="none" stroke="var(--filet)" stroke-width="1" stroke-linejoin="round"></polyline><polyline points="90.0,187.0 714.0,187.0" fill="none" stroke="var(--filet)" stroke-width="1" stroke-linejoin="round"></polyline><polyline points="90.0,145.0 714.0,145.0" fill="none" stroke="var(--filet)" stroke-width="1" stroke-linejoin="round"></polyline><polyline points="90.0,103.0 714.0,103.0" fill="none" stroke="var(--filet)" stroke-width="1" stroke-linejoin="round"></polyline><polyline points="90.0,61.0 714.0,61.0" fill="none" stroke="var(--filet)" stroke-width="1" stroke-linejoin="round"></polyline><text x="80.0" y="234.0" text-anchor="end" style="font:400 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">10</text><text x="80.0" y="192.0" text-anchor="end" style="font:400 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">11</text><text x="80.0" y="150.0" text-anchor="end" style="font:400 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">12</text><text x="80.0" y="108.0" text-anchor="end" style="font:400 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">13</text><text x="80.0" y="66.0" text-anchor="end" style="font:400 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">14</text><text x="136.8" y="272.0" text-anchor="middle" style="font:400 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">2</text><text x="214.8" y="272.0" text-anchor="middle" style="font:400 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">3</text><text x="292.8" y="272.0" text-anchor="middle" style="font:400 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">4</text><text x="370.8" y="272.0" text-anchor="middle" style="font:400 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">5</text><text x="448.8" y="272.0" text-anchor="middle" style="font:400 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">6</text><text x="526.8" y="272.0" text-anchor="middle" style="font:400 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">7</text><text x="604.8" y="272.0" text-anchor="middle" style="font:400 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">8</text><text x="682.8" y="272.0" text-anchor="middle" style="font:400 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">9</text><polyline points="136.8,229.0 214.8,187.0 292.8,145.0 370.8,103.0 448.8,61.0 526.8,61.0 604.8,61.0 682.8,61.0" fill="none" stroke="var(--domaine)" stroke-width="4" stroke-linejoin="round"></polyline><circle cx="136.8" cy="229.0" r="5" fill="var(--domaine)"></circle><circle cx="214.8" cy="187.0" r="5" fill="var(--domaine)"></circle><circle cx="292.8" cy="145.0" r="5" fill="var(--domaine)"></circle><circle cx="370.8" cy="103.0" r="5" fill="var(--domaine)"></circle><circle cx="448.8" cy="61.0" r="5" fill="var(--domaine)"></circle><circle cx="526.8" cy="61.0" r="5" fill="var(--domaine)"></circle><circle cx="604.8" cy="61.0" r="5" fill="var(--domaine)"></circle><circle cx="682.8" cy="61.0" r="5" fill="var(--domaine)"></circle><rect x="462.4" y="75.0" width="152.8" height="28" fill="var(--optimum)"></rect><text x="538.8" y="94.0" text-anchor="middle" style="font:600 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--suropt)">EH à 6 : flot 14</text><circle cx="448.8" cy="61.0" r="7.5" fill="var(--optimum)" stroke="var(--suropt)" stroke-width="2"></circle><text x="90.0" y="26.0" text-anchor="start" style="font:600 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">Flot maximal (m³ par heure)</text><text x="714.0" y="294.0" text-anchor="end" style="font:600 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">Capacité de EH</text></svg><figcaption>
+<strong>Figure&nbsp;4.5.</strong> Le flot maximal, quand on agrandit EH. Après 6, il ne se passe plus rien.
+</figcaption></figure>
+<p>Agrandir RA, BC, AD ou CD tout seul ne sert à <strong>rien</strong>. Pourtant, ils sont pleins. Un tuyau plein n’est pas toujours un tuyau à changer.</p>
+</section>
+<section id="quelle-panne-est-la-plus-grave" class="level2">
+<h2 class="anchored" data-anchor-id="quelle-panne-est-la-plus-grave">Quelle panne est la plus grave&nbsp;?</h2>
+<p>On ferme chaque tuyau, l’un après l’autre, et l’on recommence le calcul.</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th style="text-align: left;">Tuyau fermé</th>
+<th style="text-align: right;">Flot</th>
+<th style="text-align: right;">Perte</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">DH</td>
+<td style="text-align: right;"><strong>2</strong></td>
+<td style="text-align: right;">8</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">RA, RB ou CD</td>
+<td style="text-align: right;">5</td>
+<td style="text-align: right;">5</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">BC ou AD</td>
+<td style="text-align: right;">7</td>
+<td style="text-align: right;">3</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">AC, BE ou EH</td>
+<td style="text-align: right;">8</td>
+<td style="text-align: right;">2</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">CE</td>
+<td style="text-align: right;">10</td>
+<td style="text-align: right;">0</td>
+</tr>
+</tbody>
+</table>
+<p>La panne de DH est la plus grave. C’est lui qu’il faut surveiller. Remarquez deux choses.</p>
+<ul>
+<li>DH n’est <strong>pas plein</strong>&nbsp;: il porte 8, et il peut porter 9. L’agrandir ne sert à rien. Le perdre est une catastrophe.</li>
+<li>CE ne sert à rien aujourd’hui. Sa panne ne change pas le flot.</li>
+</ul>
+<p>Agrandir et protéger sont donc deux questions différentes.</p>
+</section>
+</section>
+<section id="dualite" class="level1">
+<h1>Le lien avec la programmation linéaire</h1>
+<p>Chercher le plus grand flot, c’est résoudre un programme linéaire. Les variables sont les <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>f</mi><mrow><mi>x</mi><mi>y</mi></mrow></msub><annotation encoding="application/x-tex">f_{xy}</annotation></semantics></math>. On maximise <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>v</mi><annotation encoding="application/x-tex">v</annotation></semantics></math>, avec les capacités et l’équilibre de chaque lieu.</p>
+<p>Le volume «&nbsp;Programmation linéaire&nbsp;» montre que chaque programme a un <strong>dual</strong>, et que les deux ont la même valeur. Ici, chaque coupe donne une solution du dual&nbsp;: le prix d’un arc est 1 s’il sort de <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>S</mi><annotation encoding="application/x-tex">S</annotation></semantics></math>, et 0 sinon. Le théorème du flot et de la coupe est donc un cas particulier de la dualité, que l’on peut <strong>dessiner</strong>.</p>
+<p>Le prix dit ce que rapporte une unité de capacité en plus. Quand il y a deux plus petites coupes, il y a deux listes de prix. Une unité de plus rapporte le plus petit des deux prix. Pour EH, les deux prix valent 1&nbsp;: on gagne 1. Pour RA, ils valent 1 et 0&nbsp;: on ne gagne rien.</p>
+</section>
+<section id="calcul" class="level1">
+<h1>Vérifier par le calcul</h1>
+<section id="avec-r" class="level2">
+<h2 class="anchored" data-anchor-id="avec-r">Avec R</h2>
+<p>On contrôle le flot trouvé à la main. Puis on calcule les 32 coupes.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a>cap <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="at">RA=</span><span class="dv">5</span>, <span class="at">RB=</span><span class="dv">9</span>, <span class="at">AC=</span><span class="dv">7</span>, <span class="at">BC=</span><span class="dv">3</span>, <span class="at">AD=</span><span class="dv">3</span>, <span class="at">BE=</span><span class="dv">6</span>, <span class="at">CD=</span><span class="dv">5</span>, <span class="at">CE=</span><span class="dv">4</span>,</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>         <span class="at">DH=</span><span class="dv">9</span>, <span class="at">EH=</span><span class="dv">2</span>)</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>flot <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="at">RA=</span><span class="dv">5</span>, <span class="at">RB=</span><span class="dv">5</span>, <span class="at">AC=</span><span class="dv">2</span>, <span class="at">BC=</span><span class="dv">3</span>, <span class="at">AD=</span><span class="dv">3</span>, <span class="at">BE=</span><span class="dv">2</span>, <span class="at">CD=</span><span class="dv">5</span>, <span class="at">CE=</span><span class="dv">0</span>,</span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>          <span class="at">DH=</span><span class="dv">8</span>, <span class="at">EH=</span><span class="dv">2</span>)                  <span class="co"># fait a la main</span></span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>a <span class="ot">&lt;-</span> <span class="fu">substr</span>(<span class="fu">names</span>(cap), <span class="dv">1</span>, <span class="dv">1</span>); b <span class="ot">&lt;-</span> <span class="fu">substr</span>(<span class="fu">names</span>(cap), <span class="dv">2</span>, <span class="dv">2</span>)</span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span>(<span class="st">"Capacites respectees :"</span>, <span class="fu">all</span>(flot <span class="sc">&gt;=</span> <span class="dv">0</span> <span class="sc">&amp;</span> flot <span class="sc">&lt;=</span> cap), <span class="st">"</span><span class="sc">\n</span><span class="st">"</span>)</span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> (x <span class="cf">in</span> <span class="fu">c</span>(<span class="st">"A"</span>,<span class="st">"B"</span>,<span class="st">"C"</span>,<span class="st">"D"</span>,<span class="st">"E"</span>))      <span class="co"># rien ne se perd</span></span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>  <span class="fu">cat</span>(x, <span class="st">": entre"</span>, <span class="fu">sum</span>(flot[b <span class="sc">==</span> x]), <span class="st">", sort"</span>, <span class="fu">sum</span>(flot[a <span class="sc">==</span> x]),</span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a>      <span class="st">"</span><span class="sc">\n</span><span class="st">"</span>)</span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span>(<span class="st">"Arrive en H :"</span>, <span class="fu">sum</span>(flot[b <span class="sc">==</span> <span class="st">"H"</span>]), <span class="st">"</span><span class="sc">\n</span><span class="st">"</span>)</span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a><span class="co"># toutes les coupes : R avec certains villages</span></span>
+<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a>villages <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="st">"A"</span>,<span class="st">"B"</span>,<span class="st">"C"</span>,<span class="st">"D"</span>,<span class="st">"E"</span>)</span>
+<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a>valeur <span class="ot">&lt;-</span> <span class="fu">c</span>()</span>
+<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> (k <span class="cf">in</span> <span class="dv">0</span><span class="sc">:</span><span class="dv">31</span>) {</span>
+<span id="cb1-15"><a href="#cb1-15" aria-hidden="true" tabindex="-1"></a>  avec <span class="ot">&lt;-</span> villages[<span class="fu">bitwAnd</span>(k, <span class="dv">2</span><span class="sc">^</span>(<span class="dv">0</span><span class="sc">:</span><span class="dv">4</span>)) <span class="sc">&gt;</span> <span class="dv">0</span>]</span>
+<span id="cb1-16"><a href="#cb1-16" aria-hidden="true" tabindex="-1"></a>  S <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="st">"R"</span>, avec)</span>
+<span id="cb1-17"><a href="#cb1-17" aria-hidden="true" tabindex="-1"></a>  nom <span class="ot">&lt;-</span> <span class="fu">paste</span>(S, <span class="at">collapse =</span> <span class="st">""</span>)</span>
+<span id="cb1-18"><a href="#cb1-18" aria-hidden="true" tabindex="-1"></a>  valeur[nom] <span class="ot">&lt;-</span> <span class="fu">sum</span>(cap[a <span class="sc">%in%</span> S <span class="sc">&amp;</span> <span class="sc">!</span>(b <span class="sc">%in%</span> S)])</span>
+<span id="cb1-19"><a href="#cb1-19" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb1-20"><a href="#cb1-20" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span>(<span class="st">"Nombre de coupes :"</span>, <span class="fu">length</span>(valeur), <span class="st">"</span><span class="sc">\n</span><span class="st">"</span>)</span>
+<span id="cb1-21"><a href="#cb1-21" aria-hidden="true" tabindex="-1"></a><span class="fu">print</span>(<span class="fu">sort</span>(valeur)[<span class="dv">1</span><span class="sc">:</span><span class="dv">5</span>])</span></code></pre></div><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></div>
+<pre class="sortie">Capacites respectees : TRUE
+A : entre 5 , sort 5
+B : entre 5 , sort 5
+C : entre 5 , sort 5
+D : entre 8 , sort 8
+E : entre 2 , sort 2
+Arrive en H : 10
+Nombre de coupes : 32
+   RBE  RABCE RABCDE   RBCE      R
+    10     10     11     12     14</pre>
+<p>Le flot est possible, et il vaut 10. La plus petite coupe vaut 10 aussi. Tout est prouvé.</p>
+</section>
+<section id="avec-python" class="level2">
+<h2 class="anchored" data-anchor-id="avec-python">Avec Python</h2>
+<p>On écrit la méthode, avec le trajet qui a le moins d’arcs. Puis on agrandit, et l’on ferme, chaque tuyau.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>cap <span class="op">=</span> <span class="bu">dict</span>(RA<span class="op">=</span><span class="dv">5</span>, RB<span class="op">=</span><span class="dv">9</span>, AC<span class="op">=</span><span class="dv">7</span>, BC<span class="op">=</span><span class="dv">3</span>, AD<span class="op">=</span><span class="dv">3</span>, BE<span class="op">=</span><span class="dv">6</span>, CD<span class="op">=</span><span class="dv">5</span>, CE<span class="op">=</span><span class="dv">4</span>,</span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>           DH<span class="op">=</span><span class="dv">9</span>, EH<span class="op">=</span><span class="dv">2</span>)</span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> flot_max(cap, detail<span class="op">=</span><span class="va">False</span>):</span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a>    reste <span class="op">=</span> <span class="bu">dict</span>(cap)                    <span class="co"># ce que l'on peut ajouter</span></span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> t <span class="kw">in</span> cap:</span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a>        reste[t[::<span class="op">-</span><span class="dv">1</span>]] <span class="op">=</span> <span class="dv">0</span>               <span class="co"># ce que l'on peut renvoyer</span></span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a>    total <span class="op">=</span> <span class="dv">0</span></span>
+<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a>    <span class="cf">while</span> <span class="va">True</span>:</span>
+<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a>        trajets <span class="op">=</span> [<span class="st">"R"</span>]                  <span class="co"># marquer depuis R</span></span>
+<span id="cb2-10"><a href="#cb2-10" aria-hidden="true" tabindex="-1"></a>        <span class="cf">for</span> p <span class="kw">in</span> trajets:</span>
+<span id="cb2-11"><a href="#cb2-11" aria-hidden="true" tabindex="-1"></a>            <span class="cf">for</span> (x, y), c <span class="kw">in</span> reste.items():</span>
+<span id="cb2-12"><a href="#cb2-12" aria-hidden="true" tabindex="-1"></a>                <span class="cf">if</span> x <span class="op">==</span> p[<span class="op">-</span><span class="dv">1</span>] <span class="kw">and</span> c <span class="op">&gt;</span> <span class="dv">0</span>:</span>
+<span id="cb2-13"><a href="#cb2-13" aria-hidden="true" tabindex="-1"></a>                    <span class="cf">if</span> <span class="bu">all</span>(q[<span class="op">-</span><span class="dv">1</span>] <span class="op">!=</span> y <span class="cf">for</span> q <span class="kw">in</span> trajets):</span>
+<span id="cb2-14"><a href="#cb2-14" aria-hidden="true" tabindex="-1"></a>                        trajets.append(p <span class="op">+</span> y)</span>
+<span id="cb2-15"><a href="#cb2-15" aria-hidden="true" tabindex="-1"></a>        fin <span class="op">=</span> [p <span class="cf">for</span> p <span class="kw">in</span> trajets <span class="cf">if</span> p[<span class="op">-</span><span class="dv">1</span>] <span class="op">==</span> <span class="st">"H"</span>]</span>
+<span id="cb2-16"><a href="#cb2-16" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> <span class="kw">not</span> fin:                      <span class="co"># bloqué : c'est fini</span></span>
+<span id="cb2-17"><a href="#cb2-17" aria-hidden="true" tabindex="-1"></a>            <span class="cf">return</span> total, <span class="bu">sorted</span>(q[<span class="op">-</span><span class="dv">1</span>] <span class="cf">for</span> q <span class="kw">in</span> trajets)</span>
+<span id="cb2-18"><a href="#cb2-18" aria-hidden="true" tabindex="-1"></a>        t <span class="op">=</span> [x <span class="op">+</span> y <span class="cf">for</span> x, y <span class="kw">in</span> <span class="bu">zip</span>(fin[<span class="dv">0</span>], fin[<span class="dv">0</span>][<span class="dv">1</span>:])]</span>
+<span id="cb2-19"><a href="#cb2-19" aria-hidden="true" tabindex="-1"></a>        plus <span class="op">=</span> <span class="bu">min</span>(reste[e] <span class="cf">for</span> e <span class="kw">in</span> t)</span>
+<span id="cb2-20"><a href="#cb2-20" aria-hidden="true" tabindex="-1"></a>        <span class="cf">for</span> e <span class="kw">in</span> t:</span>
+<span id="cb2-21"><a href="#cb2-21" aria-hidden="true" tabindex="-1"></a>            reste[e] <span class="op">-=</span> plus</span>
+<span id="cb2-22"><a href="#cb2-22" aria-hidden="true" tabindex="-1"></a>            reste[e[::<span class="op">-</span><span class="dv">1</span>]] <span class="op">+=</span> plus</span>
+<span id="cb2-23"><a href="#cb2-23" aria-hidden="true" tabindex="-1"></a>        total <span class="op">+=</span> plus</span>
+<span id="cb2-24"><a href="#cb2-24" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> detail:</span>
+<span id="cb2-25"><a href="#cb2-25" aria-hidden="true" tabindex="-1"></a>            <span class="bu">print</span>(fin[<span class="dv">0</span>], <span class="st">"+"</span>, plus, <span class="st">"="</span>, total)</span>
+<span id="cb2-26"><a href="#cb2-26" aria-hidden="true" tabindex="-1"></a>total, marques <span class="op">=</span> flot_max(cap, <span class="va">True</span>)</span>
+<span id="cb2-27"><a href="#cb2-27" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"flot :"</span>, total, <span class="st">" lieux marqués :"</span>, <span class="op">*</span>marques)</span>
+<span id="cb2-28"><a href="#cb2-28" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"tuyau, un de plus, en panne"</span>)</span>
+<span id="cb2-29"><a href="#cb2-29" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> t <span class="kw">in</span> cap:</span>
+<span id="cb2-30"><a href="#cb2-30" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(t, flot_max({<span class="op">**</span>cap, t: cap[t] <span class="op">+</span> <span class="dv">1</span>})[<span class="dv">0</span>],</span>
+<span id="cb2-31"><a href="#cb2-31" aria-hidden="true" tabindex="-1"></a>          flot_max({<span class="op">**</span>cap, t: <span class="dv">0</span>})[<span class="dv">0</span>])</span>
+<span id="cb2-32"><a href="#cb2-32" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"EH de 2 à 8 :"</span>, <span class="op">*</span>(flot_max({<span class="op">**</span>cap, <span class="st">"EH"</span>: c})[<span class="dv">0</span>]</span>
+<span id="cb2-33"><a href="#cb2-33" aria-hidden="true" tabindex="-1"></a>                         <span class="cf">for</span> c <span class="kw">in</span> <span class="bu">range</span>(<span class="dv">2</span>, <span class="dv">9</span>)))</span></code></pre></div><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></div>
+<pre class="sortie">RADH + 3 = 3
+RBEH + 2 = 5
+RACDH + 2 = 7
+RBCDH + 3 = 10
+flot : 10  lieux marqués : B E R
+tuyau, un de plus, en panne
+RA 10 5
+RB 10 5
+AC 10 8
+BC 10 7
+AD 10 7
+BE 10 8
+CD 10 5
+CE 10 10
+DH 10 2
+EH 11 8
+EH de 2 à 8 : 10 11 12 13 14 14 14</pre>
+<p>Les trajets ne sont pas les mêmes que les nôtres, mais le flot est le même.</p>
+</section>
+</section>
+<section id="synthese" class="level1">
+<h1>Synthèse</h1>
+<div class="retenir enonce">
+<p>À retenir</p>
+<ul>
+<li>Un flot respecte les capacités, et ne perd rien en route.</li>
+<li>Pour améliorer un flot, on peut ajouter dans un tuyau, ou <strong>retirer</strong> dans un autre.</li>
+<li>Une coupe donne une limite. Le plus grand flot est égal à la plus petite coupe.</li>
+<li>Avec des capacités entières, il y a un flot maximal entier.</li>
+<li>Agrandir un seul tuyau aide seulement s’il est dans <strong>toutes</strong> les plus petites coupes.</li>
+</ul>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th style="text-align: left;">Notre réseau</th>
+<th style="text-align: right;">m³ par heure</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Sans revenir en arrière</td>
+<td style="text-align: right;">7</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Flot maximal</td>
+<td style="text-align: right;">10</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Avec EH à 6</td>
+<td style="text-align: right;">14</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Sans DH</td>
+<td style="text-align: right;">2</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>Nous savons combien d’eau peut passer. Mais plusieurs flots donnent la même quantité, et certains tuyaux coûtent plus cher que d’autres&nbsp;: il faut payer les pompes. Comment envoyer 10 mètres cubes au plus petit prix&nbsp;? C’est la question du chapitre 5.</p>
+</section>
+<section id="exercices" class="level1">
+<h1>Questions et exercices</h1>
+<section id="questions-de-compréhension" class="level2">
+<h2 class="anchored" data-anchor-id="questions-de-compréhension">Questions de compréhension</h2>
+<ol type="1">
+<li>Que veut dire «&nbsp;rien ne se perd&nbsp;» dans un lieu&nbsp;?</li>
+<li>Pourquoi a-t-on besoin de revenir en arrière&nbsp;?</li>
+<li>Pourquoi une coupe donne-t-elle une limite à tous les flots&nbsp;?</li>
+<li>Un tuyau est plein. Faut-il toujours l’agrandir&nbsp;?</li>
+<li>Comment trouver une plus petite coupe, quand la méthode s’arrête&nbsp;?</li>
+</ol>
+</section>
+<section id="exercices-1" class="level2">
+<h2 class="anchored" data-anchor-id="exercices-1">Exercices</h2>
+<div class="exercice enonce">
+<p>Exercice 4.1 <em>Facile</em></p>
+<p><strong>Vérifier un flot.</strong> Un petit réseau va de P à T. Les capacités sont en mètres cubes par heure.</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th style="text-align: left;">Tuyau</th>
+<th style="text-align: right;">PQ</th>
+<th style="text-align: right;">PS</th>
+<th style="text-align: right;">QS</th>
+<th style="text-align: right;">QT</th>
+<th style="text-align: right;">ST</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Capacité</td>
+<td style="text-align: right;">5</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">6</td>
+</tr>
+</tbody>
+</table>
+<p>On propose ce flot&nbsp;: PQ 4, PS 3, QS 1, QT 3, ST 4.</p>
+<ol type="1">
+<li>Vérifiez les capacités et l’équilibre en Q et en S.</li>
+<li>Quelle est la valeur de ce flot&nbsp;?</li>
+<li>Quels tuyaux sont pleins&nbsp;?</li>
+</ol>
+</div>
+<div class="exercice enonce">
+<p>Exercice 4.2 <em>Facile</em></p>
+<p>On reprend le réseau de l’exercice 1, avec le flot proposé.</p>
+<ol type="1">
+<li>Trouvez un trajet de P à T où l’on peut ajouter de l’eau. Combien&nbsp;?</li>
+<li>Continuez jusqu’à la fin. Quel est le flot maximal&nbsp;?</li>
+<li>Donnez une coupe qui le prouve.</li>
+</ol>
+</div>
+<div class="exercice enonce">
+<p>Exercice 4.3 <em>Facile</em></p>
+<p><strong>Calculer des coupes.</strong> On reprend le réseau de l’hôpital.</p>
+<ol type="1">
+<li>Calculez la capacité de la coupe <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>S</mi><mo>=</mo><mo stretchy="false" form="prefix">{</mo><mtext mathvariant="normal">R, A</mtext><mo stretchy="false" form="postfix">}</mo></mrow><annotation encoding="application/x-tex">S=\{\text{R, A}\}</annotation></semantics></math>, puis de <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>S</mi><mo>=</mo><mo stretchy="false" form="prefix">{</mo><mtext mathvariant="normal">R, B</mtext><mo stretchy="false" form="postfix">}</mo></mrow><annotation encoding="application/x-tex">S=\{\text{R, B}\}</annotation></semantics></math>.</li>
+<li>Dans la coupe <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>S</mi><mo>=</mo><mo stretchy="false" form="prefix">{</mo><mtext mathvariant="normal">R, C</mtext><mo stretchy="false" form="postfix">}</mo></mrow><annotation encoding="application/x-tex">S=\{\text{R, C}\}</annotation></semantics></math>, quels arcs ne comptent pas&nbsp;? Pourquoi&nbsp;?</li>
+<li>Pourquoi ces trois coupes ne prouvent-elles pas que 10 est le maximum&nbsp;?</li>
+</ol>
+</div>
+<div class="exercice enonce">
+<p>Exercice 4.4 <em>Facile</em></p>
+<p><strong>Une fuite.</strong> Un technicien mesure l’eau dans le réseau de l’hôpital&nbsp;: RA 5, RB 4, AC 3, AD 2, BC 2, BE 2, CD 4, CE 1, DH 6 et EH 2.</p>
+<ol type="1">
+<li>Dans quel village l’eau se perd-elle&nbsp;? Combien&nbsp;?</li>
+<li>Proposez une correction qui envoie toute l’eau à l’hôpital, sans changer RA et RB.</li>
+</ol>
+</div>
+<div class="exercice enonce">
+<p>Exercice 4.5 <em>Moyen</em></p>
+<p><strong>Les villages ont soif.</strong> Maintenant, A prend 1, B prend 2, C prend 1, D prend 1 et E prend 2, en mètres cubes par heure.</p>
+<ol type="1">
+<li>Ajoutez un lieu imaginaire T, et des arcs vers T, pour garder un seul point d’arrivée. Quelles capacités faut-il mettre&nbsp;?</li>
+<li>L’hôpital demande <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>h</mi><annotation encoding="application/x-tex">h</annotation></semantics></math>. Montrez que <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>h</mi><annotation encoding="application/x-tex">h</annotation></semantics></math> ne peut pas dépasser 7.</li>
+<li>Donnez un flot qui sert tous les villages et 7 à l’hôpital.</li>
+</ol>
+</div>
+<div class="exercice enonce">
+<p>Exercice 4.6 <em>Moyen</em></p>
+<p><strong>Une station au village C.</strong> L’eau qui passe par C doit être filtrée. La station peut traiter <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>k</mi><annotation encoding="application/x-tex">k</annotation></semantics></math> mètres cubes par heure.</p>
+<ol type="1">
+<li>Comment représenter cette limite avec un arc&nbsp;? (Coupez C en deux.)</li>
+<li>Calculez le flot maximal pour <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>k</mi><mo>=</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">k=2</annotation></semantics></math>.</li>
+<li>À partir de quelle valeur de <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>k</mi><annotation encoding="application/x-tex">k</annotation></semantics></math> la station ne limite-t-elle plus rien&nbsp;?</li>
+</ol>
+</div>
+<div class="exercice enonce">
+<p>Exercice 4.7 <em>Moyen</em></p>
+<p><strong>Agrandir deux tuyaux.</strong> On ne peut pas toucher à EH.</p>
+<ol type="1">
+<li>On ajoute 1 à RA et 1 à CD. Montrez que le flot passe à 11.</li>
+<li>On ajoute encore à RA et à CD, autant que l’on veut. Peut-on dépasser 11&nbsp;?</li>
+<li>Donnez une autre paire de tuyaux qui marche, sans EH.</li>
+</ol>
+</div>
+<div class="exercice enonce">
+<p>Exercice 4.8 <em>Moyen</em></p>
+<p><strong>Des trajets sans route commune.</strong> On met la capacité 1 sur chaque arc.</p>
+<ol type="1">
+<li>Que représente alors un flot de R à H en nombres entiers&nbsp;?</li>
+<li>Quel est le flot maximal&nbsp;? Donnez une coupe qui le prouve.</li>
+<li>Quel est le lien avec la question «&nbsp;le réseau résiste-t-il à une coupure&nbsp;?&nbsp;» du chapitre 2&nbsp;?</li>
+</ol>
+</div>
+<div class="exercice enonce">
+<p>Exercice 4.9 <em>Moyen</em></p>
+<p><strong>Évacuer une école.</strong> Le réseau de l’exercice 1 est maintenant le plan d’une école. P est la grande salle, et T est la sortie. Une capacité de 1 veut dire 10 personnes par minute.</p>
+<ol type="1">
+<li>Combien de personnes peuvent sortir par minute&nbsp;? Combien de minutes faut-il pour 450 personnes, si l’on ne compte pas le temps de marche&nbsp;?</li>
+<li>Trouvez toutes les plus petites coupes.</li>
+<li>Peut-on gagner du temps en agrandissant un seul couloir&nbsp;? Et deux couloirs&nbsp;?</li>
+</ol>
+</div>
+<div class="exercice enonce">
+<p>Exercice 4.10 <em>Avancé</em></p>
+<p><strong>Deux plus petites coupes.</strong> Soit <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>S</mi><annotation encoding="application/x-tex">S</annotation></semantics></math> et <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>S</mi><mo>′</mo></msup><annotation encoding="application/x-tex">S'</annotation></semantics></math> deux plus petites coupes. On note <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>c</mi><mo stretchy="false" form="prefix">(</mo><mi>S</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">c(S)</annotation></semantics></math> la capacité d’une coupe.</p>
+<ol type="1">
+<li>Montrez que <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>c</mi><mo stretchy="false" form="prefix">(</mo><mi>S</mi><mo>∩</mo><msup><mi>S</mi><mo>′</mo></msup><mo stretchy="false" form="postfix">)</mo><mo>+</mo><mi>c</mi><mo stretchy="false" form="prefix">(</mo><mi>S</mi><mo>∪</mo><msup><mi>S</mi><mo>′</mo></msup><mo stretchy="false" form="postfix">)</mo><mo>≤</mo><mi>c</mi><mo stretchy="false" form="prefix">(</mo><mi>S</mi><mo stretchy="false" form="postfix">)</mo><mo>+</mo><mi>c</mi><mo stretchy="false" form="prefix">(</mo><msup><mi>S</mi><mo>′</mo></msup><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">c(S\cap S')+c(S\cup S')\le c(S)+c(S')</annotation></semantics></math>. (Regardez où peut aller chaque arc.)</li>
+<li>Déduisez-en que <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>S</mi><mo>∩</mo><msup><mi>S</mi><mo>′</mo></msup></mrow><annotation encoding="application/x-tex">S\cap S'</annotation></semantics></math> et <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>S</mi><mo>∪</mo><msup><mi>S</mi><mo>′</mo></msup></mrow><annotation encoding="application/x-tex">S\cup S'</annotation></semantics></math> sont aussi des plus petites coupes.</li>
+<li>Vérifiez sur les deux coupes du chapitre.</li>
+</ol>
+</div>
+<div class="exercice enonce">
+<p>Exercice 4.11 <em>Avancé</em></p>
+<p><strong>Le tuyau utile.</strong> Les capacités sont des nombres entiers.</p>
+<ol type="1">
+<li>Montrez que, si un arc n’est pas dans une certaine plus petite coupe, l’agrandir tout seul ne change pas le flot maximal.</li>
+<li>Montrez que, si un arc est dans toutes les plus petites coupes, lui ajouter 1 ajoute 1 au flot maximal.</li>
+<li>Utilisez ce résultat pour expliquer le tableau de EH.</li>
+</ol>
+</div>
+<div class="exercice enonce">
+<p>Exercice 4.12 <em>Avancé</em></p>
+<p><strong>Un mauvais choix de trajets.</strong> Un réseau a les capacités PQ 1&nbsp;000, PS 1&nbsp;000, QS 1, QT 1&nbsp;000 et ST 1&nbsp;000.</p>
+<ol type="1">
+<li>Quel est le flot maximal&nbsp;? En combien d’étapes peut-on le trouver&nbsp;?</li>
+<li>On choisit d’abord P, Q, S, T, puis P, S, Q, T, et l’on recommence. Combien ajoute-t-on à chaque étape&nbsp;? Combien d’étapes faut-il&nbsp;?</li>
+<li>Que donne le conseil d’Edmonds et Karp&nbsp;?</li>
+</ol>
+</div>
+<p>Les solutions détaillées sont dans <a href="../../documents/gra-04-cor.html">un document séparé</a>.</p>
+</section>
+</section>
+<section id="références" class="level1">
+<h1>Références</h1>
+<div id="refs" class="references csl-bib-body hanging-indent" data-entry-spacing="0" data-line-spacing="2" role="list">
+<div id="ref-edmonds1972" class="csl-entry" role="listitem">
+Edmonds, J., et Karp, R. M. (1972). Theoretical Improvements in Algorithmic Efficiency for Network Flow Problems. <em>Journal of the ACM</em>, <em>19</em>(2), 248‑264. <a href="https://doi.org/10.1145/321694.321699">https://doi.org/10.1145/321694.321699</a>
+</div>
+<div id="ref-ford1956" class="csl-entry" role="listitem">
+Ford, L. R., et Fulkerson, D. R. (1956). Maximal Flow Through a Network. <em>Canadian Journal of Mathematics</em>, <em>8</em>, 399‑404. <a href="https://doi.org/10.4153/CJM-1956-045-5">https://doi.org/10.4153/CJM-1956-045-5</a>
+</div>
+<div id="ref-schrijver2002" class="csl-entry" role="listitem">
+Schrijver, A. (2002). On the History of the Transportation and Maximum Flow Problems. <em>Mathematical Programming</em>, <em>91</em>, 437‑445. <a href="https://doi.org/10.1007/s101070100259">https://doi.org/10.1007/s101070100259</a>
+</div>
+</div>
+<nav class="suite" aria-label="Chapitres voisins"><div><span>Chapitre précédent</span><a href="03-chemins.html">Plus courts chemins</a></div><div><span>Chapitre suivant</span>Flot à coût minimal, prévu</div></nav>
+
+
+</section>
+
+</main> <!-- /main -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    // Ensure there is a toggle, if there isn't float one in the top right
+    if (window.document.querySelector('.quarto-color-scheme-toggle') === null) {
+      const toggle = window.document.createElement('button');
+      toggle.type = "button";
+      toggle.setAttribute("role", "switch");
+      toggle.setAttribute("aria-checked", "false");
+      toggle.classList.add('top-right');
+      toggle.classList.add('quarto-color-scheme-toggle');
+      toggle.setAttribute("aria-label", "Basculer le mode sombre");
+      toggle.onclick = function() { try { window.quartoToggleColorScheme(); } catch {} return false; };
+      const i = window.document.createElement("i");
+      i.classList.add('bi');
+      toggle.appendChild(i);
+      // Put the toggle in a landmark of its own, so that landmark navigation
+      // can reach it.
+      //
+      // The container is always a fresh direct child of body, and the toggle is
+      // never moved into page furniture that the theme or the author controls.
+      // The toggle is positioned against the page, so any ancestor that
+      // establishes a containing block captures it: a positioned element or a
+      // grid for position: absolute, and transform, filter, will-change or
+      // contain for position: fixed. A direct child of body has none of these
+      // to inherit, and the shift when one appears is silent and visual.
+      //
+      // ARIA says a document should have at most one banner, and axe reports a
+      // duplicate whether or not the banners carry distinct labels. So use a
+      // header when the page has no banner yet, and a named region otherwise.
+      //
+      // A header is a banner wherever it sits, unless it is inside sectioning
+      // content, so this cannot just look at the children of body: a custom
+      // page layout wraps the title block header in a plain div. An explicit
+      // role="banner" always counts.
+      const sectioning = 'article, aside, main, nav, section, [role="article"], [role="complementary"], [role="main"], [role="navigation"], [role="region"]';
+      const hasBanner = Array.from(
+        window.document.querySelectorAll('header:not([role]), [role="banner"]')
+      ).some(function(el) {
+        return el.hasAttribute("role") || el.closest(sectioning) === null;
+      });
+      const container = window.document.createElement(hasBanner ? "div" : "header");
+      if (hasBanner) {
+        container.setAttribute("role", "region");
+        container.setAttribute("aria-label", "Basculer le mode sombre");
+      }
+      container.classList.add('quarto-color-scheme-toggle-container');
+      container.appendChild(toggle);
+      window.document.body.appendChild(container);
+    }
+    setColorSchemeToggle(hasAlternateSentinel())
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copié");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copié");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp("https:\/\/kebhic\.github\.io\/optim\/");
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+      window.quartoDecorateExternalLinks = function (root) {
+     var links = (root || window.document).querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+          if (!link.classList.contains('no-external-icon')) {
+          }
+        }
+      }
+      };
+      window.quartoDecorateExternalLinks(window.document);
+    // Esc closes the popup (WCAG 1.4.13) and focus leaving both trigger and
+    // popup closes it (WCAG 2.4.11); tippy handles neither for interactive popups.
+    const hideOnEscAndFocusOut = {
+      name: 'hideOnEscAndFocusOut',
+      defaultValue: true,
+      fn(instance) {
+        const dismiss = () => {
+          // A show scheduled by the trigger delay would otherwise reopen it
+          instance.clearDelayTimeouts();
+          instance.hide();
+        };
+        const onKeyDown = (event) => {
+          if (event.key !== 'Escape') {
+            return;
+          }
+          // Keep Esc from also reaching page handlers (e.g. reveal.js overview),
+          // except an open reveal.js slide menu, which Esc should close too.
+          // The menu handles keys only when its keyboard option is on.
+          const menuHandlesEsc = window.Reveal?.getPlugin?.('menu')?.isOpen() &&
+            window.Reveal.getConfig().menu?.keyboard !== false;
+          if (!menuHandlesEsc) {
+            event.stopPropagation();
+          }
+          if (instance.popper.contains(window.document.activeElement)) {
+            // Disabled while refocusing so the focus trigger does not reopen it
+            instance.disable();
+            instance.reference.focus();
+            instance.enable();
+          }
+          dismiss();
+        };
+        const onFocusOut = (event) => {
+          const target = event.relatedTarget;
+          if (target && !instance.reference.contains(target) &&
+              !instance.popper.contains(target)) {
+            dismiss();
+          }
+        };
+        // On the trigger too: a click trigger (code-annotations: select) has no
+        // blur handling. Attached for the instance's lifetime so leaving the
+        // trigger also cancels a show still pending on the trigger delay.
+        instance.reference.addEventListener('focusout', onFocusOut);
+        return {
+          onShow() {
+            window.document.addEventListener('keydown', onKeyDown, true);
+            instance.popper.addEventListener('focusout', onFocusOut);
+          },
+          onHide() {
+            window.document.removeEventListener('keydown', onKeyDown, true);
+            instance.popper.removeEventListener('focusout', onFocusOut);
+          },
+          onDestroy() {
+            instance.reference.removeEventListener('focusout', onFocusOut);
+          },
+        };
+      },
+    };
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+        plugins: [hideOnEscAndFocusOut],
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          // Each band is positioned against its own containing block, which is
+          // not the offsetParent of the lines, so place it from client rects.
+          const placeBand = (band, firstEl, lastEl, codeBlock) => {
+            const container = band.offsetParent;
+            if (container === null) {
+              return;
+            }
+            const containerRect = container.getBoundingClientRect();
+            // Reveal.js scales slides with a transform, so convert client
+            // pixels back to the CSS pixels of the container.
+            const scale = containerRect.height / container.offsetHeight || 1;
+            const firstRect = firstEl.getBoundingClientRect();
+            const lastRect = lastEl.getBoundingClientRect();
+            const top = (firstRect.top - containerRect.top) / scale - container.clientTop + container.scrollTop;
+            const height = (lastRect.bottom - firstRect.top) / scale;
+            band.style.top = top - 2 + "px";
+            band.style.height = height + 4 + "px";
+            if (codeBlock) {
+              // Without the copy button wrapper, the containing block is wider
+              // than the code block, so span the code block explicitly.
+              const blockRect = codeBlock.getBoundingClientRect();
+              band.style.left = (blockRect.left - containerRect.left) / scale - container.clientLeft + container.scrollLeft + "px";
+              band.style.width = blockRect.width / scale + "px";
+            }
+          };
+          if (lineIds.length > 0) {
+            const el = window.document.getElementById(lineIds[0]);
+            const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+            const parent = el.parentElement.parentElement;
+            // cook up a div (if necessary) and position it
+            let div = window.document.getElementById("code-annotation-line-highlight");
+            if (div === null) {
+              div = window.document.createElement("div");
+              div.setAttribute("id", "code-annotation-line-highlight");
+              div.style.position = 'absolute';
+              parent.appendChild(div);
+            }
+            placeBand(div, el, lastEl, parent.closest("div.sourceCode") || parent);
+            let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+            if (gutterDiv === null) {
+              gutterDiv = window.document.createElement("div");
+              gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+              gutterDiv.style.position = 'absolute';
+              const codeCell = window.document.getElementById(targetCell);
+              const gutter = codeCell.querySelector('.code-annotation-gutter');
+              gutter.appendChild(gutterDiv);
+            }
+            placeBand(gutterDiv, el, lastEl);
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+  <script type="application/javascript">
+  window.quartoScrollableRegionsLabels = {"code":"Code défilable","output":"Sortie défilable"};
+  </script>
+</div> <!-- /content -->
+<footer class="footer">
+  <div class="nav-footer">
+    <div class="nav-footer-left">
+      &nbsp;
+    </div>   
+    <div class="nav-footer-center">
+<div class="pied">
+<div>
+<p>
+<strong>OPTIM</strong>
+</p>
+<p>
+Hicham Kebieche, Université Abderrahmane Mira de Béjaïa
+</p>
+<p>
+Textes&nbsp;: <a class="ligne" href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.fr">CC BY-NC-SA 4.0</a>. Programmes&nbsp;: MIT.
+</p>
+</div>
+<div>
+<a href="../../projet/index.html">Le projet</a><a href="../../projet/avancement.html">Avancement</a><a href="https://github.com/kebhic/optim">Sources du site</a>
+</div>
+<div>
+<a href="https://kebhic.github.io/mathematics/">Mathématiques</a><a href="https://kebhic.github.io/micro/">Microéconomie</a><a href="https://kebhic.github.io/macro/">Macroéconomie</a><a href="https://kebhic.github.io/stat_proba/">Statistique et probabilités</a><a href="https://kebhic.github.io/econometrics/">Econometrics</a>
+</div>
+</div>
+</div>
+    <div class="nav-footer-right">
+      &nbsp;
+    </div>
+  </div>
+</footer>
+
+
+
+
+</body></html>
