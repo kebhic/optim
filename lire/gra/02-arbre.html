@@ -1,0 +1,1703 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="fr" xml:lang="fr"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.11.10">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+<meta name="description" content="Graphes, flots et réseaux, chapitre 2.">
+
+<title>Arbre couvrant minimal – OPTIM</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+/* CSS for citations */
+div.csl-bib-body { }
+div.csl-entry {
+  clear: both;
+  margin-bottom: 0em;
+}
+.hanging-indent div.csl-entry {
+  margin-left:2em;
+  text-indent:-2em;
+}
+div.csl-left-margin {
+  min-width:2em;
+  float:left;
+}
+div.csl-right-inline {
+  margin-left:2em;
+  padding-left:1em;
+}
+div.csl-indent {
+  margin-left: 2em;
+}</style>
+
+
+<script src="../../site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="../../site_libs/quarto-nav/headroom.min.js"></script>
+<script src="../../site_libs/clipboard/clipboard.min.js"></script>
+<script src="../../site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="../../site_libs/quarto-search/fuse.min.js"></script>
+<script src="../../site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="../../">
+<script src="../../site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="../../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="../../site_libs/quarto-html/scrollable-regions/scrollable-regions.js" type="module"></script>
+<script src="../../site_libs/quarto-html/popper.min.js"></script>
+<script src="../../site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="../../site_libs/quarto-html/anchor.min.js"></script>
+<link href="../../site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="../../site_libs/quarto-html/quarto-syntax-highlighting-f464d875ff700da5945df5f7ee5c383a.css" rel="stylesheet" class="quarto-color-scheme" id="quarto-text-highlighting-styles">
+<link href="../../site_libs/quarto-html/quarto-syntax-highlighting-dark-415d9d4835c8cb3f7f86b86795a7156b.css" rel="stylesheet" class="quarto-color-scheme quarto-color-alternate" id="quarto-text-highlighting-styles">
+<link href="../../site_libs/quarto-html/quarto-syntax-highlighting-f464d875ff700da5945df5f7ee5c383a.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
+<script src="../../site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="../../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="../../site_libs/bootstrap/bootstrap-3a33d8d969700d01769455d857638825.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="../../site_libs/bootstrap/bootstrap-dark-b1ff1ba9860619438314f42559710dbe.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<link href="../../site_libs/bootstrap/bootstrap-3a33d8d969700d01769455d857638825.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "navbar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "end",
+  "type": "overlay",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "language": {
+    "search-no-results-text": "Pas de résultats",
+    "search-matching-documents-text": "documents trouvés",
+    "search-copy-link-title": "Copier le lien vers la recherche",
+    "search-hide-matches-text": "Cacher les correspondances additionnelles",
+    "search-more-match-text": "correspondance de plus dans ce document",
+    "search-more-matches-text": "correspondances de plus dans ce document",
+    "search-clear-button-title": "Effacer",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Annuler",
+    "search-submit-button-title": "Envoyer",
+    "search-label": "Recherche"
+  }
+}</script>
+
+
+<link rel="stylesheet" href="../../_commun/jetons.css">
+<link rel="stylesheet" href="../../_commun/site.css">
+<link rel="canonical" href="https://kebhic.github.io/optim/lire/gra/02-arbre.html">
+</head>
+
+<body class="nav-fixed chapitre lecture quarto-light"><a id="quarto-skip-link" class="visually-hidden-focusable" href="#quarto-document-content">Aller au contenu principal</a><script id="quarto-html-before-body" type="application/javascript">
+    const toggleBodyColorMode = (bsSheetEl) => {
+      const mode = bsSheetEl.getAttribute("data-mode");
+      const bodyEl = window.document.querySelector("body");
+      if (mode === "dark") {
+        bodyEl.classList.add("quarto-dark");
+        bodyEl.classList.remove("quarto-light");
+      } else {
+        bodyEl.classList.add("quarto-light");
+        bodyEl.classList.remove("quarto-dark");
+      }
+    }
+    const toggleBodyColorPrimary = () => {
+      const bsSheetEl = window.document.querySelector("link#quarto-bootstrap:not([rel=disabled-stylesheet])");
+      if (bsSheetEl) {
+        toggleBodyColorMode(bsSheetEl);
+      }
+    }
+    const setColorSchemeToggle = (alternate) => {
+      const toggles = window.document.querySelectorAll('.quarto-color-scheme-toggle');
+      for (let i=0; i < toggles.length; i++) {
+        const toggle = toggles[i];
+        if (toggle) {
+          toggle.setAttribute("aria-checked", alternate ? "true" : "false");
+          if (alternate) {
+            toggle.classList.add("alternate");
+          } else {
+            toggle.classList.remove("alternate");
+          }
+        }
+      }
+    };
+    const toggleColorMode = (alternate) => {
+      // Switch the stylesheets
+      const primaryStylesheets = window.document.querySelectorAll('link.quarto-color-scheme:not(.quarto-color-alternate)');
+      const alternateStylesheets = window.document.querySelectorAll('link.quarto-color-scheme.quarto-color-alternate');
+      manageTransitions('#quarto-margin-sidebar .nav-link', false);
+      if (alternate) {
+        // note: dark is layered on light, we don't disable primary!
+        enableStylesheet(alternateStylesheets);
+        for (const sheetNode of alternateStylesheets) {
+          if (sheetNode.id === "quarto-bootstrap") {
+            toggleBodyColorMode(sheetNode);
+          }
+        }
+      } else {
+        disableStylesheet(alternateStylesheets);
+        enableStylesheet(primaryStylesheets)
+        toggleBodyColorPrimary();
+      }
+      manageTransitions('#quarto-margin-sidebar .nav-link', true);
+      // Switch the toggles
+      setColorSchemeToggle(alternate)
+    }
+    // Hack to workaround the fact that safari doesn't
+    // properly recolor the scrollbar when toggling (#1455).
+    // Not run on load: stylesheets are set before first paint there, and
+    // scrolling would undo the scroll to a URL fragment (#14973).
+    // The one pixel nudge keeps the reader where they were.
+    const refreshSafariScrollbar = () => {
+      if (navigator.userAgent.indexOf('Safari') > 0 && navigator.userAgent.indexOf('Chrome') == -1) {
+        manageTransitions("body", false);
+        const scrollY = window.scrollY;
+        window.scrollTo(0, scrollY > 0 ? scrollY - 1 : 1);
+        setTimeout(() => {
+          window.scrollTo(0, scrollY);
+          manageTransitions("body", true);
+        }, 40);
+      }
+    }
+    const disableStylesheet = (stylesheets) => {
+      for (let i=0; i < stylesheets.length; i++) {
+        const stylesheet = stylesheets[i];
+        stylesheet.rel = 'disabled-stylesheet';
+      }
+    }
+    const enableStylesheet = (stylesheets) => {
+      for (let i=0; i < stylesheets.length; i++) {
+        const stylesheet = stylesheets[i];
+        if(stylesheet.rel !== 'stylesheet') { // for Chrome, which will still FOUC without this check
+          stylesheet.rel = 'stylesheet';
+        }
+      }
+    }
+    const manageTransitions = (selector, allowTransitions) => {
+      const els = window.document.querySelectorAll(selector);
+      for (let i=0; i < els.length; i++) {
+        const el = els[i];
+        if (allowTransitions) {
+          el.classList.remove('notransition');
+        } else {
+          el.classList.add('notransition');
+        }
+      }
+    }
+    const isFileUrl = () => {
+      return window.location.protocol === 'file:';
+    }
+    const hasAlternateSentinel = () => {
+      let styleSentinel = getColorSchemeSentinel();
+      if (styleSentinel !== null) {
+        return styleSentinel === "alternate";
+      } else {
+        return false;
+      }
+    }
+    const setStyleSentinel = (alternate) => {
+      const value = alternate ? "alternate" : "default";
+      if (!isFileUrl()) {
+        window.localStorage.setItem("quarto-color-scheme", value);
+      } else {
+        localAlternateSentinel = value;
+      }
+    }
+    const getColorSchemeSentinel = () => {
+      if (!isFileUrl()) {
+        const storageValue = window.localStorage.getItem("quarto-color-scheme");
+        return storageValue != null ? storageValue : localAlternateSentinel;
+      } else {
+        return localAlternateSentinel;
+      }
+    }
+    const toggleGiscusIfUsed = (isAlternate, darkModeDefault) => {
+      const baseTheme = document.querySelector('#giscus-base-theme')?.value ?? 'light';
+      const alternateTheme = document.querySelector('#giscus-alt-theme')?.value ?? 'dark';
+      let newTheme = '';
+      if(authorPrefersDark) {
+        newTheme = isAlternate ? baseTheme : alternateTheme;
+      } else {
+        newTheme = isAlternate ? alternateTheme : baseTheme;
+      }
+      const changeGiscusTheme = () => {
+        // From: https://github.com/giscus/giscus/issues/336
+        const sendMessage = (message) => {
+          const iframe = document.querySelector('iframe.giscus-frame');
+          if (!iframe) return;
+          iframe.contentWindow.postMessage({ giscus: message }, 'https://giscus.app');
+        }
+        sendMessage({
+          setConfig: {
+            theme: newTheme
+          }
+        });
+      }
+      const isGiscussLoaded = window.document.querySelector('iframe.giscus-frame') !== null;
+      if (isGiscussLoaded) {
+        changeGiscusTheme();
+      }
+    };
+    const authorPrefersDark = false;
+    const queryPrefersDark = window.matchMedia('(prefers-color-scheme: dark)');
+    const darkModeDefault = queryPrefersDark.matches;
+      document.querySelector('link#quarto-text-highlighting-styles.quarto-color-scheme-extra').rel = 'disabled-stylesheet';
+      document.querySelector('link#quarto-bootstrap.quarto-color-scheme-extra').rel = 'disabled-stylesheet';
+    let localAlternateSentinel = darkModeDefault ? 'alternate' : 'default';
+    // Dark / light mode switch
+    window.quartoToggleColorScheme = () => {
+      // Read the current dark / light value
+      let toAlternate = !hasAlternateSentinel();
+      toggleColorMode(toAlternate);
+      refreshSafariScrollbar();
+      setStyleSentinel(toAlternate);
+      toggleGiscusIfUsed(toAlternate, darkModeDefault);
+      window.dispatchEvent(new Event('resize'));
+    };
+    queryPrefersDark.addEventListener("change", e => {
+      if(window.localStorage.getItem("quarto-color-scheme") !== null)
+        return;
+      const alternate = e.matches
+      toggleColorMode(alternate);
+      refreshSafariScrollbar();
+      localAlternateSentinel = e.matches ? 'alternate' : 'default'; // this is used alongside local storage!
+      toggleGiscusIfUsed(alternate, darkModeDefault);
+    });
+    // Switch to dark mode if need be
+    if (hasAlternateSentinel()) {
+      toggleColorMode(true);
+    } else {
+      toggleColorMode(false);
+    }
+  </script>
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+    <nav class="navbar navbar-expand-lg " data-bs-theme="dark" aria-label="Site web">
+      <div class="navbar-container container-fluid">
+      <div class="navbar-brand-container mx-auto">
+    <a class="navbar-brand" href="../../index.html">
+    <span class="navbar-title">OPTIM</span>
+    </a>
+  </div>
+          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" aria-expanded="false" aria-label="Basculer la navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+  <span class="navbar-toggler-icon"></span>
+</button>
+          <div class="collapse navbar-collapse" id="navbarCollapse">
+            <ul class="navbar-nav navbar-nav-scroll me-auto">
+  <li class="nav-item">
+    <a class="nav-link" href="../../collections/index.html"> 
+<span class="menu-text">Collections</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../parcours.html"> 
+<span class="menu-text">Parcours</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../applications.html"> 
+<span class="menu-text">Applications</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../logiciels.html"> 
+<span class="menu-text">Logiciels</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../documents.html"> 
+<span class="menu-text">Documents</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../projet/index.html"> 
+<span class="menu-text">Le projet</span></a>
+  </li>  
+</ul>
+          </div> <!-- /navcollapse -->
+            <div class="quarto-navbar-tools">
+  <button type="button" role="switch" aria-checked="false" class="quarto-color-scheme-toggle quarto-navigation-tool  px-1" onclick="window.quartoToggleColorScheme(); return false;" title="Basculer le mode sombre" aria-label="Basculer le mode sombre"><i class="bi"></i></button>
+</div>
+            <div id="quarto-search" class="" title="Recherche"></div>
+      </div> <!-- /container-fluid -->
+    </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article page-navbar">
+<!-- sidebar -->
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" aria-labelledby="toc-title" class="toc-active">
+    <h2 id="toc-title">Dans ce chapitre</h2>
+   
+  <ul class="collapse">
+  <li><a href="#probleme" id="toc-probleme" class="nav-link active" data-scroll-target="#probleme">Changer les vieux tuyaux</a></li>
+  <li><a href="#arbre" id="toc-arbre" class="nav-link" data-scroll-target="#arbre">Un réseau sans cycle</a></li>
+  <li><a href="#kruskal" id="toc-kruskal" class="nav-link" data-scroll-target="#kruskal">La règle de Kruskal</a></li>
+  <li><a href="#prim" id="toc-prim" class="nav-link" data-scroll-target="#prim">La règle de Prim</a></li>
+  <li><a href="#preuve" id="toc-preuve" class="nav-link" data-scroll-target="#preuve">Pourquoi cela marche</a></li>
+  <li><a href="#verifier" id="toc-verifier" class="nav-link" data-scroll-target="#verifier">Vérifier un réseau</a></li>
+  <li><a href="#limites" id="toc-limites" class="nav-link" data-scroll-target="#limites">Ce que l’arbre ne donne pas</a>
+  <ul class="collapse">
+  <li><a href="#il-ne-donne-pas-toujours-le-trajet-le-plus-court" id="toc-il-ne-donne-pas-toujours-le-trajet-le-plus-court" class="nav-link" data-scroll-target="#il-ne-donne-pas-toujours-le-trajet-le-plus-court">Il ne donne pas toujours le trajet le plus court</a></li>
+  <li><a href="#il-ne-résiste-à-aucune-panne" id="toc-il-ne-résiste-à-aucune-panne" class="nav-link" data-scroll-target="#il-ne-résiste-à-aucune-panne">Il ne résiste à aucune panne</a></li>
+  </ul></li>
+  <li><a href="#decisions" id="toc-decisions" class="nav-link" data-scroll-target="#decisions">Deux décisions</a>
+  <ul class="collapse">
+  <li><a href="#payer-pour-la-sécurité" id="toc-payer-pour-la-sécurité" class="nav-link" data-scroll-target="#payer-pour-la-sécurité">Payer pour la sécurité</a></li>
+  <li><a href="#construire-un-second-réservoir" id="toc-construire-un-second-réservoir" class="nav-link" data-scroll-target="#construire-un-second-réservoir">Construire un second réservoir</a></li>
+  </ul></li>
+  <li><a href="#calcul" id="toc-calcul" class="nav-link" data-scroll-target="#calcul">Vérifier par le calcul</a>
+  <ul class="collapse">
+  <li><a href="#avec-r" id="toc-avec-r" class="nav-link" data-scroll-target="#avec-r">Avec R</a></li>
+  <li><a href="#avec-python" id="toc-avec-python" class="nav-link" data-scroll-target="#avec-python">Avec Python</a></li>
+  </ul></li>
+  <li><a href="#synthese" id="toc-synthese" class="nav-link" data-scroll-target="#synthese">Synthèse</a></li>
+  <li><a href="#exercices" id="toc-exercices" class="nav-link" data-scroll-target="#exercices">Questions et exercices</a>
+  <ul class="collapse">
+  <li><a href="#questions-de-compréhension" id="toc-questions-de-compréhension" class="nav-link" data-scroll-target="#questions-de-compréhension">Questions de compréhension</a></li>
+  <li><a href="#exercices-1" id="toc-exercices-1" class="nav-link" data-scroll-target="#exercices-1">Exercices</a></li>
+  </ul></li>
+  <li><a href="#références" id="toc-références" class="nav-link" data-scroll-target="#références">Références</a></li>
+  </ul>
+</nav>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content" tabindex="-1">
+
+
+<header id="title-block-header" class="quarto-title-block default">
+<div class="quarto-title">
+<h1 class="title">Arbre couvrant minimal</h1>
+</div>
+
+<div>
+  <div class="description">
+    Graphes, flots et réseaux, chapitre 2.
+  </div>
+</div>
+
+
+<div class="quarto-title-meta">
+
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<nav class="langues" aria-label="Langue"><ul><li><span aria-current="true" lang="fr">FR</span></li><li><a href="../../en/index.html" lang="en" hreflang="en" title="English">EN</a></li></ul></nav><nav class="fil" aria-label="Fil d’Ariane"><ol><li><a href="../../volumes/gra.html">Graphes, flots et réseaux</a></li><li aria-current="page">Arbre couvrant minimal</li></ol></nav><script defer="" src="../../_commun/site.js"></script>
+<div class="autour"><a class="bt bt-1" href="../../telechargements/GRA-02-NOT.pdf">Télécharger le PDF</a><a href="../../documents/gra-02-bea.html">Beamer</a><a href="../../documents/gra-02-ani.html">Animation</a><a href="../../documents/gra-02-exe.html">Exercices</a><a href="../../documents/gra-02-cor.html">Corrigés</a><a href="../../documents/gra-02-cod.html">Code</a></div>
+<div class="objectifs enonce">
+<p>Objectifs</p>
+<p>Après ce chapitre, vous saurez&nbsp;:</p>
+<ul>
+<li>reconnaître un arbre, et compter ses arêtes&nbsp;;</li>
+<li>relier tous les lieux avec le moins de kilomètres, de deux façons&nbsp;;</li>
+<li>prouver que le résultat est le meilleur&nbsp;;</li>
+<li>vérifier un réseau sans refaire tout le calcul&nbsp;;</li>
+<li>dire ce que coûte une panne, et ce que coûte la sécurité.</li>
+</ul>
+<p>Il faut connaître les mots du chapitre 1&nbsp;: sommet, arête, chaîne, cycle, graphe connexe.</p>
+</div>
+<section id="probleme" class="level1">
+<h1>Changer les vieux tuyaux</h1>
+<p>La société des eaux du chapitre 1 veut poser des tuyaux neufs. Ils suivent les routes. Le réservoir R doit être relié aux cinq villages et à l’hôpital H.</p>
+<figure id="dessin-rappel" class="figure"><svg xmlns="http://www.w3.org/2000/svg" class="fig" viewbox="0 0 760 300" role="img" aria-label="Sept lieux et dix routes, avec leur longueur en kilomètres"><polyline points="70.0,149.0 225.0,44.0" fill="none" stroke="var(--texte2)" stroke-width="3" stroke-linejoin="round"></polyline><polyline points="70.0,149.0 225.0,254.0" fill="none" stroke="var(--texte2)" stroke-width="3" stroke-linejoin="round"></polyline><polyline points="225.0,44.0 380.0,149.0" fill="none" stroke="var(--texte2)" stroke-width="3" stroke-linejoin="round"></polyline><polyline points="225.0,254.0 380.0,149.0" fill="none" stroke="var(--texte2)" stroke-width="3" stroke-linejoin="round"></polyline><polyline points="225.0,44.0 535.0,44.0" fill="none" stroke="var(--texte2)" stroke-width="3" stroke-linejoin="round"></polyline><polyline points="225.0,254.0 535.0,254.0" fill="none" stroke="var(--texte2)" stroke-width="3" stroke-linejoin="round"></polyline><polyline points="380.0,149.0 535.0,44.0" fill="none" stroke="var(--texte2)" stroke-width="3" stroke-linejoin="round"></polyline><polyline points="380.0,149.0 535.0,254.0" fill="none" stroke="var(--texte2)" stroke-width="3" stroke-linejoin="round"></polyline><polyline points="535.0,44.0 690.0,149.0" fill="none" stroke="var(--texte2)" stroke-width="3" stroke-linejoin="round"></polyline><polyline points="535.0,254.0 690.0,149.0" fill="none" stroke="var(--texte2)" stroke-width="3" stroke-linejoin="round"></polyline><rect x="134.5" y="83.5" width="26" height="26" fill="var(--fond)"></rect><text x="147.5" y="102.5" text-anchor="middle" style="font:600 17px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">9</text><rect x="134.5" y="188.5" width="26" height="26" fill="var(--fond)"></rect><text x="147.5" y="207.5" text-anchor="middle" style="font:600 17px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">6</text><rect x="289.5" y="83.5" width="26" height="26" fill="var(--fond)"></rect><text x="302.5" y="102.5" text-anchor="middle" style="font:600 17px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">1</text><rect x="289.5" y="188.5" width="26" height="26" fill="var(--fond)"></rect><text x="302.5" y="207.5" text-anchor="middle" style="font:600 17px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">3</text><rect x="367.0" y="31.0" width="26" height="26" fill="var(--fond)"></rect><text x="380.0" y="50.0" text-anchor="middle" style="font:600 17px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">8</text><rect x="367.0" y="241.0" width="26" height="26" fill="var(--fond)"></rect><text x="380.0" y="260.0" text-anchor="middle" style="font:600 17px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">3</text><rect x="444.5" y="83.5" width="26" height="26" fill="var(--fond)"></rect><text x="457.5" y="102.5" text-anchor="middle" style="font:600 17px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">5</text><rect x="444.5" y="188.5" width="26" height="26" fill="var(--fond)"></rect><text x="457.5" y="207.5" text-anchor="middle" style="font:600 17px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">7</text><rect x="599.5" y="83.5" width="26" height="26" fill="var(--fond)"></rect><text x="612.5" y="102.5" text-anchor="middle" style="font:600 17px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">2</text><rect x="599.5" y="188.5" width="26" height="26" fill="var(--fond)"></rect><text x="612.5" y="207.5" text-anchor="middle" style="font:600 17px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">9</text><circle cx="70.0" cy="149.0" r="22" fill="var(--domaine)"></circle><text x="70.0" y="155.3" text-anchor="middle" style="font:600 18px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--fond)">R</text><circle cx="225.0" cy="44.0" r="22" fill="var(--domaine)"></circle><text x="225.0" y="50.3" text-anchor="middle" style="font:600 18px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--fond)">A</text><circle cx="225.0" cy="254.0" r="22" fill="var(--domaine)"></circle><text x="225.0" y="260.3" text-anchor="middle" style="font:600 18px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--fond)">B</text><circle cx="380.0" cy="149.0" r="22" fill="var(--domaine)"></circle><text x="380.0" y="155.3" text-anchor="middle" style="font:600 18px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--fond)">C</text><circle cx="535.0" cy="44.0" r="22" fill="var(--domaine)"></circle><text x="535.0" y="50.3" text-anchor="middle" style="font:600 18px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--fond)">D</text><circle cx="535.0" cy="254.0" r="22" fill="var(--domaine)"></circle><text x="535.0" y="260.3" text-anchor="middle" style="font:600 18px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--fond)">E</text><circle cx="690.0" cy="149.0" r="22" fill="var(--domaine)"></circle><text x="690.0" y="155.3" text-anchor="middle" style="font:600 18px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--fond)">H</text></svg><figcaption>
+<strong>Figure&nbsp;2.1.</strong> Les sept lieux et les dix routes, avec leur longueur en kilomètres.
+</figcaption></figure>
+<p>Poser un tuyau sur les dix routes demande 53 km. C’est inutile&nbsp;: l’eau peut traverser un village pour aller au suivant. Le directeur demande&nbsp;: <strong>«&nbsp;Quelles routes choisir, pour relier tout le monde avec le moins de tuyau possible&nbsp;?&nbsp;»</strong></p>
+<p>Nous supposons que le prix dépend seulement de la longueur. Un kilomètre coûte la même chose partout. Les nombres sont fictifs.</p>
+</section>
+<section id="arbre" class="level1">
+<h1>Un réseau sans cycle</h1>
+<p>Si le réseau contient un cycle, on peut enlever l’une de ses arêtes, et tout reste relié. C’est un résultat du chapitre 1. <strong>Le réseau le plus court n’a donc pas de cycle.</strong></p>
+<div id="defi-arbre" class="definition enonce">
+<p>Définition 2.1 <em>Arbre</em></p>
+<p>Un <strong>arbre</strong> est un graphe connexe sans cycle. Un <strong>arbre couvrant</strong> d’un graphe est un arbre qui contient tous ses sommets, et seulement certaines de ses arêtes.</p>
+</div>
+<div id="th-arbre" class="theoreme enonce">
+<p>Théorème 2.2 <em>Le nombre d'arêtes d'un arbre</em></p>
+<p>Un graphe connexe de <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>n</mi><annotation encoding="application/x-tex">n</annotation></semantics></math> sommets est un arbre si, et seulement si, il a exactement <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mo>−</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">n-1</annotation></semantics></math> arêtes.</p>
+</div>
+<div class="preuve enonce">
+<p>Démonstration</p>
+<p>On efface toutes les arêtes. Il reste <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>n</mi><annotation encoding="application/x-tex">n</annotation></semantics></math> morceaux, un par sommet. On remet les arêtes une par une. Il y a deux cas.</p>
+<ul>
+<li>L’arête relie deux morceaux différents. Le nombre de morceaux baisse de 1. Elle ne ferme pas de cycle.</li>
+<li>Ses deux bouts sont déjà dans le même morceau. Le nombre de morceaux ne change pas. Elle ferme un cycle.</li>
+</ul>
+<p>À la fin, il reste un seul morceau. Le premier cas est donc arrivé exactement <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mo>−</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">n-1</annotation></semantics></math> fois. Le graphe a <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mo>−</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">n-1</annotation></semantics></math> arêtes si, et seulement si, le second cas n’arrive jamais. Et il n’arrive jamais si, et seulement si, il n’y a pas de cycle&nbsp;: la dernière arête remise d’un cycle est toujours dans le second cas.</p>
+</div>
+<p>Pour sept lieux, il faut donc 6 routes. On peut choisir 6 routes parmi 10 de 210 façons. Mais certaines laissent un lieu seul. Un calcul complet montre que <strong>96 choix</strong> sont des arbres couvrants. Ils mesurent de 20 à 44 km.</p>
+<p>Ici, on peut les essayer tous avec un ordinateur. Pour une grande ville, c’est impossible. Il faut une règle.</p>
+<div id="prop-chaine" class="proposition enonce">
+<p>Proposition 2.3 <em>Un seul chemin</em></p>
+<p>Dans un arbre, une seule chaîne relie deux sommets donnés, sans repasser par le même sommet. Si l’on ajoute une arête entre eux, on ferme un seul cycle.</p>
+</div>
+<div class="preuve enonce">
+<p>Démonstration</p>
+<p>Une chaîne existe, car l’arbre est connexe. S’il y en avait deux, elles se sépareraient à un sommet, puis elles se retrouveraient plus loin&nbsp;: il y aurait un cycle. Quand on ajoute une arête, un cycle nouveau contient cette arête et une chaîne entre ses deux bouts. Il y en a donc un seul.</p>
+</div>
+</section>
+<section id="kruskal" class="level1">
+<h1>La règle de Kruskal</h1>
+<p>L’idée est simple&nbsp;: prendre d’abord les routes les plus courtes.</p>
+<div class="methode enonce">
+<p>Méthode <em>La règle de Kruskal</em></p>
+<ol type="1">
+<li>Ranger les arêtes, de la plus courte à la plus longue.</li>
+<li>Regarder chaque arête dans cet ordre.</li>
+<li>Si elle relie deux morceaux différents, la prendre.</li>
+<li>Si elle ferme un cycle, la refuser.</li>
+<li>S’arrêter quand on a <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mo>−</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">n-1</annotation></semantics></math> arêtes.</li>
+</ol>
+</div>
+<p>Appliquons la règle.</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th style="text-align: left;">Route</th>
+<th style="text-align: right;">km</th>
+<th style="text-align: left;">Décision</th>
+<th style="text-align: right;">Total</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">AC</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: left;">on prend</td>
+<td style="text-align: right;">1</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">DH</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: left;">on prend</td>
+<td style="text-align: right;">3</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">BC</td>
+<td style="text-align: right;">3</td>
+<td style="text-align: left;">on prend</td>
+<td style="text-align: right;">6</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">BE</td>
+<td style="text-align: right;">3</td>
+<td style="text-align: left;">on prend</td>
+<td style="text-align: right;">9</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">CD</td>
+<td style="text-align: right;">5</td>
+<td style="text-align: left;">on prend</td>
+<td style="text-align: right;">14</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">RB</td>
+<td style="text-align: right;">6</td>
+<td style="text-align: left;">on prend</td>
+<td style="text-align: right;"><strong>20</strong></td>
+</tr>
+</tbody>
+</table>
+<p>On a 6 routes&nbsp;: on s’arrête. Les sept lieux sont reliés avec <strong>20 km</strong>. Les quatre autres routes, CE, AD, RA et EH, sont plus longues. Chacune fermerait un cycle.</p>
+<figure id="dessin-kruskal" class="figure"><svg xmlns="http://www.w3.org/2000/svg" class="fig" viewbox="0 0 760 402" role="img" aria-label="Les six étapes de la règle de Kruskal : AC, DH, BC, BE, CD, puis RB"><polyline points="28.0,122.0 78.0,62.0" fill="none" stroke="var(--texte2)" stroke-width="2" stroke-dasharray="4 5" stroke-linejoin="round"></polyline><polyline points="28.0,122.0 78.0,182.0" fill="none" stroke="var(--texte2)" stroke-width="2" stroke-dasharray="4 5" stroke-linejoin="round"></polyline><polyline points="78.0,182.0 128.0,122.0" fill="none" stroke="var(--texte2)" stroke-width="2" stroke-dasharray="4 5" stroke-linejoin="round"></polyline><polyline points="78.0,62.0 178.0,62.0" fill="none" stroke="var(--texte2)" stroke-width="2" stroke-dasharray="4 5" stroke-linejoin="round"></polyline><polyline points="78.0,182.0 178.0,182.0" fill="none" stroke="var(--texte2)" stroke-width="2" stroke-dasharray="4 5" stroke-linejoin="round"></polyline><polyline points="128.0,122.0 178.0,62.0" fill="none" stroke="var(--texte2)" stroke-width="2" stroke-dasharray="4 5" stroke-linejoin="round"></polyline><polyline points="128.0,122.0 178.0,182.0" fill="none" stroke="var(--texte2)" stroke-width="2" stroke-dasharray="4 5" stroke-linejoin="round"></polyline><polyline points="178.0,62.0 228.0,122.0" fill="none" stroke="var(--texte2)" stroke-width="2" stroke-dasharray="4 5" stroke-linejoin="round"></polyline><polyline points="178.0,182.0 228.0,122.0" fill="none" stroke="var(--texte2)" stroke-width="2" stroke-dasharray="4 5" stroke-linejoin="round"></polyline><polyline points="78.0,62.0 128.0,122.0" fill="none" stroke="var(--domaine)" stroke-width="6" stroke-linejoin="round"></polyline><circle cx="28.0" cy="122.0" r="13" fill="var(--domaine)"></circle><text x="28.0" y="126.9" text-anchor="middle" style="font:600 14px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--fond)">R</text><circle cx="78.0" cy="62.0" r="13" fill="var(--domaine)"></circle><text x="78.0" y="66.9" text-anchor="middle" style="font:600 14px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--fond)">A</text><circle cx="78.0" cy="182.0" r="13" fill="var(--domaine)"></circle><text x="78.0" y="186.9" text-anchor="middle" style="font:600 14px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--fond)">B</text><circle cx="128.0" cy="122.0" r="13" fill="var(--domaine)"></circle><text x="128.0" y="126.9" text-anchor="middle" style="font:600 14px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--fond)">C</text><circle cx="178.0" cy="62.0" r="13" fill="var(--domaine)"></circle><text x="178.0" y="66.9" text-anchor="middle" style="font:600 14px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--fond)">D</text><circle cx="178.0" cy="182.0" r="13" fill="var(--domaine)"></circle><text x="178.0" y="186.9" text-anchor="middle" style="font:600 14px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--fond)">E</text><circle cx="228.0" cy="122.0" r="13" fill="var(--domaine)"></circle><text x="228.0" y="126.9" text-anchor="middle" style="font:600 14px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--fond)">H</text><text x="128.0" y="30.0" text-anchor="middle" style="font:600 17px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">1. AC : 1 km</text><polyline points="280.0,122.0 330.0,62.0" fill="none" stroke="var(--texte2)" stroke-width="2" stroke-dasharray="4 5" stroke-linejoin="round"></polyline><polyline points="280.0,122.0 330.0,182.0" fill="none" stroke="var(--texte2)" stroke-width="2" stroke-dasharray="4 5" stroke-linejoin="round"></polyline><polyline points="330.0,182.0 380.0,122.0" fill="none" stroke="var(--texte2)" stroke-width="2" stroke-dasharray="4 5" stroke-linejoin="round"></polyline><polyline points="330.0,62.0 430.0,62.0" fill="none" stroke="var(--texte2)" stroke-width="2" stroke-dasharray="4 5" stroke-linejoin="round"></polyline><polyline points="330.0,182.0 430.0,182.0" fill="none" stroke="var(--texte2)" stroke-width="2" stroke-dasharray="4 5" stroke-linejoin="round"></polyline><polyline points="380.0,122.0 430.0,62.0" fill="none" stroke="var(--texte2)" stroke-width="2" stroke-dasharray="4 5" stroke-linejoin="round"></polyline><polyline points="380.0,122.0 430.0,182.0" fill="none" stroke="var(--texte2)" stroke-width="2" stroke-dasharray="4 5" stroke-linejoin="round"></polyline><polyline points="430.0,182.0 480.0,122.0" fill="none" stroke="var(--texte2)" stroke-width="2" stroke-dasharray="4 5" stroke-linejoin="round"></polyline><polyline points="330.0,62.0 380.0,122.0" fill="none" stroke="var(--texte)" stroke-width="4" stroke-linejoin="round"></polyline><polyline points="430.0,62.0 480.0,122.0" fill="none" stroke="var(--domaine)" stroke-width="6" stroke-linejoin="round"></polyline><circle cx="280.0" cy="122.0" r="13" fill="var(--domaine)"></circle><text x="280.0" y="126.9" text-anchor="middle" style="font:600 14px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--fond)">R</text><circle cx="330.0" cy="62.0" r="13" fill="var(--domaine)"></circle><text x="330.0" y="66.9" text-anchor="middle" style="font:600 14px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--fond)">A</text><circle cx="330.0" cy="182.0" r="13" fill="var(--domaine)"></circle><text x="330.0" y="186.9" text-anchor="middle" style="font:600 14px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--fond)">B</text><circle cx="380.0" cy="122.0" r="13" fill="var(--domaine)"></circle><text x="380.0" y="126.9" text-anchor="middle" style="font:600 14px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--fond)">C</text><circle cx="430.0" cy="62.0" r="13" fill="var(--domaine)"></circle><text x="430.0" y="66.9" text-anchor="middle" style="font:600 14px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--fond)">D</text><circle cx="430.0" cy="182.0" r="13" fill="var(--domaine)"></circle><text x="430.0" y="186.9" text-anchor="middle" style="font:600 14px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--fond)">E</text><circle cx="480.0" cy="122.0" r="13" fill="var(--domaine)"></circle><text x="480.0" y="126.9" text-anchor="middle" style="font:600 14px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--fond)">H</text><text x="380.0" y="30.0" text-anchor="middle" style="font:600 17px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">2. DH : 2 km</text><polyline points="532.0,122.0 582.0,62.0" fill="none" stroke="var(--texte2)" stroke-width="2" stroke-dasharray="4 5" stroke-linejoin="round"></polyline><polyline points="532.0,122.0 582.0,182.0" fill="none" stroke="var(--texte2)" stroke-width="2" stroke-dasharray="4 5" stroke-linejoin="round"></polyline><polyline points="582.0,62.0 682.0,62.0" fill="none" stroke="var(--texte2)" stroke-width="2" stroke-dasharray="4 5" stroke-linejoin="round"></polyline><polyline points="582.0,182.0 682.0,182.0" fill="none" stroke="var(--texte2)" stroke-width="2" stroke-dasharray="4 5" stroke-linejoin="round"></polyline><polyline points="632.0,122.0 682.0,62.0" fill="none" stroke="var(--texte2)" stroke-width="2" stroke-dasharray="4 5" stroke-linejoin="round"></polyline><polyline points="632.0,122.0 682.0,182.0" fill="none" stroke="var(--texte2)" stroke-width="2" stroke-dasharray="4 5" stroke-linejoin="round"></polyline><polyline points="682.0,182.0 732.0,122.0" fill="none" stroke="var(--texte2)" stroke-width="2" stroke-dasharray="4 5" stroke-linejoin="round"></polyline><polyline points="582.0,62.0 632.0,122.0" fill="none" stroke="var(--texte)" stroke-width="4" stroke-linejoin="round"></polyline><polyline points="682.0,62.0 732.0,122.0" fill="none" stroke="var(--texte)" stroke-width="4" stroke-linejoin="round"></polyline><polyline points="582.0,182.0 632.0,122.0" fill="none" stroke="var(--domaine)" stroke-width="6" stroke-linejoin="round"></polyline><circle cx="532.0" cy="122.0" r="13" fill="var(--domaine)"></circle><text x="532.0" y="126.9" text-anchor="middle" style="font:600 14px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--fond)">R</text><circle cx="582.0" cy="62.0" r="13" fill="var(--domaine)"></circle><text x="582.0" y="66.9" text-anchor="middle" style="font:600 14px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--fond)">A</text><circle cx="582.0" cy="182.0" r="13" fill="var(--domaine)"></circle><text x="582.0" y="186.9" text-anchor="middle" style="font:600 14px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--fond)">B</text><circle cx="632.0" cy="122.0" r="13" fill="var(--domaine)"></circle><text x="632.0" y="126.9" text-anchor="middle" style="font:600 14px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--fond)">C</text><circle cx="682.0" cy="62.0" r="13" fill="var(--domaine)"></circle><text x="682.0" y="66.9" text-anchor="middle" style="font:600 14px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--fond)">D</text><circle cx="682.0" cy="182.0" r="13" fill="var(--domaine)"></circle><text x="682.0" y="186.9" text-anchor="middle" style="font:600 14px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--fond)">E</text><circle cx="732.0" cy="122.0" r="13" fill="var(--domaine)"></circle><text x="732.0" y="126.9" text-anchor="middle" style="font:600 14px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--fond)">H</text><text x="632.0" y="30.0" text-anchor="middle" style="font:600 17px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">3. BC : 3 km</text><polyline points="28.0,318.0 78.0,258.0" fill="none" stroke="var(--texte2)" stroke-width="2" stroke-dasharray="4 5" stroke-linejoin="round"></polyline><polyline points="28.0,318.0 78.0,378.0" fill="none" stroke="var(--texte2)" stroke-width="2" stroke-dasharray="4 5" stroke-linejoin="round"></polyline><polyline points="78.0,258.0 178.0,258.0" fill="none" stroke="var(--texte2)" stroke-width="2" stroke-dasharray="4 5" stroke-linejoin="round"></polyline><polyline points="128.0,318.0 178.0,258.0" fill="none" stroke="var(--texte2)" stroke-width="2" stroke-dasharray="4 5" stroke-linejoin="round"></polyline><polyline points="128.0,318.0 178.0,378.0" fill="none" stroke="var(--texte2)" stroke-width="2" stroke-dasharray="4 5" stroke-linejoin="round"></polyline><polyline points="178.0,378.0 228.0,318.0" fill="none" stroke="var(--texte2)" stroke-width="2" stroke-dasharray="4 5" stroke-linejoin="round"></polyline><polyline points="78.0,258.0 128.0,318.0" fill="none" stroke="var(--texte)" stroke-width="4" stroke-linejoin="round"></polyline><polyline points="178.0,258.0 228.0,318.0" fill="none" stroke="var(--texte)" stroke-width="4" stroke-linejoin="round"></polyline><polyline points="78.0,378.0 128.0,318.0" fill="none" stroke="var(--texte)" stroke-width="4" stroke-linejoin="round"></polyline><polyline points="78.0,378.0 178.0,378.0" fill="none" stroke="var(--domaine)" stroke-width="6" stroke-linejoin="round"></polyline><circle cx="28.0" cy="318.0" r="13" fill="var(--domaine)"></circle><text x="28.0" y="322.9" text-anchor="middle" style="font:600 14px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--fond)">R</text><circle cx="78.0" cy="258.0" r="13" fill="var(--domaine)"></circle><text x="78.0" y="262.9" text-anchor="middle" style="font:600 14px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--fond)">A</text><circle cx="78.0" cy="378.0" r="13" fill="var(--domaine)"></circle><text x="78.0" y="382.9" text-anchor="middle" style="font:600 14px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--fond)">B</text><circle cx="128.0" cy="318.0" r="13" fill="var(--domaine)"></circle><text x="128.0" y="322.9" text-anchor="middle" style="font:600 14px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--fond)">C</text><circle cx="178.0" cy="258.0" r="13" fill="var(--domaine)"></circle><text x="178.0" y="262.9" text-anchor="middle" style="font:600 14px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--fond)">D</text><circle cx="178.0" cy="378.0" r="13" fill="var(--domaine)"></circle><text x="178.0" y="382.9" text-anchor="middle" style="font:600 14px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--fond)">E</text><circle cx="228.0" cy="318.0" r="13" fill="var(--domaine)"></circle><text x="228.0" y="322.9" text-anchor="middle" style="font:600 14px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--fond)">H</text><text x="128.0" y="226.0" text-anchor="middle" style="font:600 17px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">4. BE : 3 km</text><polyline points="280.0,318.0 330.0,258.0" fill="none" stroke="var(--texte2)" stroke-width="2" stroke-dasharray="4 5" stroke-linejoin="round"></polyline><polyline points="280.0,318.0 330.0,378.0" fill="none" stroke="var(--texte2)" stroke-width="2" stroke-dasharray="4 5" stroke-linejoin="round"></polyline><polyline points="330.0,258.0 430.0,258.0" fill="none" stroke="var(--texte2)" stroke-width="2" stroke-dasharray="4 5" stroke-linejoin="round"></polyline><polyline points="380.0,318.0 430.0,378.0" fill="none" stroke="var(--texte2)" stroke-width="2" stroke-dasharray="4 5" stroke-linejoin="round"></polyline><polyline points="430.0,378.0 480.0,318.0" fill="none" stroke="var(--texte2)" stroke-width="2" stroke-dasharray="4 5" stroke-linejoin="round"></polyline><polyline points="330.0,258.0 380.0,318.0" fill="none" stroke="var(--texte)" stroke-width="4" stroke-linejoin="round"></polyline><polyline points="430.0,258.0 480.0,318.0" fill="none" stroke="var(--texte)" stroke-width="4" stroke-linejoin="round"></polyline><polyline points="330.0,378.0 380.0,318.0" fill="none" stroke="var(--texte)" stroke-width="4" stroke-linejoin="round"></polyline><polyline points="330.0,378.0 430.0,378.0" fill="none" stroke="var(--texte)" stroke-width="4" stroke-linejoin="round"></polyline><polyline points="380.0,318.0 430.0,258.0" fill="none" stroke="var(--domaine)" stroke-width="6" stroke-linejoin="round"></polyline><circle cx="280.0" cy="318.0" r="13" fill="var(--domaine)"></circle><text x="280.0" y="322.9" text-anchor="middle" style="font:600 14px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--fond)">R</text><circle cx="330.0" cy="258.0" r="13" fill="var(--domaine)"></circle><text x="330.0" y="262.9" text-anchor="middle" style="font:600 14px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--fond)">A</text><circle cx="330.0" cy="378.0" r="13" fill="var(--domaine)"></circle><text x="330.0" y="382.9" text-anchor="middle" style="font:600 14px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--fond)">B</text><circle cx="380.0" cy="318.0" r="13" fill="var(--domaine)"></circle><text x="380.0" y="322.9" text-anchor="middle" style="font:600 14px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--fond)">C</text><circle cx="430.0" cy="258.0" r="13" fill="var(--domaine)"></circle><text x="430.0" y="262.9" text-anchor="middle" style="font:600 14px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--fond)">D</text><circle cx="430.0" cy="378.0" r="13" fill="var(--domaine)"></circle><text x="430.0" y="382.9" text-anchor="middle" style="font:600 14px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--fond)">E</text><circle cx="480.0" cy="318.0" r="13" fill="var(--domaine)"></circle><text x="480.0" y="322.9" text-anchor="middle" style="font:600 14px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--fond)">H</text><text x="380.0" y="226.0" text-anchor="middle" style="font:600 17px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">5. CD : 5 km</text><polyline points="532.0,318.0 582.0,258.0" fill="none" stroke="var(--texte2)" stroke-width="2" stroke-dasharray="4 5" stroke-linejoin="round"></polyline><polyline points="582.0,258.0 682.0,258.0" fill="none" stroke="var(--texte2)" stroke-width="2" stroke-dasharray="4 5" stroke-linejoin="round"></polyline><polyline points="632.0,318.0 682.0,378.0" fill="none" stroke="var(--texte2)" stroke-width="2" stroke-dasharray="4 5" stroke-linejoin="round"></polyline><polyline points="682.0,378.0 732.0,318.0" fill="none" stroke="var(--texte2)" stroke-width="2" stroke-dasharray="4 5" stroke-linejoin="round"></polyline><polyline points="582.0,258.0 632.0,318.0" fill="none" stroke="var(--texte)" stroke-width="4" stroke-linejoin="round"></polyline><polyline points="682.0,258.0 732.0,318.0" fill="none" stroke="var(--texte)" stroke-width="4" stroke-linejoin="round"></polyline><polyline points="582.0,378.0 632.0,318.0" fill="none" stroke="var(--texte)" stroke-width="4" stroke-linejoin="round"></polyline><polyline points="582.0,378.0 682.0,378.0" fill="none" stroke="var(--texte)" stroke-width="4" stroke-linejoin="round"></polyline><polyline points="632.0,318.0 682.0,258.0" fill="none" stroke="var(--texte)" stroke-width="4" stroke-linejoin="round"></polyline><polyline points="532.0,318.0 582.0,378.0" fill="none" stroke="var(--domaine)" stroke-width="6" stroke-linejoin="round"></polyline><circle cx="532.0" cy="318.0" r="13" fill="var(--domaine)"></circle><text x="532.0" y="322.9" text-anchor="middle" style="font:600 14px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--fond)">R</text><circle cx="582.0" cy="258.0" r="13" fill="var(--domaine)"></circle><text x="582.0" y="262.9" text-anchor="middle" style="font:600 14px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--fond)">A</text><circle cx="582.0" cy="378.0" r="13" fill="var(--domaine)"></circle><text x="582.0" y="382.9" text-anchor="middle" style="font:600 14px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--fond)">B</text><circle cx="632.0" cy="318.0" r="13" fill="var(--domaine)"></circle><text x="632.0" y="322.9" text-anchor="middle" style="font:600 14px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--fond)">C</text><circle cx="682.0" cy="258.0" r="13" fill="var(--domaine)"></circle><text x="682.0" y="262.9" text-anchor="middle" style="font:600 14px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--fond)">D</text><circle cx="682.0" cy="378.0" r="13" fill="var(--domaine)"></circle><text x="682.0" y="382.9" text-anchor="middle" style="font:600 14px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--fond)">E</text><circle cx="732.0" cy="318.0" r="13" fill="var(--domaine)"></circle><text x="732.0" y="322.9" text-anchor="middle" style="font:600 14px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--fond)">H</text><text x="632.0" y="226.0" text-anchor="middle" style="font:600 17px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">6. RB : 6 km</text></svg><figcaption>
+<strong>Figure&nbsp;2.2.</strong> Les six étapes de la règle de Kruskal. En vert épais, la route que l’on vient de prendre.
+</figcaption></figure>
+<p>BC et BE ont la même longueur. On peut commencer par l’une ou par l’autre. Ici, le résultat est le même.</p>
+<p>Remarquez les étapes 1 et 2&nbsp;: AC et DH ne se touchent pas. La règle de Kruskal fait grandir <strong>plusieurs morceaux</strong> à la fois. À la fin, ils se rejoignent.</p>
+</section>
+<section id="prim" class="level1">
+<h1>La règle de Prim</h1>
+<p>Un chef de chantier préfère partir du réservoir, et avancer de proche en proche.</p>
+<div class="methode enonce">
+<p>Méthode <em>La règle de Prim</em></p>
+<ol type="1">
+<li>Partir d’un sommet.</li>
+<li>Regarder toutes les arêtes qui vont d’un sommet déjà relié à un sommet qui ne l’est pas encore.</li>
+<li>Prendre la plus courte.</li>
+<li>Recommencer, jusqu’à ce que tous les sommets soient reliés.</li>
+</ol>
+</div>
+<p>Partons de R.</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th style="text-align: left;">Déjà reliés</th>
+<th style="text-align: left;">Routes possibles, et km</th>
+<th style="text-align: left;">Choix</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">R</td>
+<td style="text-align: left;">RA 9, RB 6</td>
+<td style="text-align: left;">RB</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">R, B</td>
+<td style="text-align: left;">RA 9, BC 3, BE 3</td>
+<td style="text-align: left;">BC</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">R, B, C</td>
+<td style="text-align: left;">RA 9, BE 3, AC 1, CD 5, CE 7</td>
+<td style="text-align: left;">AC</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">R, B, C, A</td>
+<td style="text-align: left;">BE 3, CD 5, CE 7, AD 8</td>
+<td style="text-align: left;">BE</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">R, B, C, A, E</td>
+<td style="text-align: left;">CD 5, AD 8, EH 9</td>
+<td style="text-align: left;">CD</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">R, B, C, A, E, D</td>
+<td style="text-align: left;">DH 2, EH 9</td>
+<td style="text-align: left;">DH</td>
+</tr>
+</tbody>
+</table>
+<p>On trouve les mêmes six routes, dans un autre ordre&nbsp;: <math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>6</mn><mo>+</mo><mn>3</mn><mo>+</mo><mn>1</mn><mo>+</mo><mn>3</mn><mo>+</mo><mn>5</mn><mo>+</mo><mn>2</mn><mo>=</mo><mn>20</mn><mspace width="0.222em"></mspace><mtext mathvariant="normal">km</mtext><mi>.</mi></mrow><annotation encoding="application/x-tex">6+3+1+3+5+2=20\ \text{km}.</annotation></semantics></math></p>
+<figure id="dessin-arbre" class="figure"><svg xmlns="http://www.w3.org/2000/svg" class="fig" viewbox="0 0 760 300" role="img" aria-label="Le réseau le plus court : AC, DH, BC, BE, CD et RB, pour 20 kilomètres"><polyline points="70.0,149.0 225.0,44.0" fill="none" stroke="var(--texte2)" stroke-width="2" stroke-dasharray="6 6" stroke-linejoin="round"></polyline><polyline points="225.0,44.0 535.0,44.0" fill="none" stroke="var(--texte2)" stroke-width="2" stroke-dasharray="6 6" stroke-linejoin="round"></polyline><polyline points="380.0,149.0 535.0,254.0" fill="none" stroke="var(--texte2)" stroke-width="2" stroke-dasharray="6 6" stroke-linejoin="round"></polyline><polyline points="535.0,254.0 690.0,149.0" fill="none" stroke="var(--texte2)" stroke-width="2" stroke-dasharray="6 6" stroke-linejoin="round"></polyline><polyline points="225.0,44.0 380.0,149.0" fill="none" stroke="var(--domaine)" stroke-width="7" stroke-linejoin="round"></polyline><polyline points="535.0,44.0 690.0,149.0" fill="none" stroke="var(--domaine)" stroke-width="7" stroke-linejoin="round"></polyline><polyline points="225.0,254.0 380.0,149.0" fill="none" stroke="var(--domaine)" stroke-width="7" stroke-linejoin="round"></polyline><polyline points="225.0,254.0 535.0,254.0" fill="none" stroke="var(--domaine)" stroke-width="7" stroke-linejoin="round"></polyline><polyline points="380.0,149.0 535.0,44.0" fill="none" stroke="var(--domaine)" stroke-width="7" stroke-linejoin="round"></polyline><polyline points="70.0,149.0 225.0,254.0" fill="none" stroke="var(--domaine)" stroke-width="7" stroke-linejoin="round"></polyline><rect x="134.5" y="83.5" width="26" height="26" fill="var(--fond)"></rect><text x="147.5" y="102.5" text-anchor="middle" style="font:600 17px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">9</text><rect x="134.5" y="188.5" width="26" height="26" fill="var(--fond)"></rect><text x="147.5" y="207.5" text-anchor="middle" style="font:600 17px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">6</text><rect x="289.5" y="83.5" width="26" height="26" fill="var(--fond)"></rect><text x="302.5" y="102.5" text-anchor="middle" style="font:600 17px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">1</text><rect x="289.5" y="188.5" width="26" height="26" fill="var(--fond)"></rect><text x="302.5" y="207.5" text-anchor="middle" style="font:600 17px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">3</text><rect x="367.0" y="31.0" width="26" height="26" fill="var(--fond)"></rect><text x="380.0" y="50.0" text-anchor="middle" style="font:600 17px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">8</text><rect x="367.0" y="241.0" width="26" height="26" fill="var(--fond)"></rect><text x="380.0" y="260.0" text-anchor="middle" style="font:600 17px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">3</text><rect x="444.5" y="83.5" width="26" height="26" fill="var(--fond)"></rect><text x="457.5" y="102.5" text-anchor="middle" style="font:600 17px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">5</text><rect x="444.5" y="188.5" width="26" height="26" fill="var(--fond)"></rect><text x="457.5" y="207.5" text-anchor="middle" style="font:600 17px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">7</text><rect x="599.5" y="83.5" width="26" height="26" fill="var(--fond)"></rect><text x="612.5" y="102.5" text-anchor="middle" style="font:600 17px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">2</text><rect x="599.5" y="188.5" width="26" height="26" fill="var(--fond)"></rect><text x="612.5" y="207.5" text-anchor="middle" style="font:600 17px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">9</text><circle cx="70.0" cy="149.0" r="22" fill="var(--domaine)"></circle><text x="70.0" y="155.3" text-anchor="middle" style="font:600 18px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--fond)">R</text><circle cx="225.0" cy="44.0" r="22" fill="var(--domaine)"></circle><text x="225.0" y="50.3" text-anchor="middle" style="font:600 18px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--fond)">A</text><circle cx="225.0" cy="254.0" r="22" fill="var(--domaine)"></circle><text x="225.0" y="260.3" text-anchor="middle" style="font:600 18px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--fond)">B</text><circle cx="380.0" cy="149.0" r="22" fill="var(--domaine)"></circle><text x="380.0" y="155.3" text-anchor="middle" style="font:600 18px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--fond)">C</text><circle cx="535.0" cy="44.0" r="22" fill="var(--domaine)"></circle><text x="535.0" y="50.3" text-anchor="middle" style="font:600 18px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--fond)">D</text><circle cx="535.0" cy="254.0" r="22" fill="var(--domaine)"></circle><text x="535.0" y="260.3" text-anchor="middle" style="font:600 18px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--fond)">E</text><circle cx="690.0" cy="149.0" r="22" fill="var(--domaine)"></circle><text x="690.0" y="155.3" text-anchor="middle" style="font:600 18px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--fond)">H</text></svg><figcaption>
+<strong>Figure&nbsp;2.3.</strong> Le réseau choisi&nbsp;: six routes, et 20 km. Les quatre routes refusées sont en pointillé.
+</figcaption></figure>
+<div class="reperes enonce">
+<p>Repères <em>Trois noms, et un premier oublié</em></p>
+<p>Joseph Kruskal publie sa règle en 1956 <span class="citation" data-cites="kruskal1956">(<a href="#ref-kruskal1956" role="doc-biblioref">Kruskal, 1956</a>)</span>. Robert Prim publie la sienne en 1957 <span class="citation" data-cites="prim1957">(<a href="#ref-prim1957" role="doc-biblioref">Prim, 1957</a>)</span>. Il pense aux lignes de téléphone. Mais la première solution est plus ancienne&nbsp;: le mathématicien tchèque Otakar Borůvka la donne dès 1926. Son problème était de relier des villes par l’électricité, en Moravie. Ses deux articles ont été traduits en anglais en 2001 <span class="citation" data-cites="nesetril2001">(<a href="#ref-nesetril2001" role="doc-biblioref">Nešetřil et al., 2001</a>)</span>.</p>
+</div>
+</section>
+<section id="preuve" class="level1">
+<h1>Pourquoi cela marche</h1>
+<p>Prendre toujours le plus court semble dangereux. On pourrait le regretter plus tard. Ici, on ne le regrette jamais. Une seule idée le prouve&nbsp;: <strong>couper le plan en deux</strong>.</p>
+<div id="th-coupe" class="theoreme enonce">
+<p>Théorème 2.4 <em>La plus courte qui traverse</em></p>
+<p>On a déjà pris des arêtes, et elles font partie d’un arbre couvrant minimal. On sépare les sommets en deux groupes, sans séparer deux sommets déjà reliés. Alors on peut prendre l’arête <strong>la plus courte</strong> qui va d’un groupe à l’autre&nbsp;: le nouveau choix fait encore partie d’un arbre couvrant minimal.</p>
+</div>
+<div class="preuve enonce">
+<p>Démonstration</p>
+<p>Soit <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>e</mi><annotation encoding="application/x-tex">e</annotation></semantics></math> cette arête la plus courte. Soit <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>M</mi><annotation encoding="application/x-tex">M</annotation></semantics></math> un arbre couvrant minimal qui contient les arêtes déjà prises.</p>
+<p>Si <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>M</mi><annotation encoding="application/x-tex">M</annotation></semantics></math> contient <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>e</mi><annotation encoding="application/x-tex">e</annotation></semantics></math>, c’est fini. Sinon, on ajoute <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>e</mi><annotation encoding="application/x-tex">e</annotation></semantics></math> à <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>M</mi><annotation encoding="application/x-tex">M</annotation></semantics></math>&nbsp;: un cycle se ferme. Ce cycle passe d’un groupe à l’autre par <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>e</mi><annotation encoding="application/x-tex">e</annotation></semantics></math>. Il doit revenir. Il contient donc une autre arête <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>f</mi><annotation encoding="application/x-tex">f</annotation></semantics></math> qui traverse aussi. Cette arête n’est pas une arête déjà prise, car celles-ci ne traversent pas.</p>
+<p>On enlève <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>f</mi><annotation encoding="application/x-tex">f</annotation></semantics></math>, qui est sur le cycle. Le graphe reste connexe, et il a encore <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mo>−</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">n-1</annotation></semantics></math> arêtes&nbsp;: c’est un arbre couvrant. Sa longueur est celle de <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>M</mi><annotation encoding="application/x-tex">M</annotation></semantics></math>, plus <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>e</mi><annotation encoding="application/x-tex">e</annotation></semantics></math>, moins <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>f</mi><annotation encoding="application/x-tex">f</annotation></semantics></math>. Or <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>e</mi><annotation encoding="application/x-tex">e</annotation></semantics></math> n’est pas plus longue que <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>f</mi><annotation encoding="application/x-tex">f</annotation></semantics></math>. Le nouvel arbre n’est donc pas plus long que <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>M</mi><annotation encoding="application/x-tex">M</annotation></semantics></math>&nbsp;: il est minimal. Il contient <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>e</mi><annotation encoding="application/x-tex">e</annotation></semantics></math> et les arêtes déjà prises.</p>
+</div>
+<figure id="dessin-coupe" class="figure"><svg xmlns="http://www.w3.org/2000/svg" class="fig" viewbox="0 0 760 300" role="img" aria-label="Un groupe avec A et C, un groupe avec les autres : cinq routes traversent, et la plus courte est BC, avec 3 kilomètres"><polyline points="225.0,44.0 380.0,149.0" fill="none" stroke="var(--filet)" stroke-width="78" stroke-linejoin="round" stroke-linecap="round"></polyline><polyline points="70.0,149.0 225.0,44.0" fill="none" stroke="var(--erreur)" stroke-width="4" stroke-linejoin="round"></polyline><polyline points="70.0,149.0 225.0,254.0" fill="none" stroke="var(--texte2)" stroke-width="2" stroke-dasharray="6 6" stroke-linejoin="round"></polyline><polyline points="225.0,44.0 380.0,149.0" fill="none" stroke="var(--texte2)" stroke-width="2" stroke-dasharray="6 6" stroke-linejoin="round"></polyline><polyline points="225.0,254.0 380.0,149.0" fill="none" stroke="var(--domaine)" stroke-width="7" stroke-linejoin="round"></polyline><polyline points="225.0,44.0 535.0,44.0" fill="none" stroke="var(--erreur)" stroke-width="4" stroke-linejoin="round"></polyline><polyline points="225.0,254.0 535.0,254.0" fill="none" stroke="var(--texte2)" stroke-width="2" stroke-dasharray="6 6" stroke-linejoin="round"></polyline><polyline points="380.0,149.0 535.0,44.0" fill="none" stroke="var(--erreur)" stroke-width="4" stroke-linejoin="round"></polyline><polyline points="380.0,149.0 535.0,254.0" fill="none" stroke="var(--erreur)" stroke-width="4" stroke-linejoin="round"></polyline><polyline points="535.0,44.0 690.0,149.0" fill="none" stroke="var(--texte2)" stroke-width="2" stroke-dasharray="6 6" stroke-linejoin="round"></polyline><polyline points="535.0,254.0 690.0,149.0" fill="none" stroke="var(--texte2)" stroke-width="2" stroke-dasharray="6 6" stroke-linejoin="round"></polyline><rect x="134.5" y="83.5" width="26" height="26" fill="var(--fond)"></rect><text x="147.5" y="102.5" text-anchor="middle" style="font:600 17px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">9</text><rect x="289.5" y="188.5" width="26" height="26" fill="var(--fond)"></rect><text x="302.5" y="207.5" text-anchor="middle" style="font:600 17px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">3</text><rect x="367.0" y="31.0" width="26" height="26" fill="var(--fond)"></rect><text x="380.0" y="50.0" text-anchor="middle" style="font:600 17px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">8</text><rect x="444.5" y="83.5" width="26" height="26" fill="var(--fond)"></rect><text x="457.5" y="102.5" text-anchor="middle" style="font:600 17px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">5</text><rect x="444.5" y="188.5" width="26" height="26" fill="var(--fond)"></rect><text x="457.5" y="207.5" text-anchor="middle" style="font:600 17px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">7</text><circle cx="70.0" cy="149.0" r="22" fill="var(--domaine)"></circle><text x="70.0" y="155.3" text-anchor="middle" style="font:600 18px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--fond)">R</text><circle cx="225.0" cy="44.0" r="22" fill="var(--texte)"></circle><text x="225.0" y="50.3" text-anchor="middle" style="font:600 18px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--fond)">A</text><circle cx="225.0" cy="254.0" r="22" fill="var(--domaine)"></circle><text x="225.0" y="260.3" text-anchor="middle" style="font:600 18px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--fond)">B</text><circle cx="380.0" cy="149.0" r="22" fill="var(--texte)"></circle><text x="380.0" y="155.3" text-anchor="middle" style="font:600 18px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--fond)">C</text><circle cx="535.0" cy="44.0" r="22" fill="var(--domaine)"></circle><text x="535.0" y="50.3" text-anchor="middle" style="font:600 18px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--fond)">D</text><circle cx="535.0" cy="254.0" r="22" fill="var(--domaine)"></circle><text x="535.0" y="260.3" text-anchor="middle" style="font:600 18px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--fond)">E</text><circle cx="690.0" cy="149.0" r="22" fill="var(--domaine)"></circle><text x="690.0" y="155.3" text-anchor="middle" style="font:600 18px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--fond)">H</text></svg><figcaption>
+<strong>Figure&nbsp;2.4.</strong> Un groupe avec A et C, et un groupe avec les autres. Cinq routes traversent. La plus courte est BC.
+</figcaption></figure>
+<div id="th-regles" class="theoreme enonce">
+<p>Théorème 2.5 <em>Les deux règles sont justes</em></p>
+<p>Dans un graphe connexe, la règle de Kruskal et la règle de Prim donnent un arbre couvrant minimal.</p>
+</div>
+<div class="preuve enonce">
+<p>Démonstration</p>
+<p>Au début, on n’a rien pris&nbsp;: ce choix fait partie de tout arbre minimal. À chaque étape, on applique le théorème précédent.</p>
+<p><em>Prim.</em> Un groupe est formé des sommets déjà reliés, et l’autre des sommets restants. La règle prend l’arête la plus courte qui traverse.</p>
+<p><em>Kruskal.</em> La règle prend une arête <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi><mi>y</mi></mrow><annotation encoding="application/x-tex">xy</annotation></semantics></math>. Un groupe est le morceau qui contient <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>x</mi><annotation encoding="application/x-tex">x</annotation></semantics></math>, et l’autre contient tout le reste. Une arête plus courte qui traverse aurait déjà été examinée. Ses deux bouts étaient alors dans deux morceaux différents, donc la règle l’aurait prise, et elle ne traverserait plus. Ainsi, <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi><mi>y</mi></mrow><annotation encoding="application/x-tex">xy</annotation></semantics></math> est bien la plus courte qui traverse.</p>
+<p>À la fin, on a <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mo>−</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">n-1</annotation></semantics></math> arêtes, qui font partie d’un arbre minimal. Un arbre a <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mo>−</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">n-1</annotation></semantics></math> arêtes. C’est donc cet arbre.</p>
+</div>
+<div class="attention enonce">
+<p>Attention <em>Prendre le meilleur tout de suite ne marche pas partout</em></p>
+<p>Une règle qui prend chaque fois le meilleur choix du moment s’appelle une règle <strong>gloutonne</strong>. Pour l’arbre minimal, elle est juste. Pour d’autres problèmes, elle se trompe. Par exemple, pour aller de R à H, prenons toujours la route la plus courte vers un lieu nouveau. On passe par R, B, C, A, D, H, et l’on fait 20 km. Pourtant, 16 km suffisent. Le chapitre 3 donnera la bonne méthode.</p>
+</div>
+</section>
+<section id="verifier" class="level1">
+<h1>Vérifier un réseau</h1>
+<p>Un ingénieur vous montre un réseau, et il dit&nbsp;: «&nbsp;C’est le plus court.&nbsp;» Faut-il tout recalculer&nbsp;? Non.</p>
+<div id="th-verifier" class="theoreme enonce">
+<p>Théorème 2.6 <em>Le contrôle par les cycles</em></p>
+<p>Un arbre couvrant est minimal si, et seulement si, chaque arête refusée est <strong>au moins aussi longue</strong> que toutes les autres arêtes du cycle qu’elle ferme.</p>
+</div>
+<div class="preuve enonce">
+<p>Démonstration</p>
+<p><em>Si l’arbre est minimal.</em> Supposons qu’une arête refusée <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>f</mi><annotation encoding="application/x-tex">f</annotation></semantics></math> soit plus courte qu’une arête <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>e</mi><annotation encoding="application/x-tex">e</annotation></semantics></math> de son cycle. On échange <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>e</mi><annotation encoding="application/x-tex">e</annotation></semantics></math> et <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>f</mi><annotation encoding="application/x-tex">f</annotation></semantics></math>&nbsp;: on obtient un arbre plus court. C’est impossible.</p>
+<p><em>Si le contrôle est bon.</em> Soit <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>T</mi><annotation encoding="application/x-tex">T</annotation></semantics></math> notre arbre. Parmi les arbres minimaux, on choisit celui qui a le plus d’arêtes communes avec <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>T</mi><annotation encoding="application/x-tex">T</annotation></semantics></math>. On l’appelle <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>M</mi><annotation encoding="application/x-tex">M</annotation></semantics></math>. Supposons que <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>M</mi><annotation encoding="application/x-tex">M</annotation></semantics></math> soit différent de <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>T</mi><annotation encoding="application/x-tex">T</annotation></semantics></math>. Il existe une arête <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>e</mi><annotation encoding="application/x-tex">e</annotation></semantics></math> de <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>T</mi><annotation encoding="application/x-tex">T</annotation></semantics></math> qui n’est pas dans <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>M</mi><annotation encoding="application/x-tex">M</annotation></semantics></math>. Si l’on enlève <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>e</mi><annotation encoding="application/x-tex">e</annotation></semantics></math>, l’arbre <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>T</mi><annotation encoding="application/x-tex">T</annotation></semantics></math> se sépare en deux groupes. Dans <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>M</mi><annotation encoding="application/x-tex">M</annotation></semantics></math>, la chaîne entre les deux bouts de <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>e</mi><annotation encoding="application/x-tex">e</annotation></semantics></math> traverse par une arête <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>f</mi><annotation encoding="application/x-tex">f</annotation></semantics></math>, qui n’est pas dans <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>T</mi><annotation encoding="application/x-tex">T</annotation></semantics></math>.</p>
+<p>Le cycle que <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>f</mi><annotation encoding="application/x-tex">f</annotation></semantics></math> ferme dans <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>T</mi><annotation encoding="application/x-tex">T</annotation></semantics></math> contient <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>e</mi><annotation encoding="application/x-tex">e</annotation></semantics></math>. D’après le contrôle, <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>f</mi><annotation encoding="application/x-tex">f</annotation></semantics></math> est au moins aussi longue que <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>e</mi><annotation encoding="application/x-tex">e</annotation></semantics></math>. Dans <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>M</mi><annotation encoding="application/x-tex">M</annotation></semantics></math>, on remplace <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>f</mi><annotation encoding="application/x-tex">f</annotation></semantics></math> par <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>e</mi><annotation encoding="application/x-tex">e</annotation></semantics></math>. On obtient un arbre couvrant qui n’est pas plus long. Il est donc minimal, et il a une arête commune de plus avec <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>T</mi><annotation encoding="application/x-tex">T</annotation></semantics></math>. C’est impossible, à cause du choix de <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>M</mi><annotation encoding="application/x-tex">M</annotation></semantics></math>. Donc <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>M</mi><mo>=</mo><mi>T</mi></mrow><annotation encoding="application/x-tex">M=T</annotation></semantics></math>, et <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>T</mi><annotation encoding="application/x-tex">T</annotation></semantics></math> est minimal.</p>
+</div>
+<p>Voici le contrôle de notre réseau.</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th style="text-align: left;">Route refusée</th>
+<th style="text-align: right;">km</th>
+<th style="text-align: left;">Le reste du cycle</th>
+<th style="text-align: right;">Sa plus longue</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">CE</td>
+<td style="text-align: right;">7</td>
+<td style="text-align: left;">C, B, E</td>
+<td style="text-align: right;">3</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">AD</td>
+<td style="text-align: right;">8</td>
+<td style="text-align: left;">A, C, D</td>
+<td style="text-align: right;">5</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">RA</td>
+<td style="text-align: right;">9</td>
+<td style="text-align: left;">R, B, C, A</td>
+<td style="text-align: right;">6</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">EH</td>
+<td style="text-align: right;">9</td>
+<td style="text-align: left;">E, B, C, D, H</td>
+<td style="text-align: right;">5</td>
+</tr>
+</tbody>
+</table>
+<p>Chaque route refusée est plus longue que toutes les autres de son cycle. Le réseau est donc le plus court. Quatre lignes remplacent 210 essais.</p>
+<figure id="dessin-cycle" class="figure"><svg xmlns="http://www.w3.org/2000/svg" class="fig" viewbox="0 0 760 300" role="img" aria-label="La route RA, 9 kilomètres, ferme un cycle avec RB, BC et AC, de 6, 3 et 1 kilomètres"><polyline points="225.0,44.0 535.0,44.0" fill="none" stroke="var(--texte2)" stroke-width="2" stroke-dasharray="6 6" stroke-linejoin="round"></polyline><polyline points="380.0,149.0 535.0,254.0" fill="none" stroke="var(--texte2)" stroke-width="2" stroke-dasharray="6 6" stroke-linejoin="round"></polyline><polyline points="535.0,254.0 690.0,149.0" fill="none" stroke="var(--texte2)" stroke-width="2" stroke-dasharray="6 6" stroke-linejoin="round"></polyline><polyline points="535.0,44.0 690.0,149.0" fill="none" stroke="var(--texte)" stroke-width="5" stroke-linejoin="round"></polyline><polyline points="225.0,254.0 535.0,254.0" fill="none" stroke="var(--texte)" stroke-width="5" stroke-linejoin="round"></polyline><polyline points="380.0,149.0 535.0,44.0" fill="none" stroke="var(--texte)" stroke-width="5" stroke-linejoin="round"></polyline><polyline points="70.0,149.0 225.0,44.0" fill="none" stroke="var(--erreur)" stroke-width="7" stroke-linejoin="round"></polyline><polyline points="70.0,149.0 225.0,254.0" fill="none" stroke="var(--domaine)" stroke-width="7" stroke-linejoin="round"></polyline><polyline points="225.0,254.0 380.0,149.0" fill="none" stroke="var(--domaine)" stroke-width="7" stroke-linejoin="round"></polyline><polyline points="225.0,44.0 380.0,149.0" fill="none" stroke="var(--domaine)" stroke-width="7" stroke-linejoin="round"></polyline><rect x="134.5" y="83.5" width="26" height="26" fill="var(--fond)"></rect><text x="147.5" y="102.5" text-anchor="middle" style="font:600 17px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--erreur)">9</text><rect x="134.5" y="188.5" width="26" height="26" fill="var(--fond)"></rect><text x="147.5" y="207.5" text-anchor="middle" style="font:600 17px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">6</text><rect x="289.5" y="83.5" width="26" height="26" fill="var(--fond)"></rect><text x="302.5" y="102.5" text-anchor="middle" style="font:600 17px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">1</text><rect x="289.5" y="188.5" width="26" height="26" fill="var(--fond)"></rect><text x="302.5" y="207.5" text-anchor="middle" style="font:600 17px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">3</text><rect x="367.0" y="31.0" width="26" height="26" fill="var(--fond)"></rect><text x="380.0" y="50.0" text-anchor="middle" style="font:600 17px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">8</text><rect x="367.0" y="241.0" width="26" height="26" fill="var(--fond)"></rect><text x="380.0" y="260.0" text-anchor="middle" style="font:600 17px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">3</text><rect x="444.5" y="83.5" width="26" height="26" fill="var(--fond)"></rect><text x="457.5" y="102.5" text-anchor="middle" style="font:600 17px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">5</text><rect x="444.5" y="188.5" width="26" height="26" fill="var(--fond)"></rect><text x="457.5" y="207.5" text-anchor="middle" style="font:600 17px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">7</text><rect x="599.5" y="83.5" width="26" height="26" fill="var(--fond)"></rect><text x="612.5" y="102.5" text-anchor="middle" style="font:600 17px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">2</text><rect x="599.5" y="188.5" width="26" height="26" fill="var(--fond)"></rect><text x="612.5" y="207.5" text-anchor="middle" style="font:600 17px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">9</text><circle cx="70.0" cy="149.0" r="22" fill="var(--domaine)"></circle><text x="70.0" y="155.3" text-anchor="middle" style="font:600 18px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--fond)">R</text><circle cx="225.0" cy="44.0" r="22" fill="var(--domaine)"></circle><text x="225.0" y="50.3" text-anchor="middle" style="font:600 18px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--fond)">A</text><circle cx="225.0" cy="254.0" r="22" fill="var(--domaine)"></circle><text x="225.0" y="260.3" text-anchor="middle" style="font:600 18px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--fond)">B</text><circle cx="380.0" cy="149.0" r="22" fill="var(--domaine)"></circle><text x="380.0" y="155.3" text-anchor="middle" style="font:600 18px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--fond)">C</text><circle cx="535.0" cy="44.0" r="22" fill="var(--domaine)"></circle><text x="535.0" y="50.3" text-anchor="middle" style="font:600 18px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--fond)">D</text><circle cx="535.0" cy="254.0" r="22" fill="var(--domaine)"></circle><text x="535.0" y="260.3" text-anchor="middle" style="font:600 18px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--fond)">E</text><circle cx="690.0" cy="149.0" r="22" fill="var(--domaine)"></circle><text x="690.0" y="155.3" text-anchor="middle" style="font:600 18px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--fond)">H</text></svg><figcaption>
+<strong>Figure&nbsp;2.5.</strong> La route RA ferme un cycle. Elle fait 9 km, et la plus longue des autres en fait 6.
+</figcaption></figure>
+<div class="essai" id="essai"><p class="essai-t">Essayez : posez vos tuyaux</p><p id="es-q">Choisissez des routes. Cherchez à relier les sept lieux avec le moins de kilomètres.</p><div id="es-b" role="group" aria-labelledby="es-q" style="display:flex;flex-wrap:wrap;gap:.5rem;margin-top:.7rem"></div><svg id="es-svg" role="img" aria-label="Plan des dix routes. Les routes choisies sont en trait épais."></svg><p id="es-lu" aria-live="polite"></p></div>
+<script src="../../_commun/essai-tuyaux.js"></script>
+</section>
+<section id="limites" class="level1">
+<h1>Ce que l’arbre ne donne pas</h1>
+<section id="il-ne-donne-pas-toujours-le-trajet-le-plus-court" class="level2">
+<h2 class="anchored" data-anchor-id="il-ne-donne-pas-toujours-le-trajet-le-plus-court">Il ne donne pas toujours le trajet le plus court</h2>
+<p>L’arbre rend le <strong>total</strong> petit. Il ne rend pas petit chaque trajet. De E à H, l’eau suit E, B, C, D, H&nbsp;: <math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>3</mn><mo>+</mo><mn>3</mn><mo>+</mo><mn>5</mn><mo>+</mo><mn>2</mn><mo>=</mo><mn>13</mn><mspace width="0.222em"></mspace><mtext mathvariant="normal">km</mtext><mi>.</mi></mrow><annotation encoding="application/x-tex">3+3+5+2=13\ \text{km}.</annotation></semantics></math> La route directe EH fait 9 km. Mais elle coûterait 9 km de tuyau en plus.</p>
+</section>
+<section id="il-ne-résiste-à-aucune-panne" class="level2">
+<h2 class="anchored" data-anchor-id="il-ne-résiste-à-aucune-panne">Il ne résiste à aucune panne</h2>
+<p>Dans un arbre, chaque arête est nécessaire. Si l’on en coupe une, l’arbre se sépare en deux morceaux.</p>
+<p>Que faire si une route devient inutilisable, par exemple après un glissement de terrain&nbsp;? On garde les cinq autres. Puis on prend <strong>la plus courte route qui relie les deux morceaux</strong>. Entre parenthèses, voici les kilomètres.</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th style="text-align: left;">Route perdue</th>
+<th style="text-align: left;">On prend</th>
+<th style="text-align: right;">Total</th>
+<th style="text-align: right;">De plus</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">AC (1)</td>
+<td style="text-align: left;">AD (8)</td>
+<td style="text-align: right;">27</td>
+<td style="text-align: right;">7</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">DH (2)</td>
+<td style="text-align: left;">EH (9)</td>
+<td style="text-align: right;">27</td>
+<td style="text-align: right;">7</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">BC (3)</td>
+<td style="text-align: left;">CE (7)</td>
+<td style="text-align: right;">24</td>
+<td style="text-align: right;">4</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">BE (3)</td>
+<td style="text-align: left;">CE (7)</td>
+<td style="text-align: right;">24</td>
+<td style="text-align: right;">4</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">CD (5)</td>
+<td style="text-align: left;">AD (8)</td>
+<td style="text-align: right;">23</td>
+<td style="text-align: right;">3</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">RB (6)</td>
+<td style="text-align: left;">RA (9)</td>
+<td style="text-align: right;">23</td>
+<td style="text-align: right;">3</td>
+</tr>
+</tbody>
+</table>
+<p>Regardez bien ce tableau. <strong>Les deux routes les plus courtes sont les plus chères à perdre.</strong> AC fait seulement 1 km. Mais sans elle, il faut faire un grand détour. La valeur d’une route n’est pas sa longueur&nbsp;: c’est ce qu’il faut payer pour la remplacer.</p>
+</section>
+</section>
+<section id="decisions" class="level1">
+<h1>Deux décisions</h1>
+<section id="payer-pour-la-sécurité" class="level2">
+<h2 class="anchored" data-anchor-id="payer-pour-la-sécurité">Payer pour la sécurité</h2>
+<p>L’hôpital ne peut pas rester sans eau. Le directeur veut un réseau qui résiste à <strong>une</strong> coupure, n’importe laquelle.</p>
+<p>Il faut alors que chaque lieu ait au moins deux tuyaux. Le calcul de tous les choix donne le meilleur réseau&nbsp;: R, A, C, D, H, E, B, R. C’est une boucle, qui passe par les sept lieux&nbsp;: <math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>9</mn><mo>+</mo><mn>1</mn><mo>+</mo><mn>5</mn><mo>+</mo><mn>2</mn><mo>+</mo><mn>9</mn><mo>+</mo><mn>3</mn><mo>+</mo><mn>6</mn><mo>=</mo><mn>35</mn><mspace width="0.222em"></mspace><mtext mathvariant="normal">km</mtext><mi>.</mi></mrow><annotation encoding="application/x-tex">9+1+5+2+9+3+6=35\ \text{km}.</annotation></semantics></math></p>
+<figure id="dessin-decisions" class="figure"><svg xmlns="http://www.w3.org/2000/svg" class="fig" viewbox="0 0 760 272" role="img" aria-label="À gauche, une boucle de 35 kilomètres par les sept lieux ; à droite, deux réservoirs R et H, et 14 kilomètres de tuyau"><polyline points="114.0,240.0 188.0,160.0" fill="none" stroke="var(--texte2)" stroke-width="2" stroke-dasharray="6 6" stroke-linejoin="round"></polyline><polyline points="114.0,80.0 262.0,80.0" fill="none" stroke="var(--texte2)" stroke-width="2" stroke-dasharray="6 6" stroke-linejoin="round"></polyline><polyline points="188.0,160.0 262.0,240.0" fill="none" stroke="var(--texte2)" stroke-width="2" stroke-dasharray="6 6" stroke-linejoin="round"></polyline><polyline points="40.0,160.0 114.0,80.0" fill="none" stroke="var(--domaine)" stroke-width="6" stroke-linejoin="round"></polyline><polyline points="114.0,80.0 188.0,160.0" fill="none" stroke="var(--domaine)" stroke-width="6" stroke-linejoin="round"></polyline><polyline points="188.0,160.0 262.0,80.0" fill="none" stroke="var(--domaine)" stroke-width="6" stroke-linejoin="round"></polyline><polyline points="262.0,80.0 336.0,160.0" fill="none" stroke="var(--domaine)" stroke-width="6" stroke-linejoin="round"></polyline><polyline points="262.0,240.0 336.0,160.0" fill="none" stroke="var(--domaine)" stroke-width="6" stroke-linejoin="round"></polyline><polyline points="114.0,240.0 262.0,240.0" fill="none" stroke="var(--domaine)" stroke-width="6" stroke-linejoin="round"></polyline><polyline points="40.0,160.0 114.0,240.0" fill="none" stroke="var(--domaine)" stroke-width="6" stroke-linejoin="round"></polyline><circle cx="40.0" cy="160.0" r="18" fill="var(--texte)"></circle><text x="40.0" y="165.6" text-anchor="middle" style="font:600 16px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--fond)">R</text><circle cx="114.0" cy="80.0" r="18" fill="var(--domaine)"></circle><text x="114.0" y="85.6" text-anchor="middle" style="font:600 16px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--fond)">A</text><circle cx="114.0" cy="240.0" r="18" fill="var(--domaine)"></circle><text x="114.0" y="245.6" text-anchor="middle" style="font:600 16px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--fond)">B</text><circle cx="188.0" cy="160.0" r="18" fill="var(--domaine)"></circle><text x="188.0" y="165.6" text-anchor="middle" style="font:600 16px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--fond)">C</text><circle cx="262.0" cy="80.0" r="18" fill="var(--domaine)"></circle><text x="262.0" y="85.6" text-anchor="middle" style="font:600 16px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--fond)">D</text><circle cx="262.0" cy="240.0" r="18" fill="var(--domaine)"></circle><text x="262.0" y="245.6" text-anchor="middle" style="font:600 16px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--fond)">E</text><circle cx="336.0" cy="160.0" r="18" fill="var(--domaine)"></circle><text x="336.0" y="165.6" text-anchor="middle" style="font:600 16px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--fond)">H</text><text x="188.0" y="34.0" text-anchor="middle" style="font:600 19px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">Une boucle : 35 km</text><polyline points="424.0,160.0 498.0,80.0" fill="none" stroke="var(--texte2)" stroke-width="2" stroke-dasharray="6 6" stroke-linejoin="round"></polyline><polyline points="424.0,160.0 498.0,240.0" fill="none" stroke="var(--texte2)" stroke-width="2" stroke-dasharray="6 6" stroke-linejoin="round"></polyline><polyline points="498.0,80.0 646.0,80.0" fill="none" stroke="var(--texte2)" stroke-width="2" stroke-dasharray="6 6" stroke-linejoin="round"></polyline><polyline points="572.0,160.0 646.0,240.0" fill="none" stroke="var(--texte2)" stroke-width="2" stroke-dasharray="6 6" stroke-linejoin="round"></polyline><polyline points="646.0,240.0 720.0,160.0" fill="none" stroke="var(--texte2)" stroke-width="2" stroke-dasharray="6 6" stroke-linejoin="round"></polyline><polyline points="498.0,80.0 572.0,160.0" fill="none" stroke="var(--domaine)" stroke-width="6" stroke-linejoin="round"></polyline><polyline points="646.0,80.0 720.0,160.0" fill="none" stroke="var(--domaine)" stroke-width="6" stroke-linejoin="round"></polyline><polyline points="498.0,240.0 572.0,160.0" fill="none" stroke="var(--domaine)" stroke-width="6" stroke-linejoin="round"></polyline><polyline points="498.0,240.0 646.0,240.0" fill="none" stroke="var(--domaine)" stroke-width="6" stroke-linejoin="round"></polyline><polyline points="572.0,160.0 646.0,80.0" fill="none" stroke="var(--domaine)" stroke-width="6" stroke-linejoin="round"></polyline><circle cx="424.0" cy="160.0" r="18" fill="var(--texte)"></circle><text x="424.0" y="165.6" text-anchor="middle" style="font:600 16px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--fond)">R</text><circle cx="498.0" cy="80.0" r="18" fill="var(--domaine)"></circle><text x="498.0" y="85.6" text-anchor="middle" style="font:600 16px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--fond)">A</text><circle cx="498.0" cy="240.0" r="18" fill="var(--domaine)"></circle><text x="498.0" y="245.6" text-anchor="middle" style="font:600 16px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--fond)">B</text><circle cx="572.0" cy="160.0" r="18" fill="var(--domaine)"></circle><text x="572.0" y="165.6" text-anchor="middle" style="font:600 16px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--fond)">C</text><circle cx="646.0" cy="80.0" r="18" fill="var(--domaine)"></circle><text x="646.0" y="85.6" text-anchor="middle" style="font:600 16px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--fond)">D</text><circle cx="646.0" cy="240.0" r="18" fill="var(--domaine)"></circle><text x="646.0" y="245.6" text-anchor="middle" style="font:600 16px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--fond)">E</text><circle cx="720.0" cy="160.0" r="18" fill="var(--texte)"></circle><text x="720.0" y="165.6" text-anchor="middle" style="font:600 16px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--fond)">H</text><text x="572.0" y="34.0" text-anchor="middle" style="font:600 19px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">Deux réservoirs : 14 km</text></svg><figcaption>
+<strong>Figure&nbsp;2.6.</strong> À gauche, la boucle de 35 km résiste à une coupure. À droite, avec deux réservoirs, 14 km suffisent.
+</figcaption></figure>
+<p>La sécurité coûte donc <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>35</mn><mo>−</mo><mn>20</mn><mo>=</mo><mn>15</mn></mrow><annotation encoding="application/x-tex">35-20=15</annotation></semantics></math> km de tuyau. C’est 75&nbsp;% de plus. Le calcul ne dit pas s’il faut payer. Il donne le prix, et le directeur décide.</p>
+<div class="attention enonce">
+<p>Attention <em>Un problème beaucoup plus difficile</em></p>
+<p>Pour l’arbre, il existe une règle rapide. Pour le réseau qui résiste à une coupure, on ne connaît pas de règle rapide et toujours juste. Ici, il y a 10 routes, et l’on peut essayer les 1&nbsp;024 choix possibles.</p>
+</div>
+</section>
+<section id="construire-un-second-réservoir" class="level2">
+<h2 class="anchored" data-anchor-id="construire-un-second-réservoir">Construire un second réservoir</h2>
+<p>On peut aussi construire un réservoir près de l’hôpital, en H. Chaque village doit alors être relié à <strong>l’un des deux</strong> réservoirs, R ou H. Il n’est plus nécessaire de relier R et H.</p>
+<p>Une astuce suffit. On ajoute une route <strong>imaginaire</strong> RH, de longueur 0. Elle dit que les deux réservoirs sont déjà reliés. Puis on applique la règle de Kruskal.</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th style="text-align: left;">Route</th>
+<th style="text-align: right;">km</th>
+<th style="text-align: left;">Décision</th>
+<th style="text-align: right;">Total</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">RH</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: left;">on prend</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">AC</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: left;">on prend</td>
+<td style="text-align: right;">1</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">DH</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: left;">on prend</td>
+<td style="text-align: right;">3</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">BC</td>
+<td style="text-align: right;">3</td>
+<td style="text-align: left;">on prend</td>
+<td style="text-align: right;">6</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">BE</td>
+<td style="text-align: right;">3</td>
+<td style="text-align: left;">on prend</td>
+<td style="text-align: right;">9</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">CD</td>
+<td style="text-align: right;">5</td>
+<td style="text-align: left;">on prend</td>
+<td style="text-align: right;"><strong>14</strong></td>
+</tr>
+</tbody>
+</table>
+<p>Il suffit de 14 km. On économise RB, donc 6 km. Mais toute l’eau vient maintenant de H, et R ne sert plus. Un seul réservoir et des tuyaux étroits suffiront-ils pour cinq villages&nbsp;? L’arbre ne répond pas&nbsp;: il compte les kilomètres, et non les litres. Le chapitre 4 parlera des quantités.</p>
+</section>
+</section>
+<section id="calcul" class="level1">
+<h1>Vérifier par le calcul</h1>
+<section id="avec-r" class="level2">
+<h2 class="anchored" data-anchor-id="avec-r">Avec R</h2>
+<p>On écrit la règle de Kruskal. Le programme donne un numéro à chaque morceau. Puis il enlève chaque route choisie, et il recommence.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a>km <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="at">RA=</span><span class="dv">9</span>, <span class="at">RB=</span><span class="dv">6</span>, <span class="at">AC=</span><span class="dv">1</span>, <span class="at">BC=</span><span class="dv">3</span>, <span class="at">AD=</span><span class="dv">8</span>, <span class="at">BE=</span><span class="dv">3</span>, <span class="at">CD=</span><span class="dv">5</span>, <span class="at">CE=</span><span class="dv">7</span>,</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>        <span class="at">DH=</span><span class="dv">2</span>, <span class="at">EH=</span><span class="dv">9</span>)</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>arbre <span class="ot">&lt;-</span> <span class="cf">function</span>(km) {                <span class="co"># la regle de Kruskal</span></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>  lieux <span class="ot">&lt;-</span> <span class="fu">unique</span>(<span class="fu">unlist</span>(<span class="fu">strsplit</span>(<span class="fu">names</span>(km), <span class="st">""</span>)))</span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>  morceau <span class="ot">&lt;-</span> <span class="fu">setNames</span>(<span class="fu">seq_along</span>(lieux), lieux)</span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>  prises <span class="ot">&lt;-</span> <span class="fu">c</span>()</span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>  <span class="cf">for</span> (r <span class="cf">in</span> <span class="fu">names</span>(<span class="fu">sort</span>(km))) {  <span class="co"># la plus courte d'abord</span></span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>    x <span class="ot">&lt;-</span> <span class="fu">substr</span>(r, <span class="dv">1</span>, <span class="dv">1</span>); y <span class="ot">&lt;-</span> <span class="fu">substr</span>(r, <span class="dv">2</span>, <span class="dv">2</span>)</span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> (morceau[x] <span class="sc">!=</span> morceau[y]) {    <span class="co"># deux morceaux : on prend</span></span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a>      morceau[morceau <span class="sc">==</span> morceau[y]] <span class="ot">&lt;-</span> morceau[x]</span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a>      prises <span class="ot">&lt;-</span> <span class="fu">c</span>(prises, r)</span>
+<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a>    }                                  <span class="co"># sinon : cycle, on refuse</span></span>
+<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a>  }</span>
+<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a>  prises</span>
+<span id="cb1-15"><a href="#cb1-15" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb1-16"><a href="#cb1-16" aria-hidden="true" tabindex="-1"></a>choix <span class="ot">&lt;-</span> <span class="fu">arbre</span>(km)</span>
+<span id="cb1-17"><a href="#cb1-17" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span>(<span class="st">"Routes choisies :"</span>, choix, <span class="st">"</span><span class="sc">\n</span><span class="st">"</span>)</span>
+<span id="cb1-18"><a href="#cb1-18" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span>(<span class="st">"Total :"</span>, <span class="fu">sum</span>(km[choix]), <span class="st">"km</span><span class="sc">\n</span><span class="st">"</span>)</span>
+<span id="cb1-19"><a href="#cb1-19" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> (r <span class="cf">in</span> choix) {              <span class="co"># une route devient inutilisable</span></span>
+<span id="cb1-20"><a href="#cb1-20" aria-hidden="true" tabindex="-1"></a>  reste <span class="ot">&lt;-</span> km[<span class="fu">names</span>(km) <span class="sc">!=</span> r]</span>
+<span id="cb1-21"><a href="#cb1-21" aria-hidden="true" tabindex="-1"></a>  N <span class="ot">&lt;-</span> <span class="fu">arbre</span>(reste)</span>
+<span id="cb1-22"><a href="#cb1-22" aria-hidden="true" tabindex="-1"></a>  <span class="fu">cat</span>(<span class="st">"Sans"</span>, r, <span class="st">": on prend"</span>, <span class="fu">setdiff</span>(N, choix),</span>
+<span id="cb1-23"><a href="#cb1-23" aria-hidden="true" tabindex="-1"></a>      <span class="st">"et le total devient"</span>, <span class="fu">sum</span>(reste[N]), <span class="st">"km</span><span class="sc">\n</span><span class="st">"</span>)</span>
+<span id="cb1-24"><a href="#cb1-24" aria-hidden="true" tabindex="-1"></a>}</span></code></pre></div><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></div>
+<pre class="sortie">Routes choisies : AC DH BC BE CD RB
+Total : 20 km
+Sans AC : on prend AD et le total devient 27 km
+Sans DH : on prend EH et le total devient 27 km
+Sans BC : on prend CE et le total devient 24 km
+Sans BE : on prend CE et le total devient 24 km
+Sans CD : on prend AD et le total devient 23 km
+Sans RB : on prend RA et le total devient 23 km</pre>
+<p>On retrouve les 20 km, et le tableau des routes perdues.</p>
+</section>
+<section id="avec-python" class="level2">
+<h2 class="anchored" data-anchor-id="avec-python">Avec Python</h2>
+<p>On écrit la règle de Prim. Puis on contrôle, en essayant tous les choix de six routes.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> itertools <span class="im">import</span> combinations</span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>routes <span class="op">=</span> <span class="bu">dict</span>(RA<span class="op">=</span><span class="dv">9</span>, RB<span class="op">=</span><span class="dv">6</span>, AC<span class="op">=</span><span class="dv">1</span>, BC<span class="op">=</span><span class="dv">3</span>, AD<span class="op">=</span><span class="dv">8</span>, BE<span class="op">=</span><span class="dv">3</span>, CD<span class="op">=</span><span class="dv">5</span>, CE<span class="op">=</span><span class="dv">7</span>,</span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>              DH<span class="op">=</span><span class="dv">2</span>, EH<span class="op">=</span><span class="dv">9</span>)</span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> km(choix):</span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="bu">sum</span>(routes[r] <span class="cf">for</span> r <span class="kw">in</span> choix)</span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a><span class="co"># la règle de Prim, à partir du réservoir</span></span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a>relies, arbre <span class="op">=</span> {<span class="st">"R"</span>}, []</span>
+<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a><span class="cf">while</span> <span class="bu">len</span>(relies) <span class="op">&lt;</span> <span class="dv">7</span>:</span>
+<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a>    sortent <span class="op">=</span> [r <span class="cf">for</span> r <span class="kw">in</span> routes</span>
+<span id="cb2-10"><a href="#cb2-10" aria-hidden="true" tabindex="-1"></a>               <span class="cf">if</span> (r[<span class="dv">0</span>] <span class="kw">in</span> relies) <span class="op">!=</span> (r[<span class="dv">1</span>] <span class="kw">in</span> relies)]</span>
+<span id="cb2-11"><a href="#cb2-11" aria-hidden="true" tabindex="-1"></a>    r <span class="op">=</span> <span class="bu">min</span>(sortent, key<span class="op">=</span>routes.get)     <span class="co"># la plus courte qui sort</span></span>
+<span id="cb2-12"><a href="#cb2-12" aria-hidden="true" tabindex="-1"></a>    arbre.append(r)</span>
+<span id="cb2-13"><a href="#cb2-13" aria-hidden="true" tabindex="-1"></a>    relies <span class="op">|=</span> <span class="bu">set</span>(r)</span>
+<span id="cb2-14"><a href="#cb2-14" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(r, routes[r], <span class="st">"km"</span>)</span>
+<span id="cb2-15"><a href="#cb2-15" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"total :"</span>, km(arbre), <span class="st">"km"</span>)</span>
+<span id="cb2-16"><a href="#cb2-16" aria-hidden="true" tabindex="-1"></a><span class="co"># contrôle : tous les choix de six routes</span></span>
+<span id="cb2-17"><a href="#cb2-17" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> relie_tout(choix):</span>
+<span id="cb2-18"><a href="#cb2-18" aria-hidden="true" tabindex="-1"></a>    vus <span class="op">=</span> {<span class="st">"R"</span>}</span>
+<span id="cb2-19"><a href="#cb2-19" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> _ <span class="kw">in</span> <span class="bu">range</span>(<span class="dv">6</span>):</span>
+<span id="cb2-20"><a href="#cb2-20" aria-hidden="true" tabindex="-1"></a>        <span class="cf">for</span> r <span class="kw">in</span> choix:</span>
+<span id="cb2-21"><a href="#cb2-21" aria-hidden="true" tabindex="-1"></a>            <span class="cf">if</span> <span class="bu">set</span>(r) <span class="op">&amp;</span> vus:</span>
+<span id="cb2-22"><a href="#cb2-22" aria-hidden="true" tabindex="-1"></a>                vus <span class="op">|=</span> <span class="bu">set</span>(r)</span>
+<span id="cb2-23"><a href="#cb2-23" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="bu">len</span>(vus) <span class="op">==</span> <span class="dv">7</span></span>
+<span id="cb2-24"><a href="#cb2-24" aria-hidden="true" tabindex="-1"></a>choix <span class="op">=</span> <span class="bu">list</span>(combinations(routes, <span class="dv">6</span>))</span>
+<span id="cb2-25"><a href="#cb2-25" aria-hidden="true" tabindex="-1"></a>arbres <span class="op">=</span> <span class="bu">sorted</span>((a <span class="cf">for</span> a <span class="kw">in</span> choix <span class="cf">if</span> relie_tout(a)), key<span class="op">=</span>km)</span>
+<span id="cb2-26"><a href="#cb2-26" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="bu">len</span>(choix), <span class="st">"choix,"</span>, <span class="bu">len</span>(arbres), <span class="st">"arbres"</span>)</span>
+<span id="cb2-27"><a href="#cb2-27" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"les plus courts :"</span>, <span class="op">*</span>[km(a) <span class="cf">for</span> a <span class="kw">in</span> arbres[:<span class="dv">3</span>]], <span class="st">"km"</span>)</span>
+<span id="cb2-28"><a href="#cb2-28" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"le plus long :"</span>, km(arbres[<span class="op">-</span><span class="dv">1</span>]), <span class="st">"km"</span>)</span></code></pre></div><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></div>
+<pre class="sortie">RB 6 km
+BC 3 km
+AC 1 km
+BE 3 km
+CD 5 km
+DH 2 km
+total : 20 km
+210 choix, 96 arbres
+les plus courts : 20 23 23 km
+le plus long : 44 km</pre>
+<p>Un seul arbre mesure 20 km. Les deux suivants mesurent 23 km.</p>
+</section>
+</section>
+<section id="synthese" class="level1">
+<h1>Synthèse</h1>
+<div class="retenir enonce">
+<p>À retenir</p>
+<ul>
+<li>Un arbre est connexe et sans cycle. Il a <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mo>−</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">n-1</annotation></semantics></math> arêtes.</li>
+<li>Kruskal&nbsp;: on prend l’arête la plus courte, sauf si elle ferme un cycle.</li>
+<li>Prim&nbsp;: on part d’un sommet, et l’on prend la plus courte arête qui sort.</li>
+<li>Les deux règles sont justes, car la plus courte arête qui traverse est toujours un bon choix.</li>
+<li>Contrôle&nbsp;: chaque arête refusée est au moins aussi longue que les autres de son cycle.</li>
+<li>L’arbre minimal ne donne pas toujours les plus courts trajets, et il ne résiste pas à une coupure.</li>
+</ul>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th style="text-align: left;">Réseau</th>
+<th style="text-align: right;">km</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Toutes les routes</td>
+<td style="text-align: right;">53</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Le plus court réseau</td>
+<td style="text-align: right;">20</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Le réseau qui résiste à une coupure</td>
+<td style="text-align: right;">35</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Le plus court, avec deux réservoirs</td>
+<td style="text-align: right;">14</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>Le réseau est posé. Maintenant, une ambulance doit aller du réservoir à l’hôpital. Elle ne veut pas un petit total&nbsp;: elle veut <strong>son</strong> trajet le plus court. Prendre chaque fois la route la plus courte ne marche pas. Le chapitre 3 donne la bonne méthode.</p>
+</section>
+<section id="exercices" class="level1">
+<h1>Questions et exercices</h1>
+<section id="questions-de-compréhension" class="level2">
+<h2 class="anchored" data-anchor-id="questions-de-compréhension">Questions de compréhension</h2>
+<ol type="1">
+<li>Pourquoi le réseau le plus court n’a-t-il jamais de cycle&nbsp;?</li>
+<li>Un réseau relie 30 villages sans cycle. Combien a-t-il de routes&nbsp;?</li>
+<li>Quelle est la différence entre la règle de Kruskal et celle de Prim&nbsp;?</li>
+<li>Comment vérifier un réseau, sans refaire le calcul&nbsp;?</li>
+<li>Pourquoi la perte d’une route de 1 km peut-elle coûter 7 km&nbsp;?</li>
+</ol>
+</section>
+<section id="exercices-1" class="level2">
+<h2 class="anchored" data-anchor-id="exercices-1">Exercices</h2>
+<div class="exercice enonce">
+<p>Exercice 2.1 <em>Facile</em></p>
+<p>On a cinq sommets P, Q, S, T, U. Voici trois ensembles d’arêtes.</p>
+<ul>
+<li>PQ, QS, ST, TU.</li>
+<li>PQ, PS, QS, TU.</li>
+<li>PQ, PS, PT, PU, QS.</li>
+</ul>
+<ol type="1">
+<li>Lesquels sont des arbres couvrants&nbsp;? Expliquez.</li>
+<li>Le deuxième ensemble a 4 arêtes, comme un arbre. Que lui manque-t-il&nbsp;?</li>
+</ol>
+</div>
+<div class="exercice enonce">
+<p>Exercice 2.2 <em>Facile</em></p>
+<p><strong>Cinq bureaux.</strong> On veut relier cinq bureaux P, Q, S, T, U par un câble. Les longueurs sont en mètres.</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th style="text-align: left;">Liaison</th>
+<th style="text-align: right;">PQ</th>
+<th style="text-align: right;">PS</th>
+<th style="text-align: right;">QS</th>
+<th style="text-align: right;">QT</th>
+<th style="text-align: right;">ST</th>
+<th style="text-align: right;">SU</th>
+<th style="text-align: right;">TU</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Mètres</td>
+<td style="text-align: right;">40</td>
+<td style="text-align: right;">20</td>
+<td style="text-align: right;">10</td>
+<td style="text-align: right;">50</td>
+<td style="text-align: right;">80</td>
+<td style="text-align: right;">70</td>
+<td style="text-align: right;">30</td>
+</tr>
+</tbody>
+</table>
+<ol type="1">
+<li>Appliquez la règle de Kruskal.</li>
+<li>Quelle liaison refusez-vous pendant le calcul&nbsp;? Quel cycle fermerait-elle&nbsp;?</li>
+<li>Quelle est la longueur du câble&nbsp;?</li>
+</ol>
+</div>
+<div class="exercice enonce">
+<p>Exercice 2.3 <em>Facile</em></p>
+<p>On reprend les cinq bureaux de l’exercice 2.</p>
+<ol type="1">
+<li>Appliquez la règle de Prim, à partir de P.</li>
+<li>Recommencez à partir de U. Trouvez-vous le même réseau&nbsp;?</li>
+<li>Faites le contrôle par les cycles pour les liaisons refusées.</li>
+</ol>
+</div>
+<div class="exercice enonce">
+<p>Exercice 2.4 <em>Facile</em></p>
+<p>Une région a 12 villages et 20 routes. Le réseau est connexe.</p>
+<ol type="1">
+<li>Combien de routes faut-il garder dans un arbre couvrant&nbsp;? Combien en enlève-t-on&nbsp;?</li>
+<li>Une autre région a aussi 12 villages, mais elle est formée de 3 îles, sans pont. Chaque île est reliée à l’intérieur. Combien de routes suffisent&nbsp;?</li>
+</ol>
+</div>
+<div class="exercice enonce">
+<p>Exercice 2.5 <em>Moyen</em></p>
+<p><strong>Une route nouvelle.</strong> On construit une route de 4 km entre D et E.</p>
+<ol type="1">
+<li>Quel cycle ferme-t-elle dans le réseau de 20 km&nbsp;? Quelle est la plus longue route de ce cycle&nbsp;?</li>
+<li>Quel est le nouveau réseau le plus court&nbsp;? Quel est son total&nbsp;?</li>
+<li>À partir de quelle longueur cette route ne sert-elle plus à rien&nbsp;?</li>
+</ol>
+</div>
+<div class="exercice enonce">
+<p>Exercice 2.6 <em>Moyen</em></p>
+<p><strong>Un terrain plus dur.</strong> Sur la route BC, il y a de la roche. Poser 1 km de tuyau y coûte plus cher. On compte donc BC pour <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>x</mi><annotation encoding="application/x-tex">x</annotation></semantics></math> km, au lieu de 3.</p>
+<ol type="1">
+<li>Jusqu’à quelle valeur de <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>x</mi><annotation encoding="application/x-tex">x</annotation></semantics></math> garde-t-on BC&nbsp;?</li>
+<li>Quel est le réseau pour <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi><mo>=</mo><mn>10</mn></mrow><annotation encoding="application/x-tex">x=10</annotation></semantics></math>&nbsp;? Quel est son total&nbsp;?</li>
+<li>La route AD est maintenant en promotion. En dessous de quelle valeur faut-il la prendre, si <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi><mo>=</mo><mn>3</mn></mrow><annotation encoding="application/x-tex">x=3</annotation></semantics></math>&nbsp;?</li>
+</ol>
+</div>
+<div class="exercice enonce">
+<p>Exercice 2.7 <em>Moyen</em></p>
+<p><strong>Un tuyau déjà neuf.</strong> Le tuyau de la route RA est déjà neuf. On le garde, et il ne coûte rien.</p>
+<ol type="1">
+<li>Comment modifier la règle de Kruskal&nbsp;?</li>
+<li>Quelles routes faut-il encore équiper&nbsp;? Combien de kilomètres faut-il poser&nbsp;?</li>
+<li>Combien ce tuyau fait-il économiser&nbsp;? Comparez avec sa longueur.</li>
+</ol>
+</div>
+<div class="exercice enonce">
+<p>Exercice 2.8 <em>Moyen</em></p>
+<p><strong>Faire des groupes.</strong> Six magasins sont sur une même route, aux kilomètres 1, 2, 4, 10, 11 et 18. On veut les partager en 3 groupes de magasins proches.</p>
+<ol type="1">
+<li>Donnez l’arbre couvrant minimal, avec la distance entre deux magasins. Donnez son total.</li>
+<li>Enlevez les deux arêtes les plus longues. Quels groupes obtenez-vous&nbsp;?</li>
+<li>Quelle est la plus petite distance entre deux groupes&nbsp;? Pourquoi est-ce une bonne façon de faire des groupes&nbsp;?</li>
+</ol>
+</div>
+<div class="exercice enonce">
+<p>Exercice 2.9 <em>Moyen</em></p>
+<p><strong>Le plus long arbre.</strong> Sur le plan des dix routes, les nombres sont maintenant des notes de qualité, de 1 à 9. On veut relier les sept lieux avec le plus grand total de notes.</p>
+<ol type="1">
+<li>Comment changer la règle de Kruskal&nbsp;?</li>
+<li>Quel arbre trouvez-vous&nbsp;? Quel est son total&nbsp;?</li>
+<li>Pourquoi cette règle est-elle juste&nbsp;? (Remplacez chaque note <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>c</mi><annotation encoding="application/x-tex">c</annotation></semantics></math> par <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>10</mn><mo>−</mo><mi>c</mi></mrow><annotation encoding="application/x-tex">10-c</annotation></semantics></math>.)</li>
+</ol>
+</div>
+<div class="exercice enonce">
+<p>Exercice 2.10 <em>Avancé</em></p>
+<p><strong>Un seul meilleur réseau&nbsp;?</strong> On étudie un graphe connexe.</p>
+<ol type="1">
+<li>Dans un arbre couvrant, chaque arête refusée est <strong>strictement</strong> plus longue que toutes les autres de son cycle. Montrez que cet arbre est le seul arbre minimal.</li>
+<li>Déduisez-en que si toutes les longueurs sont différentes, il y a un seul arbre minimal.</li>
+<li>Sur notre plan, BC et BE ont la même longueur. Y a-t-il un seul arbre minimal&nbsp;? Donnez un petit graphe qui en a deux.</li>
+</ol>
+</div>
+<div class="exercice enonce">
+<p>Exercice 2.11 <em>Avancé</em></p>
+<p><strong>La plus longue route.</strong> Pour chaque arbre couvrant, on regarde sa plus longue arête.</p>
+<ol type="1">
+<li>Montrez que l’arbre minimal a la plus petite «&nbsp;plus longue arête&nbsp;» de tous les arbres couvrants.</li>
+<li>Vérifiez sur notre plan, en regardant les routes du réservoir.</li>
+<li>Un camion lourd veut éviter les longues routes de montagne. Pourquoi l’arbre minimal lui est-il utile&nbsp;?</li>
+</ol>
+</div>
+<div class="exercice enonce">
+<p>Exercice 2.12 <em>Avancé</em></p>
+<p><strong>Enlever au lieu d’ajouter.</strong> On part de toutes les arêtes. On les regarde de la plus longue à la plus courte. On enlève une arête si le graphe reste connexe sans elle. Sinon, on la garde.</p>
+<ol type="1">
+<li>Appliquez cette règle au plan des dix routes.</li>
+<li>Montrez qu’une arête gardée ne sera plus jamais sur un cycle.</li>
+<li>Montrez que la règle donne toujours un arbre couvrant minimal.</li>
+</ol>
+</div>
+<p>Les solutions détaillées sont dans <a href="../../documents/gra-02-cor.html">un document séparé</a>.</p>
+</section>
+</section>
+<section id="références" class="level1">
+<h1>Références</h1>
+<div id="refs" class="references csl-bib-body hanging-indent" data-entry-spacing="0" data-line-spacing="2" role="list">
+<div id="ref-kruskal1956" class="csl-entry" role="listitem">
+Kruskal, J. B. (1956). On the Shortest Spanning Subtree of a Graph and the Traveling Salesman Problem. <em>Proceedings of the American Mathematical Society</em>, <em>7</em>(1), 48‑50. <a href="https://doi.org/10.1090/S0002-9939-1956-0078686-7">https://doi.org/10.1090/S0002-9939-1956-0078686-7</a>
+</div>
+<div id="ref-nesetril2001" class="csl-entry" role="listitem">
+Nešetřil, J., Milková, E., et Nešetřilová, H. (2001). Otakar <span>Borůvka</span> on Minimum Spanning Tree Problem: Translation of Both the 1926 Papers, Comments, History. <em>Discrete Mathematics</em>, <em>233</em>(1–3), 3‑36. <a href="https://doi.org/10.1016/S0012-365X(00)00224-7">https://doi.org/10.1016/S0012-365X(00)00224-7</a>
+</div>
+<div id="ref-prim1957" class="csl-entry" role="listitem">
+Prim, R. C. (1957). Shortest Connection Networks and Some Generalizations. <em>Bell System Technical Journal</em>, <em>36</em>(6), 1389‑1401. <a href="https://doi.org/10.1002/j.1538-7305.1957.tb01515.x">https://doi.org/10.1002/j.1538-7305.1957.tb01515.x</a>
+</div>
+</div>
+<nav class="suite" aria-label="Chapitres voisins"><div><span>Chapitre précédent</span><a href="01-graphe.html">Modéliser par un graphe</a></div><div><span>Chapitre suivant</span>Plus courts chemins, prévu</div></nav>
+
+
+</section>
+
+</main> <!-- /main -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    // Ensure there is a toggle, if there isn't float one in the top right
+    if (window.document.querySelector('.quarto-color-scheme-toggle') === null) {
+      const toggle = window.document.createElement('button');
+      toggle.type = "button";
+      toggle.setAttribute("role", "switch");
+      toggle.setAttribute("aria-checked", "false");
+      toggle.classList.add('top-right');
+      toggle.classList.add('quarto-color-scheme-toggle');
+      toggle.setAttribute("aria-label", "Basculer le mode sombre");
+      toggle.onclick = function() { try { window.quartoToggleColorScheme(); } catch {} return false; };
+      const i = window.document.createElement("i");
+      i.classList.add('bi');
+      toggle.appendChild(i);
+      // Put the toggle in a landmark of its own, so that landmark navigation
+      // can reach it.
+      //
+      // The container is always a fresh direct child of body, and the toggle is
+      // never moved into page furniture that the theme or the author controls.
+      // The toggle is positioned against the page, so any ancestor that
+      // establishes a containing block captures it: a positioned element or a
+      // grid for position: absolute, and transform, filter, will-change or
+      // contain for position: fixed. A direct child of body has none of these
+      // to inherit, and the shift when one appears is silent and visual.
+      //
+      // ARIA says a document should have at most one banner, and axe reports a
+      // duplicate whether or not the banners carry distinct labels. So use a
+      // header when the page has no banner yet, and a named region otherwise.
+      //
+      // A header is a banner wherever it sits, unless it is inside sectioning
+      // content, so this cannot just look at the children of body: a custom
+      // page layout wraps the title block header in a plain div. An explicit
+      // role="banner" always counts.
+      const sectioning = 'article, aside, main, nav, section, [role="article"], [role="complementary"], [role="main"], [role="navigation"], [role="region"]';
+      const hasBanner = Array.from(
+        window.document.querySelectorAll('header:not([role]), [role="banner"]')
+      ).some(function(el) {
+        return el.hasAttribute("role") || el.closest(sectioning) === null;
+      });
+      const container = window.document.createElement(hasBanner ? "div" : "header");
+      if (hasBanner) {
+        container.setAttribute("role", "region");
+        container.setAttribute("aria-label", "Basculer le mode sombre");
+      }
+      container.classList.add('quarto-color-scheme-toggle-container');
+      container.appendChild(toggle);
+      window.document.body.appendChild(container);
+    }
+    setColorSchemeToggle(hasAlternateSentinel())
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copié");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copié");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp("https:\/\/kebhic\.github\.io\/optim\/");
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+      window.quartoDecorateExternalLinks = function (root) {
+     var links = (root || window.document).querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+          if (!link.classList.contains('no-external-icon')) {
+          }
+        }
+      }
+      };
+      window.quartoDecorateExternalLinks(window.document);
+    // Esc closes the popup (WCAG 1.4.13) and focus leaving both trigger and
+    // popup closes it (WCAG 2.4.11); tippy handles neither for interactive popups.
+    const hideOnEscAndFocusOut = {
+      name: 'hideOnEscAndFocusOut',
+      defaultValue: true,
+      fn(instance) {
+        const dismiss = () => {
+          // A show scheduled by the trigger delay would otherwise reopen it
+          instance.clearDelayTimeouts();
+          instance.hide();
+        };
+        const onKeyDown = (event) => {
+          if (event.key !== 'Escape') {
+            return;
+          }
+          // Keep Esc from also reaching page handlers (e.g. reveal.js overview),
+          // except an open reveal.js slide menu, which Esc should close too.
+          // The menu handles keys only when its keyboard option is on.
+          const menuHandlesEsc = window.Reveal?.getPlugin?.('menu')?.isOpen() &&
+            window.Reveal.getConfig().menu?.keyboard !== false;
+          if (!menuHandlesEsc) {
+            event.stopPropagation();
+          }
+          if (instance.popper.contains(window.document.activeElement)) {
+            // Disabled while refocusing so the focus trigger does not reopen it
+            instance.disable();
+            instance.reference.focus();
+            instance.enable();
+          }
+          dismiss();
+        };
+        const onFocusOut = (event) => {
+          const target = event.relatedTarget;
+          if (target && !instance.reference.contains(target) &&
+              !instance.popper.contains(target)) {
+            dismiss();
+          }
+        };
+        // On the trigger too: a click trigger (code-annotations: select) has no
+        // blur handling. Attached for the instance's lifetime so leaving the
+        // trigger also cancels a show still pending on the trigger delay.
+        instance.reference.addEventListener('focusout', onFocusOut);
+        return {
+          onShow() {
+            window.document.addEventListener('keydown', onKeyDown, true);
+            instance.popper.addEventListener('focusout', onFocusOut);
+          },
+          onHide() {
+            window.document.removeEventListener('keydown', onKeyDown, true);
+            instance.popper.removeEventListener('focusout', onFocusOut);
+          },
+          onDestroy() {
+            instance.reference.removeEventListener('focusout', onFocusOut);
+          },
+        };
+      },
+    };
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+        plugins: [hideOnEscAndFocusOut],
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          // Each band is positioned against its own containing block, which is
+          // not the offsetParent of the lines, so place it from client rects.
+          const placeBand = (band, firstEl, lastEl, codeBlock) => {
+            const container = band.offsetParent;
+            if (container === null) {
+              return;
+            }
+            const containerRect = container.getBoundingClientRect();
+            // Reveal.js scales slides with a transform, so convert client
+            // pixels back to the CSS pixels of the container.
+            const scale = containerRect.height / container.offsetHeight || 1;
+            const firstRect = firstEl.getBoundingClientRect();
+            const lastRect = lastEl.getBoundingClientRect();
+            const top = (firstRect.top - containerRect.top) / scale - container.clientTop + container.scrollTop;
+            const height = (lastRect.bottom - firstRect.top) / scale;
+            band.style.top = top - 2 + "px";
+            band.style.height = height + 4 + "px";
+            if (codeBlock) {
+              // Without the copy button wrapper, the containing block is wider
+              // than the code block, so span the code block explicitly.
+              const blockRect = codeBlock.getBoundingClientRect();
+              band.style.left = (blockRect.left - containerRect.left) / scale - container.clientLeft + container.scrollLeft + "px";
+              band.style.width = blockRect.width / scale + "px";
+            }
+          };
+          if (lineIds.length > 0) {
+            const el = window.document.getElementById(lineIds[0]);
+            const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+            const parent = el.parentElement.parentElement;
+            // cook up a div (if necessary) and position it
+            let div = window.document.getElementById("code-annotation-line-highlight");
+            if (div === null) {
+              div = window.document.createElement("div");
+              div.setAttribute("id", "code-annotation-line-highlight");
+              div.style.position = 'absolute';
+              parent.appendChild(div);
+            }
+            placeBand(div, el, lastEl, parent.closest("div.sourceCode") || parent);
+            let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+            if (gutterDiv === null) {
+              gutterDiv = window.document.createElement("div");
+              gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+              gutterDiv.style.position = 'absolute';
+              const codeCell = window.document.getElementById(targetCell);
+              const gutter = codeCell.querySelector('.code-annotation-gutter');
+              gutter.appendChild(gutterDiv);
+            }
+            placeBand(gutterDiv, el, lastEl);
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+  <script type="application/javascript">
+  window.quartoScrollableRegionsLabels = {"code":"Code défilable","output":"Sortie défilable"};
+  </script>
+</div> <!-- /content -->
+<footer class="footer">
+  <div class="nav-footer">
+    <div class="nav-footer-left">
+      &nbsp;
+    </div>   
+    <div class="nav-footer-center">
+<div class="pied">
+<div>
+<p>
+<strong>OPTIM</strong>
+</p>
+<p>
+Hicham Kebieche, Université Abderrahmane Mira de Béjaïa
+</p>
+<p>
+Textes&nbsp;: <a class="ligne" href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.fr">CC BY-NC-SA 4.0</a>. Programmes&nbsp;: MIT.
+</p>
+</div>
+<div>
+<a href="../../projet/index.html">Le projet</a><a href="../../projet/avancement.html">Avancement</a><a href="https://github.com/kebhic/optim">Sources du site</a>
+</div>
+<div>
+<a href="https://kebhic.github.io/mathematics/">Mathématiques</a><a href="https://kebhic.github.io/micro/">Microéconomie</a><a href="https://kebhic.github.io/macro/">Macroéconomie</a><a href="https://kebhic.github.io/stat_proba/">Statistique et probabilités</a><a href="https://kebhic.github.io/econometrics/">Econometrics</a>
+</div>
+</div>
+</div>
+    <div class="nav-footer-right">
+      &nbsp;
+    </div>
+  </div>
+</footer>
+
+
+
+
+</body></html>
