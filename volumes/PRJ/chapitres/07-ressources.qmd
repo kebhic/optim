@@ -1,0 +1,349 @@
+---
+title: "Ressources limitées"
+chapitre: 7
+metadata-files: [../../../commun/latex/pdf.yml]
+include-before-body:
+  text: '\ouverture{Gestion de projet, chapitre 7}{Ressources limitées}{Licence 3}{Gestion de projet, chapitre 7}'
+---
+
+::: {.objectifs}
+Après ce chapitre, vous saurez :
+
+- dessiner la charge d'un projet, semaine par semaine ;
+- réduire une pointe de charge sans retarder la fin ;
+- construire un calendrier quand il manque des personnes ;
+- donner une durée que l'on ne peut pas battre ;
+- écrire le problème avec des variables 0 ou 1.
+
+Il faut avoir lu les chapitres 1 à 3. La partie sur les variables 0 ou 1 suit le volume *Introduction à la recherche opérationnelle*, chapitre 6.
+:::
+
+# Cinq personnes seulement {#probleme}
+
+Jusqu'ici, nous avons supposé que plusieurs tâches peuvent avancer en même temps, sans limite. La réalité est moins généreuse. La mairie prête **5 personnes** au projet. Chaque tâche en occupe quelques-unes, pendant toute sa durée.
+
+| | Tâche | Durée | Personnes |
+|:--|:--------|--:|--:|
+| A | Dessiner les plans | 3 | 2 |
+| B | Obtenir l'autorisation | 4 | 1 |
+| C | Faire les travaux | 8 | 3 |
+| D | Commander les meubles | 2 | 1 |
+| E | Attendre la livraison | 6 | 1 |
+| F | Recruter l'équipe | 5 | 2 |
+| G | Former l'équipe | 3 | 2 |
+| H | Installer les meubles | 2 | 3 |
+| I | Inscrire les enfants | 4 | 1 |
+| J | Passer la visite de sécurité | 1 | 1 |
+
+Les durées sont en semaines. Pour les travaux, on compte les personnes de la mairie qui suivent l'entreprise. Pour la livraison, une personne suit la commande. Tous ces nombres sont fictifs.
+
+Nous gardons deux règles simples. Une tâche commencée n'est **jamais interrompue**. Elle occupe le même nombre de personnes chaque semaine.
+
+Le calendrier de 18 semaines est-il encore possible ?
+
+# Compter les personnes {#charge}
+
+::: {#defi-charge .definition titre="Charge"}
+La **charge** d'une semaine est le nombre de personnes occupées pendant cette semaine. C'est la somme des besoins des tâches en cours.
+:::
+
+Prenons le calendrier au plus tôt. Pendant la semaine 7, quatre tâches avancent : C, E, F et I. Elles occupent $3+1+2+1=7$ personnes.
+
+![La charge du calendrier au plus tôt. Chaque case est une personne pendant une semaine. En rouge, les personnes qui manquent.](../figures/charge.svg){#dessin-charge}
+
+Le calendrier n'est pas possible avec 5 personnes. Pendant quatre semaines, il en manque deux.
+
+# Lisser sans perdre de temps {#lissage}
+
+Avant de retarder le projet, on utilise les marges. L'inscription I a 7 semaines de marge. Elle peut commencer à 11 au lieu de 7.
+
+![La même charge, avec les inscriptions reportées à la semaine 11.](../figures/lissage.svg){#dessin-lissage}
+
+La pointe passe de 7 à 6 personnes, et le projet dure toujours 18 semaines. On dit que l'on a **lissé** la charge. Avec 6 personnes, le problème est réglé, sans aucun retard.
+
+Avec 5 personnes, cela ne suffit pas. Les travaux C et le recrutement F occupent déjà 5 personnes à eux deux. La livraison E doit pourtant avancer aussi. Quelque chose doit attendre.
+
+# Une méthode simple : la liste {#liste}
+
+::: {.methode titre="Placer les tâches d'une liste"}
+1. On range les tâches dans une **liste**, de la plus importante à la moins importante.
+2. On prend la première tâche de la liste dont tous les antécédents sont déjà placés.
+3. On la place **dès que possible** : après la fin de ses antécédents, et à un moment où il reste assez de personnes pendant toute sa durée.
+4. On recommence jusqu'à la dernière tâche.
+:::
+
+Quel ordre choisir ? Une idée naturelle est de commencer par la tâche **la plus urgente** : celle qui a le plus petit début au plus tard (chapitre 2). La liste est A, B, C, D, E, F, G, I, H, J. En cas d'égalité, on suit l'alphabet.
+
+Déroulons la méthode avec 5 personnes.
+
+| Tâche | Prête à | Personnes libres | Début |
+|:--|--:|:------------------------------|--:|
+| A | 0 | 5 | 0 |
+| B | 3 | 5 | 3 |
+| C | 7 | 5 | 7 |
+| D | 3 | 4 | 3 |
+| E | 5 | 4, puis 2 à partir de 7 | 5 |
+| F | 7 | 1 jusqu'à 11, puis 2 | 11 |
+| G | 16 | 5 | 16 |
+| I | 7 | 1 jusqu'à 11 | 7 |
+| H | 15 | 3 | 15 |
+| J | 19 | 5 | 19 |
+
+Regardons F. Elle est prête à la semaine 7. Mais C occupe 3 personnes et E en occupe 1. Il en reste une seule, et F en veut deux. Elle attend la fin de E, à la semaine 11.
+
+Le projet dure **20 semaines**. Le recrutement prend 4 semaines de retard, et l'ouverture en perd 2.
+
+![En fin, le calendrier au plus tôt. En épais, le calendrier avec 5 personnes. Les tâches retardées sont en rouge.](../figures/cinq.svg){#dessin-cinq}
+
+![La charge ne dépasse plus 5 personnes.](../figures/charge-cinq.svg){#dessin-charge-cinq}
+
+::: {#prop-permis .proposition titre="La liste donne toujours un calendrier permis"}
+Si aucune tâche n'a besoin de plus de $K$ personnes, la méthode place toutes les tâches. Le calendrier respecte les liens, et la charge ne dépasse jamais $K$.
+:::
+
+::: {.preuve}
+*Il y a toujours une tâche à prendre.* Le réseau n'a pas de cercle. Parmi les tâches non placées, l'une a donc tous ses antécédents placés (chapitre 1).
+
+*On trouve toujours une place.* Après la fin de toutes les tâches placées, les $K$ personnes sont libres. La tâche peut commencer là, au plus tard.
+
+*Le calendrier est permis.* Chaque tâche commence après ses antécédents. Elle est placée seulement là où il reste assez de personnes, donc la charge ne dépasse jamais $K$.
+:::
+
+# La liste compte {#ordre}
+
+Essayons une autre règle : **la plus courte d'abord**. Avec 5 personnes, le projet dure 22 semaines. F et G sont courtes, et elles passent avant les travaux C. Les travaux attendent, et tout le chemin critique attend avec eux.
+
+La crèche a 536 ordres possibles (chapitre 1). On peut les essayer tous.
+
+![Le nombre de listes, parmi les 536, qui donnent chaque durée.](../figures/listes.svg){#dessin-listes}
+
+Avec 5 personnes, les listes donnent de 20 à 24 semaines. Voici les deux règles, pour plusieurs tailles d'équipe.
+
+| Personnes | Meilleure liste | Plus urgente | Plus courte |
+|--:|--:|--:|--:|
+| 7 | 18 | 18 | 18 |
+| 6 | 18 | 18 | 22 |
+| 5 | 20 | 20 | 22 |
+| 4 | 26 | 26 | 26 |
+| 3 | 26 | 28 | 28 |
+
+La règle « la plus urgente » est bonne ici, sauf avec 3 personnes. Elle donne 28 semaines, alors qu'une autre liste en donne 26 : A, B, D, E, F, C, H, G, I, J. Aucune règle simple ne gagne toujours.
+
+::: {#th-liste .theoreme titre="Il existe toujours une bonne liste"}
+Parmi toutes les listes, l'une au moins donne la meilleure durée possible.
+:::
+
+::: {.preuve}
+Soit $s^*$ un calendrier permis qui a la meilleure durée. On range les tâches selon leur début dans $s^*$. Un antécédent commence avant la tâche qui l'attend, donc la liste respecte les liens. On applique la méthode. Montrons que chaque tâche $x$ est placée à $s_x\le s^*_x$.
+
+On suppose que c'est vrai pour les tâches déjà placées. Regardons si $x$ peut commencer à $s^*_x$.
+
+*Les antécédents.* Ils sont placés au plus à leur date de $s^*$. Ils sont donc finis à $s^*_x$.
+
+*Les personnes.* Prenons une semaine $u\ge s^*_x$, et une tâche déjà placée $y$ encore en cours pendant $u$. Alors $s^*_y\le s^*_x\le u$, car $y$ est avant $x$ dans la liste. Et $s^*_y+d_y\ge s_y+d_y>u$. La tâche $y$ est donc aussi en cours pendant $u$ dans $s^*$. Dans $s^*$, il y avait assez de personnes pour ces tâches et pour $x$. Il y en a donc assez ici.
+
+La date $s^*_x$ est possible, et la méthode place $x$ dès que possible : $s_x\le s^*_x$. Le projet finit donc au plus tard comme dans $s^*$.
+:::
+
+Pour les petits projets, on peut donc essayer toutes les listes. Mais leur nombre grandit très vite.
+
+# Des limites que l'on ne peut pas franchir {#limites}
+
+Avec 5 personnes, nous avons trouvé 20 semaines. Peut-on faire mieux ? Il faut des **limites** : des durées que personne ne peut battre.
+
+::: {#prop-limites .proposition titre="Trois limites"}
+La durée du projet est au moins égale à chacun de ces trois nombres :
+
+1. la longueur du plus long chemin ;
+2. le travail total $\sum r_jd_j$ divisé par $K$, où $r_j$ est le besoin de la tâche $j$ ;
+3. la somme des durées d'un groupe de tâches qui ne peuvent **jamais** avancer en même temps, deux par deux.
+:::
+
+::: {.preuve}
+*1.* Les tâches d'un chemin se suivent, avec ou sans limite de personnes.
+
+*2.* En $D$ semaines, $K$ personnes font au plus $KD$ semaines de travail. Il faut donc $KD\ge\sum r_jd_j$.
+
+*3.* Deux tâches du groupe n'avancent jamais ensemble. Chaque semaine, il y en a donc une seule en cours, au plus. Il faut au moins une semaine de projet pour chaque semaine de chaque tâche.
+:::
+
+Deux tâches ne peuvent pas avancer ensemble dans deux cas : elles sont sur un même chemin, ou elles demandent trop de personnes à elles deux.
+
+*Le travail total* de la crèche est de 69 semaines de travail. Avec 5 personnes, la limite est $69/5=13{,}8$. Ici, elle n'apprend rien.
+
+*Avec 4 personnes.* Les tâches C et F demandent $3+2=5$ personnes. Elles ne peuvent pas avancer ensemble. C'est la même chose pour C et G, pour H et F, et pour H et G. Les autres paires du groupe A, B, C, F, G, H, J sont sur un même chemin. La limite est
+$$3+4+8+5+3+2+1=26 .$$
+Avec 4 personnes, 26 semaines est donc la meilleure durée. Avec 3 personnes, la même limite est vraie, et une liste donne 26 : c'est aussi la meilleure.
+
+*Avec 5 personnes.* Les trois limites donnent seulement 18. Mais un raisonnement montre que 19 est impossible.
+
+::: {.exemple titre="Pourquoi pas 19 semaines, avec 5 personnes ?"}
+Supposons que le projet finisse à 19 au plus. On recule depuis la fin : J commence à 18 au plus, H à 16, C à 8, G à 15 et F à 10. Or C et F commencent à 7 au plus tôt.
+
+Pendant la semaine 10, C et F sont donc **toutes les deux** en cours. Elles occupent 5 personnes. La livraison E ne peut pas avancer pendant cette semaine. Mais E finit à 11 au plus tôt, et elle n'est jamais interrompue. Elle doit donc commencer à 11 ou plus tard, et elle finit à 17 ou plus tard. C'est trop tard pour H, qui commence à 16 au plus.
+
+Le projet dure donc au moins 20 semaines. **Notre calendrier est le meilleur.**
+:::
+
+# La méthode exacte : des variables 0 ou 1 {#exacte}
+
+Essayer toutes les listes devient vite impossible. On peut écrire un programme en nombres entiers. Pour chaque tâche $j$ et chaque semaine $t$, on pose une question : « La tâche $j$ commence-t-elle à $t$ ? » La réponse est
+$$x_{jt}=1\ \text{pour oui},\quad x_{jt}=0\ \text{pour non}.$$
+
+Le début de $j$ s'écrit alors $\sum_t t\,x_{jt}$. On cherche la plus petite fin $z$, avec quatre règles.
+
+- **Un seul début :** pour chaque tâche, $\sum_t x_{jt}=1$.
+- **Les liens :** pour chaque lien de $i$ vers $j$,
+$$\sum_t t\,x_{jt}\ \ge\ \sum_t t\,x_{it}+d_i .$$
+- **La fin :** pour chaque tâche, $z\ge\sum_t t\,x_{jt}+d_j$.
+- **Les personnes :** pendant la semaine $u$, la tâche $j$ est en cours si elle a commencé entre $u-d_j+1$ et $u$. Donc
+$$\sum_j r_j\sum_{t=u-d_j+1}^{u}x_{jt}\ \le\ K .$$
+
+Un logiciel résout ce programme pour la crèche en moins d'une seconde. Mais ce n'est pas toujours aussi rapide.
+
+::: {.attention titre="Un problème vraiment difficile"}
+Au chapitre 2, on calculait les dates en regardant chaque lien une seule fois. Avec des personnes limitées, on ne connaît **aucune** méthode exacte qui reste rapide pour tous les grands projets. Les spécialistes disent que le problème est « NP-difficile » [@blazewicz1983]. Nous citons ce résultat sans le démontrer. L'exercice 12 en donne une idée. C'est pourquoi, pour un grand projet, on utilise des listes, et l'on compare le résultat avec les limites.
+:::
+
+::: {.content-visible when-format="html"}
+```{=html}
+<div class="essai" id="essai"><p class="essai-t">Essayez : changez l’équipe et la règle</p><p id="es-q">Combien de semaines faut-il ?</p><div class="arrivees"><label for="es-k">Personnes : <output id="es-ko">5</output><input type="range" id="es-k" min="3" max="7" step="1" value="5"></label><label for="es-r">D’abord la plus : <select id="es-r"><option value="u">urgente</option><option value="c">courte</option><option value="l">longue</option></select></label></div><svg id="es-svg" role="img" aria-label="Charge du projet, semaine par semaine"></svg><p id="es-lu" aria-live="polite"></p></div>
+<script src="../../_commun/essai-equipe-projet.js"></script>
+```
+:::
+
+# Vérifier par le calcul {#calcul}
+
+## Avec R
+
+On programme la méthode de la liste, et l'on compare les deux règles.
+
+```r
+duree  <- c(A=3, B=4, C=8, D=2, E=6, F=5, G=3, H=2, I=4, J=1)
+besoin <- c(A=2, B=1, C=3, D=1, E=1, F=2, G=2, H=3, I=1, J=1)
+avant  <- list(A="", B="A", C="B", D="A", E="D", F="B", G="F",
+               H=c("C", "E"), I="B", J=c("G", "H"))
+tard   <- c(A=0, B=3, C=7, D=7, E=9, F=9, G=14, H=15, I=14, J=17)
+placer <- function(liste, K) {
+  libre <- rep(K, 60); debut <- c()
+  while (length(liste) > 0) {
+    # la premiere tache de la liste dont les antecedents sont places
+    ok <- sapply(liste, function(x)
+      all(avant[[x]] %in% c("", names(debut))))
+    x <- liste[ok][1]; liste <- setdiff(liste, x)
+    p <- setdiff(avant[[x]], "")
+    t <- max(0, debut[p] + duree[p])
+    while (any(libre[t + 1:duree[x]] < besoin[x])) t <- t + 1
+    debut[x] <- t
+    semaines <- t + 1:duree[x]
+    libre[semaines] <- libre[semaines] - besoin[x]
+  }
+  debut[order(names(debut))]
+}
+fin <- function(debut) max(debut + duree[names(debut)])
+urgente <- names(sort(tard)); courte <- names(sort(duree))
+for (K in 7:3)
+  cat(K, "personnes : urgente", fin(placer(urgente, K)),
+      " courte", fin(placer(courte, K)), "\n")
+print(placer(urgente, 5))
+```
+
+::: {.sortie}
+```
+7 personnes : urgente 18  courte 18
+6 personnes : urgente 18  courte 22
+5 personnes : urgente 20  courte 22
+4 personnes : urgente 26  courte 26
+3 personnes : urgente 28  courte 28
+ A  B  C  D  E  F  G  H  I  J
+ 0  3  7  3  5 11 16 15  7 19
+```
+:::
+
+La dernière ligne est le calendrier de 20 semaines du cours.
+
+## Avec Python
+
+On écrit le programme avec les variables 0 ou 1, et l'on change le nombre de personnes.
+
+```python
+import numpy as np
+from scipy.optimize import milp, LinearConstraint
+T = "ABCDEFGHIJ"
+duree = dict(zip(T, (3, 4, 8, 2, 6, 5, 3, 2, 4, 1)))
+besoin = dict(zip(T, (2, 1, 3, 1, 1, 2, 2, 3, 1, 1)))
+liens = "AB AD BC BF BI CH DE EH FG GJ HJ".split()
+def meilleur(K, horizon=32):
+    """x[j, t] = 1 si la tâche j commence à la semaine t."""
+    v = [(j, t) for j in T for t in range(horizon - duree[j] + 1)]
+    v.append(("fin", 0))                 # la dernière inconnue : z
+    n, regles = len(v), []
+    def regle(coef, bas, haut=np.inf):
+        regles.append(LinearConstraint(np.array(coef, float),
+                                       bas, haut))
+    debut = {j: np.array([t * (i == j) for i, t in v]) for j in T}
+    z = np.array([i == "fin" for i, _ in v], float)
+    for j in T:
+        regle([i == j for i, _ in v], 1, 1)     # un seul début
+        regle(z - debut[j], duree[j])           # la fin du projet
+    for i, j in liens:                          # j attend i
+        regle(debut[j] - debut[i], duree[i])
+    for s in range(horizon):                    # K personnes
+        regle([i != "fin" and besoin[i] * (t <= s < t + duree[i])
+               for i, t in v], 0, K)
+    r = milp(z, constraints=regles, integrality=1 - z)
+    return round(r.fun), {j: round(r.x @ debut[j]) for j in T}
+for K in (7, 6, 5, 4, 3):
+    fin, debut = meilleur(K)
+    print(K, "personnes :", fin, "semaines ",
+          *[f"{j}{t}" for j, t in debut.items()])
+```
+
+::: {.sortie}
+```
+7 personnes : 18 semaines  A0 B3 C7 D3 E5 F7 G12 H15 I10 J17
+6 personnes : 18 semaines  A0 B3 C7 D3 E5 F7 G14 H15 I14 J17
+5 personnes : 20 semaines  A0 B3 C8 D3 E5 F11 G16 H16 I7 J19
+4 personnes : 26 semaines  A0 B3 C15 D10 E13 F7 G12 H23 I7 J25
+3 personnes : 26 semaines  A0 B3 C15 D3 E5 F7 G12 H23 I11 J25
+```
+:::
+
+Les durées sont celles de la meilleure liste. Le calendrier n'est pas toujours le même que le nôtre : plusieurs calendriers ont la même durée.
+
+# Synthèse {#synthese}
+
+::: {.retenir}
+- La charge est le nombre de personnes occupées chaque semaine.
+- On lisse d'abord, avec les marges. On retarde ensuite, si c'est nécessaire.
+- La méthode de la liste donne toujours un calendrier permis.
+- Une bonne liste existe toujours, mais aucune règle simple ne la trouve à coup sûr.
+- Une limite permet de savoir si l'on est loin du meilleur.
+
+| Personnes | 7 | 6 | 5 | 4 | 3 |
+|:--------------|--:|--:|--:|--:|--:|
+| Meilleure durée | 18 | 18 | 20 | 26 | 26 |
+:::
+
+La mairie n'a pas qu'une crèche. Elle construit aussi une salle de sport et répare une école, avec les **mêmes** personnes. Quel projet doit passer en premier ? Le chapitre 8 partage une équipe entre plusieurs projets.
+
+# Questions et exercices {#exercices}
+
+## Questions de compréhension
+
+1. Pourquoi une tâche sans lien avec une autre peut-elle devoir l'attendre ?
+2. Quelle est la différence entre lisser et retarder ?
+3. Pourquoi la règle « la plus courte d'abord » est-elle mauvaise ici ?
+4. À quoi sert une limite, si l'on a déjà un calendrier ?
+5. Pourquoi 7 personnes ne font-elles pas mieux que 6 ?
+
+## Exercices
+
+{{< include ../exercices/_07-enonces.qmd >}}
+
+Les solutions détaillées sont dans un document séparé.
+
+# Références {.unnumbered}
+
+::: {#refs}
+:::
