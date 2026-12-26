@@ -1,0 +1,374 @@
+---
+title: "Couplages"
+chapitre: 8
+metadata-files: [../../../commun/latex/pdf.yml]
+include-before-body:
+  text: '\ouverture{Graphes, flots et réseaux, chapitre 8}{Couplages}{Licence 3}{Graphes, flots et réseaux, chapitre 8}'
+---
+
+::: {.objectifs}
+Après ce chapitre, vous saurez :
+
+- dire ce qu'est un couplage ;
+- améliorer un couplage avec un chemin ;
+- prouver qu'on ne peut pas placer tout le monde ;
+- utiliser les théorèmes de Berge, de Hall et de Kőnig ;
+- choisir l'accord qui débloque la situation ;
+- tenir compte des préférences, avec un couplage stable.
+
+Le chapitre 7 aide beaucoup : ici, nous démontrons le résultat sur les zéros et les traits.
+:::
+
+# Cinq étudiants, cinq stages {#probleme}
+
+Une faculté a cinq stages, S1 à S5. Cinq étudiants, A à E, cherchent un stage. Chaque étudiant a trouvé un accord avec certaines entreprises. Chaque stage prend **un seul** étudiant.
+
+| Étudiant | Stages avec un accord |
+|:--|:--|
+| A | S1, S2 |
+| B | S1, S4, S5 |
+| C | S3 |
+| D | S3, S4 |
+| E | S3, S4 |
+
+Les données sont fictives. **Combien d'étudiants peut-on placer ?**
+
+Au chapitre 7, chaque couple avait un temps. Ici, un couple est possible, ou il ne l'est pas. On dessine un graphe : les étudiants à gauche, les stages à droite, et une arête pour chaque accord. C'est un graphe **biparti** : chaque arête va d'un côté à l'autre.
+
+![Dix accords entre cinq étudiants et cinq stages.](../figures/accords.svg){#dessin-accords}
+
+Un **couplage** est un ensemble d'arêtes qui n'ont aucun sommet en commun. Ici, un étudiant a au plus un stage, et un stage a au plus un étudiant. On cherche le couplage qui a le plus d'arêtes.
+
+# Le premier arrivé {#premier}
+
+Une idée simple : chacun prend, à son tour, le premier stage libre de sa liste.
+
+- A prend S1.
+- B veut S1, mais il est pris. B prend S4.
+- C prend S3.
+- D veut S3 ou S4. Ils sont pris.
+- E veut S3 ou S4. Ils sont pris.
+
+Trois étudiants sont placés. Deux n'ont rien, et pourtant S2 et S5 sont libres. Peut-on faire mieux sans chercher un nouvel accord ?
+
+# Un chemin qui améliore {#chemin}
+
+D veut S4. B occupe S4, mais B peut aller en S5, qui est libre. On demande à B de changer. D prend S4, et B prend S5. **Quatre** étudiants sont placés, et personne n'a perdu son stage.
+
+![À gauche, le chemin part de D et finit en S5. En pointillé, on ajoute. En rouge, on retire. À droite, le résultat.](../figures/ameliorer.svg){#dessin-ameliorer}
+
+Regardons ce chemin : D, S4, B, S5. Il part d'un sommet libre et finit sur un sommet libre. Ses arêtes sont, tour à tour, hors du couplage et dans le couplage. On l'appelle un **chemin améliorant**. On échange ses arêtes : on en ajoute deux, on en retire une. On gagne donc toujours **une** arête.
+
+::: {#th-berge .theoreme titre="Berge : quand s'arrêter ?"}
+Un couplage est le plus grand possible si, et seulement si, il n'a aucun chemin améliorant.
+:::
+
+::: {.preuve}
+S'il y a un chemin améliorant, on échange, et l'on gagne une arête. Le couplage n'était donc pas le plus grand.
+
+Dans l'autre sens, supposons qu'un couplage $N$ ait plus d'arêtes que notre couplage $M$. On garde seulement les arêtes qui sont dans **un seul** des deux. Chaque sommet touche au plus une arête de $M$ et une arête de $N$. Le dessin est donc fait de chemins et de cycles, où les arêtes de $M$ et de $N$ alternent.
+
+Un cycle a autant d'arêtes de $M$ que de $N$. Comme $N$ a plus d'arêtes, un des chemins a plus d'arêtes de $N$. Il commence et il finit alors par une arête de $N$. Ses deux bouts sont libres dans $M$. C'est un chemin améliorant.
+:::
+
+Pour chercher un chemin, on part d'une personne sans stage.
+
+::: {.methode titre="Chercher un chemin améliorant"}
+1. Marquer une personne sans stage.
+2. Marquer tous les stages qu'elle peut prendre.
+3. Si un de ces stages est libre, on a trouvé un chemin. Échanger, en revenant en arrière.
+4. Sinon, chaque stage marqué est occupé. Marquer les personnes qui les occupent.
+5. Recommencer à l'étape 2 avec ces personnes. S'il n'y a rien de nouveau à marquer, la personne de départ est bloquée.
+:::
+
+# Pourquoi pas cinq ? {#hall}
+
+Il reste E. On marque E, puis S3 et S4. C occupe S3, et D occupe S4 : on marque C et D. C veut S3. D veut S3 et S4. Il n'y a rien de nouveau. E est **bloqué**.
+
+Mais la recherche nous apprend plus. C, D et E ont des accords avec S3 et S4 seulement. **Trois étudiants pour deux stages : on ne peut pas tous les placer.** Cela ne dépend pas de l'ordre, ni de la méthode.
+
+::: {#th-hall .theoreme titre="Hall : peut-on placer tout le monde ?"}
+On peut placer toutes les personnes si, et seulement si, chaque groupe de $k$ personnes a des accords avec au moins $k$ stages différents.
+:::
+
+::: {.preuve}
+Si tout le monde est placé, un groupe de $k$ personnes occupe $k$ stages différents. Il a donc des accords avec au moins $k$ stages.
+
+Dans l'autre sens, supposons qu'on ne puisse pas placer tout le monde. Prenons un couplage le plus grand possible. Une personne $x$ n'a pas de stage. On part de $x$, et l'on marque comme dans la méthode. Il n'y a pas de chemin améliorant : tous les stages marqués sont donc occupés.
+
+Soit $k$ le nombre de stages marqués. Les $k$ personnes qui les occupent sont marquées. Avec $x$, cela fait $k+1$ personnes marquées. Elles ont des accords avec les $k$ stages marqués seulement. Ce groupe est donc trop grand : il a $k+1$ personnes pour $k$ stages.
+:::
+
+La réponse est utile dans les deux cas. Soit on place tout le monde. Soit on montre **le groupe qui pose problème**. Ici, ce groupe est C, D et E.
+
+# Le théorème de Kőnig {#konig}
+
+Voici une autre preuve que 4 est le maximum. Regardons les sommets A, B, S3 et S4. Chaque accord touche au moins un de ces quatre sommets. On dit qu'ils forment une **couverture**.
+
+![À gauche, le groupe qui pose problème. À droite, quatre sommets, dans un cercle rouge, touchent toutes les arêtes.](../figures/obstacle.svg){#dessin-obstacle}
+
+Un couplage de 5 arêtes a besoin de 5 sommets différents pour être couvert, car ses arêtes n'ont aucun sommet en commun. Avec 4 sommets, on couvre au plus 4 de ses arêtes. Donc aucun couplage n'a 5 arêtes.
+
+::: {#th-konig .theoreme titre="Kőnig"}
+Dans un graphe biparti, le plus grand couplage a autant d'arêtes que la plus petite couverture a de sommets.
+:::
+
+::: {.preuve}
+Une couverture a toujours au moins autant de sommets qu'un couplage a d'arêtes : il faut un sommet différent pour chaque arête. Il suffit donc de trouver une couverture qui a exactement la taille du plus grand couplage.
+
+Prenons un couplage le plus grand possible. On marque **toutes** les personnes sans stage, puis on continue comme dans la méthode. Il n'y a pas de chemin améliorant, donc tous les stages marqués sont occupés. Prenons les personnes **non marquées** et les stages **marqués**.
+
+*Ils couvrent tout.* Si une arête part d'une personne marquée, son stage est marqué. Sinon, la personne est non marquée. Dans les deux cas, l'arête est couverte.
+
+*Ils ne sont pas trop nombreux.* Une personne non marquée a un stage, car les personnes sans stage sont marquées. Ce stage n'est pas marqué : sinon, elle le serait aussi. Un stage marqué est occupé par une personne marquée. Chaque sommet choisi correspond donc à une arête différente du couplage. Leur nombre ne dépasse pas le nombre d'arêtes.
+:::
+
+**Le lien avec le chapitre 7.** Remplaçons les personnes par des lignes, les stages par des colonnes, et les accords par des zéros. Un couplage est un choix de zéros bien placés. Une couverture est un ensemble de traits. Le théorème de Kőnig dit : si l'on place au plus $k$ zéros, $k$ traits suffisent. C'est exactement le résultat que nous avions utilisé. Et la méthode pour placer les traits est la même : lignes non marquées, colonnes marquées.
+
+**Le lien avec le chapitre 4.** On ajoute une source, avec un arc de capacité 1 vers chaque étudiant. On ajoute une sortie, avec un arc de capacité 1 depuis chaque stage. Les arcs du milieu n'ont pas de limite. Un couplage est un flot en nombres entiers. Un chemin améliorant est un chemin du réseau restant. La plus petite couverture donne la coupe minimale. Le théorème de Kőnig est donc un cas du théorème « flot maximal et coupe minimale ».
+
+::: {.reperes titre="Une idée, plusieurs noms"}
+Dénes Kőnig étudie ces graphes dès 1916 [@konig1916]. Philip Hall publie son théorème en 1935 [@hall1935]. Claude Berge publie le sien en 1957 [@berge1957]. Avec le flot maximal, ces résultats disent tous la même chose : si l'on est bloqué, on peut montrer **où**.
+:::
+
+::: {.content-visible when-format="html"}
+```{=html}
+<div class="essai" id="essai"><p class="essai-t">Essayez : placez les étudiants</p><p id="es-q">Touchez une case pour donner un stage. Une croix veut dire «&nbsp;pas d'accord&nbsp;». Peut-on placer plus de trois étudiants&nbsp;?</p><div id="es-t" style="overflow-x:auto"></div><div id="es-b" style="display:flex;flex-wrap:wrap;gap:.5rem;margin-top:.7rem"></div><p id="es-lu" aria-live="polite"></p></div>
+<script src="../../_commun/essai-couplage.js"></script>
+```
+:::
+
+# Une décision : quel accord chercher ? {#decision}
+
+Le responsable des stages veut placer les cinq étudiants. Il a le temps de négocier **un seul** nouvel accord. Il y a 25 couples possibles, et 10 accords. Il manque donc 15 accords. Lequel faut-il chercher ?
+
+On pense peut-être à A, qui est le premier de la liste, ou à S2, qui est libre. La couverture donne une meilleure réponse.
+
+- Si le nouvel accord touche A, B, S3 ou S4, la couverture de 4 sommets marche encore. Le maximum reste 4. L'accord **ne sert à rien**.
+- Il faut donc un accord entre C, D ou E d'un côté, et S1, S2 ou S5 de l'autre. Cela fait $3\times3=9$ accords.
+
+Ces neuf accords sont-ils tous utiles ? Oui. Par exemple, avec un accord entre C et S1 : C prend S1, A va en S2, et S3 est libre pour E. Les cinq étudiants sont placés. On vérifie les huit autres de la même façon.
+
+Sur 15 accords, 9 débloquent tout et 6 ne changent rien. **Aider A ne sert à rien, même si S2 reste vide.** Il faut aider le groupe qui pose problème.
+
+::: {.attention titre="Le bon conseil"}
+Un étudiant sans stage n'est pas toujours celui qu'il faut aider. Ici, E n'a rien. Mais un nouvel accord pour C ou pour D suffit aussi : il libère une place pour E.
+:::
+
+# Quand il n'y a pas deux côtés {#general}
+
+On veut former des équipes de deux personnes. Une arête relie deux personnes qui peuvent travailler ensemble. Il n'y a plus de côté gauche, ni de côté droit.
+
+![Trois personnes peuvent toutes travailler ensemble. On forme une seule équipe.](../figures/triangle.svg){#dessin-triangle}
+
+Avec P, Q et R, on forme une seule équipe : le plus grand couplage a 1 arête. Mais un seul sommet ne couvre pas les trois arêtes. Il en faut 2. **Le théorème de Kőnig est faux ici**, car le graphe a un cycle de longueur impaire. Il est garanti seulement pour les graphes bipartis.
+
+Le théorème de Berge reste vrai : notre preuve n'utilise pas les deux côtés. Mais chercher un chemin est plus difficile. Jack Edmonds a donné une méthode efficace en 1965 [@edmonds1965]. Nous ne la détaillons pas ici.
+
+# Et les préférences ? {#stable}
+
+Jusqu'ici, un accord vaut un autre. Dans la vie, chacun a des préférences. Trois étudiants, P, Q et R, et trois entreprises, X, Y et Z, donnent leur classement.
+
+| Étudiant | 1er | 2e | 3e |
+|:--|:--|:--|:--|
+| P | X | Y | Z |
+| Q | X | Y | Z |
+| R | Y | X | Z |
+
+| Entreprise | 1er | 2e | 3e |
+|:--|:--|:--|:--|
+| X | R | Q | P |
+| Y | P | Q | R |
+| Z | P | Q | R |
+
+On propose : P en X, Q en Y et R en Z. Tout le monde est placé. Mais R préfère X à Z. Et X préfère R à P. R et X vont donc s'entendre, et quitter le plan. Ce plan est **instable**.
+
+Un couplage est **stable** si aucune personne et aucune entreprise ne se préfèrent, toutes les deux, à ce qu'elles ont.
+
+::: {.methode titre="La méthode de Gale et Shapley"}
+1. Chaque étudiant libre demande l'entreprise qu'il préfère, parmi celles qui ne l'ont pas encore refusé.
+2. Chaque entreprise garde la meilleure demande qu'elle a reçue. Elle refuse les autres.
+3. Recommencer, tant qu'un étudiant est libre.
+:::
+
+Une entreprise peut changer d'avis : elle garde un étudiant, puis elle le refuse si un meilleur arrive. Dans le tableau, les colonnes X, Y et Z disent qui l'entreprise garde.
+
+| Tour | Demandes | X | Y | Z | Refus |
+|:----|:---------|:--|:--|:--|:-----|
+| 1 | P et Q → X, R → Y | Q | R | | P |
+| 2 | P → Y | Q | P | | R |
+| 3 | R → X | R | P | | Q |
+| 4 | Q → Y | R | P | | Q |
+| 5 | Q → Z | R | P | Q | |
+
+Le résultat est R en X, P en Y et Q en Z. Q a son dernier choix, mais X et Y préfèrent ceux qu'elles ont. Il ne peut pas obtenir mieux par un accord.
+
+::: {#th-stable .theoreme titre="Gale et Shapley"}
+Avec autant d'étudiants que d'entreprises, et des classements complets, cette méthode s'arrête toujours. Tout le monde est placé, et le couplage est stable.
+:::
+
+::: {.preuve}
+*Elle s'arrête.* Un étudiant ne demande jamais deux fois la même entreprise. Avec $n$ étudiants, il y a au plus $n^2$ demandes.
+
+*Tout le monde est placé.* Une entreprise qui a reçu une demande n'est plus jamais vide. Si un étudiant était refusé partout, les $n$ entreprises seraient occupées par $n$ autres étudiants. Mais il n'y en a que $n-1$. C'est impossible.
+
+*Le couplage est stable.* Supposons qu'un étudiant préfère l'entreprise $s$ à la sienne. Il a donc demandé $s$ avant, et $s$ l'a refusé pour quelqu'un de mieux classé. Ensuite, $s$ ne change que pour mieux. Donc $s$ préfère l'étudiant qu'elle a. Ils ne partent pas ensemble.
+:::
+
+David Gale et Lloyd Shapley publient cette idée en 1962 [@gale1962]. Elle sert à placer des élèves dans des écoles et des médecins dans des hôpitaux. En 2012, Lloyd Shapley et Alvin Roth reçoivent le prix Nobel d'économie, en partie pour ces travaux.
+
+::: {.attention titre="Stable ne veut pas dire juste"}
+Quand les étudiants demandent, le résultat leur est favorable. Quand les entreprises demandent, il peut être différent. L'exercice 11 donne un exemple. Celui qui choisit la règle doit le savoir.
+:::
+
+# Vérifier par le calcul {#calcul}
+
+## Avec R
+
+On vérifie la preuve : un couplage de 4, et une couverture de 4 sommets. On n'a pas besoin de refaire la recherche.
+
+```r
+accords <- matrix(c(1, 1, 0, 0, 0,
+                    1, 0, 0, 1, 1,
+                    0, 0, 1, 0, 0,
+                    0, 0, 1, 1, 0,
+                    0, 0, 1, 1, 0), 5, byrow = TRUE,
+  dimnames = list(LETTERS[1:5], paste0("S", 1:5)))
+place <- c(A = 1, B = 5, C = 3, D = 4)       # E sans stage
+cases <- cbind(match(names(place), LETTERS), place)
+cat("Accords respectes :", all(accords[cases] == 1), "\n")
+cat("Un seul etudiant par stage :",
+    !any(duplicated(place)), "\n")
+touche_e <- c("A", "B"); touche_s <- c("S3", "S4")
+reste <- accords
+reste[touche_e, ] <- 0                 # on efface
+reste[, touche_s] <- 0
+cat("Accords non touches :", sum(reste), "\n")
+cat("Places :", length(place), "\n")
+cat("Sommets choisis :",
+    length(touche_e) + length(touche_s), "\n")
+```
+
+::: {.sortie}
+```
+Accords respectes : TRUE
+Un seul etudiant par stage : TRUE
+Accords non touches : 0
+Places : 4
+Sommets choisis : 4
+```
+:::
+
+Quatre arêtes, quatre sommets, et rien n'est oublié : 4 est le maximum.
+
+## Avec Python
+
+La fonction `explorer` marque les stages et les personnes. La fonction `echanger` suit le chemin en arrière. La fonction `stable` applique la méthode de Gale et Shapley.
+
+```python
+accords = {"A": [1, 2], "B": [1, 4, 5], "C": [3],
+           "D": [3, 4], "E": [3, 4]}
+def explorer(x, qui):        # qui : stage -> étudiant
+    vient, vus = {}, [x]     # d'où l'on vient
+    for e in vus:            # la liste grandit
+        for s in accords[e]:
+            if s not in vient:
+                vient[s] = e
+                if s not in qui:
+                    return s, vient, vus
+                vus.append(qui[s])
+    return None, vient, vus
+def echanger(x, s, vient, qui):
+    texte = []
+    while True:
+        e = vient[s]
+        avant = [k for k in qui if qui[k] == e]
+        qui[s] = e
+        texte = [f"{e} prend S{s}"] + texte
+        if e == x:
+            return ", ".join(texte)
+        s = avant[0]
+qui = {}
+for x in accords:
+    s, vient, vus = explorer(x, qui)
+    if s:
+        print(echanger(x, s, vient, qui))
+    else:
+        print(x, "bloqué :", sorted(vus), "veulent",
+              sorted(vient))
+print("placés :", len(qui))
+def stable(choix, stages):   # les étudiants demandent
+    qui, rang, libres = {}, dict.fromkeys(choix, 0), list(choix)
+    n = 0                    # nombre de demandes
+    while libres:
+        x = libres.pop(0)
+        s = choix[x][rang[x]]
+        rang[x] += 1
+        n += 1
+        y = qui.get(s)
+        if y is None:
+            qui[s] = x
+        elif stages[s].index(x) < stages[s].index(y):
+            qui[s] = x
+            libres.append(y)      # y est refusé
+        else:
+            libres.append(x)      # x est refusé
+    return qui, n
+print(stable({"P": "XYZ", "Q": "XYZ", "R": "YXZ"},
+             {"X": "RQP", "Y": "PQR", "Z": "PQR"}))
+```
+
+::: {.sortie}
+```
+A prend S1
+B prend S4
+C prend S3
+D prend S4, B prend S5
+E bloqué : ['C', 'D', 'E'] veulent [3, 4]
+placés : 4
+({'X': 'R', 'Y': 'P', 'Z': 'Q'}, 7)
+```
+:::
+
+On retrouve le chemin de D, le groupe C, D et E, puis le couplage stable en 7 demandes.
+
+# Synthèse {#synthese}
+
+::: {.retenir}
+- Un couplage est un ensemble d'arêtes sans sommet commun.
+- S'il y a un chemin améliorant, on gagne une arête. Sinon, on a le maximum.
+- On place tout le monde si aucun groupe de $k$ personnes n'a moins de $k$ stages.
+- Dans un graphe biparti, le plus grand couplage a la même taille que la plus petite couverture.
+- Un nouvel accord doit aider le groupe qui pose problème.
+- Avec des préférences, on cherche un couplage stable.
+
+| Résultat | Étudiants placés |
+|:------------------------------|--:|
+| Le premier arrivé | 3 |
+| Avec un chemin améliorant | 4 |
+| Avec un accord de plus, bien choisi | 5 |
+| Avec un accord de plus, mal choisi | 4 |
+:::
+
+Ce chapitre finit le volume. Une idée revient dans presque tous les chapitres : on améliore une solution avec un chemin ou un cycle, puis on s'arrête avec une preuve. Un arbre, un flot, un transport ou une affectation se vérifient ainsi en quelques lignes, même par une personne qui n'a pas fait le calcul.
+
+# Questions et exercices {#exercices}
+
+## Questions de compréhension
+
+1. Pourquoi un chemin améliorant fait-il gagner exactement une arête ?
+2. Que montre la recherche, quand une personne est bloquée ?
+3. Pourquoi une couverture de 4 sommets interdit-elle un couplage de 5 arêtes ?
+4. Pourquoi un accord entre A et S5 ne sert-il à rien ?
+5. Que veut dire « stable » ?
+
+## Exercices
+
+{{< include ../exercices/_08-enonces.qmd >}}
+
+Les solutions détaillées sont dans un document séparé.
+
+# Références {.unnumbered}
+
+::: {#refs}
+:::
