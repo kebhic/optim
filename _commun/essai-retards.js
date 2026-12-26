@@ -1,0 +1,13 @@
+/* Essai de la gestion de projet, chapitre 3 : donner du retard à deux tâches et voir la fin du projet. */
+{
+  const $ = i => document.getElementById(i), svg = $("es-svg"), T = [..."ABCDEFGHIJ"], D = [3, 4, 8, 2, 6, 5, 3, 2, 4, 1], V = ["", "A", "B", "A", "D", "B", "F", "CE", "B", "GH"], M = [0, 0, 0, 4, 4, 2, 2, 0, 7, 0];
+  const sem = k => `${k} semaine${k > 1 ? "s" : ""}`, calcul = d => { const s = []; T.forEach((_, i) => s[i] = Math.max(0, ...[...V[i]].map(p => s[T.indexOf(p)] + d[T.indexOf(p)]))); return [s, Math.max(...s.map((v, i) => v + d[i]))]; };
+  const dessiner = () => {
+    const i = T.indexOf($("es-x").value), j = T.indexOf($("es-y").value), r = +$("es-r").value, q = +$("es-s").value, R = T.map((_, k) => (k == i ? r : 0) + (k == j ? q : 0)), [s, F] = calcul(D.map((v, k) => v + R[k])), W = svg.clientWidth, H = 288, m = Math.max(24, F), X = v => 24 + (W - 34) * v / m;
+    $("es-ro").textContent = r; $("es-so").textContent = q; svg.setAttribute("height", H); svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
+    svg.innerHTML = T.map((t, k) => { const a = X(s[k]), b = X(s[k] + D[k]), c = X(s[k] + D[k] + R[k]); return `<text x="12" y="${20 + 25 * k}" text-anchor="middle"${R[k] ? ' style="font-weight:600"' : ""}>${t}</text><rect x="${a.toFixed(1)}" y="${5 + 25 * k}" width="${(b - a).toFixed(1)}" height="19" fill="var(--domaine)" fill-opacity="${R[k] ? 1 : .45}"/>` + (R[k] ? `<rect x="${b.toFixed(1)}" y="${5 + 25 * k}" width="${(c - b).toFixed(1)}" height="19" fill="var(--erreur)"/>` : ""); }).join("") + `<path d="M${X(18).toFixed(1)} 2V256" stroke="var(--texte2)" stroke-width="1.5" stroke-dasharray="4 5"/><path d="M${X(F).toFixed(1)} 2V256" stroke="var(--erreur)" stroke-width="2.5"/><text x="${Math.min(X(F), W - 40).toFixed(1)}" y="276" text-anchor="middle" style="fill:var(--erreur);font-weight:600">fin : ${F}</text>`;
+    const z = F - 18, un = (k, v) => Math.max(0, v - M[k]);
+    $("es-lu").textContent = i == j ? `Même tâche : ses retards s’ajoutent, ${sem(r + q)} en tout. Sa marge est de ${sem(M[i])}. ` + (z ? `Le projet perd ${sem(z)}.` : "Le projet finit à temps.") : `Marge de ${T[i]} : ${sem(M[i])}. Marge de ${T[j]} : ${sem(M[j])}. ` + (z ? `Le projet perd ${sem(z)}. ` : "Le projet finit à temps. ") + (z && !un(i, r) && !un(j, q) ? "Pourtant, chaque retard, seul, serait sans effet : ces deux tâches partagent leur marge." : `Seul, le premier retard coûterait ${sem(un(i, r))}, et le second ${sem(un(j, q))}.`);
+  };
+  for (const k of ["es-x", "es-y"]) $(k).addEventListener("change", dessiner); for (const k of ["es-r", "es-s"]) $(k).addEventListener("input", dessiner); new ResizeObserver(dessiner).observe(svg.parentNode);
+}
