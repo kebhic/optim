@@ -1,0 +1,349 @@
+---
+title: "Le problème d'affectation"
+chapitre: 7
+metadata-files: [../../../commun/latex/pdf.yml]
+include-before-body:
+  text: '\ouverture{Graphes, flots et réseaux, chapitre 7}{Le problème\newline d’affectation}{Licence 3}{Graphes, flots et réseaux, chapitre 7}'
+---
+
+::: {.objectifs}
+Après ce chapitre, vous saurez :
+
+- écrire un problème d'affectation dans un tableau ;
+- expliquer pourquoi « chacun son tour » peut coûter cher ;
+- trouver le meilleur choix avec la méthode hongroise ;
+- prouver que ce choix est le meilleur, avec des prix ;
+- traiter une personne en trop, une tâche interdite ou un gain ;
+- dire si une formation, ou une embauche, fait gagner du temps.
+
+Le chapitre 6 aide beaucoup, car l'affectation est un petit transport.
+:::
+
+# Quatre techniciens, quatre réparations {#probleme}
+
+Un atelier a quatre techniciens, A, B, C et D. Il a quatre réparations à faire, R1 à R4. Chaque technicien fait **une seule** réparation. Le tableau donne le temps, en heures.
+
+| | R1 | R2 | R3 | R4 |
+|:--|--:|--:|--:|--:|
+| A | 7 | 3 | 5 | 4 |
+| B | 2 | 7 | 3 | 5 |
+| C | 2 | 3 | 5 | 8 |
+| D | 9 | 7 | 3 | 6 |
+
+Les nombres sont fictifs. **Qui fait quoi, pour le plus petit total d'heures ?**
+
+Notons $c_{ij}$ le temps de la personne $i$ pour la tâche $j$. On écrit $x_{ij}=1$ si la personne $i$ fait la tâche $j$, et $x_{ij}=0$ sinon. On cherche
+$$\min\sum_{i,j}c_{ij}\,x_{ij}$$
+avec, pour chaque personne et pour chaque tâche,
+$$\sum_j x_{ij}=1,\qquad \sum_i x_{ij}=1 .$$
+
+C'est un problème de transport. Chaque personne « offre » 1, et chaque tâche « demande » 1. Au chapitre 6, nous avons vu qu'il existe un meilleur plan en nombres entiers. Il contient donc seulement des 0 et des 1 : personne n'est coupé en deux.
+
+Peut-on essayer tous les choix ? A a 4 possibilités, puis B en a 3, puis C en a 2, et D prend le reste. Cela fait $4\times3\times2\times1=24$ choix. Pour 4 personnes, c'est facile. Pour 20 personnes, il y a environ 2,4 milliards de milliards de choix. Il faut une méthode.
+
+# Chacun son tour {#tour}
+
+Une idée simple : chacun choisit, à son tour, la réparation la plus rapide pour lui.
+
+- A prend R2, en 3 heures.
+- B prend R1, en 2 heures.
+- C veut R1 ou R2, mais elles sont prises. Il prend R3, en 5 heures.
+- D n'a plus le choix. Il prend R4, en 6 heures.
+
+Le total est $3+2+5+6=\mathbf{16}$ heures. Les premiers sont contents, et les derniers paient. Peut-on faire mieux ?
+
+# Retirer un nombre à une ligne {#retirer}
+
+Supposons que A travaille 3 heures de moins sur **chaque** réparation. Est-ce que cela change la question « qui fait quoi » ? Non. A fait toujours une réparation, et une seule. Tous les totaux baissent de 3.
+
+::: {#th-retirer .theoreme titre="Retirer un nombre"}
+On retire un même nombre à toute une ligne, ou à toute une colonne. Le total de **chaque** choix baisse de ce nombre. Le meilleur choix reste le même.
+:::
+
+::: {.preuve}
+Un choix prend exactement une case dans chaque ligne, et une case dans chaque colonne. Si l'on retire $k$ à une ligne, une seule case du choix perd $k$. Le total perd donc $k$, pour tous les choix. Leur ordre ne change pas.
+:::
+
+On peut donc simplifier le tableau. À chaque ligne, on retire son plus petit nombre : 3, 2, 2 et 3. Puis on regarde les colonnes. R4 n'a pas de zéro, et son plus petit nombre est 1. On retire 1 à cette colonne.
+
+![On retire 3, 2, 2 et 3 aux lignes, puis 1 à la colonne R4. Les zéros sont en vert.](../figures/retirer.svg){#dessin-retirer}
+
+On a retiré $3+2+2+3+1=\mathbf{11}$ heures à tous les choix. Le dernier tableau n'a pas de nombre négatif. Tout choix coûte donc **au moins 11 heures**.
+
+::: {#th-controle .theoreme titre="Le contrôle par les zéros"}
+Supposons que le tableau simplifié n'ait aucun nombre négatif. Si l'on peut choisir un zéro par ligne et par colonne, ce choix est le meilleur. Son total est la somme des nombres retirés.
+:::
+
+::: {.preuve}
+Dans le tableau simplifié, ce choix coûte 0. Aucun choix ne coûte moins que 0, car aucun nombre n'est négatif. Il est donc le meilleur dans ce tableau. D'après le théorème précédent, il est aussi le meilleur dans le tableau de départ. Son vrai total est 0, plus tout ce qu'on a retiré.
+:::
+
+Il reste à choisir quatre zéros bien placés. A prend R2, D prend R3, B prend R1. Et C ? Son seul zéro est en R1, comme B. **On est bloqué.** On place trois zéros, pas quatre.
+
+# Trois traits, et une correction {#traits}
+
+Quand on est bloqué, on couvre les zéros avec des traits, sur des lignes ou sur des colonnes. Il faut utiliser le moins de traits possible.
+
+::: {#th-konig .theoreme titre="Zéros et traits"}
+Supposons que l'on puisse choisir au plus $k$ zéros, sans avoir deux fois la même ligne ou la même colonne. Alors $k$ traits suffisent pour couvrir tous les zéros.
+:::
+
+Ce résultat vient de Dénes Kőnig. Nous le démontrons au chapitre 8, avec les couplages. Ici, nous utilisons seulement la façon de trouver les traits.
+
+::: {.methode titre="Où mettre les traits ?"}
+1. Choisir le plus grand nombre possible de zéros bien placés.
+2. Marquer chaque ligne qui n'a pas de zéro choisi.
+3. Dans une ligne marquée, chaque zéro marque sa colonne.
+4. Dans une colonne marquée, le zéro choisi marque sa ligne.
+5. Répéter 3 et 4, jusqu'à ce que rien ne change.
+6. Mettre un trait sur les lignes **non marquées**, et sur les colonnes **marquées**.
+:::
+
+Dans notre exemple, C n'a pas de zéro choisi : on marque C. Son zéro marque R1. Le zéro choisi de R1 est à B : on marque B. B n'a pas d'autre zéro, et c'est fini. Les traits sont donc sur les lignes A et D, et sur la colonne R1.
+
+![À gauche, les zéros choisis sont dans un cercle, et trois traits couvrent tous les zéros. Le plus petit nombre sans trait est 1. À droite, le tableau corrigé et les quatre zéros choisis.](../figures/trois-traits.svg){#dessin-traits}
+
+Le plus petit nombre sans trait est 1. On fait la **correction** :
+
+- on retire 1 aux nombres sans trait ;
+- on ajoute 1 aux nombres qui ont deux traits ;
+- on ne change pas les autres.
+
+Ce n'est pas un nouveau calcul. On retire 1 aux deux lignes sans trait, B et C. Puis on ajoute 1 à la colonne R1. D'après notre premier théorème, le meilleur choix ne change pas. La limite monte de $2-1=1$. Elle passe de 11 à **12 heures**.
+
+Maintenant, C a un zéro en R2. On choisit les zéros :
+
+- R4 a un seul zéro : A prend R4, en 4 heures ;
+- D a un seul zéro : D prend R3, en 3 heures ;
+- B prend R1, en 2 heures ;
+- C prend R2, en 3 heures.
+
+Le total est $4+2+3+3=\mathbf{12}$ heures. C'est le meilleur choix. À chaque étape, on n'avait qu'une possibilité : ce choix est donc **unique**.
+
+![À gauche, chacun son tour. À droite, le meilleur choix. A laisse R2 à C, et l'équipe gagne 4 heures.](../figures/qui-fait-quoi.svg){#dessin-qui}
+
+A perd une heure : il passe de 3 à 4. Mais C gagne 2 heures, et D en gagne 3. Le bon choix pour l'atelier n'est pas toujours le premier choix de chacun.
+
+::: {.methode titre="La méthode hongroise"}
+1. Retirer à chaque ligne son plus petit nombre. Puis faire la même chose pour chaque colonne.
+2. Choisir le plus de zéros bien placés. S'il y en a un par ligne, s'arrêter.
+3. Sinon, couvrir les zéros avec le moins de traits possible.
+4. Prendre le plus petit nombre $d$ sans trait. Le retirer aux nombres sans trait. L'ajouter aux nombres qui ont deux traits.
+5. Retourner à l'étape 2.
+:::
+
+::: {#th-fin .theoreme titre="La méthode s'arrête"}
+Si les temps sont des nombres entiers, la méthode hongroise s'arrête, et elle donne un meilleur choix.
+:::
+
+::: {.preuve}
+Il y a $n$ personnes, et $k$ traits avec $k<n$. Disons $l$ traits sur des lignes et $m$ sur des colonnes, avec $l+m=k$. La correction retire $d$ aux $n-l$ lignes sans trait, et ajoute $d$ aux $m$ colonnes avec trait. La limite monte donc de
+$$d\,(n-l)-d\,m=d\,(n-k).$$
+Ce nombre est entier et positif : la limite monte d'au moins 1. Mais elle ne dépasse jamais le total d'un choix, par exemple 16. Il y a donc un nombre fini de corrections.
+
+De plus, aucun nombre ne devient négatif, car $d$ est le plus petit nombre sans trait. À la fin, le contrôle par les zéros donne la preuve.
+:::
+
+::: {.reperes titre="L'origine du nom"}
+Harold Kuhn publie la méthode en 1955 [@kuhn1955]. Il s'appuie sur les travaux de deux mathématiciens hongrois, Dénes Kőnig et Jenő Egerváry. Il choisit le nom de « méthode hongroise » pour eux. En 1957, James Munkres étudie la méthode et compte ses opérations [@munkres1957].
+:::
+
+::: {.content-visible when-format="html"}
+```{=html}
+<div class="essai" id="essai"><p class="essai-t">Essayez : qui fait quoi&nbsp;?</p><p id="es-q">Touchez une case par ligne. Le nombre est le temps, en heures. Peut-on arriver à 12&nbsp;?</p><div id="es-t" style="overflow-x:auto"></div><div id="es-b" style="display:flex;flex-wrap:wrap;gap:.5rem;margin-top:.7rem"></div><p id="es-lu" aria-live="polite"></p></div>
+<script src="../../_commun/essai-affectation.js"></script>
+```
+:::
+
+# Les nombres retirés sont des prix {#prix}
+
+Notons $u_i$ le nombre retiré à la ligne $i$, et $v_j$ le nombre retiré à la colonne $j$. À la fin, on a
+$$u=(3,3,3,3),\qquad v=(-1,0,0,1).$$
+La somme est $12-1+0+0+1=12$. C'est exactement le total du meilleur choix.
+
+Le nombre du dernier tableau est l'**écart** de la case :
+$$e_{ij}=c_{ij}-u_i-v_j\ge0 .$$
+Cela rappelle les prix du chapitre 6. Ici, chaque personne compte pour 3 heures. R4 est une tâche difficile : elle ajoute 1 heure. R1 est une tâche facile : elle enlève 1 heure.
+
+Ces prix sont une preuve très courte. Pour convaincre un collègue, il suffit de montrer le choix et les huit nombres. Il vérifie que les seize écarts ne sont pas négatifs, puis il compare les deux sommes. Il n'a pas besoin de refaire la méthode.
+
+# Trois cas utiles {#cas}
+
+## Plus de personnes que de tâches
+
+Il y a cinq personnes et quatre tâches. On ajoute une **tâche imaginaire**, qui dure 0 heure pour tout le monde. La personne qui la reçoit se repose. Si les tâches sont trop nombreuses, on ajoute une personne imaginaire. Sa tâche n'est pas faite.
+
+## Une tâche interdite
+
+A n'a pas le droit de faire R4. On met un temps très grand dans cette case, par exemple 100. Le meilleur choix l'évite, si un autre choix existe.
+
+## Un gain au lieu d'un coût
+
+On veut parfois le plus **grand** total : des ventes, ou des notes. On prend le plus grand nombre du tableau, $M$. On remplace chaque gain $g$ par $M-g$. Le plus petit total du nouveau tableau donne le plus grand gain (exercice 7).
+
+::: {.attention titre="Le tableau doit être carré"}
+La méthode demande autant de lignes que de colonnes. Il faut ajouter la ligne ou la colonne imaginaire **avant** de commencer.
+:::
+
+# Deux décisions {#decisions}
+
+## Former un technicien
+
+B fait R3 en 3 heures. Une formation peut baisser ce temps. Est-ce utile ?
+
+Dans le dernier tableau, l'écart de cette case est 0. On peut penser que chaque minute gagnée est utile. **C'est faux.** Si B prend R3, D doit faire autre chose. Le meilleur choix avec B en R3 est : A en R2, C en R1, et D en R4. Il coûte $3+3+2+6=14$ heures, soit 2 heures de trop.
+
+Le temps de B doit donc baisser de plus de 2 heures. À 2 heures, rien ne change : le meilleur total reste 12. À 1 heure, les deux choix sont à égalité. **La formation est utile seulement si B passe sous 1 heure.**
+
+::: {.attention titre="Ce que dit un écart"}
+Un écart de 2 est une garantie : si le temps baisse de moins de 2 heures, rien ne change. Un écart de 0 ne garantit rien, dans aucun sens. Il faut refaire le calcul.
+:::
+
+## Embaucher une cinquième personne
+
+E fait les réparations en 4, 2, 5 et 3 heures. On ajoute une ligne pour E, et une tâche imaginaire. On refait le calcul. Le total passe de 12 à **11 heures**. Par exemple, A fait R2, B fait R1, D fait R3, E fait R4, et C se repose.
+
+E est pourtant plus rapide que A sur trois réparations, et égal sur R3. Mais il fait gagner une seule heure. On ne juge pas une personne seule : on regarde ce qu'elle change dans l'équipe.
+
+# Vérifier par le calcul {#calcul}
+
+## Avec R
+
+On contrôle le choix avec les prix. Le programme ne cherche rien : il vérifie la preuve.
+
+```r
+heures <- matrix(c(7, 3, 5, 4,
+                   2, 7, 3, 5,
+                   2, 3, 5, 8,
+                   9, 7, 3, 6), 4, byrow = TRUE,
+  dimnames = list(c("A","B","C","D"), paste0("R", 1:4)))
+u <- c(3, 3, 3, 3)                # nombres des lignes
+v <- c(-1, 0, 0, 1)               # nombres des colonnes
+ecart <- heures - outer(u, v, "+")
+print(ecart)
+choix <- c(4, 1, 2, 3)            # A R4, B R1, C R2, D R3
+cases <- cbind(1:4, choix)
+cat("Une reparation chacun :", !any(duplicated(choix)), "\n")
+cat("Aucun ecart negatif :", all(ecart >= 0), "\n")
+cat("Ecarts du choix :", ecart[cases], "\n")
+cat("Total du choix :", sum(heures[cases]), "\n")
+cat("Somme des prix :", sum(u) + sum(v), "\n")
+```
+
+::: {.sortie}
+```
+  R1 R2 R3 R4
+A  5  0  2  0
+B  0  4  0  1
+C  0  0  2  4
+D  7  4  0  2
+Une reparation chacun : TRUE
+Aucun ecart negatif : TRUE
+Ecarts du choix : 0 0 0 0
+Total du choix : 12
+Somme des prix : 12
+```
+:::
+
+## Avec Python
+
+On écrit toute la méthode. La fonction `placer` cherche un zéro pour une personne. Si le zéro est pris, elle demande à l'autre personne d'en trouver un autre. Si personne ne peut bouger, on fait la correction. À la fin, on compare avec les 24 choix.
+
+```python
+from itertools import permutations
+heures = [[7, 3, 5, 4], [2, 7, 3, 5],
+          [2, 3, 5, 8], [9, 7, 3, 6]]
+def hongroise(c, detail=False):
+    n = len(c)
+    u = [min(ligne) for ligne in c]          # par ligne
+    v = [min(c[i][j] - u[i] for i in range(n))
+         for j in range(n)]                  # par colonne
+    qui = {}                 # colonne -> ligne choisie
+    def ecart(i, j):
+        return c[i][j] - u[i] - v[j]
+    def placer(i, vues):     # chercher un zéro pour i
+        for j in range(n):
+            if ecart(i, j) == 0 and j not in vues:
+                vues.add(j)
+                if j not in qui or placer(qui[j], vues):
+                    qui[j] = i
+                    return True
+        return False
+    for i in range(n):
+        vues = set()         # les colonnes marquées
+        while not placer(i, vues):
+            L = {i} | {qui[j] for j in vues}
+            d = min(ecart(k, j) for k in L
+                    for j in range(n) if j not in vues)
+            if detail:
+                print("limite", sum(u) + sum(v),
+                      " bloqué pour", "ABCD"[i],
+                      " correction", d)
+            for k in L:
+                u[k] += d
+            for j in vues:
+                v[j] -= d
+            vues = set()
+    return {i: j for j, i in qui.items()}, u, v
+choix, u, v = hongroise(heures, True)
+print({"ABCD"[i]: "R" + str(choix[i] + 1)
+       for i in range(4)})
+print("prix", u, v, " somme", sum(u) + sum(v))
+T = [sum(heures[i][p[i]] for i in range(4))
+     for p in permutations(range(4))]
+print(len(T), "choix : le meilleur", min(T),
+      " le pire", max(T), " combien à", min(T), ":",
+      T.count(min(T)))
+```
+
+::: {.sortie}
+```
+limite 11  bloqué pour C  correction 1
+{'A': 'R4', 'B': 'R1', 'C': 'R2', 'D': 'R3'}
+prix [3, 3, 3, 3] [-1, 0, 0, 1]  somme 12
+24 choix : le meilleur 12  le pire 29  combien à 12 : 1
+```
+:::
+
+On retrouve la limite de 11, la correction de 1, puis les 12 heures. Les 24 choix confirment le résultat.
+
+# Synthèse {#synthese}
+
+::: {.retenir}
+- L'affectation est un transport où chaque offre et chaque demande vaut 1.
+- « Chacun son tour » peut coûter cher : les derniers paient.
+- Retirer un nombre à une ligne ou à une colonne ne change pas le meilleur choix.
+- Un zéro par ligne et par colonne : le choix est le meilleur.
+- Si l'on est bloqué, on met des traits, puis on corrige. La limite monte.
+- La somme des nombres retirés est la preuve.
+
+| Choix | Heures |
+|:------------------------------|--:|
+| Chacun son tour | 16 |
+| Première limite | 11 |
+| Meilleur choix | 12 |
+| Avec une cinquième personne | 11 |
+:::
+
+Nous avons utilisé un résultat sans le prouver : le nombre de zéros bien placés, et le nombre de traits. C'est une belle propriété des graphes à deux côtés. Elle est au cœur du chapitre 8, sur les couplages.
+
+# Questions et exercices {#exercices}
+
+## Questions de compréhension
+
+1. Pourquoi l'affectation est-elle un problème de transport ?
+2. Pourquoi peut-on retirer un nombre à toute une ligne ?
+3. Que prouve un tableau sans nombre négatif, avec un zéro choisi par ligne et par colonne ?
+4. Pourquoi la limite monte-t-elle à chaque correction ?
+5. Pourquoi un écart de 0 ne suffit-il pas pour décider ?
+
+## Exercices
+
+{{< include ../exercices/_07-enonces.qmd >}}
+
+Les solutions détaillées sont dans un document séparé.
+
+# Références {.unnumbered}
+
+::: {#refs}
+:::
