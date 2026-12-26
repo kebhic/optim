@@ -1,0 +1,397 @@
+---
+title: "Le problème de transport"
+chapitre: 6
+metadata-files: [../../../commun/latex/pdf.yml]
+include-before-body:
+  text: '\ouverture{Graphes, flots et réseaux, chapitre 6}{Le problème\newline de transport}{Licence 3}{Graphes, flots et réseaux, chapitre 6}'
+---
+
+::: {.objectifs}
+Après ce chapitre, vous saurez :
+
+- écrire un problème de transport dans un tableau ;
+- construire un premier plan, de deux façons ;
+- améliorer un plan avec un cycle ;
+- prouver qu'un plan est le moins cher, avec des prix ;
+- traiter une offre et une demande différentes ;
+- expliquer pourquoi l'on peut parfois livrer plus et payer moins.
+
+Le chapitre 5 aide beaucoup. Le mot « arbre » vient du chapitre 2.
+:::
+
+# Trois usines, quatre villes {#probleme}
+
+Une entreprise met de l'eau en bouteilles dans trois usines, A, B et C. Elle livre quatre villes, V1 à V4. Le tableau donne le coût de transport d'**une tonne**, en centaines de dinars.
+
+| | V1 | V2 | V3 | V4 | Offre |
+|:--|--:|--:|--:|--:|--:|
+| A | 2 | 8 | 8 | 4 | 60 |
+| B | 6 | 5 | 1 | 9 | 30 |
+| C | 9 | 4 | 8 | 1 | 30 |
+| Demande | 30 | 10 | 40 | 40 | 120 |
+
+Les offres et les demandes sont en tonnes. Les nombres sont fictifs. **Quelle usine doit servir quelle ville, au plus petit prix ?**
+
+Le volume « Introduction » a déjà présenté un petit cas, avec deux ateliers. Ici, nous donnons une méthode pour tous les cas.
+
+Notons $x_{ij}$ le nombre de tonnes de l'usine $i$ à la ville $j$, $c_{ij}$ le coût d'une tonne, $a_i$ l'offre et $b_j$ la demande. On cherche le plus petit coût :
+$$\min\sum_{i,j}c_{ij}\,x_{ij}$$
+avec, pour chaque usine et pour chaque ville,
+$$\sum_j x_{ij}=a_i,\qquad \sum_i x_{ij}=b_j,\qquad x_{ij}\ge0 .$$
+
+C'est un graphe : les usines sont à gauche, les villes à droite, et chaque arc est une route. Un tel graphe s'appelle **biparti**, car il a deux côtés. C'est aussi un flot à coût minimal, comme au chapitre 5, mais sans limite sur les routes.
+
+![Trois usines, quatre villes et douze routes. Les nombres sont les offres et les demandes.](../figures/usines.svg){#dessin-usines}
+
+::: {#th-equilibre .theoreme titre="Quand un plan existe-t-il ?"}
+Le problème a un plan si, et seulement si, l'offre totale est égale à la demande totale.
+:::
+
+::: {.preuve}
+Si un plan existe, on additionne toutes ses quantités. Par usine, on trouve l'offre totale. Par ville, on trouve la demande totale. Les deux sont donc égales.
+
+Dans l'autre sens, soit $T$ ce total. On prend $x_{ij}=a_ib_j/T$ : chaque usine partage son offre selon la taille des villes. La somme de la ligne $i$ est $a_i$, et celle de la colonne $j$ est $b_j$. C'est un plan.
+:::
+
+Ici, $60+30+30=30+10+40+40=120$. Tout va bien.
+
+# Un premier plan {#premier}
+
+Il faut un point de départ. Voici deux règles simples.
+
+## Le coin nord-ouest
+
+La règle la plus simple ne regarde pas les coûts. On commence par la case en haut à gauche. On envoie le plus possible. Quand la ligne est finie, on descend. Quand la colonne est finie, on va à droite.
+
+| | V1 | V2 | V3 | V4 | Offre |
+|:--|--:|--:|--:|--:|--:|
+| A | 30 | 10 | 20 | | 60 |
+| B | | | 20 | 10 | 30 |
+| C | | | | 30 | 30 |
+
+Le coût est
+$$\begin{aligned}&30\times2+10\times8+20\times8\\&\quad+20\times1+10\times9+30\times1=\mathbf{440}.\end{aligned}$$
+
+## Le moindre coût
+
+Une règle plus maligne prend d'abord les routes les moins chères : B vers 3, C vers 4, puis A vers 1. A doit alors finir le travail.
+
+| | V1 | V2 | V3 | V4 | Offre |
+|:--|--:|--:|--:|--:|--:|
+| A | 30 | 10 | 10 | 10 | 60 |
+| B | | | 30 | | 30 |
+| C | | | | 30 | 30 |
+
+Le coût est $60+80+80+40+30+30=\mathbf{320}$. C'est bien mieux. Mais est-ce le meilleur ? On ne le sait pas encore. (Il existe une autre règle connue, celle de Vogel. Elle regarde aussi la **deuxième** meilleure route de chaque ligne et de chaque colonne.)
+
+# Six routes suffisent {#arbre}
+
+Les deux plans utilisent 6 routes sur 12. Est-ce un hasard ?
+
+::: {#th-routes .theoreme titre="Peu de routes, et des nombres entiers"}
+Avec $m$ usines et $n$ villes, il existe un meilleur plan qui utilise au plus $m+n-1$ routes. Si les offres et les demandes sont des nombres entiers, ce plan est entier.
+:::
+
+::: {.preuve}
+*Peu de routes.* Prenons un meilleur plan. (Il existe : c'est un programme linéaire, et les quantités sont limitées par les offres.) Supposons que les routes utilisées contiennent un **cycle**. On ajoute une quantité $t$ sur une route du cycle, on la retire sur la suivante, et ainsi de suite. Cela est possible, car un cycle entre deux côtés a un nombre pair de routes. Les totaux ne changent pas.
+
+Dans un sens ou dans l'autre, le coût ne monte pas. On choisit ce sens, et l'on augmente $t$ jusqu'à ce qu'une route tombe à 0. Le plan est encore le meilleur, et il a une route de moins. On recommence, jusqu'à ce qu'il n'y ait plus de cycle.
+
+Un graphe sans cycle est formé d'un ou de plusieurs arbres. Chacun a une arête de moins que de sommets. Avec $m+n$ sommets, il y a donc au plus $m+n-1$ routes.
+
+*Des entiers.* Dans un arbre, il y a un bout : une usine ou une ville avec une seule route. Cette route porte toute son offre, ou toute sa demande : c'est un entier. On retire ce bout. L'autre lieu garde un besoin entier. On recommence.
+:::
+
+Ici, $3+4-1=6$. On peut donc chercher seulement parmi les plans à 6 routes **sans cycle**. Dans la suite, un « plan » a toujours $m+n-1$ routes qui forment un arbre.
+
+# Des prix pour trouver une meilleure route {#prix}
+
+Comme au chapitre 5, on donne un prix à l'eau dans chaque lieu : $p_i$ dans l'usine $i$, et $q_j$ dans la ville $j$. Sur les routes **utilisées**, un marchand ne gagne rien et ne perd rien :
+$$q_j-p_i=c_{ij}.$$
+On pose $p_A=0$. Les six routes donnent alors les six autres prix, l'un après l'autre.
+
+Pour chaque route **vide**, on calcule l'**écart** : le coût, moins la différence des prix.
+$$e_{ij}=c_{ij}-(q_j-p_i).$$
+
+Faisons le calcul pour le premier plan, qui coûte 440. Par A, on trouve $q_1=2$, $q_2=8$ et $q_3=8$. Par B vers 3, on trouve $p_B=8-1=7$. Par B vers 4, on trouve $q_4=7+9=16$. Par C vers 4, on trouve $p_C=16-1=15$.
+
+| Écart | V1 | V2 | V3 | V4 | Prix |
+|:--|--:|--:|--:|--:|--:|
+| A | | | | **−12** | 0 |
+| B | 11 | 4 | | | 7 |
+| C | 22 | 11 | 15 | | 15 |
+| Prix | 2 | 8 | 8 | 16 | |
+
+L'écart de A vers 4 est $4-(16-0)=-12$. L'eau vaut 16 dans la ville 4, mais A peut l'y livrer pour 4 seulement. **Il faut ouvrir cette route.** Chaque tonne fait gagner 12.
+
+::: {#th-prix .theoreme titre="Le contrôle par les écarts"}
+Si aucun écart n'est négatif, le plan est le moins cher.
+:::
+
+::: {.preuve}
+Soit $x'$ un plan quelconque. Son coût est
+$$\sum c_{ij}x'_{ij}=\sum (q_j-p_i)\,x'_{ij}+\sum e_{ij}x'_{ij}.$$
+Regardons la première somme. Le prix $q_j$ est multiplié par tout ce qui arrive en $j$, donc par $b_j$. Le prix $p_i$ est multiplié par $a_i$. Cette somme vaut $\sum q_jb_j-\sum p_ia_i$. C'est le même nombre pour **tous** les plans.
+
+La seconde somme est positive ou nulle, si les écarts le sont. Pour notre plan, elle est nulle : l'écart est 0 sur les routes utilisées, et la quantité est 0 sur les autres. Notre plan coûte donc autant ou moins que $x'$.
+:::
+
+# Tourner sur un cycle {#cycle}
+
+On ouvre la route de A vers 4. Si A livre plus en 4, il doit livrer moins ailleurs. Il faut un **cycle** pour garder les totaux.
+
+::: {.methode titre="La méthode des cycles"}
+1. Calculer les prix, puis les écarts. Si aucun n'est négatif, s'arrêter.
+2. Prendre la route qui a le plus petit écart.
+3. Suivre le cycle qu'elle ferme avec les routes utilisées. Mettre $+$ sur la nouvelle route, puis $-$, $+$, $-$, et ainsi de suite.
+4. Déplacer la plus petite quantité des cases $-$. Cette route se vide, et elle sort du plan.
+5. Retourner à l'étape 1.
+:::
+
+**Premier tour.** Le cycle est A4 $(+)$, B4 $(-)$, B3 $(+)$, A3 $(-)$. Les cases $-$ portent 10 et 20. On déplace 10. Le coût baisse de $12\times10=120$. Il passe de 440 à **320**. On retrouve le plan du moindre coût.
+
+**Deuxième tour.** Les nouveaux prix sont $p=(0,7,3)$ et $q=(2,8,8,4)$. Un seul écart est négatif : C vers 2, avec $4-(8-3)=-1$. Le cycle est C2 $(+)$, A2 $(-)$, A4 $(+)$, C4 $(-)$. On déplace 10. Le coût passe à **310**.
+
+![Les deux tours. Chaque case donne la quantité, et le coût en petit. En vert, on ajoute. En rouge, on retire.](../figures/tours.svg){#dessin-tours}
+
+**Troisième tour.** Le prix de la ville 2 baisse à 7. Voici les écarts.
+
+| Écart | V1 | V2 | V3 | V4 | Prix |
+|:--|--:|--:|--:|--:|--:|
+| A | | 1 | | | 0 |
+| B | 11 | 5 | | 12 | 7 |
+| C | 10 | | 3 | | 3 |
+| Prix | 2 | 7 | 8 | 4 | |
+
+Aucun n'est négatif. **Le plan de 310 est le moins cher.** Et comme ils sont tous plus grands que 0, il est le seul (exercice 10).
+
+![Le meilleur plan. Les six routes utilisées forment un arbre.](../figures/meilleur.svg){#dessin-meilleur}
+
+La règle du moindre coût s'est trompée de peu. Elle a donné tout C à la ville 4, parce que cette route coûte 1. Mais C est aussi l'usine la moins chère pour la ville 2.
+
+::: {.reperes titre="Un pas sur chaque pierre"}
+Frank Hitchcock décrit ce problème en 1941 [@hitchcock1941]. En 1954, Abraham Charnes et William Cooper expliquent la méthode des cycles avec une image : on traverse une rivière en marchant de pierre en pierre [@charnes1954]. Les pierres sont les routes utilisées. En anglais, on dit *stepping stone*. Le calcul avec des prix est plus rapide, car il évite de chercher tous les cycles.
+:::
+
+::: {.content-visible when-format="html"}
+```{=html}
+<div class="essai" id="essai"><p class="essai-t">Essayez : faites votre plan</p><p id="es-q">Écrivez des tonnes dans les cases. Le petit nombre est le coût d'une tonne. Peut-on arriver à 310&nbsp;?</p><div id="es-t" style="overflow-x:auto"></div><div id="es-b" style="display:flex;flex-wrap:wrap;gap:.5rem;margin-top:.7rem"></div><p id="es-lu" aria-live="polite"></p></div>
+<script src="../../_commun/essai-usines.js"></script>
+```
+:::
+
+# Deux cas particuliers {#cas}
+
+## L'offre et la demande sont différentes
+
+Supposons que A puisse produire 80, au lieu de 60. L'offre est 140, et la demande 120. On ajoute une **ville imaginaire**, qui demande 20 et ne coûte rien. Ce qui part vers elle reste, en fait, à l'usine.
+
+On refait le calcul. A garde ses 20 tonnes en trop, et le coût est toujours 310. Produire plus en A ne sert donc à rien.
+
+Si la demande est plus grande que l'offre, on ajoute une **usine imaginaire**. Le coût de ses routes est la perte, quand une ville n'est pas servie.
+
+## Il manque une route
+
+Parfois, une ligne et une colonne finissent **en même temps**. Le plan a alors moins de $m+n-1$ routes. On dit qu'il est **dégénéré**. On ne peut plus calculer tous les prix.
+
+La solution est simple. On garde une route de plus, avec la quantité **0**. Il faut la choisir pour ne pas former de cycle. Puis on continue comme d'habitude. L'exercice 8 donne un exemple.
+
+::: {.attention titre="Un tour qui ne change rien"}
+Avec un 0 dans une case $-$, on déplace 0. Le coût ne baisse pas, mais le plan change de routes. C'est normal : il faut continuer. En théorie, on peut tourner en rond. En pratique, c'est très rare.
+:::
+
+# Deux décisions {#decisions}
+
+## Négocier un tarif
+
+Le transporteur de la route A vers 2 demande 8. Cette route est vide. Il veut travailler avec l'entreprise. Quel prix doit-il proposer ?
+
+L'écart de cette route est 1. Le prix doit donc baisser de plus de 1. **En dessous de 7, la route devient utile.** À 6, par exemple, le coût total passe à 300 : on gagne 10. À 7,50, on refuse.
+
+L'écart dit donc, pour chaque route vide, de combien son prix doit baisser.
+
+## Livrer plus et payer moins
+
+Voici un résultat étonnant. La ville 1 demande 10 tonnes de plus. L'usine B produit 10 tonnes de plus. On transporte 130 tonnes, au lieu de 120. Quel est le nouveau coût ?
+
+On s'attend à payer plus. Pourtant, le coût **baisse** : il passe de 310 à **260**.
+
+![À gauche, 120 tonnes pour 310. À droite, 130 tonnes pour 260.](../figures/paradoxe.svg){#dessin-paradoxe}
+
+Regardons ce qui change. B ne livre pas la ville 1, car c'est trop cher. B livre 10 de plus à la ville 3, pour 1 la tonne. A n'a plus besoin de livrer la ville 3, pour 8 la tonne. A livre alors la ville 1, pour 2 la tonne. Par tonne, on paie
+$$+1-8+2=-5 .$$
+
+Les prix l'avaient annoncé. L'eau vaut 7 en B, et 2 dans la ville 1 : $q_1-p_B=2-7=-5$. L'offre était mal placée. B est dans un bon endroit, et l'on manque d'eau en B.
+
+Ce gain s'arrête à 10 tonnes, car A n'envoie alors plus rien à la ville 3. Il faut aussi payer la production. Les 10 tonnes de plus font gagner 5 chacune. Si elles coûtent moins de 5 à produire, on gagne même si la ville 1 ne paie rien.
+
+::: {.attention titre="Un paradoxe connu"}
+On l'appelle le paradoxe « plus pour moins » [@charnes1987]. Il n'y a pas d'erreur. Il montre qu'une demande fixée exactement peut coûter cher. Avant de signer un contrat, il faut regarder les prix $q_j-p_i$. Un nombre négatif est une occasion.
+:::
+
+# Vérifier par le calcul {#calcul}
+
+## Avec R
+
+On contrôle le plan, puis les écarts. Le programme ne cherche rien : il vérifie la preuve.
+
+```r
+prix <- matrix(c(2, 8, 8, 4,
+                 6, 5, 1, 9,
+                 9, 4, 8, 1), 3, byrow = TRUE,
+               dimnames = list(c("A","B","C"), paste0("V", 1:4)))
+offre <- c(60, 30, 30); demande <- c(30, 10, 40, 40)
+plan <- matrix(c(30,  0, 10, 20,
+                  0,  0, 30,  0,
+                  0, 10,  0, 20), 3, byrow = TRUE,
+               dimnames = dimnames(prix))
+cat("Offres :", all(rowSums(plan) == offre),
+    " Demandes :", all(colSums(plan) == demande), "\n")
+cat("Cout :", sum(prix * plan), "\n")
+p <- c(A = 0, B = 7, C = 3)            # prix au depart
+q <- c(2, 7, 8, 4)        # prix a l'arrivee
+ecart <- prix - outer(-p, q, "+")      # cout moins gain
+print(ecart)
+cat("Routes utilisees, ecart nul :",
+    all(ecart[plan > 0] == 0), "\n")
+cat("Aucun ecart negatif :", all(ecart >= 0), "\n")
+cat("Limite par les prix :",
+    sum(q * demande) - sum(p * offre), "\n")
+```
+
+::: {.sortie}
+```
+Offres : TRUE  Demandes : TRUE
+Cout : 310
+  V1 V2 V3 V4
+A  0  1  0  0
+B 11  5  0 12
+C 10  0  3  0
+Routes utilisees, ecart nul : TRUE
+Aucun ecart negatif : TRUE
+Limite par les prix : 310
+```
+:::
+
+## Avec Python
+
+On écrit toute la méthode : le coin nord-ouest, les prix, le cycle, puis l'échange.
+
+```python
+prix = [[2, 8, 8, 4], [6, 5, 1, 9], [9, 4, 8, 1]]
+def coin(offre, demande):                # coin nord-ouest
+    o, d, x, i, j = list(offre), list(demande), {}, 0, 0
+    while j < len(d):
+        x[i, j] = t = min(o[i], d[j])
+        o[i] -= t
+        d[j] -= t
+        if o[i] == 0 and i < len(o) - 1:
+            i += 1
+        else:
+            j += 1
+    return x                       # toujours m + n - 1 cases
+def prix_lieux(x):
+    p, q = {0: 0}, {}                    # l'usine A vaut 0
+    while len(p) + len(q) < len(x) + 1:
+        for i, j in x:
+            if i in p:
+                q[j] = p[i] + prix[i][j]
+            elif j in q:
+                p[i] = q[j] - prix[i][j]
+    return p, q
+def cycle(x, case):   # le cycle fermé par la case
+    c = set(x) | {case}
+    while True:                          # on retire les bouts
+        seuls = {a for a in c
+                 if sum(b[0] == a[0] for b in c) == 1
+                 or sum(b[1] == a[1] for b in c) == 1}
+        if not seuls:
+            break
+        c -= seuls
+    tour, ligne = [case], True
+    while len(tour) < len(c):
+        a = tour[-1]
+        tour.append(next(b for b in c if b != a and
+                         b[not ligne] == a[not ligne]))
+        ligne = not ligne
+    return tour
+def cout(x):
+    return sum(t * prix[i][j] for (i, j), t in x.items())
+def transport(offre, demande, detail=False):
+    x = coin(offre, demande)
+    while True:
+        p, q = prix_lieux(x)
+        e = {(i, j): prix[i][j] - q[j] + p[i]
+             for i in p for j in q}
+        case = min(e, key=e.get)
+        if detail:
+            print("coût", cout(x), " plus petit écart", e[case],
+                  "en", "ABC"[case[0]] + str(case[1] + 1))
+        if e[case] >= 0:
+            return x
+        tour = cycle(x, case)
+        t = min(x[a] for a in tour[1::2])
+        sort = next(a for a in tour[1::2] if x[a] == t)
+        x[case] = 0
+        for k, a in enumerate(tour):
+            x[a] += -t if k % 2 else t
+        del x[sort]
+x = transport([60, 30, 30], [30, 10, 40, 40], True)
+print({"ABC"[i] + str(j + 1): t
+       for (i, j), t in sorted(x.items())})
+y = transport([60, 40, 30], [40, 10, 40, 40])
+print("B et la ville 1, 10 de plus :", cout(y))
+```
+
+::: {.sortie}
+```
+coût 440  plus petit écart -12 en A4
+coût 320  plus petit écart -1 en C2
+coût 310  plus petit écart 0 en A1
+{'A1': 30, 'A3': 10, 'A4': 20, 'B3': 30, 'C2': 10, 'C4': 20}
+B et la ville 1, 10 de plus : 260
+```
+:::
+
+On retrouve les trois coûts, 440, 320 et 310, puis le paradoxe.
+
+# Synthèse {#synthese}
+
+::: {.retenir}
+- Un plan existe si l'offre totale est égale à la demande totale.
+- Au plus $m+n-1$ routes suffisent. Elles forment un graphe sans cycle.
+- On part d'un premier plan. Le moindre coût est souvent un bon départ.
+- Les prix donnent un écart à chaque route vide. Un écart négatif est une occasion.
+- On tourne sur le cycle, jusqu'à ce qu'aucun écart ne soit négatif.
+- Livrer plus peut coûter moins, si l'offre est mal placée.
+
+| Plan | Coût |
+|:------------------------------|--:|
+| Coin nord-ouest | 440 |
+| Moindre coût | 320 |
+| Meilleur plan | 310 |
+| Avec 10 t de plus en B et en ville 1 | 260 |
+:::
+
+Que se passe-t-il si chaque usine a une seule tonne, et si chaque ville en demande une seule ? On obtient un problème de personnes et de postes : qui fait quoi ? C'est le problème d'affectation, au chapitre 7.
+
+# Questions et exercices {#exercices}
+
+## Questions de compréhension
+
+1. Pourquoi l'offre totale doit-elle être égale à la demande totale ?
+2. Pourquoi un meilleur plan n'a-t-il pas besoin de cycle ?
+3. Que veut dire un écart de $-12$ ?
+4. Pourquoi faut-il un cycle pour ouvrir une route ?
+5. Comment peut-on livrer plus et payer moins ?
+
+## Exercices
+
+{{< include ../exercices/_06-enonces.qmd >}}
+
+Les solutions détaillées sont dans un document séparé.
+
+# Références {.unnumbered}
+
+::: {#refs}
+:::
