@@ -1,0 +1,1674 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="fr" xml:lang="fr"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.11.10">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+<meta name="description" content="Programmation en nombres entiers, chapitre 1.">
+
+<title>Modéliser avec des variables binaires – OPTIM</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+/* CSS for citations */
+div.csl-bib-body { }
+div.csl-entry {
+  clear: both;
+  margin-bottom: 0em;
+}
+.hanging-indent div.csl-entry {
+  margin-left:2em;
+  text-indent:-2em;
+}
+div.csl-left-margin {
+  min-width:2em;
+  float:left;
+}
+div.csl-right-inline {
+  margin-left:2em;
+  padding-left:1em;
+}
+div.csl-indent {
+  margin-left: 2em;
+}</style>
+
+
+<script src="../../site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="../../site_libs/quarto-nav/headroom.min.js"></script>
+<script src="../../site_libs/clipboard/clipboard.min.js"></script>
+<script src="../../site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="../../site_libs/quarto-search/fuse.min.js"></script>
+<script src="../../site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="../../">
+<script src="../../site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="../../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="../../site_libs/quarto-html/scrollable-regions/scrollable-regions.js" type="module"></script>
+<script src="../../site_libs/quarto-html/popper.min.js"></script>
+<script src="../../site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="../../site_libs/quarto-html/anchor.min.js"></script>
+<link href="../../site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="../../site_libs/quarto-html/quarto-syntax-highlighting-f464d875ff700da5945df5f7ee5c383a.css" rel="stylesheet" class="quarto-color-scheme" id="quarto-text-highlighting-styles">
+<link href="../../site_libs/quarto-html/quarto-syntax-highlighting-dark-415d9d4835c8cb3f7f86b86795a7156b.css" rel="stylesheet" class="quarto-color-scheme quarto-color-alternate" id="quarto-text-highlighting-styles">
+<link href="../../site_libs/quarto-html/quarto-syntax-highlighting-f464d875ff700da5945df5f7ee5c383a.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
+<script src="../../site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="../../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="../../site_libs/bootstrap/bootstrap-3a33d8d969700d01769455d857638825.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="../../site_libs/bootstrap/bootstrap-dark-b1ff1ba9860619438314f42559710dbe.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<link href="../../site_libs/bootstrap/bootstrap-3a33d8d969700d01769455d857638825.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "navbar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "end",
+  "type": "overlay",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "language": {
+    "search-no-results-text": "Pas de résultats",
+    "search-matching-documents-text": "documents trouvés",
+    "search-copy-link-title": "Copier le lien vers la recherche",
+    "search-hide-matches-text": "Cacher les correspondances additionnelles",
+    "search-more-match-text": "correspondance de plus dans ce document",
+    "search-more-matches-text": "correspondances de plus dans ce document",
+    "search-clear-button-title": "Effacer",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Annuler",
+    "search-submit-button-title": "Envoyer",
+    "search-label": "Recherche"
+  }
+}</script>
+
+
+<link rel="stylesheet" href="../../_commun/jetons.css">
+<link rel="stylesheet" href="../../_commun/site.css">
+<link rel="canonical" href="https://kebhic.github.io/optim/lire/ent/01-binaires.html">
+</head>
+
+<body class="nav-fixed chapitre lecture quarto-light"><a id="quarto-skip-link" class="visually-hidden-focusable" href="#quarto-document-content">Aller au contenu principal</a><script id="quarto-html-before-body" type="application/javascript">
+    const toggleBodyColorMode = (bsSheetEl) => {
+      const mode = bsSheetEl.getAttribute("data-mode");
+      const bodyEl = window.document.querySelector("body");
+      if (mode === "dark") {
+        bodyEl.classList.add("quarto-dark");
+        bodyEl.classList.remove("quarto-light");
+      } else {
+        bodyEl.classList.add("quarto-light");
+        bodyEl.classList.remove("quarto-dark");
+      }
+    }
+    const toggleBodyColorPrimary = () => {
+      const bsSheetEl = window.document.querySelector("link#quarto-bootstrap:not([rel=disabled-stylesheet])");
+      if (bsSheetEl) {
+        toggleBodyColorMode(bsSheetEl);
+      }
+    }
+    const setColorSchemeToggle = (alternate) => {
+      const toggles = window.document.querySelectorAll('.quarto-color-scheme-toggle');
+      for (let i=0; i < toggles.length; i++) {
+        const toggle = toggles[i];
+        if (toggle) {
+          toggle.setAttribute("aria-checked", alternate ? "true" : "false");
+          if (alternate) {
+            toggle.classList.add("alternate");
+          } else {
+            toggle.classList.remove("alternate");
+          }
+        }
+      }
+    };
+    const toggleColorMode = (alternate) => {
+      // Switch the stylesheets
+      const primaryStylesheets = window.document.querySelectorAll('link.quarto-color-scheme:not(.quarto-color-alternate)');
+      const alternateStylesheets = window.document.querySelectorAll('link.quarto-color-scheme.quarto-color-alternate');
+      manageTransitions('#quarto-margin-sidebar .nav-link', false);
+      if (alternate) {
+        // note: dark is layered on light, we don't disable primary!
+        enableStylesheet(alternateStylesheets);
+        for (const sheetNode of alternateStylesheets) {
+          if (sheetNode.id === "quarto-bootstrap") {
+            toggleBodyColorMode(sheetNode);
+          }
+        }
+      } else {
+        disableStylesheet(alternateStylesheets);
+        enableStylesheet(primaryStylesheets)
+        toggleBodyColorPrimary();
+      }
+      manageTransitions('#quarto-margin-sidebar .nav-link', true);
+      // Switch the toggles
+      setColorSchemeToggle(alternate)
+    }
+    // Hack to workaround the fact that safari doesn't
+    // properly recolor the scrollbar when toggling (#1455).
+    // Not run on load: stylesheets are set before first paint there, and
+    // scrolling would undo the scroll to a URL fragment (#14973).
+    // The one pixel nudge keeps the reader where they were.
+    const refreshSafariScrollbar = () => {
+      if (navigator.userAgent.indexOf('Safari') > 0 && navigator.userAgent.indexOf('Chrome') == -1) {
+        manageTransitions("body", false);
+        const scrollY = window.scrollY;
+        window.scrollTo(0, scrollY > 0 ? scrollY - 1 : 1);
+        setTimeout(() => {
+          window.scrollTo(0, scrollY);
+          manageTransitions("body", true);
+        }, 40);
+      }
+    }
+    const disableStylesheet = (stylesheets) => {
+      for (let i=0; i < stylesheets.length; i++) {
+        const stylesheet = stylesheets[i];
+        stylesheet.rel = 'disabled-stylesheet';
+      }
+    }
+    const enableStylesheet = (stylesheets) => {
+      for (let i=0; i < stylesheets.length; i++) {
+        const stylesheet = stylesheets[i];
+        if(stylesheet.rel !== 'stylesheet') { // for Chrome, which will still FOUC without this check
+          stylesheet.rel = 'stylesheet';
+        }
+      }
+    }
+    const manageTransitions = (selector, allowTransitions) => {
+      const els = window.document.querySelectorAll(selector);
+      for (let i=0; i < els.length; i++) {
+        const el = els[i];
+        if (allowTransitions) {
+          el.classList.remove('notransition');
+        } else {
+          el.classList.add('notransition');
+        }
+      }
+    }
+    const isFileUrl = () => {
+      return window.location.protocol === 'file:';
+    }
+    const hasAlternateSentinel = () => {
+      let styleSentinel = getColorSchemeSentinel();
+      if (styleSentinel !== null) {
+        return styleSentinel === "alternate";
+      } else {
+        return false;
+      }
+    }
+    const setStyleSentinel = (alternate) => {
+      const value = alternate ? "alternate" : "default";
+      if (!isFileUrl()) {
+        window.localStorage.setItem("quarto-color-scheme", value);
+      } else {
+        localAlternateSentinel = value;
+      }
+    }
+    const getColorSchemeSentinel = () => {
+      if (!isFileUrl()) {
+        const storageValue = window.localStorage.getItem("quarto-color-scheme");
+        return storageValue != null ? storageValue : localAlternateSentinel;
+      } else {
+        return localAlternateSentinel;
+      }
+    }
+    const toggleGiscusIfUsed = (isAlternate, darkModeDefault) => {
+      const baseTheme = document.querySelector('#giscus-base-theme')?.value ?? 'light';
+      const alternateTheme = document.querySelector('#giscus-alt-theme')?.value ?? 'dark';
+      let newTheme = '';
+      if(authorPrefersDark) {
+        newTheme = isAlternate ? baseTheme : alternateTheme;
+      } else {
+        newTheme = isAlternate ? alternateTheme : baseTheme;
+      }
+      const changeGiscusTheme = () => {
+        // From: https://github.com/giscus/giscus/issues/336
+        const sendMessage = (message) => {
+          const iframe = document.querySelector('iframe.giscus-frame');
+          if (!iframe) return;
+          iframe.contentWindow.postMessage({ giscus: message }, 'https://giscus.app');
+        }
+        sendMessage({
+          setConfig: {
+            theme: newTheme
+          }
+        });
+      }
+      const isGiscussLoaded = window.document.querySelector('iframe.giscus-frame') !== null;
+      if (isGiscussLoaded) {
+        changeGiscusTheme();
+      }
+    };
+    const authorPrefersDark = false;
+    const queryPrefersDark = window.matchMedia('(prefers-color-scheme: dark)');
+    const darkModeDefault = queryPrefersDark.matches;
+      document.querySelector('link#quarto-text-highlighting-styles.quarto-color-scheme-extra').rel = 'disabled-stylesheet';
+      document.querySelector('link#quarto-bootstrap.quarto-color-scheme-extra').rel = 'disabled-stylesheet';
+    let localAlternateSentinel = darkModeDefault ? 'alternate' : 'default';
+    // Dark / light mode switch
+    window.quartoToggleColorScheme = () => {
+      // Read the current dark / light value
+      let toAlternate = !hasAlternateSentinel();
+      toggleColorMode(toAlternate);
+      refreshSafariScrollbar();
+      setStyleSentinel(toAlternate);
+      toggleGiscusIfUsed(toAlternate, darkModeDefault);
+      window.dispatchEvent(new Event('resize'));
+    };
+    queryPrefersDark.addEventListener("change", e => {
+      if(window.localStorage.getItem("quarto-color-scheme") !== null)
+        return;
+      const alternate = e.matches
+      toggleColorMode(alternate);
+      refreshSafariScrollbar();
+      localAlternateSentinel = e.matches ? 'alternate' : 'default'; // this is used alongside local storage!
+      toggleGiscusIfUsed(alternate, darkModeDefault);
+    });
+    // Switch to dark mode if need be
+    if (hasAlternateSentinel()) {
+      toggleColorMode(true);
+    } else {
+      toggleColorMode(false);
+    }
+  </script>
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+    <nav class="navbar navbar-expand-lg " data-bs-theme="dark" aria-label="Site web">
+      <div class="navbar-container container-fluid">
+      <div class="navbar-brand-container mx-auto">
+    <a class="navbar-brand" href="../../index.html">
+    <span class="navbar-title">OPTIM</span>
+    </a>
+  </div>
+          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" aria-expanded="false" aria-label="Basculer la navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+  <span class="navbar-toggler-icon"></span>
+</button>
+          <div class="collapse navbar-collapse" id="navbarCollapse">
+            <ul class="navbar-nav navbar-nav-scroll me-auto">
+  <li class="nav-item">
+    <a class="nav-link" href="../../collections/index.html"> 
+<span class="menu-text">Collections</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../parcours.html"> 
+<span class="menu-text">Parcours</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../applications.html"> 
+<span class="menu-text">Applications</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../logiciels.html"> 
+<span class="menu-text">Logiciels</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../documents.html"> 
+<span class="menu-text">Documents</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../projet/index.html"> 
+<span class="menu-text">Le projet</span></a>
+  </li>  
+</ul>
+          </div> <!-- /navcollapse -->
+            <div class="quarto-navbar-tools">
+  <button type="button" role="switch" aria-checked="false" class="quarto-color-scheme-toggle quarto-navigation-tool  px-1" onclick="window.quartoToggleColorScheme(); return false;" title="Basculer le mode sombre" aria-label="Basculer le mode sombre"><i class="bi"></i></button>
+</div>
+            <div id="quarto-search" class="" title="Recherche"></div>
+      </div> <!-- /container-fluid -->
+    </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article page-navbar">
+<!-- sidebar -->
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" aria-labelledby="toc-title" class="toc-active">
+    <h2 id="toc-title">Dans ce chapitre</h2>
+   
+  <ul class="collapse">
+  <li><a href="#probleme" id="toc-probleme" class="nav-link active" data-scroll-target="#probleme">Quels dépôts ouvrir&nbsp;?</a></li>
+  <li><a href="#modele" id="toc-modele" class="nav-link" data-scroll-target="#modele">Le modèle</a></li>
+  <li><a href="#lien" id="toc-lien" class="nav-link" data-scroll-target="#lien">Relier ouvrir et livrer</a></li>
+  <li><a href="#phrases" id="toc-phrases" class="nav-link" data-scroll-target="#phrases">Traduire une phrase</a>
+  <ul class="collapse">
+  <li><a href="#toute-règle-peut-elle-sécrire" id="toc-toute-règle-peut-elle-sécrire" class="nav-link" data-scroll-target="#toute-règle-peut-elle-sécrire">Toute règle peut-elle s’écrire&nbsp;?</a></li>
+  </ul></li>
+  <li><a href="#grand-m" id="toc-grand-m" class="nav-link" data-scroll-target="#grand-m">Allumer ou éteindre une contrainte</a></li>
+  <li><a href="#produit" id="toc-produit" class="nav-link" data-scroll-target="#produit">Le produit de deux décisions</a></li>
+  <li><a href="#prix" id="toc-prix" class="nav-link" data-scroll-target="#prix">Combien coûte une règle&nbsp;?</a></li>
+  <li><a href="#calcul" id="toc-calcul" class="nav-link" data-scroll-target="#calcul">Vérifier par le calcul</a>
+  <ul class="collapse">
+  <li><a href="#avec-r" id="toc-avec-r" class="nav-link" data-scroll-target="#avec-r">Avec R</a></li>
+  <li><a href="#avec-python" id="toc-avec-python" class="nav-link" data-scroll-target="#avec-python">Avec Python</a></li>
+  </ul></li>
+  <li><a href="#synthese" id="toc-synthese" class="nav-link" data-scroll-target="#synthese">Synthèse</a></li>
+  <li><a href="#exercices" id="toc-exercices" class="nav-link" data-scroll-target="#exercices">Questions et exercices</a>
+  <ul class="collapse">
+  <li><a href="#questions-de-compréhension" id="toc-questions-de-compréhension" class="nav-link" data-scroll-target="#questions-de-compréhension">Questions de compréhension</a></li>
+  <li><a href="#exercices-1" id="toc-exercices-1" class="nav-link" data-scroll-target="#exercices-1">Exercices</a></li>
+  </ul></li>
+  <li><a href="#références" id="toc-références" class="nav-link" data-scroll-target="#références">Références</a></li>
+  </ul>
+</nav>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content" tabindex="-1">
+
+
+<header id="title-block-header" class="quarto-title-block default">
+<div class="quarto-title">
+<h1 class="title">Modéliser avec des variables binaires</h1>
+</div>
+
+<div>
+  <div class="description">
+    Programmation en nombres entiers, chapitre 1.
+  </div>
+</div>
+
+
+<div class="quarto-title-meta">
+
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<nav class="langues" aria-label="Langue"><ul><li><span aria-current="true" lang="fr">FR</span></li><li><a href="../../en/index.html" lang="en" hreflang="en" title="English">EN</a></li></ul></nav><nav class="fil" aria-label="Fil d’Ariane"><ol><li><a href="../../volumes/ent.html">Programmation en nombres entiers</a></li><li aria-current="page">Modéliser avec des variables binaires</li></ol></nav><script defer="" src="../../_commun/site.js"></script>
+<div class="autour"><a class="bt bt-1" href="../../telechargements/ENT-01-NOT.pdf">Télécharger le PDF</a><a href="../../documents/ent-01-bea.html">Beamer</a><a href="../../documents/ent-01-ani.html">Animation</a><a href="../../documents/ent-01-exe.html">Exercices</a><a href="../../documents/ent-01-cor.html">Corrigés</a><a href="../../documents/ent-01-cod.html">Code</a></div>
+<div class="objectifs enonce">
+<p>Objectifs</p>
+<p>Après ce chapitre, vous saurez&nbsp;:</p>
+<ul>
+<li>écrire une décision «&nbsp;oui ou non&nbsp;» avec une variable qui vaut 0 ou 1&nbsp;;</li>
+<li>relier la décision d’ouvrir et la décision de livrer&nbsp;;</li>
+<li>traduire une règle en inégalité, et le prouver&nbsp;;</li>
+<li>allumer ou éteindre une contrainte, avec un grand M bien choisi&nbsp;;</li>
+<li>remplacer le produit de deux décisions par des inégalités&nbsp;;</li>
+<li>calculer le prix d’une règle.</li>
+</ul>
+<p>Il faut savoir écrire un programme linéaire. Le chapitre 6 du volume «&nbsp;Introduction à la recherche opérationnelle&nbsp;» présente déjà les variables 0 ou 1. Nous allons plus loin.</p>
+</div>
+<section id="probleme" class="level1">
+<h1>Quels dépôts ouvrir&nbsp;?</h1>
+<p>Une coopérative livre six communes, C1 à C6. Elle peut ouvrir quatre dépôts, D1 à D4. Un dépôt a un coût fixe&nbsp;: le loyer, les salaires, l’électricité. Chaque livraison a aussi un coût, qui dépend du dépôt et de la commune.</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th style="text-align: left;">Dépôt</th>
+<th style="text-align: right;">Ouvrir</th>
+<th style="text-align: right;">C1</th>
+<th style="text-align: right;">C2</th>
+<th style="text-align: right;">C3</th>
+<th style="text-align: right;">C4</th>
+<th style="text-align: right;">C5</th>
+<th style="text-align: right;">C6</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">D1</td>
+<td style="text-align: right;">10</td>
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">9</td>
+<td style="text-align: right;">5</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">8</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">D2</td>
+<td style="text-align: right;">8</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">10</td>
+<td style="text-align: right;">8</td>
+<td style="text-align: right;">8</td>
+<td style="text-align: right;">8</td>
+<td style="text-align: right;">10</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">D3</td>
+<td style="text-align: right;">9</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">10</td>
+<td style="text-align: right;">6</td>
+<td style="text-align: right;">12</td>
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">4</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">D4</td>
+<td style="text-align: right;">12</td>
+<td style="text-align: right;">8</td>
+<td style="text-align: right;">6</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">11</td>
+<td style="text-align: right;">1</td>
+</tr>
+</tbody>
+</table>
+<p>Les coûts sont en millions de dinars par an. Ils sont fictifs. Ce tableau nous accompagnera dans une grande partie du volume. <strong>Quels dépôts faut-il ouvrir, et qui livre qui&nbsp;?</strong></p>
+<p>Ouvrir un dépôt coûte cher. Mais un dépôt de plus rapproche la coopérative de ses clients. Il faut trouver l’équilibre.</p>
+<p>Commençons par deux essais.</p>
+<ul>
+<li><strong>D1 seul.</strong> On paie 10 pour ouvrir. Les livraisons coûtent <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>3</mn><mo>+</mo><mn>9</mn><mo>+</mo><mn>5</mn><mo>+</mo><mn>2</mn><mo>+</mo><mn>2</mn><mo>+</mo><mn>8</mn><mo>=</mo><mn>29</mn></mrow><annotation encoding="application/x-tex">3+9+5+2+2+8=29</annotation></semantics></math>. Le total est <strong>39</strong>.</li>
+<li><strong>D3 et D4.</strong> On paie <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>9</mn><mo>+</mo><mn>12</mn><mo>=</mo><mn>21</mn></mrow><annotation encoding="application/x-tex">9+12=21</annotation></semantics></math> pour ouvrir. Chaque commune prend le dépôt le moins cher&nbsp;: <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><mo>+</mo><mn>6</mn><mo>+</mo><mn>2</mn><mo>+</mo><mn>2</mn><mo>+</mo><mn>3</mn><mo>+</mo><mn>1</mn><mo>=</mo><mn>16</mn></mrow><annotation encoding="application/x-tex">2+6+2+2+3+1=16</annotation></semantics></math>. Le total est <strong>37</strong>.</li>
+</ul>
+<figure id="dessin-deux-choix" class="figure"><svg xmlns="http://www.w3.org/2000/svg" class="fig" viewbox="0 0 760 320" role="img" aria-label="À gauche, D1 seul : 10 d'ouverture et 29 de livraison ; à droite, D3 et D4 : 21 d'ouverture et 16 de livraison"><text x="190.0" y="34.0" text-anchor="middle" style="font:600 18px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">D1 seul : 39</text><text x="190.0" y="53.0" text-anchor="middle" style="font:400 14px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte2)">ouvrir 10, livrer 29</text><polyline points="80.0,89.9 300.0,79.2" fill="none" stroke="var(--domaine)" stroke-width="4" stroke-linejoin="round"></polyline><rect x="232.8" y="70.0" width="20" height="24" fill="var(--fond)"></rect><text x="242.8" y="88.0" text-anchor="middle" style="font:600 16px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">3</text><polyline points="80.0,89.9 300.0,121.8" fill="none" stroke="var(--domaine)" stroke-width="4" stroke-linejoin="round"></polyline><rect x="232.8" y="101.5" width="20" height="24" fill="var(--fond)"></rect><text x="242.8" y="119.5" text-anchor="middle" style="font:600 16px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">9</text><polyline points="80.0,89.9 300.0,164.2" fill="none" stroke="var(--domaine)" stroke-width="4" stroke-linejoin="round"></polyline><rect x="232.8" y="132.9" width="20" height="24" fill="var(--fond)"></rect><text x="242.8" y="150.9" text-anchor="middle" style="font:600 16px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">5</text><polyline points="80.0,89.9 300.0,206.8" fill="none" stroke="var(--domaine)" stroke-width="4" stroke-linejoin="round"></polyline><rect x="232.8" y="164.4" width="20" height="24" fill="var(--fond)"></rect><text x="242.8" y="182.4" text-anchor="middle" style="font:600 16px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">2</text><polyline points="80.0,89.9 300.0,249.2" fill="none" stroke="var(--domaine)" stroke-width="4" stroke-linejoin="round"></polyline><rect x="232.8" y="195.8" width="20" height="24" fill="var(--fond)"></rect><text x="242.8" y="213.8" text-anchor="middle" style="font:600 16px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">2</text><polyline points="80.0,89.9 300.0,291.8" fill="none" stroke="var(--domaine)" stroke-width="4" stroke-linejoin="round"></polyline><rect x="232.8" y="227.3" width="20" height="24" fill="var(--fond)"></rect><text x="242.8" y="245.3" text-anchor="middle" style="font:600 16px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">8</text><rect x="60.0" y="72.9" width="40" height="34" fill="var(--domaine)"></rect><text x="80.0" y="95.9" text-anchor="middle" style="font:600 16px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--fond)">D1</text><text x="52.0" y="95.9" text-anchor="end" style="font:600 16px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">10</text><rect x="60.0" y="136.6" width="40" height="34" fill="var(--fond)" stroke="var(--texte2)" stroke-width="1.5" stroke-dasharray="5 4"></rect><text x="80.0" y="159.6" text-anchor="middle" style="font:600 16px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte2)">D2</text><rect x="60.0" y="200.4" width="40" height="34" fill="var(--fond)" stroke="var(--texte2)" stroke-width="1.5" stroke-dasharray="5 4"></rect><text x="80.0" y="223.4" text-anchor="middle" style="font:600 16px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte2)">D3</text><rect x="60.0" y="264.1" width="40" height="34" fill="var(--fond)" stroke="var(--texte2)" stroke-width="1.5" stroke-dasharray="5 4"></rect><text x="80.0" y="287.1" text-anchor="middle" style="font:600 16px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte2)">D4</text><circle cx="300.0" cy="79.2" r="16" fill="var(--texte)"></circle><text x="300.0" y="84.2" text-anchor="middle" style="font:600 13px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--fond)">C1</text><circle cx="300.0" cy="121.8" r="16" fill="var(--texte)"></circle><text x="300.0" y="126.8" text-anchor="middle" style="font:600 13px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--fond)">C2</text><circle cx="300.0" cy="164.2" r="16" fill="var(--texte)"></circle><text x="300.0" y="169.2" text-anchor="middle" style="font:600 13px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--fond)">C3</text><circle cx="300.0" cy="206.8" r="16" fill="var(--texte)"></circle><text x="300.0" y="211.8" text-anchor="middle" style="font:600 13px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--fond)">C4</text><circle cx="300.0" cy="249.2" r="16" fill="var(--texte)"></circle><text x="300.0" y="254.2" text-anchor="middle" style="font:600 13px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--fond)">C5</text><circle cx="300.0" cy="291.8" r="16" fill="var(--texte)"></circle><text x="300.0" y="296.8" text-anchor="middle" style="font:600 13px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--fond)">C6</text><text x="600.0" y="34.0" text-anchor="middle" style="font:600 18px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">D3 et D4 : 37</text><text x="600.0" y="53.0" text-anchor="middle" style="font:400 14px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte2)">ouvrir 21, livrer 16</text><polyline points="490.0,217.4 710.0,79.2" fill="none" stroke="var(--domaine)" stroke-width="4" stroke-linejoin="round"></polyline><rect x="642.8" y="103.2" width="20" height="24" fill="var(--fond)"></rect><text x="652.8" y="121.2" text-anchor="middle" style="font:600 16px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">2</text><polyline points="490.0,281.1 710.0,121.8" fill="none" stroke="var(--domaine)" stroke-width="4" stroke-linejoin="round"></polyline><rect x="642.8" y="151.2" width="20" height="24" fill="var(--fond)"></rect><text x="652.8" y="169.2" text-anchor="middle" style="font:600 16px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">6</text><polyline points="490.0,281.1 710.0,164.2" fill="none" stroke="var(--domaine)" stroke-width="4" stroke-linejoin="round"></polyline><rect x="642.8" y="182.6" width="20" height="24" fill="var(--fond)"></rect><text x="652.8" y="200.6" text-anchor="middle" style="font:600 16px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">2</text><polyline points="490.0,281.1 710.0,206.8" fill="none" stroke="var(--domaine)" stroke-width="4" stroke-linejoin="round"></polyline><rect x="642.8" y="214.1" width="20" height="24" fill="var(--fond)"></rect><text x="652.8" y="232.1" text-anchor="middle" style="font:600 16px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">2</text><polyline points="490.0,217.4 710.0,249.2" fill="none" stroke="var(--domaine)" stroke-width="4" stroke-linejoin="round"></polyline><rect x="594.4" y="221.9" width="20" height="24" fill="var(--fond)"></rect><text x="604.4" y="239.9" text-anchor="middle" style="font:600 16px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">3</text><polyline points="490.0,281.1 710.0,291.8" fill="none" stroke="var(--domaine)" stroke-width="4" stroke-linejoin="round"></polyline><rect x="642.8" y="277.0" width="20" height="24" fill="var(--fond)"></rect><text x="652.8" y="295.0" text-anchor="middle" style="font:600 16px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">1</text><rect x="470.0" y="72.9" width="40" height="34" fill="var(--fond)" stroke="var(--texte2)" stroke-width="1.5" stroke-dasharray="5 4"></rect><text x="490.0" y="95.9" text-anchor="middle" style="font:600 16px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte2)">D1</text><rect x="470.0" y="136.6" width="40" height="34" fill="var(--fond)" stroke="var(--texte2)" stroke-width="1.5" stroke-dasharray="5 4"></rect><text x="490.0" y="159.6" text-anchor="middle" style="font:600 16px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte2)">D2</text><rect x="470.0" y="200.4" width="40" height="34" fill="var(--domaine)"></rect><text x="490.0" y="223.4" text-anchor="middle" style="font:600 16px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--fond)">D3</text><text x="462.0" y="223.4" text-anchor="end" style="font:600 16px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">9</text><rect x="470.0" y="264.1" width="40" height="34" fill="var(--domaine)"></rect><text x="490.0" y="287.1" text-anchor="middle" style="font:600 16px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--fond)">D4</text><text x="462.0" y="287.1" text-anchor="end" style="font:600 16px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">12</text><circle cx="710.0" cy="79.2" r="16" fill="var(--texte)"></circle><text x="710.0" y="84.2" text-anchor="middle" style="font:600 13px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--fond)">C1</text><circle cx="710.0" cy="121.8" r="16" fill="var(--texte)"></circle><text x="710.0" y="126.8" text-anchor="middle" style="font:600 13px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--fond)">C2</text><circle cx="710.0" cy="164.2" r="16" fill="var(--texte)"></circle><text x="710.0" y="169.2" text-anchor="middle" style="font:600 13px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--fond)">C3</text><circle cx="710.0" cy="206.8" r="16" fill="var(--texte)"></circle><text x="710.0" y="211.8" text-anchor="middle" style="font:600 13px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--fond)">C4</text><circle cx="710.0" cy="249.2" r="16" fill="var(--texte)"></circle><text x="710.0" y="254.2" text-anchor="middle" style="font:600 13px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--fond)">C5</text><circle cx="710.0" cy="291.8" r="16" fill="var(--texte)"></circle><text x="710.0" y="296.8" text-anchor="middle" style="font:600 13px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--fond)">C6</text></svg><figcaption>
+<strong>Figure&nbsp;1.1.</strong> Deux choix. Les nombres sur les traits sont les coûts de livraison. Les dépôts fermés sont en pointillé.
+</figcaption></figure>
+<p>Une fois les dépôts choisis, le reste est facile&nbsp;: chaque commune prend le moins cher. La vraie question est donc&nbsp;: quels dépôts&nbsp;? Chacun est ouvert ou fermé. On ne peut pas les fermer tous. Il y a <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mn>2</mn><mn>4</mn></msup><mo>−</mo><mn>1</mn><mo>=</mo><mn>15</mn></mrow><annotation encoding="application/x-tex">2^4-1=15</annotation></semantics></math> choix.</p>
+<figure id="dessin-quinze" class="figure"><svg xmlns="http://www.w3.org/2000/svg" class="fig" viewbox="0 0 760 560" role="img" aria-label="Le coût des quinze choix, du moins cher au plus cher : D3 et D4 coûtent 37, D2 seul coûte 56"><rect x="225" y="8" width="20" height="20" fill="var(--domaine)"></rect><text x="252.0" y="25.0" text-anchor="start" style="font:400 20px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">ouvrir</text><rect x="340" y="8" width="20" height="20" fill="var(--texte2)" fill-opacity=".55"></rect><text x="367.0" y="25.0" text-anchor="start" style="font:400 20px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">livrer</text><text x="214.0" y="65.0" text-anchor="end" style="font:400 20px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">D3 et D4</text><rect x="225" y="46" width="168.0" height="25" fill="var(--domaine)"></rect><rect x="393.0" y="46" width="128.0" height="25" fill="var(--texte2)" fill-opacity=".55"></rect><rect x="527.0" y="45" width="42" height="27" fill="var(--optimum)"></rect><text x="548.0" y="66.0" text-anchor="middle" style="font:600 21px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--suropt)">37</text><text x="214.0" y="99.0" text-anchor="end" style="font:400 20px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">D1 et D4</text><rect x="225" y="80" width="176.0" height="25" fill="var(--domaine)"></rect><rect x="401.0" y="80" width="128.0" height="25" fill="var(--texte2)" fill-opacity=".55"></rect><text x="539.0" y="99.0" text-anchor="start" style="font:400 20px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">38</text><text x="214.0" y="133.0" text-anchor="end" style="font:400 20px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">D1</text><rect x="225" y="114" width="80.0" height="25" fill="var(--domaine)"></rect><rect x="305.0" y="114" width="232.0" height="25" fill="var(--texte2)" fill-opacity=".55"></rect><text x="547.0" y="133.0" text-anchor="start" style="font:400 20px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">39</text><text x="214.0" y="167.0" text-anchor="end" style="font:400 20px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">D4</text><rect x="225" y="148" width="96.0" height="25" fill="var(--domaine)"></rect><rect x="321.0" y="148" width="240.0" height="25" fill="var(--texte2)" fill-opacity=".55"></rect><text x="571.0" y="167.0" text-anchor="start" style="font:400 20px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">42</text><text x="214.0" y="201.0" text-anchor="end" style="font:400 20px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">D1 et D3</text><rect x="225" y="182" width="152.0" height="25" fill="var(--domaine)"></rect><rect x="377.0" y="182" width="192.0" height="25" fill="var(--texte2)" fill-opacity=".55"></rect><text x="579.0" y="201.0" text-anchor="start" style="font:400 20px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">43</text><text x="214.0" y="235.0" text-anchor="end" style="font:400 20px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">D2 et D4</text><rect x="225" y="216" width="160.0" height="25" fill="var(--domaine)"></rect><rect x="385.0" y="216" width="184.0" height="25" fill="var(--texte2)" fill-opacity=".55"></rect><text x="579.0" y="235.0" text-anchor="start" style="font:400 20px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">43</text><text x="214.0" y="269.0" text-anchor="end" style="font:400 20px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">D2, D3, D4</text><rect x="225" y="250" width="232.0" height="25" fill="var(--domaine)"></rect><rect x="457.0" y="250" width="128.0" height="25" fill="var(--texte2)" fill-opacity=".55"></rect><text x="595.0" y="269.0" text-anchor="start" style="font:400 20px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">45</text><text x="214.0" y="303.0" text-anchor="end" style="font:400 20px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">D3</text><rect x="225" y="284" width="72.0" height="25" fill="var(--domaine)"></rect><rect x="297.0" y="284" width="296.0" height="25" fill="var(--texte2)" fill-opacity=".55"></rect><text x="603.0" y="303.0" text-anchor="start" style="font:400 20px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">46</text><text x="214.0" y="337.0" text-anchor="end" style="font:400 20px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">D1, D2, D4</text><rect x="225" y="318" width="240.0" height="25" fill="var(--domaine)"></rect><rect x="465.0" y="318" width="128.0" height="25" fill="var(--texte2)" fill-opacity=".55"></rect><text x="603.0" y="337.0" text-anchor="start" style="font:400 20px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">46</text><text x="214.0" y="371.0" text-anchor="end" style="font:400 20px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">D1, D3, D4</text><rect x="225" y="352" width="248.0" height="25" fill="var(--domaine)"></rect><rect x="473.0" y="352" width="120.0" height="25" fill="var(--texte2)" fill-opacity=".55"></rect><text x="603.0" y="371.0" text-anchor="start" style="font:400 20px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">46</text><text x="214.0" y="405.0" text-anchor="end" style="font:400 20px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">D1 et D2</text><rect x="225" y="386" width="144.0" height="25" fill="var(--domaine)"></rect><rect x="369.0" y="386" width="232.0" height="25" fill="var(--texte2)" fill-opacity=".55"></rect><text x="611.0" y="405.0" text-anchor="start" style="font:400 20px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">47</text><text x="214.0" y="439.0" text-anchor="end" style="font:400 20px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">D2 et D3</text><rect x="225" y="420" width="136.0" height="25" fill="var(--domaine)"></rect><rect x="361.0" y="420" width="264.0" height="25" fill="var(--texte2)" fill-opacity=".55"></rect><text x="635.0" y="439.0" text-anchor="start" style="font:400 20px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">50</text><text x="214.0" y="473.0" text-anchor="end" style="font:400 20px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">D1, D2, D3</text><rect x="225" y="454" width="216.0" height="25" fill="var(--domaine)"></rect><rect x="441.0" y="454" width="192.0" height="25" fill="var(--texte2)" fill-opacity=".55"></rect><text x="643.0" y="473.0" text-anchor="start" style="font:400 20px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">51</text><text x="214.0" y="507.0" text-anchor="end" style="font:400 20px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">D1, D2, D3, D4</text><rect x="225" y="488" width="312.0" height="25" fill="var(--domaine)"></rect><rect x="537.0" y="488" width="120.0" height="25" fill="var(--texte2)" fill-opacity=".55"></rect><text x="667.0" y="507.0" text-anchor="start" style="font:400 20px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">54</text><text x="214.0" y="541.0" text-anchor="end" style="font:400 20px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">D2</text><rect x="225" y="522" width="64.0" height="25" fill="var(--domaine)"></rect><rect x="289.0" y="522" width="384.0" height="25" fill="var(--texte2)" fill-opacity=".55"></rect><text x="683.0" y="541.0" text-anchor="start" style="font:400 20px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">56</text></svg><figcaption>
+<strong>Figure&nbsp;1.2.</strong> Les quinze choix, du moins cher au plus cher.
+</figcaption></figure>
+<p>Le meilleur choix est D3 et D4, pour 37. Regardez D1&nbsp;: c’est le meilleur dépôt quand il est seul. Pourtant, il n’est pas dans le meilleur choix. <strong>On ne peut pas juger un dépôt sans les autres.</strong></p>
+<p>Avec quatre dépôts, on peut tout essayer. Avec 50 dépôts possibles, il y a plus d’un million de milliards de choix. Il faut une méthode, et d’abord un modèle.</p>
+</section>
+<section id="modele" class="level1">
+<h1>Le modèle</h1>
+<p>Notons <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>f</mi><mi>i</mi></msub><annotation encoding="application/x-tex">f_i</annotation></semantics></math> le coût d’ouverture du dépôt <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>i</mi><annotation encoding="application/x-tex">i</annotation></semantics></math>, et <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>c</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><annotation encoding="application/x-tex">c_{ij}</annotation></semantics></math> le coût de livraison de <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>i</mi><annotation encoding="application/x-tex">i</annotation></semantics></math> à <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>j</mi><annotation encoding="application/x-tex">j</annotation></semantics></math>. Il y a <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>m</mi><mo>=</mo><mn>4</mn></mrow><annotation encoding="application/x-tex">m=4</annotation></semantics></math> dépôts et <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mo>=</mo><mn>6</mn></mrow><annotation encoding="application/x-tex">n=6</annotation></semantics></math> communes.</p>
+<div id="defi-binaire" class="definition enonce">
+<p>Définition 1.1 <em>Variable binaire</em></p>
+<p>Une <strong>variable binaire</strong> vaut 0 ou 1. Elle représente une décision&nbsp;: 1 pour oui, 0 pour non.</p>
+</div>
+<p>Nous avons deux sortes de décisions&nbsp;:</p>
+<ul>
+<li><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>y</mi><mi>i</mi></msub><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">y_i=1</annotation></semantics></math> si l’on ouvre le dépôt <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>i</mi><annotation encoding="application/x-tex">i</annotation></semantics></math>, et 0 sinon&nbsp;;</li>
+<li><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>x</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">x_{ij}=1</annotation></semantics></math> si le dépôt <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>i</mi><annotation encoding="application/x-tex">i</annotation></semantics></math> livre la commune <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>j</mi><annotation encoding="application/x-tex">j</annotation></semantics></math>, et 0 sinon.</li>
+</ul>
+<p>On paie <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>f</mi><mi>i</mi></msub><annotation encoding="application/x-tex">f_i</annotation></semantics></math> seulement si <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>y</mi><mi>i</mi></msub><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">y_i=1</annotation></semantics></math>. Le coût total est donc <math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><munder><mo>∑</mo><mi>i</mi></munder><msub><mi>f</mi><mi>i</mi></msub><mspace width="0.167em"></mspace><msub><mi>y</mi><mi>i</mi></msub><mo>+</mo><munder><mo>∑</mo><mrow><mi>i</mi><mo>,</mo><mi>j</mi></mrow></munder><msub><mi>c</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mspace width="0.167em"></mspace><msub><mi>x</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mi>.</mi></mrow><annotation encoding="application/x-tex">\sum_i f_i\,y_i+\sum_{i,j}c_{ij}\,x_{ij}.</annotation></semantics></math> C’est une expression linéaire. Le coût fixe ne pose plus de problème&nbsp;: la variable <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>y</mi><mi>i</mi></msub><annotation encoding="application/x-tex">y_i</annotation></semantics></math> l’allume ou l’éteint.</p>
+<p>Chaque commune est livrée une fois&nbsp;: pour chaque <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>j</mi><annotation encoding="application/x-tex">j</annotation></semantics></math>, <math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><munder><mo>∑</mo><mi>i</mi></munder><msub><mi>x</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mo>=</mo><mn>1</mn><mi>.</mi></mrow><annotation encoding="application/x-tex">\sum_i x_{ij}=1 .</annotation></semantics></math></p>
+<p>Il manque une chose. Rien n’empêche encore un dépôt <strong>fermé</strong> de livrer. Un logiciel mettrait tous les <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>y</mi><mi>i</mi></msub><annotation encoding="application/x-tex">y_i</annotation></semantics></math> à 0, et il ne paierait aucune ouverture. Il faut relier les deux décisions.</p>
+</section>
+<section id="lien" class="level1">
+<h1>Relier ouvrir et livrer</h1>
+<p>Un dépôt fermé ne livre personne. On peut l’écrire de deux façons.</p>
+<ul>
+<li><strong>Un lien par livraison&nbsp;:</strong> <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>x</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mo>≤</mo><msub><mi>y</mi><mi>i</mi></msub></mrow><annotation encoding="application/x-tex">x_{ij}\le y_i</annotation></semantics></math>, pour chaque dépôt <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>i</mi><annotation encoding="application/x-tex">i</annotation></semantics></math> et chaque commune <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>j</mi><annotation encoding="application/x-tex">j</annotation></semantics></math>. Cela fait <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>4</mn><mo>×</mo><mn>6</mn><mo>=</mo><mn>24</mn></mrow><annotation encoding="application/x-tex">4\times6=24</annotation></semantics></math> contraintes.</li>
+<li><strong>Un lien par dépôt&nbsp;:</strong> <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mo>∑</mo><mi>j</mi></msub><msub><mi>x</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mo>≤</mo><mn>6</mn><mspace width="0.167em"></mspace><msub><mi>y</mi><mi>i</mi></msub></mrow><annotation encoding="application/x-tex">\sum_j x_{ij}\le 6\,y_i</annotation></semantics></math>, pour chaque dépôt <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>i</mi><annotation encoding="application/x-tex">i</annotation></semantics></math>. Cela fait 4 contraintes.</li>
+</ul>
+<div id="th-liens" class="theoreme enonce">
+<p>Théorème 1.2 <em>Deux écritures, les mêmes plans</em></p>
+<p>Quand les variables valent 0 ou 1, les 24 liens et les 4 liens acceptent exactement les mêmes plans.</p>
+</div>
+<div class="preuve enonce">
+<p>Démonstration</p>
+<p><em>Des 24 aux 4.</em> Pour un dépôt <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>i</mi><annotation encoding="application/x-tex">i</annotation></semantics></math>, on additionne les six inégalités <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>x</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mo>≤</mo><msub><mi>y</mi><mi>i</mi></msub></mrow><annotation encoding="application/x-tex">x_{ij}\le y_i</annotation></semantics></math>. On obtient <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mo>∑</mo><mi>j</mi></msub><msub><mi>x</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mo>≤</mo><mn>6</mn><mspace width="0.167em"></mspace><msub><mi>y</mi><mi>i</mi></msub></mrow><annotation encoding="application/x-tex">\sum_j x_{ij}\le6\,y_i</annotation></semantics></math>.</p>
+<p><em>Des 4 aux 24.</em> Si <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>y</mi><mi>i</mi></msub><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">y_i=1</annotation></semantics></math>, alors <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>x</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mo>≤</mo><mn>1</mn><mo>=</mo><msub><mi>y</mi><mi>i</mi></msub></mrow><annotation encoding="application/x-tex">x_{ij}\le1=y_i</annotation></semantics></math>, car <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>x</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><annotation encoding="application/x-tex">x_{ij}</annotation></semantics></math> vaut 0 ou 1. Si <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>y</mi><mi>i</mi></msub><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">y_i=0</annotation></semantics></math>, alors <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mo>∑</mo><mi>j</mi></msub><msub><mi>x</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mo>≤</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">\sum_j x_{ij}\le0</annotation></semantics></math>. Une somme de nombres positifs ou nuls est nulle seulement si chacun est nul. Donc <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>x</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mo>=</mo><mn>0</mn><mo>=</mo><msub><mi>y</mi><mi>i</mi></msub></mrow><annotation encoding="application/x-tex">x_{ij}=0=y_i</annotation></semantics></math>.</p>
+</div>
+<p>Les deux modèles sont donc justes. On préfère souvent le plus court. <strong>C’est une erreur.</strong> Le chapitre 2 montrera que les 24 liens aident beaucoup plus le calcul. Pour l’instant, retenons ceci&nbsp;: deux modèles peuvent être justes, sans avoir la même qualité.</p>
+<div id="prop-entier" class="proposition enonce">
+<p>Proposition 1.3 <em>Les livraisons deviennent entières toutes seules</em></p>
+<p>Fixons les <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>y</mi><mi>i</mi></msub><annotation encoding="application/x-tex">y_i</annotation></semantics></math> à 0 ou 1, avec au moins un dépôt ouvert. Si l’on permet à <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>x</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><annotation encoding="application/x-tex">x_{ij}</annotation></semantics></math> de prendre toute valeur entre 0 et 1, il existe quand même une meilleure solution où chaque <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>x</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><annotation encoding="application/x-tex">x_{ij}</annotation></semantics></math> vaut 0 ou 1.</p>
+</div>
+<div class="preuve enonce">
+<p>Démonstration</p>
+<p>La commune <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>j</mi><annotation encoding="application/x-tex">j</annotation></semantics></math> se partage entre des dépôts ouverts. Son coût <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mo>∑</mo><mi>i</mi></msub><msub><mi>c</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><msub><mi>x</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub></mrow><annotation encoding="application/x-tex">\sum_i c_{ij}x_{ij}</annotation></semantics></math> est une moyenne de coûts <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>c</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><annotation encoding="application/x-tex">c_{ij}</annotation></semantics></math>, avec les poids <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>x</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><annotation encoding="application/x-tex">x_{ij}</annotation></semantics></math>. Une moyenne n’est jamais plus petite que le plus petit de ses termes. Donner toute la commune au dépôt ouvert le moins cher ne coûte donc pas plus.</p>
+</div>
+<p>Seuls les quatre <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>y</mi><mi>i</mi></msub><annotation encoding="application/x-tex">y_i</annotation></semantics></math> doivent être déclarés binaires. C’est une bonne nouvelle, car la difficulté vient du nombre de variables binaires.</p>
+</section>
+<section id="phrases" class="level1">
+<h1>Traduire une phrase</h1>
+<p>Le conseil de la coopérative ajoute des règles. Chaque règle parle de décisions «&nbsp;oui ou non&nbsp;». Elle devient une inégalité.</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th style="text-align: left;">La règle</th>
+<th style="text-align: left;">L’inégalité</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Au plus deux dépôts</td>
+<td style="text-align: left;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>y</mi><mn>1</mn></msub><mo>+</mo><msub><mi>y</mi><mn>2</mn></msub><mo>+</mo><msub><mi>y</mi><mn>3</mn></msub><mo>+</mo><msub><mi>y</mi><mn>4</mn></msub><mo>≤</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">y_1+y_2+y_3+y_4\le2</annotation></semantics></math></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">D1 ou D2, ou les deux</td>
+<td style="text-align: left;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>y</mi><mn>1</mn></msub><mo>+</mo><msub><mi>y</mi><mn>2</mn></msub><mo>≥</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">y_1+y_2\ge1</annotation></semantics></math></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Pas D3 et D4 ensemble</td>
+<td style="text-align: left;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>y</mi><mn>3</mn></msub><mo>+</mo><msub><mi>y</mi><mn>4</mn></msub><mo>≤</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">y_3+y_4\le1</annotation></semantics></math></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">D1 ou D2, mais pas les deux</td>
+<td style="text-align: left;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>y</mi><mn>1</mn></msub><mo>+</mo><msub><mi>y</mi><mn>2</mn></msub><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">y_1+y_2=1</annotation></semantics></math></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Si l’on ouvre D4, on ouvre aussi D1</td>
+<td style="text-align: left;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>y</mi><mn>4</mn></msub><mo>≤</mo><msub><mi>y</mi><mn>1</mn></msub></mrow><annotation encoding="application/x-tex">y_4\le y_1</annotation></semantics></math></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">D2 et D3 ensemble, ou aucun des deux</td>
+<td style="text-align: left;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>y</mi><mn>2</mn></msub><mo>=</mo><msub><mi>y</mi><mn>3</mn></msub></mrow><annotation encoding="application/x-tex">y_2=y_3</annotation></semantics></math></td>
+</tr>
+</tbody>
+</table>
+<p>Comment vérifier une ligne&nbsp;? On essaie tous les cas. Prenons «&nbsp;si D4, alors D1&nbsp;». Pour <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>y</mi><mn>4</mn></msub><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">y_4=1</annotation></semantics></math>, l’inégalité donne <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>y</mi><mn>1</mn></msub><mo>≥</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">y_1\ge1</annotation></semantics></math>, donc <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>y</mi><mn>1</mn></msub><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">y_1=1</annotation></semantics></math>. Pour <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>y</mi><mn>4</mn></msub><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">y_4=0</annotation></semantics></math>, elle dit <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>y</mi><mn>1</mn></msub><mo>≥</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">y_1\ge0</annotation></semantics></math>, et c’est toujours vrai. C’est bien le sens de la phrase.</p>
+<figure id="dessin-regles" class="figure"><svg xmlns="http://www.w3.org/2000/svg" class="fig" viewbox="0 0 760 245" role="img" aria-label="Trois règles sur D1 et D4 ; chaque droite laisse un seul point du mauvais côté"><text x="130.0" y="20.0" text-anchor="middle" style="font:600 17px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">Pas les deux</text><text x="130.0" y="40.0" text-anchor="middle" style="font:400 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte2)">y₁ + y₄ ≤ 1</text><polyline points="70.0,190.0 190.0,190.0 190.0,70.0 70.0,70.0 70.0,190.0" fill="none" stroke="var(--filet)" stroke-width="1.5" stroke-linejoin="round"></polyline><polygon points="190.0,70.0 70.0,70.0 190.0,190.0" fill="var(--erreur)" fill-opacity="0.16"></polygon><polyline points="50.8,50.8 209.2,209.2" fill="none" stroke="var(--erreur)" stroke-width="3" stroke-linejoin="round"></polyline><circle cx="70" cy="190" r="9" fill="var(--domaine)"></circle><circle cx="70" cy="70" r="9" fill="var(--domaine)"></circle><circle cx="190" cy="190" r="9" fill="var(--domaine)"></circle><circle cx="190" cy="70" r="9" fill="var(--fond)" stroke="var(--erreur)" stroke-width="3"></circle><polyline points="185.0,65.0 195.0,75.0" fill="none" stroke="var(--erreur)" stroke-width="3" stroke-linejoin="round"></polyline><polyline points="185.0,75.0 195.0,65.0" fill="none" stroke="var(--erreur)" stroke-width="3" stroke-linejoin="round"></polyline><text x="70.0" y="224.0" text-anchor="middle" style="font:400 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte2)">0</text><text x="190.0" y="224.0" text-anchor="middle" style="font:400 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte2)">1</text><text x="130.0" y="224.0" text-anchor="middle" style="font:600 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">D1</text><text x="42.0" y="195.0" text-anchor="middle" style="font:400 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte2)">0</text><text x="42.0" y="75.0" text-anchor="middle" style="font:400 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte2)">1</text><text x="42.0" y="135.0" text-anchor="middle" style="font:600 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">D4</text><text x="380.0" y="20.0" text-anchor="middle" style="font:600 17px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">Au moins un</text><text x="380.0" y="40.0" text-anchor="middle" style="font:400 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte2)">y₁ + y₄ ≥ 1</text><polyline points="320.0,190.0 440.0,190.0 440.0,70.0 320.0,70.0 320.0,190.0" fill="none" stroke="var(--filet)" stroke-width="1.5" stroke-linejoin="round"></polyline><polygon points="320.0,190.0 440.0,190.0 320.0,70.0" fill="var(--erreur)" fill-opacity="0.16"></polygon><polyline points="300.8,50.8 459.2,209.2" fill="none" stroke="var(--erreur)" stroke-width="3" stroke-linejoin="round"></polyline><circle cx="320" cy="190" r="9" fill="var(--fond)" stroke="var(--erreur)" stroke-width="3"></circle><polyline points="315.0,185.0 325.0,195.0" fill="none" stroke="var(--erreur)" stroke-width="3" stroke-linejoin="round"></polyline><polyline points="315.0,195.0 325.0,185.0" fill="none" stroke="var(--erreur)" stroke-width="3" stroke-linejoin="round"></polyline><circle cx="320" cy="70" r="9" fill="var(--domaine)"></circle><circle cx="440" cy="190" r="9" fill="var(--domaine)"></circle><circle cx="440" cy="70" r="9" fill="var(--domaine)"></circle><text x="320.0" y="224.0" text-anchor="middle" style="font:400 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte2)">0</text><text x="440.0" y="224.0" text-anchor="middle" style="font:400 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte2)">1</text><text x="380.0" y="224.0" text-anchor="middle" style="font:600 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">D1</text><text x="292.0" y="195.0" text-anchor="middle" style="font:400 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte2)">0</text><text x="292.0" y="75.0" text-anchor="middle" style="font:400 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte2)">1</text><text x="292.0" y="135.0" text-anchor="middle" style="font:600 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">D4</text><text x="630.0" y="20.0" text-anchor="middle" style="font:600 17px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">Si D4, alors D1</text><text x="630.0" y="40.0" text-anchor="middle" style="font:400 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte2)">y₄ ≤ y₁</text><polyline points="570.0,190.0 690.0,190.0 690.0,70.0 570.0,70.0 570.0,190.0" fill="none" stroke="var(--filet)" stroke-width="1.5" stroke-linejoin="round"></polyline><polygon points="570.0,70.0 690.0,70.0 570.0,190.0" fill="var(--erreur)" fill-opacity="0.16"></polygon><polyline points="550.8,209.2 709.2,50.8" fill="none" stroke="var(--erreur)" stroke-width="3" stroke-linejoin="round"></polyline><circle cx="570" cy="190" r="9" fill="var(--domaine)"></circle><circle cx="570" cy="70" r="9" fill="var(--fond)" stroke="var(--erreur)" stroke-width="3"></circle><polyline points="565.0,65.0 575.0,75.0" fill="none" stroke="var(--erreur)" stroke-width="3" stroke-linejoin="round"></polyline><polyline points="565.0,75.0 575.0,65.0" fill="none" stroke="var(--erreur)" stroke-width="3" stroke-linejoin="round"></polyline><circle cx="690" cy="190" r="9" fill="var(--domaine)"></circle><circle cx="690" cy="70" r="9" fill="var(--domaine)"></circle><text x="570.0" y="224.0" text-anchor="middle" style="font:400 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte2)">0</text><text x="690.0" y="224.0" text-anchor="middle" style="font:400 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte2)">1</text><text x="630.0" y="224.0" text-anchor="middle" style="font:600 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">D1</text><text x="542.0" y="195.0" text-anchor="middle" style="font:400 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte2)">0</text><text x="542.0" y="75.0" text-anchor="middle" style="font:400 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte2)">1</text><text x="542.0" y="135.0" text-anchor="middle" style="font:600 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">D4</text></svg><figcaption>
+<strong>Figure&nbsp;1.3.</strong> Les quatre cas pour D1 et D4. Chaque inégalité met un seul cas du mauvais côté.
+</figcaption></figure>
+<div class="attention enonce">
+<p>Attention <em>« Si » n'est pas « si et seulement si »</em></p>
+<p>«&nbsp;Si D4 ouvre, alors D1 ouvre&nbsp;» permet d’ouvrir D1 sans D4. Dans une réunion, les gens confondent souvent les deux. Demandez toujours&nbsp;: «&nbsp;Et si D4 reste fermé&nbsp;?&nbsp;»</p>
+</div>
+<section id="toute-règle-peut-elle-sécrire" class="level2">
+<h2 class="anchored" data-anchor-id="toute-règle-peut-elle-sécrire">Toute règle peut-elle s’écrire&nbsp;?</h2>
+<p>Certaines règles sont compliquées. «&nbsp;Si l’on ouvre D1 et D3, il faut fermer D2 ou ouvrir D4.&nbsp;» Existe-t-il toujours une écriture linéaire&nbsp;? Oui.</p>
+<div id="th-regles" class="theoreme enonce">
+<p>Théorème 1.4 <em>Toute règle s'écrit</em></p>
+<p>Prenons <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>n</mi><annotation encoding="application/x-tex">n</annotation></semantics></math> variables binaires et une règle quelconque, qui permet certains choix et interdit les autres. On peut l’écrire avec des inégalités linéaires&nbsp;: une inégalité par choix interdit suffit.</p>
+</div>
+<div class="preuve enonce">
+<p>Démonstration</p>
+<p>Soit <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>a</mi><mo>=</mo><mo stretchy="false" form="prefix">(</mo><msub><mi>a</mi><mn>1</mn></msub><mo>,</mo><mi>…</mi><mo>,</mo><msub><mi>a</mi><mi>n</mi></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">a=(a_1,\dots,a_n)</annotation></semantics></math> un choix interdit. Écrivons <math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><munder><mo>∑</mo><mrow><mi>i</mi><mspace width="0.167em"></mspace><mo>:</mo><mspace width="0.167em"></mspace><msub><mi>a</mi><mi>i</mi></msub><mo>=</mo><mn>0</mn></mrow></munder><msub><mi>y</mi><mi>i</mi></msub><mo>+</mo><munder><mo>∑</mo><mrow><mi>i</mi><mspace width="0.167em"></mspace><mo>:</mo><mspace width="0.167em"></mspace><msub><mi>a</mi><mi>i</mi></msub><mo>=</mo><mn>1</mn></mrow></munder><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo>−</mo><msub><mi>y</mi><mi>i</mi></msub><mo stretchy="false" form="postfix">)</mo><mspace width="0.222em"></mspace><mo>≥</mo><mspace width="0.222em"></mspace><mn>1</mn><mi>.</mi></mrow><annotation encoding="application/x-tex">\sum_{i\,:\,a_i=0}y_i+\sum_{i\,:\,a_i=1}(1-y_i)\ \ge\ 1 .</annotation></semantics></math> Le côté gauche compte les places où <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>y</mi><annotation encoding="application/x-tex">y</annotation></semantics></math> est <strong>différent</strong> de <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>a</mi><annotation encoding="application/x-tex">a</annotation></semantics></math>. Pour <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>y</mi><mo>=</mo><mi>a</mi></mrow><annotation encoding="application/x-tex">y=a</annotation></semantics></math>, il vaut 0&nbsp;: le choix est interdit. Pour tout autre choix, il vaut au moins 1&nbsp;: le choix est permis. L’inégalité coupe donc <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>a</mi><annotation encoding="application/x-tex">a</annotation></semantics></math>, et rien d’autre. On écrit une inégalité pour chaque choix interdit.</p>
+</div>
+<p>Pour la règle compliquée, un seul choix est interdit&nbsp;: <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>y</mi><mo>=</mo><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo>,</mo><mn>1</mn><mo>,</mo><mn>1</mn><mo>,</mo><mn>0</mn><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">y=(1,1,1,0)</annotation></semantics></math>, c’est-à-dire D1, D2 et D3 ouverts, et D4 fermé. L’inégalité est <math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo>−</mo><msub><mi>y</mi><mn>1</mn></msub><mo stretchy="false" form="postfix">)</mo><mo>+</mo><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo>−</mo><msub><mi>y</mi><mn>2</mn></msub><mo stretchy="false" form="postfix">)</mo><mo>+</mo><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo>−</mo><msub><mi>y</mi><mn>3</mn></msub><mo stretchy="false" form="postfix">)</mo><mo>+</mo><msub><mi>y</mi><mn>4</mn></msub><mo>≥</mo><mn>1</mn><mo>,</mo></mrow><annotation encoding="application/x-tex">(1-y_1)+(1-y_2)+(1-y_3)+y_4\ge1,</annotation></semantics></math> donc <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>y</mi><mn>1</mn></msub><mo>+</mo><msub><mi>y</mi><mn>2</mn></msub><mo>+</mo><msub><mi>y</mi><mn>3</mn></msub><mo>−</mo><msub><mi>y</mi><mn>4</mn></msub><mo>≤</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">y_1+y_2+y_3-y_4\le2</annotation></semantics></math>.</p>
+<p>Cette méthode marche toujours, mais elle peut donner beaucoup d’inégalités. Une bonne inégalité interdit plusieurs choix à la fois. «&nbsp;Si D4, alors D1&nbsp;» interdit quatre choix, et <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>y</mi><mn>4</mn></msub><mo>≤</mo><msub><mi>y</mi><mn>1</mn></msub></mrow><annotation encoding="application/x-tex">y_4\le y_1</annotation></semantics></math> les coupe tous.</p>
+</section>
+</section>
+<section id="grand-m" class="level1">
+<h1>Allumer ou éteindre une contrainte</h1>
+<p>La banque limite le budget d’ouverture à 20. Mais D1 appartient déjà à une société amie. Si la coopérative ouvre D1, la banque retire sa limite. La règle est donc&nbsp;:</p>
+<ul>
+<li>si <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>y</mi><mn>1</mn></msub><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">y_1=0</annotation></semantics></math>, alors <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>10</mn><msub><mi>y</mi><mn>1</mn></msub><mo>+</mo><mn>8</mn><msub><mi>y</mi><mn>2</mn></msub><mo>+</mo><mn>9</mn><msub><mi>y</mi><mn>3</mn></msub><mo>+</mo><mn>12</mn><msub><mi>y</mi><mn>4</mn></msub><mo>≤</mo><mn>20</mn></mrow><annotation encoding="application/x-tex">10y_1+8y_2+9y_3+12y_4\le20</annotation></semantics></math>&nbsp;;</li>
+<li>si <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>y</mi><mn>1</mn></msub><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">y_1=1</annotation></semantics></math>, il n’y a pas de limite.</li>
+</ul>
+<p>On écrit une seule inégalité, avec un nombre <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>M</mi><annotation encoding="application/x-tex">M</annotation></semantics></math>&nbsp;: <math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>10</mn><msub><mi>y</mi><mn>1</mn></msub><mo>+</mo><mn>8</mn><msub><mi>y</mi><mn>2</mn></msub><mo>+</mo><mn>9</mn><msub><mi>y</mi><mn>3</mn></msub><mo>+</mo><mn>12</mn><msub><mi>y</mi><mn>4</mn></msub><mo>≤</mo><mn>20</mn><mo>+</mo><mi>M</mi><mspace width="0.167em"></mspace><msub><mi>y</mi><mn>1</mn></msub><mi>.</mi></mrow><annotation encoding="application/x-tex">10y_1+8y_2+9y_3+12y_4\le20+M\,y_1 .</annotation></semantics></math> Si <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>y</mi><mn>1</mn></msub><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">y_1=0</annotation></semantics></math>, on retrouve la limite. Si <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>y</mi><mn>1</mn></msub><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">y_1=1</annotation></semantics></math>, la limite devient <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>20</mn><mo>+</mo><mi>M</mi></mrow><annotation encoding="application/x-tex">20+M</annotation></semantics></math>. Il faut qu’elle ne gêne plus jamais.</p>
+<p>Quel <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>M</mi><annotation encoding="application/x-tex">M</annotation></semantics></math> choisir&nbsp;? Le côté gauche vaut au plus <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>10</mn><mo>+</mo><mn>8</mn><mo>+</mo><mn>9</mn><mo>+</mo><mn>12</mn><mo>=</mo><mn>39</mn></mrow><annotation encoding="application/x-tex">10+8+9+12=39</annotation></semantics></math>. Il suffit donc que <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>20</mn><mo>+</mo><mi>M</mi><mo>≥</mo><mn>39</mn></mrow><annotation encoding="application/x-tex">20+M\ge39</annotation></semantics></math>. <strong>Le plus petit bon choix est <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>M</mi><mo>=</mo><mn>19</mn></mrow><annotation encoding="application/x-tex">M=19</annotation></semantics></math>.</strong></p>
+<p>Avec cette règle, le meilleur choix est D1 et D4, pour 38. Son budget d’ouverture est 22, et D1 donne le droit de dépasser 20.</p>
+<div class="methode enonce">
+<p>Méthode <em>Le grand M</em></p>
+<p>On veut que <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>a</mi><mo>⋅</mo><mi>x</mi><mo>≤</mo><mi>b</mi></mrow><annotation encoding="application/x-tex">a\cdot x\le b</annotation></semantics></math> soit vraie quand <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>y</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">y=0</annotation></semantics></math>, et sans effet quand <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>y</mi><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">y=1</annotation></semantics></math>.</p>
+<ol type="1">
+<li>Chercher la plus grande valeur <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>U</mi><annotation encoding="application/x-tex">U</annotation></semantics></math> que <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>a</mi><mo>⋅</mo><mi>x</mi></mrow><annotation encoding="application/x-tex">a\cdot x</annotation></semantics></math> peut prendre, avec les autres contraintes.</li>
+<li>Poser <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>M</mi><mo>=</mo><mi>U</mi><mo>−</mo><mi>b</mi></mrow><annotation encoding="application/x-tex">M=U-b</annotation></semantics></math>.</li>
+<li>Écrire <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>a</mi><mo>⋅</mo><mi>x</mi><mo>≤</mo><mi>b</mi><mo>+</mo><mi>M</mi><mspace width="0.167em"></mspace><mi>y</mi></mrow><annotation encoding="application/x-tex">a\cdot x\le b+M\,y</annotation></semantics></math>.</li>
+</ol>
+</div>
+<div class="attention enonce">
+<p>Attention <em>Un M trop grand est dangereux</em></p>
+<p>On lit parfois&nbsp;: «&nbsp;Prenez <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>M</mi><mo>=</mo><mn>100</mn><mspace width="0.167em"></mspace><mn>000</mn><mspace width="0.167em"></mspace><mn>000</mn></mrow><annotation encoding="application/x-tex">M=100\,000\,000</annotation></semantics></math>, c’est plus sûr.&nbsp;» C’est faux, pour deux raisons.</p>
+<ul>
+<li><strong>Le résultat peut être faux.</strong> Un logiciel travaille avec des nombres arrondis. Il accepte souvent <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>y</mi><mn>1</mn></msub><mo>=</mo><mtext mathvariant="normal">0,000001</mtext></mrow><annotation encoding="application/x-tex">y_1=\text{0,000001}</annotation></semantics></math> comme un zéro. Mais <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>M</mi><mspace width="0.167em"></mspace><msub><mi>y</mi><mn>1</mn></msub></mrow><annotation encoding="application/x-tex">M\,y_1</annotation></semantics></math> vaut alors 100. La limite de 20 devient 120, sans ouvrir D1.</li>
+<li><strong>Le calcul est plus lent.</strong> Un grand M donne une mauvaise limite. Le chapitre 2 explique pourquoi.</li>
+</ul>
+</div>
+<p>Le lien <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mo>∑</mo><mi>j</mi></msub><msub><mi>x</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mo>≤</mo><mn>6</mn><mspace width="0.167em"></mspace><msub><mi>y</mi><mi>i</mi></msub></mrow><annotation encoding="application/x-tex">\sum_j x_{ij}\le6\,y_i</annotation></semantics></math> est aussi un grand M. Ici, <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>M</mi><mo>=</mo><mn>6</mn></mrow><annotation encoding="application/x-tex">M=6</annotation></semantics></math>, car un dépôt livre au plus six communes.</p>
+</section>
+<section id="produit" class="level1">
+<h1>Le produit de deux décisions</h1>
+<p>L’État propose une aide de 2, si la coopérative ouvre D1 <strong>et</strong> D4. Le coût devient <math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>…</mi><mo>−</mo><mn>2</mn><mspace width="0.167em"></mspace><msub><mi>y</mi><mn>1</mn></msub><msub><mi>y</mi><mn>4</mn></msub><mi>.</mi></mrow><annotation encoding="application/x-tex">\dots-2\,y_1y_4 .</annotation></semantics></math> Le produit <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>y</mi><mn>1</mn></msub><msub><mi>y</mi><mn>4</mn></msub></mrow><annotation encoding="application/x-tex">y_1y_4</annotation></semantics></math> vaut 1 si les deux dépôts sont ouverts, et 0 sinon. C’est juste, mais ce n’est plus linéaire. On remplace ce produit par une nouvelle variable.</p>
+<div id="prop-produit" class="proposition enonce">
+<p>Proposition 1.5 <em>Remplacer un produit</em></p>
+<p>Soient <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>y</mi><mn>1</mn></msub><annotation encoding="application/x-tex">y_1</annotation></semantics></math> et <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>y</mi><mn>4</mn></msub><annotation encoding="application/x-tex">y_4</annotation></semantics></math> deux variables binaires. Le nombre <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>z</mi><annotation encoding="application/x-tex">z</annotation></semantics></math> respecte <math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>z</mi><mo>≤</mo><msub><mi>y</mi><mn>1</mn></msub><mo>,</mo><mspace width="2.0em"></mspace><mi>z</mi><mo>≤</mo><msub><mi>y</mi><mn>4</mn></msub><mo>,</mo><mspace width="2.0em"></mspace><mi>z</mi><mo>≥</mo><msub><mi>y</mi><mn>1</mn></msub><mo>+</mo><msub><mi>y</mi><mn>4</mn></msub><mo>−</mo><mn>1</mn><mo>,</mo><mspace width="2.0em"></mspace><mi>z</mi><mo>≥</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">z\le y_1,\qquad z\le y_4,\qquad z\ge y_1+y_4-1,\qquad z\ge0</annotation></semantics></math> si, et seulement si, <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>z</mi><mo>=</mo><msub><mi>y</mi><mn>1</mn></msub><msub><mi>y</mi><mn>4</mn></msub></mrow><annotation encoding="application/x-tex">z=y_1y_4</annotation></semantics></math>.</p>
+</div>
+<div class="preuve enonce">
+<p>Démonstration</p>
+<p>On regarde les quatre cas.</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th style="text-align: left;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>y</mi><mn>1</mn></msub><annotation encoding="application/x-tex">y_1</annotation></semantics></math></th>
+<th style="text-align: left;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>y</mi><mn>4</mn></msub><annotation encoding="application/x-tex">y_4</annotation></semantics></math></th>
+<th style="text-align: left;">Les inégalités donnent</th>
+<th style="text-align: right;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>z</mi><annotation encoding="application/x-tex">z</annotation></semantics></math></th>
+<th style="text-align: right;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>y</mi><mn>1</mn></msub><msub><mi>y</mi><mn>4</mn></msub></mrow><annotation encoding="application/x-tex">y_1y_4</annotation></semantics></math></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">0</td>
+<td style="text-align: left;">0</td>
+<td style="text-align: left;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>z</mi><mo>≤</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">z\le0</annotation></semantics></math> et <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>z</mi><mo>≥</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">z\ge0</annotation></semantics></math></td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">1</td>
+<td style="text-align: left;">0</td>
+<td style="text-align: left;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>z</mi><mo>≤</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">z\le0</annotation></semantics></math> et <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>z</mi><mo>≥</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">z\ge0</annotation></semantics></math></td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">0</td>
+<td style="text-align: left;">1</td>
+<td style="text-align: left;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>z</mi><mo>≤</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">z\le0</annotation></semantics></math> et <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>z</mi><mo>≥</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">z\ge0</annotation></semantics></math></td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">1</td>
+<td style="text-align: left;">1</td>
+<td style="text-align: left;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>z</mi><mo>≤</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">z\le1</annotation></semantics></math> et <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>z</mi><mo>≥</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">z\ge1</annotation></semantics></math></td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">1</td>
+</tr>
+</tbody>
+</table>
+<p>Dans chaque ligne, les deux dernières colonnes sont égales.</p>
+</div>
+<p>La variable <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>z</mi><annotation encoding="application/x-tex">z</annotation></semantics></math> n’a pas besoin d’être déclarée binaire&nbsp;: elle le devient toute seule.</p>
+<p>Avec l’aide, D1 et D4 coûtent <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>38</mn><mo>−</mo><mn>2</mn><mo>=</mo><mn mathvariant="bold">𝟑𝟔</mn></mrow><annotation encoding="application/x-tex">38-2=\mathbf{36}</annotation></semantics></math>. C’est mieux que 37. <strong>Le meilleur choix change.</strong> Une petite aide, bien placée, change la décision.</p>
+<p>Ici, l’aide baisse le coût. Le modèle veut donc un <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>z</mi><annotation encoding="application/x-tex">z</annotation></semantics></math> aussi grand que possible. Les deux premières inégalités suffisent alors. Si c’était une pénalité, il faudrait la troisième (exercice 9).</p>
+</section>
+<section id="prix" class="level1">
+<h1>Combien coûte une règle&nbsp;?</h1>
+<p>Le conseil hésite entre plusieurs règles. Chacune est raisonnable. Mais chacune a un prix.</p>
+<div id="prop-regle" class="proposition enonce">
+<p>Proposition 1.6 <em>Une règle ne fait jamais baisser le coût</em></p>
+<p>Quand on ajoute une règle, le meilleur coût reste le même, ou il monte.</p>
+</div>
+<div class="preuve enonce">
+<p>Démonstration</p>
+<p>Une règle enlève des choix, et elle n’en ajoute pas. Le plus petit coût d’une liste ne baisse pas quand on enlève des lignes.</p>
+</div>
+<p>On appelle <strong>prix de la règle</strong> la différence entre les deux meilleurs coûts.</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th style="text-align: left;">Règle</th>
+<th style="text-align: right;">Choix</th>
+<th style="text-align: left;">Meilleur</th>
+<th style="text-align: right;">Coût</th>
+<th style="text-align: right;">Prix</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">aucune</td>
+<td style="text-align: right;">15</td>
+<td style="text-align: left;">D3 et D4</td>
+<td style="text-align: right;"><strong>37</strong></td>
+<td style="text-align: right;"></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">pas D3 et D4</td>
+<td style="text-align: right;">11</td>
+<td style="text-align: left;">D1 et D4</td>
+<td style="text-align: right;">38</td>
+<td style="text-align: right;">1</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">si D4, alors D1</td>
+<td style="text-align: right;">11</td>
+<td style="text-align: left;">D1 et D4</td>
+<td style="text-align: right;">38</td>
+<td style="text-align: right;">1</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">D1 ou D2</td>
+<td style="text-align: right;">12</td>
+<td style="text-align: left;">D1 et D4</td>
+<td style="text-align: right;">38</td>
+<td style="text-align: right;">1</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">un seul dépôt</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: left;">D1</td>
+<td style="text-align: right;">39</td>
+<td style="text-align: right;">2</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">budget de 20</td>
+<td style="text-align: right;">8</td>
+<td style="text-align: left;">D1</td>
+<td style="text-align: right;">39</td>
+<td style="text-align: right;">2</td>
+</tr>
+</tbody>
+</table>
+<p>La colonne «&nbsp;Choix&nbsp;» donne le nombre de choix permis. Ce tableau aide le conseil. Il ne dit pas si une règle est bonne. Il dit ce qu’elle coûte&nbsp;: 1 million par an, ou 2 millions. Le conseil peut alors décider.</p>
+<div class="attention enonce">
+<p>Attention <em>Les prix ne s'additionnent pas</em></p>
+<p>Fermer D1 ne coûte rien, car D1 n’est pas dans le meilleur choix. Séparer D3 et D4 coûte 1. Mais les deux règles <strong>ensemble</strong> coûtent 5&nbsp;: il ne reste que D4 seul, pour 42. Il faut toujours calculer les règles ensemble (exercice 12).</p>
+</div>
+<div class="reperes enonce">
+<p>Repères <em>Un modèle, beaucoup de métiers</em></p>
+<p>En 1960, George Dantzig montre que beaucoup de problèmes difficiles deviennent des programmes linéaires avec quelques variables entières <span class="citation" data-cites="dantzig1960">(<a href="#ref-dantzig1960" role="doc-biblioref">Dantzig, 1960</a>)</span>. En 1965, Michel Balinski présente les méthodes et les usages connus <span class="citation" data-cites="balinski1965">(<a href="#ref-balinski1965" role="doc-biblioref">Balinski, 1965</a>)</span>. Pour apprendre à écrire des modèles, le livre de Paul Williams est une référence <span class="citation" data-cites="williams2013">(<a href="#ref-williams2013" role="doc-biblioref">Williams, 2013</a>)</span>. Pour la théorie, on peut lire Laurence Wolsey <span class="citation" data-cites="wolsey2020">(<a href="#ref-wolsey2020" role="doc-biblioref">Wolsey, 2020</a>)</span>.</p>
+</div>
+<div class="essai" id="essai"><p class="essai-t">Essayez : ouvrez des dépôts</p><p id="es-q">Touchez un dépôt pour l'ouvrir ou le fermer. Chaque commune prend le moins cher. Peut-on arriver à 37&nbsp;?</p><div id="es-b" style="display:flex;flex-wrap:wrap;gap:.5rem;margin-top:.7rem"></div><div id="es-t" style="overflow-x:auto"></div><p id="es-lu" aria-live="polite"></p></div>
+<script src="../../_commun/essai-depots.js"></script>
+</section>
+<section id="calcul" class="level1">
+<h1>Vérifier par le calcul</h1>
+<section id="avec-r" class="level2">
+<h2 class="anchored" data-anchor-id="avec-r">Avec R</h2>
+<p>On calcule le coût des quinze choix. Chaque règle devient un filtre.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a>ouvrir <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="dv">10</span>, <span class="dv">8</span>, <span class="dv">9</span>, <span class="dv">12</span>)</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>livrer <span class="ot">&lt;-</span> <span class="fu">matrix</span>(<span class="fu">c</span>(<span class="dv">3</span>,  <span class="dv">9</span>, <span class="dv">5</span>,  <span class="dv">2</span>,  <span class="dv">2</span>,  <span class="dv">8</span>,</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>                   <span class="dv">4</span>, <span class="dv">10</span>, <span class="dv">8</span>,  <span class="dv">8</span>,  <span class="dv">8</span>, <span class="dv">10</span>,</span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>                   <span class="dv">2</span>, <span class="dv">10</span>, <span class="dv">6</span>, <span class="dv">12</span>,  <span class="dv">3</span>,  <span class="dv">4</span>,</span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>                   <span class="dv">8</span>,  <span class="dv">6</span>, <span class="dv">2</span>,  <span class="dv">2</span>, <span class="dv">11</span>,  <span class="dv">1</span>), <span class="dv">4</span>, <span class="at">byrow =</span> <span class="cn">TRUE</span>)</span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>Y <span class="ot">&lt;-</span> <span class="fu">as.matrix</span>(<span class="fu">expand.grid</span>(<span class="at">D1 =</span> <span class="dv">0</span><span class="sc">:</span><span class="dv">1</span>, <span class="at">D2 =</span> <span class="dv">0</span><span class="sc">:</span><span class="dv">1</span>, <span class="at">D3 =</span> <span class="dv">0</span><span class="sc">:</span><span class="dv">1</span>,</span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>                           <span class="at">D4 =</span> <span class="dv">0</span><span class="sc">:</span><span class="dv">1</span>))[<span class="sc">-</span><span class="dv">1</span>, ]   <span class="co"># 15 choix</span></span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>cout <span class="ot">&lt;-</span> <span class="fu">apply</span>(Y, <span class="dv">1</span>, <span class="cf">function</span>(y) {</span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a>  o <span class="ot">&lt;-</span> y <span class="sc">==</span> <span class="dv">1</span></span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a>  <span class="fu">sum</span>(ouvrir[o]) <span class="sc">+</span></span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a>    <span class="fu">sum</span>(<span class="fu">apply</span>(livrer[o, , <span class="at">drop =</span> <span class="cn">FALSE</span>], <span class="dv">2</span>, min)) })</span>
+<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a>meilleur <span class="ot">&lt;-</span> <span class="cf">function</span>(texte, permis, <span class="at">aide =</span> <span class="dv">0</span>) {</span>
+<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a>  z <span class="ot">&lt;-</span> (cout <span class="sc">-</span> aide)[permis]</span>
+<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a>  y <span class="ot">&lt;-</span> Y[permis, , drop <span class="ot">=</span> <span class="cn">FALSE</span>][<span class="fu">which.min</span>(z), ]</span>
+<span id="cb1-15"><a href="#cb1-15" aria-hidden="true" tabindex="-1"></a>  <span class="fu">cat</span>(<span class="fu">sprintf</span>(<span class="st">"%-24s %2d choix, %d : %s</span><span class="sc">\n</span><span class="st">"</span>, texte,</span>
+<span id="cb1-16"><a href="#cb1-16" aria-hidden="true" tabindex="-1"></a>      <span class="fu">sum</span>(permis), <span class="fu">min</span>(z),</span>
+<span id="cb1-17"><a href="#cb1-17" aria-hidden="true" tabindex="-1"></a>      <span class="fu">paste</span>(<span class="fu">names</span>(y)[y <span class="sc">==</span> <span class="dv">1</span>], <span class="at">collapse =</span> <span class="st">" "</span>))) }</span>
+<span id="cb1-18"><a href="#cb1-18" aria-hidden="true" tabindex="-1"></a>y <span class="ot">&lt;-</span> <span class="fu">as.data.frame</span>(Y)</span>
+<span id="cb1-19"><a href="#cb1-19" aria-hidden="true" tabindex="-1"></a><span class="fu">meilleur</span>(<span class="st">"sans regle"</span>, y<span class="sc">$</span>D1 <span class="sc">&gt;=</span> <span class="dv">0</span>)</span>
+<span id="cb1-20"><a href="#cb1-20" aria-hidden="true" tabindex="-1"></a><span class="fu">meilleur</span>(<span class="st">"pas D3 et D4"</span>, y<span class="sc">$</span>D3 <span class="sc">+</span> y<span class="sc">$</span>D4 <span class="sc">&lt;=</span> <span class="dv">1</span>)</span>
+<span id="cb1-21"><a href="#cb1-21" aria-hidden="true" tabindex="-1"></a><span class="fu">meilleur</span>(<span class="st">"si D4, alors D1"</span>, y<span class="sc">$</span>D4 <span class="sc">&lt;=</span> y<span class="sc">$</span>D1)</span>
+<span id="cb1-22"><a href="#cb1-22" aria-hidden="true" tabindex="-1"></a><span class="fu">meilleur</span>(<span class="st">"D1 ou D2"</span>, y<span class="sc">$</span>D1 <span class="sc">+</span> y<span class="sc">$</span>D2 <span class="sc">&gt;=</span> <span class="dv">1</span>)</span>
+<span id="cb1-23"><a href="#cb1-23" aria-hidden="true" tabindex="-1"></a><span class="fu">meilleur</span>(<span class="st">"un seul depot"</span>, <span class="fu">rowSums</span>(y) <span class="sc">&lt;=</span> <span class="dv">1</span>)</span>
+<span id="cb1-24"><a href="#cb1-24" aria-hidden="true" tabindex="-1"></a><span class="fu">meilleur</span>(<span class="st">"budget de 20"</span>, Y <span class="sc">%*%</span> ouvrir <span class="sc">&lt;=</span> <span class="dv">20</span>)</span>
+<span id="cb1-25"><a href="#cb1-25" aria-hidden="true" tabindex="-1"></a><span class="fu">meilleur</span>(<span class="st">"aide de 2, D1 et D4"</span>, y<span class="sc">$</span>D1 <span class="sc">&gt;=</span> <span class="dv">0</span>,</span>
+<span id="cb1-26"><a href="#cb1-26" aria-hidden="true" tabindex="-1"></a>         <span class="dv">2</span> <span class="sc">*</span> y<span class="sc">$</span>D1 <span class="sc">*</span> y<span class="sc">$</span>D4)</span></code></pre></div><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></div>
+<pre class="sortie">sans regle               15 choix, 37 : D3 D4
+pas D3 et D4             11 choix, 38 : D1 D4
+si D4, alors D1          11 choix, 38 : D1 D4
+D1 ou D2                 12 choix, 38 : D1 D4
+un seul depot             4 choix, 39 : D1
+budget de 20              8 choix, 39 : D1
+aide de 2, D1 et D4      15 choix, 36 : D1 D4</pre>
+<p>On retrouve le tableau des prix. Mais ce programme essaie tout. Il ne marcherait pas avec 50 dépôts.</p>
+</section>
+<section id="avec-python" class="level2">
+<h2 class="anchored" data-anchor-id="avec-python">Avec Python</h2>
+<p>On écrit cette fois le vrai modèle. La fonction <code>milp</code> de <code>scipy</code> cherche la meilleure solution, sans essayer tous les choix. Chaque appel à <code>ajouter</code> écrit une contrainte.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> scipy.optimize <span class="im">import</span> (milp, LinearConstraint,</span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>                            Bounds)</span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a>ouvrir <span class="op">=</span> np.array([<span class="dv">10</span>, <span class="dv">8</span>, <span class="dv">9</span>, <span class="dv">12</span>])</span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a>livrer <span class="op">=</span> np.array([[<span class="dv">3</span>, <span class="dv">9</span>, <span class="dv">5</span>, <span class="dv">2</span>, <span class="dv">2</span>, <span class="dv">8</span>],</span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a>                   [<span class="dv">4</span>, <span class="dv">10</span>, <span class="dv">8</span>, <span class="dv">8</span>, <span class="dv">8</span>, <span class="dv">10</span>],</span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a>                   [<span class="dv">2</span>, <span class="dv">10</span>, <span class="dv">6</span>, <span class="dv">12</span>, <span class="dv">3</span>, <span class="dv">4</span>],</span>
+<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a>                   [<span class="dv">8</span>, <span class="dv">6</span>, <span class="dv">2</span>, <span class="dv">2</span>, <span class="dv">11</span>, <span class="dv">1</span>]])</span>
+<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a>m, n <span class="op">=</span> livrer.shape</span>
+<span id="cb2-10"><a href="#cb2-10" aria-hidden="true" tabindex="-1"></a>N <span class="op">=</span> m <span class="op">+</span> m <span class="op">*</span> n <span class="op">+</span> <span class="dv">1</span>      <span class="co"># y, puis x, puis z (l'aide)</span></span>
+<span id="cb2-11"><a href="#cb2-11" aria-hidden="true" tabindex="-1"></a>x <span class="op">=</span> <span class="kw">lambda</span> i, j: m <span class="op">+</span> i <span class="op">*</span> n <span class="op">+</span> j</span>
+<span id="cb2-12"><a href="#cb2-12" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> resoudre(liens, aide<span class="op">=</span><span class="dv">0</span>, regles<span class="op">=</span>()):</span>
+<span id="cb2-13"><a href="#cb2-13" aria-hidden="true" tabindex="-1"></a>    c <span class="op">=</span> np.r_[ouvrir, livrer.ravel(), <span class="op">-</span>aide]</span>
+<span id="cb2-14"><a href="#cb2-14" aria-hidden="true" tabindex="-1"></a>    C <span class="op">=</span> []</span>
+<span id="cb2-15"><a href="#cb2-15" aria-hidden="true" tabindex="-1"></a>    <span class="kw">def</span> ajouter(termes, bas, haut):</span>
+<span id="cb2-16"><a href="#cb2-16" aria-hidden="true" tabindex="-1"></a>        a <span class="op">=</span> np.zeros(N)</span>
+<span id="cb2-17"><a href="#cb2-17" aria-hidden="true" tabindex="-1"></a>        <span class="cf">for</span> k, v <span class="kw">in</span> termes:</span>
+<span id="cb2-18"><a href="#cb2-18" aria-hidden="true" tabindex="-1"></a>            a[k] <span class="op">+=</span> v</span>
+<span id="cb2-19"><a href="#cb2-19" aria-hidden="true" tabindex="-1"></a>        C.append(LinearConstraint(a, bas, haut))</span>
+<span id="cb2-20"><a href="#cb2-20" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> j <span class="kw">in</span> <span class="bu">range</span>(n):               <span class="co"># chaque commune</span></span>
+<span id="cb2-21"><a href="#cb2-21" aria-hidden="true" tabindex="-1"></a>        ajouter([(x(i, j), <span class="dv">1</span>) <span class="cf">for</span> i <span class="kw">in</span> <span class="bu">range</span>(m)], <span class="dv">1</span>, <span class="dv">1</span>)</span>
+<span id="cb2-22"><a href="#cb2-22" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> i <span class="kw">in</span> <span class="bu">range</span>(m):               <span class="co"># dépôt fermé</span></span>
+<span id="cb2-23"><a href="#cb2-23" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> liens <span class="op">==</span> <span class="st">"24 liens"</span>:</span>
+<span id="cb2-24"><a href="#cb2-24" aria-hidden="true" tabindex="-1"></a>            <span class="cf">for</span> j <span class="kw">in</span> <span class="bu">range</span>(n):</span>
+<span id="cb2-25"><a href="#cb2-25" aria-hidden="true" tabindex="-1"></a>                ajouter([(x(i, j), <span class="dv">1</span>), (i, <span class="op">-</span><span class="dv">1</span>)], <span class="op">-</span><span class="dv">9</span>, <span class="dv">0</span>)</span>
+<span id="cb2-26"><a href="#cb2-26" aria-hidden="true" tabindex="-1"></a>        <span class="cf">else</span>:</span>
+<span id="cb2-27"><a href="#cb2-27" aria-hidden="true" tabindex="-1"></a>            ajouter([(x(i, j), <span class="dv">1</span>) <span class="cf">for</span> j <span class="kw">in</span> <span class="bu">range</span>(n)]</span>
+<span id="cb2-28"><a href="#cb2-28" aria-hidden="true" tabindex="-1"></a>                    <span class="op">+</span> [(i, <span class="op">-</span>n)], <span class="op">-</span><span class="dv">9</span>, <span class="dv">0</span>)</span>
+<span id="cb2-29"><a href="#cb2-29" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> i <span class="kw">in</span> (<span class="dv">0</span>, <span class="dv">3</span>):                 <span class="co"># z &lt;= y1, z &lt;= y4</span></span>
+<span id="cb2-30"><a href="#cb2-30" aria-hidden="true" tabindex="-1"></a>        ajouter([(N <span class="op">-</span> <span class="dv">1</span>, <span class="dv">1</span>), (i, <span class="op">-</span><span class="dv">1</span>)], <span class="op">-</span><span class="dv">9</span>, <span class="dv">0</span>)</span>
+<span id="cb2-31"><a href="#cb2-31" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> r <span class="kw">in</span> regles:</span>
+<span id="cb2-32"><a href="#cb2-32" aria-hidden="true" tabindex="-1"></a>        ajouter(<span class="op">*</span>r)</span>
+<span id="cb2-33"><a href="#cb2-33" aria-hidden="true" tabindex="-1"></a>    s <span class="op">=</span> milp(c, constraints<span class="op">=</span>C, bounds<span class="op">=</span>Bounds(<span class="dv">0</span>, <span class="dv">1</span>),</span>
+<span id="cb2-34"><a href="#cb2-34" aria-hidden="true" tabindex="-1"></a>             integrality<span class="op">=</span>np.ones(N))</span>
+<span id="cb2-35"><a href="#cb2-35" aria-hidden="true" tabindex="-1"></a>    y <span class="op">=</span> np.<span class="bu">round</span>(s.x[:m])</span>
+<span id="cb2-36"><a href="#cb2-36" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="bu">round</span>(s.fun), [<span class="ss">f"D</span><span class="sc">{</span>i <span class="op">+</span> <span class="dv">1</span><span class="sc">}</span><span class="ss">"</span> <span class="cf">for</span> i <span class="kw">in</span> <span class="bu">range</span>(m)</span>
+<span id="cb2-37"><a href="#cb2-37" aria-hidden="true" tabindex="-1"></a>                          <span class="cf">if</span> y[i]]</span>
+<span id="cb2-38"><a href="#cb2-38" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"24 liens :"</span>, <span class="op">*</span>resoudre(<span class="st">"24 liens"</span>))</span>
+<span id="cb2-39"><a href="#cb2-39" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"4 liens  :"</span>, <span class="op">*</span>resoudre(<span class="st">"4 liens"</span>))</span>
+<span id="cb2-40"><a href="#cb2-40" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"aide de 2 :"</span>, <span class="op">*</span>resoudre(<span class="st">"24 liens"</span>, <span class="dv">2</span>))</span>
+<span id="cb2-41"><a href="#cb2-41" aria-hidden="true" tabindex="-1"></a>b <span class="op">=</span> [(i, ouvrir[i]) <span class="cf">for</span> i <span class="kw">in</span> <span class="bu">range</span>(m)]     <span class="co"># budget</span></span>
+<span id="cb2-42"><a href="#cb2-42" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"budget 20 :"</span>, <span class="op">*</span>resoudre(<span class="st">"24 liens"</span>, <span class="dv">0</span>,</span>
+<span id="cb2-43"><a href="#cb2-43" aria-hidden="true" tabindex="-1"></a>                               [(b, <span class="dv">0</span>, <span class="dv">20</span>)]))</span>
+<span id="cb2-44"><a href="#cb2-44" aria-hidden="true" tabindex="-1"></a>b[<span class="dv">0</span>] <span class="op">=</span> (<span class="dv">0</span>, <span class="dv">10</span> <span class="op">-</span> <span class="dv">19</span>)       <span class="co"># + 19 si D1 est ouvert</span></span>
+<span id="cb2-45"><a href="#cb2-45" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"budget 20, sauf avec D1 :"</span>,</span>
+<span id="cb2-46"><a href="#cb2-46" aria-hidden="true" tabindex="-1"></a>      <span class="op">*</span>resoudre(<span class="st">"24 liens"</span>, <span class="dv">0</span>, [(b, <span class="op">-</span><span class="dv">9</span>, <span class="dv">20</span>)]))</span></code></pre></div><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></div>
+<pre class="sortie">24 liens : 37 ['D3', 'D4']
+4 liens  : 37 ['D3', 'D4']
+aide de 2 : 36 ['D1', 'D4']
+budget 20 : 39 ['D1']
+budget 20, sauf avec D1 : 38 ['D1', 'D4']</pre>
+<p>Les deux écritures des liens donnent le même résultat, comme le théorème le dit. L’aide et le budget donnent aussi les nombres calculés à la main.</p>
+</section>
+</section>
+<section id="synthese" class="level1">
+<h1>Synthèse</h1>
+<div class="retenir enonce">
+<p>À retenir</p>
+<ul>
+<li>Une variable binaire représente une décision&nbsp;: 1 pour oui, 0 pour non.</li>
+<li>Un coût fixe s’écrit <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>f</mi><mi>i</mi></msub><msub><mi>y</mi><mi>i</mi></msub></mrow><annotation encoding="application/x-tex">f_iy_i</annotation></semantics></math>. Il faut relier <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>y</mi><mi>i</mi></msub><annotation encoding="application/x-tex">y_i</annotation></semantics></math> aux autres décisions.</li>
+<li>Toute règle sur des variables binaires s’écrit avec des inégalités linéaires.</li>
+<li>Un grand M allume ou éteint une contrainte. On prend le plus petit M possible.</li>
+<li>Le produit de deux variables binaires devient une variable et quatre inégalités.</li>
+<li>Une règle a un prix, et les prix ne s’additionnent pas.</li>
+</ul>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th style="text-align: left;">Situation</th>
+<th style="text-align: left;">Meilleur choix</th>
+<th style="text-align: right;">Coût</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Le meilleur dépôt seul</td>
+<td style="text-align: left;">D1</td>
+<td style="text-align: right;">39</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Sans règle</td>
+<td style="text-align: left;">D3 et D4</td>
+<td style="text-align: right;">37</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Avec une aide de 2 pour D1 et D4</td>
+<td style="text-align: left;">D1 et D4</td>
+<td style="text-align: right;">36</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Budget de 20, sauf avec D1</td>
+<td style="text-align: left;">D1 et D4</td>
+<td style="text-align: right;">38</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>Le modèle est écrit. Un logiciel le résout. Mais comment fait-il, et comment prouve-t-il que 37 est le minimum sans tout essayer&nbsp;? La première idée est étrange&nbsp;: on accepte d’ouvrir une <strong>moitié</strong> de dépôt. C’est le sujet du chapitre 2.</p>
+</section>
+<section id="exercices" class="level1">
+<h1>Questions et exercices</h1>
+<section id="questions-de-compréhension" class="level2">
+<h2 class="anchored" data-anchor-id="questions-de-compréhension">Questions de compréhension</h2>
+<ol type="1">
+<li>Pourquoi faut-il relier <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>y</mi><mi>i</mi></msub><annotation encoding="application/x-tex">y_i</annotation></semantics></math> et <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>x</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><annotation encoding="application/x-tex">x_{ij}</annotation></semantics></math>&nbsp;?</li>
+<li>Pourquoi D1 n’est-il pas dans le meilleur choix&nbsp;?</li>
+<li>Que permet encore la règle «&nbsp;si D4, alors D1&nbsp;» quand D4 est fermé&nbsp;?</li>
+<li>Comment choisit-on un grand M&nbsp;?</li>
+<li>Que veut dire «&nbsp;le prix d’une règle&nbsp;»&nbsp;?</li>
+</ol>
+</section>
+<section id="exercices-1" class="level2">
+<h2 class="anchored" data-anchor-id="exercices-1">Exercices</h2>
+<div class="exercice enonce">
+<p>Exercice 1.1 <em>Facile</em></p>
+<p><strong>Traduire.</strong> Écrivez chaque règle avec une inégalité ou une égalité.</p>
+<ol type="1">
+<li>On ouvre D2 ou D3, ou les deux.</li>
+<li>On ouvre exactement deux dépôts.</li>
+<li>Si l’on ouvre D3, on n’ouvre pas D1.</li>
+<li>Si l’on ouvre D1 et D3, on ouvre aussi D4.</li>
+</ol>
+</div>
+<div class="exercice enonce">
+<p>Exercice 1.2 <em>Facile</em></p>
+<p><strong>Lire.</strong> Dites chaque inégalité avec une phrase.</p>
+<ol type="1">
+<li><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>y</mi><mn>2</mn></msub><mo>+</mo><msub><mi>y</mi><mn>4</mn></msub><mo>≤</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">y_2+y_4\le1</annotation></semantics></math></li>
+<li><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>y</mi><mn>3</mn></msub><mo>≤</mo><msub><mi>y</mi><mn>1</mn></msub><mo>+</mo><msub><mi>y</mi><mn>2</mn></msub></mrow><annotation encoding="application/x-tex">y_3\le y_1+y_2</annotation></semantics></math></li>
+<li><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>y</mi><mn>1</mn></msub><mo>+</mo><msub><mi>y</mi><mn>2</mn></msub><mo>+</mo><msub><mi>y</mi><mn>3</mn></msub><mo>≥</mo><mn>2</mn><mspace width="0.167em"></mspace><msub><mi>y</mi><mn>4</mn></msub></mrow><annotation encoding="application/x-tex">y_1+y_2+y_3\ge2\,y_4</annotation></semantics></math></li>
+</ol>
+</div>
+<div class="exercice enonce">
+<p>Exercice 1.3 <em>Facile</em></p>
+<p><strong>Un choix à la main.</strong> On ouvre D1 et D3.</p>
+<ol type="1">
+<li>Qui livre chaque commune&nbsp;?</li>
+<li>Calculez le coût total.</li>
+<li>On ajoute D4. De combien baisse le coût des livraisons&nbsp;? Faut-il l’ajouter&nbsp;?</li>
+</ol>
+</div>
+<div class="exercice enonce">
+<p>Exercice 1.4 <em>Facile</em></p>
+<p><strong>Interdire un seul choix.</strong> Le conseil refuse d’ouvrir D1 et D3 sans rien d’autre.</p>
+<ol type="1">
+<li>Écrivez ce choix comme une liste de 0 et de 1.</li>
+<li>Donnez l’inégalité qui l’interdit.</li>
+<li>Vérifiez qu’elle permet D1, D3 et D4.</li>
+</ol>
+</div>
+<div class="exercice enonce">
+<p>Exercice 1.5 <em>Moyen</em></p>
+<p><strong>Le prix d’une promesse.</strong> Utilisez la figure des quinze choix.</p>
+<ol type="1">
+<li>Le maire de C1 veut absolument D2. Quel est le meilleur choix avec D2&nbsp;? Quel est le prix de cette promesse&nbsp;?</li>
+<li>Le conseil veut exactement trois dépôts. Quel est le prix de cette règle&nbsp;?</li>
+<li>D1 n’est plus à louer. Que perd la coopérative&nbsp;?</li>
+</ol>
+</div>
+<div class="exercice enonce">
+<p>Exercice 1.6 <em>Moyen</em></p>
+<p><strong>Un dépôt bien utilisé.</strong> Si D4 ouvre, il doit livrer au moins cinq communes.</p>
+<ol type="1">
+<li>Écrivez cette règle.</li>
+<li>Avec D3 et D4, D4 livre quatre communes. Laquelle faut-il lui donner en plus&nbsp;? Quel est le nouveau coût&nbsp;?</li>
+<li>Donnez le meilleur choix avec cette règle. On admet que D1 et D4 coûtent alors 43.</li>
+</ol>
+</div>
+<div class="exercice enonce">
+<p>Exercice 1.7 <em>Moyen</em></p>
+<p><strong>Trois machines.</strong> On doit produire 100 pièces. Une machine utilisée a un coût fixe, un coût par pièce et une capacité.</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th style="text-align: left;">Machine</th>
+<th style="text-align: right;">Coût fixe</th>
+<th style="text-align: right;">Coût par pièce</th>
+<th style="text-align: right;">Capacité</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">A</td>
+<td style="text-align: right;">200</td>
+<td style="text-align: right;">5</td>
+<td style="text-align: right;">80</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">B</td>
+<td style="text-align: right;">300</td>
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">70</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">C</td>
+<td style="text-align: right;">100</td>
+<td style="text-align: right;">8</td>
+<td style="text-align: right;">50</td>
+</tr>
+</tbody>
+</table>
+<ol type="1">
+<li>Écrivez le modèle, avec <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>q</mi><mi>i</mi></msub><annotation encoding="application/x-tex">q_i</annotation></semantics></math> pièces sur la machine <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>i</mi><annotation encoding="application/x-tex">i</annotation></semantics></math>, et <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>y</mi><mi>i</mi></msub><annotation encoding="application/x-tex">y_i</annotation></semantics></math> binaire.</li>
+<li>Quels groupes de machines ont assez de capacité&nbsp;?</li>
+<li>Trouvez le meilleur plan. Pourquoi une machine utilisée doit-elle aussi avoir un minimum, par exemple 20 pièces&nbsp;? Écrivez-le.</li>
+</ol>
+</div>
+<div class="exercice enonce">
+<p>Exercice 1.8 <em>Moyen</em></p>
+<p><strong>L’un avant l’autre.</strong> Une machine fait deux travaux. Le premier dure 3 heures, le second dure 5 heures. Ils commencent à <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>s</mi><mn>1</mn></msub><annotation encoding="application/x-tex">s_1</annotation></semantics></math> et <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>s</mi><mn>2</mn></msub><annotation encoding="application/x-tex">s_2</annotation></semantics></math>, et tout doit finir avant 10. Les deux travaux ne peuvent pas être faits en même temps.</p>
+<ol type="1">
+<li>Écrivez les deux cas possibles.</li>
+<li>Utilisez une variable binaire et deux grands M pour les réunir.</li>
+<li>Quel est le plus petit <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>M</mi><annotation encoding="application/x-tex">M</annotation></semantics></math> pour chaque inégalité&nbsp;?</li>
+</ol>
+</div>
+<div class="exercice enonce">
+<p>Exercice 1.9 <em>Moyen</em></p>
+<p><strong>Une pénalité.</strong> D1 et D3 utilisent la même route. S’ils sont ouverts tous les deux, on paie 3 de plus.</p>
+<ol type="1">
+<li>Écrivez cette pénalité avec une variable <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>z</mi><annotation encoding="application/x-tex">z</annotation></semantics></math>.</li>
+<li>Quelle inégalité empêche le modèle de tricher&nbsp;? Que ferait-il sans elle&nbsp;?</li>
+<li>Le meilleur choix change-t-il&nbsp;?</li>
+</ol>
+</div>
+<div class="exercice enonce">
+<p>Exercice 1.10 <em>Avancé</em></p>
+<p><strong>Une ou deux inégalités.</strong> La règle est&nbsp;: «&nbsp;si D4 ouvre, alors D1 et D2 ouvrent&nbsp;».</p>
+<ol type="1">
+<li>Écrivez-la avec deux inégalités, puis avec une seule.</li>
+<li>Montrez que les deux écritures acceptent les mêmes choix en 0 et 1.</li>
+<li>Trouvez des valeurs entre 0 et 1 qui respectent la seconde écriture, mais pas la première.</li>
+</ol>
+</div>
+<div class="exercice enonce">
+<p>Exercice 1.11 <em>Avancé</em></p>
+<p><strong>Un produit de <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>n</mi><annotation encoding="application/x-tex">n</annotation></semantics></math> décisions.</strong> On veut <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>z</mi><mo>=</mo><msub><mi>y</mi><mn>1</mn></msub><msub><mi>y</mi><mn>2</mn></msub><mi>⋯</mi><msub><mi>y</mi><mi>n</mi></msub></mrow><annotation encoding="application/x-tex">z=y_1y_2\cdots y_n</annotation></semantics></math>, avec des variables binaires.</p>
+<ol type="1">
+<li>Proposez des inégalités qui généralisent le cas de deux variables.</li>
+<li>Prouvez qu’elles donnent bien le produit.</li>
+<li>On utilise seulement <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mspace width="0.167em"></mspace><mi>z</mi><mo>≤</mo><msub><mi>y</mi><mn>1</mn></msub><mo>+</mo><mi>…</mi><mo>+</mo><msub><mi>y</mi><mi>n</mi></msub></mrow><annotation encoding="application/x-tex">n\,z\le y_1+\dots+y_n</annotation></semantics></math> à la place des inégalités <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>z</mi><mo>≤</mo><msub><mi>y</mi><mi>i</mi></msub></mrow><annotation encoding="application/x-tex">z\le y_i</annotation></semantics></math>. Est-ce encore juste, si <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>z</mi><annotation encoding="application/x-tex">z</annotation></semantics></math> est binaire&nbsp;? Et si <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>z</mi><annotation encoding="application/x-tex">z</annotation></semantics></math> n’est pas binaire&nbsp;?</li>
+</ol>
+</div>
+<div class="exercice enonce">
+<p>Exercice 1.12 <em>Avancé</em></p>
+<p><strong>Les prix ne s’additionnent pas.</strong> Notons <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo stretchy="false" form="prefix">(</mo><mi>A</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">p(A)</annotation></semantics></math> le prix de la règle <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>A</mi><annotation encoding="application/x-tex">A</annotation></semantics></math>, et <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo stretchy="false" form="prefix">(</mo><mi>A</mi><mo>,</mo><mi>B</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">p(A,B)</annotation></semantics></math> le prix des deux règles ensemble.</p>
+<ol type="1">
+<li>Montrez que <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo stretchy="false" form="prefix">(</mo><mi>A</mi><mo>,</mo><mi>B</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">p(A,B)</annotation></semantics></math> est au moins le plus grand des deux prix <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo stretchy="false" form="prefix">(</mo><mi>A</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">p(A)</annotation></semantics></math> et <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo stretchy="false" form="prefix">(</mo><mi>B</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">p(B)</annotation></semantics></math>.</li>
+<li>Montrez avec la coopérative que <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo stretchy="false" form="prefix">(</mo><mi>A</mi><mo>,</mo><mi>B</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">p(A,B)</annotation></semantics></math> peut être plus grand que <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo stretchy="false" form="prefix">(</mo><mi>A</mi><mo stretchy="false" form="postfix">)</mo><mo>+</mo><mi>p</mi><mo stretchy="false" form="prefix">(</mo><mi>B</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">p(A)+p(B)</annotation></semantics></math>. Prenez «&nbsp;D1 fermé&nbsp;» et «&nbsp;pas D3 et D4 ensemble&nbsp;».</li>
+<li>Montrez qu’il peut aussi être plus petit. Prenez «&nbsp;pas D3 et D4 ensemble&nbsp;» et «&nbsp;budget de 20&nbsp;».</li>
+</ol>
+</div>
+<p>Les solutions détaillées sont dans <a href="../../documents/ent-01-cor.html">un document séparé</a>.</p>
+</section>
+</section>
+<section id="références" class="level1">
+<h1>Références</h1>
+<div id="refs" class="references csl-bib-body hanging-indent" data-entry-spacing="0" data-line-spacing="2" role="list">
+<div id="ref-balinski1965" class="csl-entry" role="listitem">
+Balinski, M. L. (1965). Integer Programming: Methods, Uses, Computations. <em>Management Science</em>, <em>12</em>(3), 253‑313. <a href="https://doi.org/10.1287/mnsc.12.3.253">https://doi.org/10.1287/mnsc.12.3.253</a>
+</div>
+<div id="ref-dantzig1960" class="csl-entry" role="listitem">
+Dantzig, G. B. (1960). On the Significance of Solving Linear Programming Problems with Some Integer Variables. <em>Econometrica</em>, <em>28</em>(1), 30‑44. <a href="https://doi.org/10.2307/1905292">https://doi.org/10.2307/1905292</a>
+</div>
+<div id="ref-williams2013" class="csl-entry" role="listitem">
+Williams, H. P. (2013). <em>Model Building in Mathematical Programming</em> (5e éd.). Wiley.
+</div>
+<div id="ref-wolsey2020" class="csl-entry" role="listitem">
+Wolsey, L. A. (2020). <em>Integer Programming</em> (2e éd.). Wiley.
+</div>
+</div>
+<nav class="suite" aria-label="Chapitres voisins"><div><span>Chapitre suivant</span>Relaxation et bornes, prévu</div></nav>
+
+
+</section>
+
+</main> <!-- /main -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    // Ensure there is a toggle, if there isn't float one in the top right
+    if (window.document.querySelector('.quarto-color-scheme-toggle') === null) {
+      const toggle = window.document.createElement('button');
+      toggle.type = "button";
+      toggle.setAttribute("role", "switch");
+      toggle.setAttribute("aria-checked", "false");
+      toggle.classList.add('top-right');
+      toggle.classList.add('quarto-color-scheme-toggle');
+      toggle.setAttribute("aria-label", "Basculer le mode sombre");
+      toggle.onclick = function() { try { window.quartoToggleColorScheme(); } catch {} return false; };
+      const i = window.document.createElement("i");
+      i.classList.add('bi');
+      toggle.appendChild(i);
+      // Put the toggle in a landmark of its own, so that landmark navigation
+      // can reach it.
+      //
+      // The container is always a fresh direct child of body, and the toggle is
+      // never moved into page furniture that the theme or the author controls.
+      // The toggle is positioned against the page, so any ancestor that
+      // establishes a containing block captures it: a positioned element or a
+      // grid for position: absolute, and transform, filter, will-change or
+      // contain for position: fixed. A direct child of body has none of these
+      // to inherit, and the shift when one appears is silent and visual.
+      //
+      // ARIA says a document should have at most one banner, and axe reports a
+      // duplicate whether or not the banners carry distinct labels. So use a
+      // header when the page has no banner yet, and a named region otherwise.
+      //
+      // A header is a banner wherever it sits, unless it is inside sectioning
+      // content, so this cannot just look at the children of body: a custom
+      // page layout wraps the title block header in a plain div. An explicit
+      // role="banner" always counts.
+      const sectioning = 'article, aside, main, nav, section, [role="article"], [role="complementary"], [role="main"], [role="navigation"], [role="region"]';
+      const hasBanner = Array.from(
+        window.document.querySelectorAll('header:not([role]), [role="banner"]')
+      ).some(function(el) {
+        return el.hasAttribute("role") || el.closest(sectioning) === null;
+      });
+      const container = window.document.createElement(hasBanner ? "div" : "header");
+      if (hasBanner) {
+        container.setAttribute("role", "region");
+        container.setAttribute("aria-label", "Basculer le mode sombre");
+      }
+      container.classList.add('quarto-color-scheme-toggle-container');
+      container.appendChild(toggle);
+      window.document.body.appendChild(container);
+    }
+    setColorSchemeToggle(hasAlternateSentinel())
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copié");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copié");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp("https:\/\/kebhic\.github\.io\/optim\/");
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+      window.quartoDecorateExternalLinks = function (root) {
+     var links = (root || window.document).querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+          if (!link.classList.contains('no-external-icon')) {
+          }
+        }
+      }
+      };
+      window.quartoDecorateExternalLinks(window.document);
+    // Esc closes the popup (WCAG 1.4.13) and focus leaving both trigger and
+    // popup closes it (WCAG 2.4.11); tippy handles neither for interactive popups.
+    const hideOnEscAndFocusOut = {
+      name: 'hideOnEscAndFocusOut',
+      defaultValue: true,
+      fn(instance) {
+        const dismiss = () => {
+          // A show scheduled by the trigger delay would otherwise reopen it
+          instance.clearDelayTimeouts();
+          instance.hide();
+        };
+        const onKeyDown = (event) => {
+          if (event.key !== 'Escape') {
+            return;
+          }
+          // Keep Esc from also reaching page handlers (e.g. reveal.js overview),
+          // except an open reveal.js slide menu, which Esc should close too.
+          // The menu handles keys only when its keyboard option is on.
+          const menuHandlesEsc = window.Reveal?.getPlugin?.('menu')?.isOpen() &&
+            window.Reveal.getConfig().menu?.keyboard !== false;
+          if (!menuHandlesEsc) {
+            event.stopPropagation();
+          }
+          if (instance.popper.contains(window.document.activeElement)) {
+            // Disabled while refocusing so the focus trigger does not reopen it
+            instance.disable();
+            instance.reference.focus();
+            instance.enable();
+          }
+          dismiss();
+        };
+        const onFocusOut = (event) => {
+          const target = event.relatedTarget;
+          if (target && !instance.reference.contains(target) &&
+              !instance.popper.contains(target)) {
+            dismiss();
+          }
+        };
+        // On the trigger too: a click trigger (code-annotations: select) has no
+        // blur handling. Attached for the instance's lifetime so leaving the
+        // trigger also cancels a show still pending on the trigger delay.
+        instance.reference.addEventListener('focusout', onFocusOut);
+        return {
+          onShow() {
+            window.document.addEventListener('keydown', onKeyDown, true);
+            instance.popper.addEventListener('focusout', onFocusOut);
+          },
+          onHide() {
+            window.document.removeEventListener('keydown', onKeyDown, true);
+            instance.popper.removeEventListener('focusout', onFocusOut);
+          },
+          onDestroy() {
+            instance.reference.removeEventListener('focusout', onFocusOut);
+          },
+        };
+      },
+    };
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+        plugins: [hideOnEscAndFocusOut],
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          // Each band is positioned against its own containing block, which is
+          // not the offsetParent of the lines, so place it from client rects.
+          const placeBand = (band, firstEl, lastEl, codeBlock) => {
+            const container = band.offsetParent;
+            if (container === null) {
+              return;
+            }
+            const containerRect = container.getBoundingClientRect();
+            // Reveal.js scales slides with a transform, so convert client
+            // pixels back to the CSS pixels of the container.
+            const scale = containerRect.height / container.offsetHeight || 1;
+            const firstRect = firstEl.getBoundingClientRect();
+            const lastRect = lastEl.getBoundingClientRect();
+            const top = (firstRect.top - containerRect.top) / scale - container.clientTop + container.scrollTop;
+            const height = (lastRect.bottom - firstRect.top) / scale;
+            band.style.top = top - 2 + "px";
+            band.style.height = height + 4 + "px";
+            if (codeBlock) {
+              // Without the copy button wrapper, the containing block is wider
+              // than the code block, so span the code block explicitly.
+              const blockRect = codeBlock.getBoundingClientRect();
+              band.style.left = (blockRect.left - containerRect.left) / scale - container.clientLeft + container.scrollLeft + "px";
+              band.style.width = blockRect.width / scale + "px";
+            }
+          };
+          if (lineIds.length > 0) {
+            const el = window.document.getElementById(lineIds[0]);
+            const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+            const parent = el.parentElement.parentElement;
+            // cook up a div (if necessary) and position it
+            let div = window.document.getElementById("code-annotation-line-highlight");
+            if (div === null) {
+              div = window.document.createElement("div");
+              div.setAttribute("id", "code-annotation-line-highlight");
+              div.style.position = 'absolute';
+              parent.appendChild(div);
+            }
+            placeBand(div, el, lastEl, parent.closest("div.sourceCode") || parent);
+            let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+            if (gutterDiv === null) {
+              gutterDiv = window.document.createElement("div");
+              gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+              gutterDiv.style.position = 'absolute';
+              const codeCell = window.document.getElementById(targetCell);
+              const gutter = codeCell.querySelector('.code-annotation-gutter');
+              gutter.appendChild(gutterDiv);
+            }
+            placeBand(gutterDiv, el, lastEl);
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+  <script type="application/javascript">
+  window.quartoScrollableRegionsLabels = {"code":"Code défilable","output":"Sortie défilable"};
+  </script>
+</div> <!-- /content -->
+<footer class="footer">
+  <div class="nav-footer">
+    <div class="nav-footer-left">
+      &nbsp;
+    </div>   
+    <div class="nav-footer-center">
+<div class="pied">
+<div>
+<p>
+<strong>OPTIM</strong>
+</p>
+<p>
+Hicham Kebieche, Université Abderrahmane Mira de Béjaïa
+</p>
+<p>
+Textes&nbsp;: <a class="ligne" href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.fr">CC BY-NC-SA 4.0</a>. Programmes&nbsp;: MIT.
+</p>
+</div>
+<div>
+<a href="../../projet/index.html">Le projet</a><a href="../../projet/avancement.html">Avancement</a><a href="https://github.com/kebhic/optim">Sources du site</a>
+</div>
+<div>
+<a href="https://kebhic.github.io/mathematics/">Mathématiques</a><a href="https://kebhic.github.io/micro/">Microéconomie</a><a href="https://kebhic.github.io/macro/">Macroéconomie</a><a href="https://kebhic.github.io/stat_proba/">Statistique et probabilités</a><a href="https://kebhic.github.io/econometrics/">Econometrics</a>
+</div>
+</div>
+</div>
+    <div class="nav-footer-right">
+      &nbsp;
+    </div>
+  </div>
+</footer>
+
+
+
+
+</body></html>
