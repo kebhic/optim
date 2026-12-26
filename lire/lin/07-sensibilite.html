@@ -1,0 +1,1533 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="fr" xml:lang="fr"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.11.10">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+<meta name="description" content="Programmation linéaire&nbsp;: méthodes et sensibilité, chapitre 7.">
+
+<title>Analyse de sensibilité – OPTIM</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+/* CSS for citations */
+div.csl-bib-body { }
+div.csl-entry {
+  clear: both;
+  margin-bottom: 0em;
+}
+.hanging-indent div.csl-entry {
+  margin-left:2em;
+  text-indent:-2em;
+}
+div.csl-left-margin {
+  min-width:2em;
+  float:left;
+}
+div.csl-right-inline {
+  margin-left:2em;
+  padding-left:1em;
+}
+div.csl-indent {
+  margin-left: 2em;
+}</style>
+
+
+<script src="../../site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="../../site_libs/quarto-nav/headroom.min.js"></script>
+<script src="../../site_libs/clipboard/clipboard.min.js"></script>
+<script src="../../site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="../../site_libs/quarto-search/fuse.min.js"></script>
+<script src="../../site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="../../">
+<script src="../../site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="../../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="../../site_libs/quarto-html/scrollable-regions/scrollable-regions.js" type="module"></script>
+<script src="../../site_libs/quarto-html/popper.min.js"></script>
+<script src="../../site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="../../site_libs/quarto-html/anchor.min.js"></script>
+<link href="../../site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="../../site_libs/quarto-html/quarto-syntax-highlighting-f464d875ff700da5945df5f7ee5c383a.css" rel="stylesheet" class="quarto-color-scheme" id="quarto-text-highlighting-styles">
+<link href="../../site_libs/quarto-html/quarto-syntax-highlighting-dark-415d9d4835c8cb3f7f86b86795a7156b.css" rel="stylesheet" class="quarto-color-scheme quarto-color-alternate" id="quarto-text-highlighting-styles">
+<link href="../../site_libs/quarto-html/quarto-syntax-highlighting-f464d875ff700da5945df5f7ee5c383a.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
+<script src="../../site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="../../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="../../site_libs/bootstrap/bootstrap-3a33d8d969700d01769455d857638825.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="../../site_libs/bootstrap/bootstrap-dark-b1ff1ba9860619438314f42559710dbe.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<link href="../../site_libs/bootstrap/bootstrap-3a33d8d969700d01769455d857638825.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "navbar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "end",
+  "type": "overlay",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "language": {
+    "search-no-results-text": "Pas de résultats",
+    "search-matching-documents-text": "documents trouvés",
+    "search-copy-link-title": "Copier le lien vers la recherche",
+    "search-hide-matches-text": "Cacher les correspondances additionnelles",
+    "search-more-match-text": "correspondance de plus dans ce document",
+    "search-more-matches-text": "correspondances de plus dans ce document",
+    "search-clear-button-title": "Effacer",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Annuler",
+    "search-submit-button-title": "Envoyer",
+    "search-label": "Recherche"
+  }
+}</script>
+
+
+<link rel="stylesheet" href="../../_commun/jetons.css">
+<link rel="stylesheet" href="../../_commun/site.css">
+<link rel="canonical" href="https://kebhic.github.io/optim/lire/lin/07-sensibilite.html">
+</head>
+
+<body class="nav-fixed chapitre lecture quarto-light"><a id="quarto-skip-link" class="visually-hidden-focusable" href="#quarto-document-content">Aller au contenu principal</a><script id="quarto-html-before-body" type="application/javascript">
+    const toggleBodyColorMode = (bsSheetEl) => {
+      const mode = bsSheetEl.getAttribute("data-mode");
+      const bodyEl = window.document.querySelector("body");
+      if (mode === "dark") {
+        bodyEl.classList.add("quarto-dark");
+        bodyEl.classList.remove("quarto-light");
+      } else {
+        bodyEl.classList.add("quarto-light");
+        bodyEl.classList.remove("quarto-dark");
+      }
+    }
+    const toggleBodyColorPrimary = () => {
+      const bsSheetEl = window.document.querySelector("link#quarto-bootstrap:not([rel=disabled-stylesheet])");
+      if (bsSheetEl) {
+        toggleBodyColorMode(bsSheetEl);
+      }
+    }
+    const setColorSchemeToggle = (alternate) => {
+      const toggles = window.document.querySelectorAll('.quarto-color-scheme-toggle');
+      for (let i=0; i < toggles.length; i++) {
+        const toggle = toggles[i];
+        if (toggle) {
+          toggle.setAttribute("aria-checked", alternate ? "true" : "false");
+          if (alternate) {
+            toggle.classList.add("alternate");
+          } else {
+            toggle.classList.remove("alternate");
+          }
+        }
+      }
+    };
+    const toggleColorMode = (alternate) => {
+      // Switch the stylesheets
+      const primaryStylesheets = window.document.querySelectorAll('link.quarto-color-scheme:not(.quarto-color-alternate)');
+      const alternateStylesheets = window.document.querySelectorAll('link.quarto-color-scheme.quarto-color-alternate');
+      manageTransitions('#quarto-margin-sidebar .nav-link', false);
+      if (alternate) {
+        // note: dark is layered on light, we don't disable primary!
+        enableStylesheet(alternateStylesheets);
+        for (const sheetNode of alternateStylesheets) {
+          if (sheetNode.id === "quarto-bootstrap") {
+            toggleBodyColorMode(sheetNode);
+          }
+        }
+      } else {
+        disableStylesheet(alternateStylesheets);
+        enableStylesheet(primaryStylesheets)
+        toggleBodyColorPrimary();
+      }
+      manageTransitions('#quarto-margin-sidebar .nav-link', true);
+      // Switch the toggles
+      setColorSchemeToggle(alternate)
+    }
+    // Hack to workaround the fact that safari doesn't
+    // properly recolor the scrollbar when toggling (#1455).
+    // Not run on load: stylesheets are set before first paint there, and
+    // scrolling would undo the scroll to a URL fragment (#14973).
+    // The one pixel nudge keeps the reader where they were.
+    const refreshSafariScrollbar = () => {
+      if (navigator.userAgent.indexOf('Safari') > 0 && navigator.userAgent.indexOf('Chrome') == -1) {
+        manageTransitions("body", false);
+        const scrollY = window.scrollY;
+        window.scrollTo(0, scrollY > 0 ? scrollY - 1 : 1);
+        setTimeout(() => {
+          window.scrollTo(0, scrollY);
+          manageTransitions("body", true);
+        }, 40);
+      }
+    }
+    const disableStylesheet = (stylesheets) => {
+      for (let i=0; i < stylesheets.length; i++) {
+        const stylesheet = stylesheets[i];
+        stylesheet.rel = 'disabled-stylesheet';
+      }
+    }
+    const enableStylesheet = (stylesheets) => {
+      for (let i=0; i < stylesheets.length; i++) {
+        const stylesheet = stylesheets[i];
+        if(stylesheet.rel !== 'stylesheet') { // for Chrome, which will still FOUC without this check
+          stylesheet.rel = 'stylesheet';
+        }
+      }
+    }
+    const manageTransitions = (selector, allowTransitions) => {
+      const els = window.document.querySelectorAll(selector);
+      for (let i=0; i < els.length; i++) {
+        const el = els[i];
+        if (allowTransitions) {
+          el.classList.remove('notransition');
+        } else {
+          el.classList.add('notransition');
+        }
+      }
+    }
+    const isFileUrl = () => {
+      return window.location.protocol === 'file:';
+    }
+    const hasAlternateSentinel = () => {
+      let styleSentinel = getColorSchemeSentinel();
+      if (styleSentinel !== null) {
+        return styleSentinel === "alternate";
+      } else {
+        return false;
+      }
+    }
+    const setStyleSentinel = (alternate) => {
+      const value = alternate ? "alternate" : "default";
+      if (!isFileUrl()) {
+        window.localStorage.setItem("quarto-color-scheme", value);
+      } else {
+        localAlternateSentinel = value;
+      }
+    }
+    const getColorSchemeSentinel = () => {
+      if (!isFileUrl()) {
+        const storageValue = window.localStorage.getItem("quarto-color-scheme");
+        return storageValue != null ? storageValue : localAlternateSentinel;
+      } else {
+        return localAlternateSentinel;
+      }
+    }
+    const toggleGiscusIfUsed = (isAlternate, darkModeDefault) => {
+      const baseTheme = document.querySelector('#giscus-base-theme')?.value ?? 'light';
+      const alternateTheme = document.querySelector('#giscus-alt-theme')?.value ?? 'dark';
+      let newTheme = '';
+      if(authorPrefersDark) {
+        newTheme = isAlternate ? baseTheme : alternateTheme;
+      } else {
+        newTheme = isAlternate ? alternateTheme : baseTheme;
+      }
+      const changeGiscusTheme = () => {
+        // From: https://github.com/giscus/giscus/issues/336
+        const sendMessage = (message) => {
+          const iframe = document.querySelector('iframe.giscus-frame');
+          if (!iframe) return;
+          iframe.contentWindow.postMessage({ giscus: message }, 'https://giscus.app');
+        }
+        sendMessage({
+          setConfig: {
+            theme: newTheme
+          }
+        });
+      }
+      const isGiscussLoaded = window.document.querySelector('iframe.giscus-frame') !== null;
+      if (isGiscussLoaded) {
+        changeGiscusTheme();
+      }
+    };
+    const authorPrefersDark = false;
+    const queryPrefersDark = window.matchMedia('(prefers-color-scheme: dark)');
+    const darkModeDefault = queryPrefersDark.matches;
+      document.querySelector('link#quarto-text-highlighting-styles.quarto-color-scheme-extra').rel = 'disabled-stylesheet';
+      document.querySelector('link#quarto-bootstrap.quarto-color-scheme-extra').rel = 'disabled-stylesheet';
+    let localAlternateSentinel = darkModeDefault ? 'alternate' : 'default';
+    // Dark / light mode switch
+    window.quartoToggleColorScheme = () => {
+      // Read the current dark / light value
+      let toAlternate = !hasAlternateSentinel();
+      toggleColorMode(toAlternate);
+      refreshSafariScrollbar();
+      setStyleSentinel(toAlternate);
+      toggleGiscusIfUsed(toAlternate, darkModeDefault);
+      window.dispatchEvent(new Event('resize'));
+    };
+    queryPrefersDark.addEventListener("change", e => {
+      if(window.localStorage.getItem("quarto-color-scheme") !== null)
+        return;
+      const alternate = e.matches
+      toggleColorMode(alternate);
+      refreshSafariScrollbar();
+      localAlternateSentinel = e.matches ? 'alternate' : 'default'; // this is used alongside local storage!
+      toggleGiscusIfUsed(alternate, darkModeDefault);
+    });
+    // Switch to dark mode if need be
+    if (hasAlternateSentinel()) {
+      toggleColorMode(true);
+    } else {
+      toggleColorMode(false);
+    }
+  </script>
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+    <nav class="navbar navbar-expand-lg " data-bs-theme="dark" aria-label="Site web">
+      <div class="navbar-container container-fluid">
+      <div class="navbar-brand-container mx-auto">
+    <a class="navbar-brand" href="../../index.html">
+    <span class="navbar-title">OPTIM</span>
+    </a>
+  </div>
+          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" aria-expanded="false" aria-label="Basculer la navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+  <span class="navbar-toggler-icon"></span>
+</button>
+          <div class="collapse navbar-collapse" id="navbarCollapse">
+            <ul class="navbar-nav navbar-nav-scroll me-auto">
+  <li class="nav-item">
+    <a class="nav-link" href="../../collections/index.html"> 
+<span class="menu-text">Collections</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../parcours.html"> 
+<span class="menu-text">Parcours</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../applications.html"> 
+<span class="menu-text">Applications</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../logiciels.html"> 
+<span class="menu-text">Logiciels</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../documents.html"> 
+<span class="menu-text">Documents</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../projet/index.html"> 
+<span class="menu-text">Le projet</span></a>
+  </li>  
+</ul>
+          </div> <!-- /navcollapse -->
+            <div class="quarto-navbar-tools">
+  <button type="button" role="switch" aria-checked="false" class="quarto-color-scheme-toggle quarto-navigation-tool  px-1" onclick="window.quartoToggleColorScheme(); return false;" title="Basculer le mode sombre" aria-label="Basculer le mode sombre"><i class="bi"></i></button>
+</div>
+            <div id="quarto-search" class="" title="Recherche"></div>
+      </div> <!-- /container-fluid -->
+    </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article page-navbar">
+<!-- sidebar -->
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" aria-labelledby="toc-title" class="toc-active">
+    <h2 id="toc-title">Dans ce chapitre</h2>
+   
+  <ul class="collapse">
+  <li><a href="#probleme" id="toc-probleme" class="nav-link active" data-scroll-target="#probleme">Un plan bon aujourd’hui</a></li>
+  <li><a href="#deux-cas" id="toc-deux-cas" class="nav-link" data-scroll-target="#deux-cas">Deux questions différentes</a></li>
+  <li><a href="#gain" id="toc-gain" class="nav-link" data-scroll-target="#gain">Changer un gain</a>
+  <ul class="collapse">
+  <li><a href="#un-produit-que-lon-ne-fabrique-pas" id="toc-un-produit-que-lon-ne-fabrique-pas" class="nav-link" data-scroll-target="#un-produit-que-lon-ne-fabrique-pas">Un produit que l’on ne fabrique pas</a></li>
+  <li><a href="#un-produit-que-lon-fabrique" id="toc-un-produit-que-lon-fabrique" class="nav-link" data-scroll-target="#un-produit-que-lon-fabrique">Un produit que l’on fabrique</a></li>
+  <li><a href="#au-delà-des-bornes" id="toc-au-delà-des-bornes" class="nav-link" data-scroll-target="#au-delà-des-bornes">Au-delà des bornes</a></li>
+  </ul></li>
+  <li><a href="#ressource" id="toc-ressource" class="nav-link" data-scroll-target="#ressource">Changer une ressource</a></li>
+  <li><a href="#marges" id="toc-marges" class="nav-link" data-scroll-target="#marges">Ce qui est solide, ce qui est fragile</a></li>
+  <li><a href="#cent" id="toc-cent" class="nav-link" data-scroll-target="#cent">Plusieurs changements à la fois</a>
+  <ul class="collapse">
+  <li><a href="#la-règle-des-100" id="toc-la-règle-des-100" class="nav-link" data-scroll-target="#la-règle-des-100">La règle des 100&nbsp;%</a></li>
+  <li><a href="#une-règle-prudente" id="toc-une-règle-prudente" class="nav-link" data-scroll-target="#une-règle-prudente">Une règle prudente</a></li>
+  </ul></li>
+  <li><a href="#recette" id="toc-recette" class="nav-link" data-scroll-target="#recette">Changer une recette</a></li>
+  <li><a href="#rapport" id="toc-rapport" class="nav-link" data-scroll-target="#rapport">Lire le rapport d’un logiciel</a></li>
+  <li><a href="#page" id="toc-page" class="nav-link" data-scroll-target="#page">Une page pour la directrice</a></li>
+  <li><a href="#calcul" id="toc-calcul" class="nav-link" data-scroll-target="#calcul">Vérifier par le calcul</a>
+  <ul class="collapse">
+  <li><a href="#avec-r" id="toc-avec-r" class="nav-link" data-scroll-target="#avec-r">Avec R</a></li>
+  <li><a href="#avec-python" id="toc-avec-python" class="nav-link" data-scroll-target="#avec-python">Avec Python</a></li>
+  </ul></li>
+  <li><a href="#synthese" id="toc-synthese" class="nav-link" data-scroll-target="#synthese">Synthèse</a></li>
+  <li><a href="#exercices" id="toc-exercices" class="nav-link" data-scroll-target="#exercices">Questions et exercices</a>
+  <ul class="collapse">
+  <li><a href="#questions-de-compréhension" id="toc-questions-de-compréhension" class="nav-link" data-scroll-target="#questions-de-compréhension">Questions de compréhension</a></li>
+  <li><a href="#exercices-1" id="toc-exercices-1" class="nav-link" data-scroll-target="#exercices-1">Exercices</a></li>
+  </ul></li>
+  <li><a href="#références" id="toc-références" class="nav-link" data-scroll-target="#références">Références</a></li>
+  </ul>
+</nav>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content" tabindex="-1">
+
+
+<header id="title-block-header" class="quarto-title-block default">
+<div class="quarto-title">
+<h1 class="title">Analyse de sensibilité</h1>
+</div>
+
+<div>
+  <div class="description">
+    Programmation linéaire&nbsp;: méthodes et sensibilité, chapitre 7.
+  </div>
+</div>
+
+
+<div class="quarto-title-meta">
+
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<nav class="langues" aria-label="Langue"><ul><li><span aria-current="true" lang="fr">FR</span></li><li><a href="../../en/index.html" lang="en" hreflang="en" title="English">EN</a></li></ul></nav><nav class="fil" aria-label="Fil d’Ariane"><ol><li><a href="../../volumes/lin.html">Programmation linéaire : méthodes et sensibilité</a></li><li aria-current="page">Analyse de sensibilité</li></ol></nav><script defer="" src="../../_commun/site.js"></script>
+<div class="autour"><a class="bt bt-1" href="../../telechargements/LIN-07-NOT.pdf">Télécharger le PDF</a><a href="../../documents/lin-07-bea.html">Beamer</a><a href="../../documents/lin-07-ani.html">Animation</a><a href="../../documents/lin-07-exe.html">Exercices</a><a href="../../documents/lin-07-cor.html">Corrigés</a><a href="../../documents/lin-07-cod.html">Code</a></div>
+<div class="objectifs enonce">
+<p>Objectifs</p>
+<p>Après ce chapitre, vous saurez&nbsp;:</p>
+<ul>
+<li>dire jusqu’où un gain peut changer sans changer le plan&nbsp;;</li>
+<li>dire jusqu’où une ressource peut changer sans changer les prix&nbsp;;</li>
+<li>traiter plusieurs changements à la fois&nbsp;;</li>
+<li>lire le rapport d’un logiciel, et éviter ses pièges&nbsp;;</li>
+<li>écrire une page claire pour celui qui décide.</li>
+</ul>
+<p>Il faut avoir lu les chapitres 1 à 6.</p>
+</div>
+<section id="probleme" class="level1">
+<h1>Un plan bon aujourd’hui</h1>
+<p>La conserverie a son meilleur plan&nbsp;: 10 lots de jus et 30 lots de sauce, avec un gain de 220. Les nombres sont fictifs. <math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mtable><mtr><mtd columnalign="right" style="text-align: right; padding-right: 0"><mtext mathvariant="normal">maximiser</mtext><mspace width="1.0em"></mspace></mtd><mtd columnalign="left" style="text-align: left; padding-left: 0"><mn>4</mn><msub><mi>x</mi><mn>1</mn></msub><mo>+</mo><mn>9</mn><msub><mi>x</mi><mn>2</mn></msub><mo>+</mo><mn>6</mn><msub><mi>x</mi><mn>3</mn></msub></mtd></mtr><mtr><mtd columnalign="right" style="text-align: right; padding-right: 0"><mtext mathvariant="normal">avec</mtext><mspace width="1.0em"></mspace></mtd><mtd columnalign="left" style="text-align: left; padding-left: 0"><msub><mi>x</mi><mn>1</mn></msub><mo>+</mo><mn>2</mn><msub><mi>x</mi><mn>2</mn></msub><mo>+</mo><msub><mi>x</mi><mn>3</mn></msub><mo>≤</mo><mn>40</mn></mtd><mtd columnalign="right" style="text-align: right; padding-right: 0"></mtd><mtd columnalign="left" style="text-align: left; padding-left: 0"><mtext mathvariant="normal">(tomates)</mtext></mtd></mtr><mtr><mtd columnalign="right" style="text-align: right; padding-right: 0"></mtd><mtd columnalign="left" style="text-align: left; padding-left: 0"><msub><mi>x</mi><mn>1</mn></msub><mo>+</mo><mn>3</mn><msub><mi>x</mi><mn>2</mn></msub><mo>+</mo><mn>2</mn><msub><mi>x</mi><mn>3</mn></msub><mo>≤</mo><mn>70</mn></mtd><mtd columnalign="right" style="text-align: right; padding-right: 0"></mtd><mtd columnalign="left" style="text-align: left; padding-left: 0"><mtext mathvariant="normal">(cuisson)</mtext></mtd></mtr><mtr><mtd columnalign="right" style="text-align: right; padding-right: 0"></mtd><mtd columnalign="left" style="text-align: left; padding-left: 0"><msub><mi>x</mi><mn>1</mn></msub><mo>+</mo><mn>3</mn><msub><mi>x</mi><mn>2</mn></msub><mo>+</mo><msub><mi>x</mi><mn>3</mn></msub><mo>≤</mo><mn>80</mn></mtd><mtd columnalign="right" style="text-align: right; padding-right: 0"></mtd><mtd columnalign="left" style="text-align: left; padding-left: 0"><mtext mathvariant="normal">(mise en boîte)</mtext></mtd></mtr></mtable><annotation encoding="application/x-tex">\begin{aligned}\text{maximiser}\quad&amp;4x_1+9x_2+6x_3\\\text{avec}\quad&amp;x_1+2x_2+x_3\le40&amp;&amp;\text{(tomates)}\\&amp;x_1+3x_2+2x_3\le70&amp;&amp;\text{(cuisson)}\\&amp;x_1+3x_2+x_3\le80&amp;&amp;\text{(mise en boîte)}\end{aligned}</annotation></semantics></math></p>
+<p>La directrice regarde ces nombres avec méfiance. «&nbsp;Le gain de 4 pour le jus, c’est une estimation. Et les 40 tonnes de tomates dépendent de la récolte. Si je me trompe un peu, faut-il tout changer&nbsp;?&nbsp;»</p>
+<p>On pourrait refaire le calcul pour chaque nouvelle valeur. Mais le dernier tableau contient déjà la réponse. Ce chapitre apprend à la lire.</p>
+<div class="tableau">
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mtable><mtr><mtd columnalign="center" style="text-align: center"></mtd><mtd columnalign="center" style="text-align: center"><msub><mi>x</mi><mn>1</mn></msub></mtd><mtd columnalign="center" style="text-align: center"><msub><mi>x</mi><mn>2</mn></msub></mtd><mtd columnalign="center" style="text-align: center"><msub><mi>x</mi><mn>3</mn></msub></mtd><mtd columnalign="center" style="text-align: center"><msub><mi>e</mi><mn>1</mn></msub></mtd><mtd columnalign="center" style="text-align: center"><msub><mi>e</mi><mn>2</mn></msub></mtd><mtd columnalign="center" style="text-align: center"><msub><mi>e</mi><mn>3</mn></msub></mtd><mtd columnalign="center" style="text-align: center"></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><msub><mi>x</mi><mn>1</mn></msub></mtd><mtd columnalign="center" style="text-align: center"><mn>1</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>1</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>0</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>2</mn></mtd><mtd columnalign="center" style="text-align: center"><mi>−</mi><mn>1</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>0</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>10</mn></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><msub><mi>x</mi><mn>3</mn></msub></mtd><mtd columnalign="center" style="text-align: center"><mn>0</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>1</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>1</mn></mtd><mtd columnalign="center" style="text-align: center"><mi>−</mi><mn>1</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>1</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>0</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>30</mn></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><msub><mi>e</mi><mn>3</mn></msub></mtd><mtd columnalign="center" style="text-align: center"><mn>0</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>1</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>0</mn></mtd><mtd columnalign="center" style="text-align: center"><mi>−</mi><mn>1</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>0</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>1</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>40</mn></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"></mtd><mtd columnalign="center" style="text-align: center"><mn>0</mn></mtd><mtd columnalign="center" style="text-align: center"><mi>−</mi><mn>1</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>0</mn></mtd><mtd columnalign="center" style="text-align: center"><mi>−</mi><mn>2</mn></mtd><mtd columnalign="center" style="text-align: center"><mi>−</mi><mn>2</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>0</mn></mtd><mtd columnalign="center" style="text-align: center"><mi>−</mi><mn>220</mn></mtd></mtr></mtable><annotation encoding="application/x-tex">\begin{array}{c|cccccc|c}&amp;x_1&amp;x_2&amp;x_3&amp;e_1&amp;e_2&amp;e_3&amp;\\\hline x_1&amp;1&amp;1&amp;0&amp;2&amp;-1&amp;0&amp;10\\x_3&amp;0&amp;1&amp;1&amp;-1&amp;1&amp;0&amp;30\\e_3&amp;0&amp;1&amp;0&amp;-1&amp;0&amp;1&amp;40\\\hline&amp;0&amp;-1&amp;0&amp;-2&amp;-2&amp;0&amp;-220\end{array}</annotation></semantics></math></p>
+</div>
+</section>
+<section id="deux-cas" class="level1">
+<h1>Deux questions différentes</h1>
+<p>Un plan reste le meilleur quand deux conditions sont vraies (chapitre 5)&nbsp;:</p>
+<ol type="1">
+<li>le plan est <strong>possible</strong>&nbsp;: <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>B</mi><mrow><mi>−</mi><mn>1</mn></mrow></msup><mi>b</mi><mo>≥</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">B^{-1}b\ge0</annotation></semantics></math>&nbsp;;</li>
+<li>les prix sont <strong>bons</strong>&nbsp;: aucun gain net <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>c</mi><mi>j</mi></msub><mo>−</mo><msub><mi>c</mi><mi>B</mi></msub><msup><mi>B</mi><mrow><mi>−</mi><mn>1</mn></mrow></msup><msub><mi>a</mi><mi>j</mi></msub></mrow><annotation encoding="application/x-tex">c_j-c_BB^{-1}a_j</annotation></semantics></math> n’est positif.</li>
+</ol>
+<p>Les gains <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>c</mi><annotation encoding="application/x-tex">c</annotation></semantics></math> n’apparaissent que dans la deuxième. Les ressources <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>b</mi><annotation encoding="application/x-tex">b</annotation></semantics></math> n’apparaissent que dans la première. Cela donne deux études séparées.</p>
+<figure id="dessin-deux-cas" class="figure"><svg xmlns="http://www.w3.org/2000/svg" class="fig" viewbox="0 0 760 176" role="img" aria-label="Si un gain change, le plan tient et le total bouge ; si une ressource change, les prix tiennent et le plan bouge"><rect x="4" y="14" width="196" height="58" fill="var(--domaine)" fill-opacity="0.3"></rect><text x="102.0" y="39.0" text-anchor="middle" style="font:600 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">un gain change</text><text x="102.0" y="60.0" text-anchor="middle" style="font:400 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">4, 9 ou 6</text><rect x="4" y="104" width="196" height="58" fill="var(--domaine)" fill-opacity="0.3"></rect><text x="102.0" y="129.0" text-anchor="middle" style="font:600 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">un stock change</text><text x="102.0" y="150.0" text-anchor="middle" style="font:400 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">40, 70 ou 80</text><polyline points="206.0,43.0 253.0,43.0" fill="none" stroke="var(--texte)" stroke-width="3.5" stroke-linejoin="round"></polyline><polygon points="264.0,43.0 253.0,49.5 253.0,36.5" fill="var(--texte)" fill-opacity="1"></polygon><polyline points="206.0,133.0 253.0,133.0" fill="none" stroke="var(--texte)" stroke-width="3.5" stroke-linejoin="round"></polyline><polygon points="264.0,133.0 253.0,139.5 253.0,126.5" fill="var(--texte)" fill-opacity="1"></polygon><rect x="270" y="14" width="212" height="58" fill="var(--domaine)" fill-opacity="0.6"></rect><text x="376.0" y="39.0" text-anchor="middle" style="font:600 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">le plan tient</text><text x="376.0" y="60.0" text-anchor="middle" style="font:400 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">jus 10, sauce 30</text><rect x="270" y="104" width="212" height="58" fill="var(--domaine)" fill-opacity="0.6"></rect><text x="376.0" y="129.0" text-anchor="middle" style="font:600 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">les prix tiennent</text><text x="376.0" y="150.0" text-anchor="middle" style="font:400 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">2, 2 et 0</text><polyline points="488.0,43.0 535.0,43.0" fill="none" stroke="var(--texte)" stroke-width="3.5" stroke-linejoin="round"></polyline><polygon points="546.0,43.0 535.0,49.5 535.0,36.5" fill="var(--texte)" fill-opacity="1"></polygon><polyline points="488.0,133.0 535.0,133.0" fill="none" stroke="var(--texte)" stroke-width="3.5" stroke-linejoin="round"></polyline><polygon points="546.0,133.0 535.0,139.5 535.0,126.5" fill="var(--texte)" fill-opacity="1"></polygon><rect x="552" y="14" width="204" height="58" fill="var(--texte2)" fill-opacity="0.2"></rect><text x="654.0" y="39.0" text-anchor="middle" style="font:600 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">le total bouge</text><text x="654.0" y="60.0" text-anchor="middle" style="font:400 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">de 10 ou de 30</text><rect x="552" y="104" width="204" height="58" fill="var(--texte2)" fill-opacity="0.2"></rect><text x="654.0" y="129.0" text-anchor="middle" style="font:600 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">le plan bouge</text><text x="654.0" y="150.0" text-anchor="middle" style="font:400 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">et le total aussi</text></svg><figcaption>
+<strong>Figure&nbsp;7.1.</strong> Ce qui tient et ce qui bouge, à l’intérieur des bornes.
+</figcaption></figure>
+<div class="attention enonce">
+<p>Attention <em>Ne pas confondre</em></p>
+<p>Quand un gain change un peu, le <strong>plan</strong> ne bouge pas du tout. Quand une ressource change un peu, les <strong>prix</strong> ne bougent pas, mais le plan bouge tout de suite. On dit souvent, trop vite, que «&nbsp;la solution ne change pas&nbsp;».</p>
+</div>
+</section>
+<section id="gain" class="level1">
+<h1>Changer un gain</h1>
+<section id="un-produit-que-lon-ne-fabrique-pas" class="level2">
+<h2 class="anchored" data-anchor-id="un-produit-que-lon-ne-fabrique-pas">Un produit que l’on ne fabrique pas</h2>
+<p>Le concentré rapporte 9, et son gain net est <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><mn>1</mn></mrow><annotation encoding="application/x-tex">-1</annotation></semantics></math>. Ses ressources valent 10. Son gain peut donc <strong>monter jusqu’à 10</strong> sans rien changer. S’il baisse, on a encore moins envie d’en faire&nbsp;: il n’y a pas de borne vers le bas.</p>
+<p>Au-delà de 10, le gain net devient positif, et le concentré entre dans le plan.</p>
+</section>
+<section id="un-produit-que-lon-fabrique" class="level2">
+<h2 class="anchored" data-anchor-id="un-produit-que-lon-fabrique">Un produit que l’on fabrique</h2>
+<p>Le jus est dans la base. Supposons qu’il rapporte <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>4</mn><mo>+</mo><mi>δ</mi></mrow><annotation encoding="application/x-tex">4+\delta</annotation></semantics></math>. Les prix changent, et tous les gains nets aussi. La ligne du jus, dans le tableau, dit comment&nbsp;: <math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>x</mi><mn>1</mn></msub><mo>=</mo><mn>10</mn><mo>−</mo><msub><mi>x</mi><mn>2</mn></msub><mo>−</mo><mn>2</mn><msub><mi>e</mi><mn>1</mn></msub><mo>+</mo><msub><mi>e</mi><mn>2</mn></msub><mi>.</mi></mrow><annotation encoding="application/x-tex">x_1=10-x_2-2e_1+e_2 .</annotation></semantics></math> Le gain total était <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>220</mn><mo>−</mo><msub><mi>x</mi><mn>2</mn></msub><mo>−</mo><mn>2</mn><msub><mi>e</mi><mn>1</mn></msub><mo>−</mo><mn>2</mn><msub><mi>e</mi><mn>2</mn></msub></mrow><annotation encoding="application/x-tex">220-x_2-2e_1-2e_2</annotation></semantics></math>. On ajoute <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>δ</mi><mspace width="0.167em"></mspace><msub><mi>x</mi><mn>1</mn></msub></mrow><annotation encoding="application/x-tex">\delta\,x_1</annotation></semantics></math>&nbsp;: <math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>220</mn><mo>+</mo><mn>10</mn><mspace width="0.167em"></mspace><mi>δ</mi><mo>−</mo><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo>+</mo><mi>δ</mi><mo stretchy="false" form="postfix">)</mo><mspace width="0.167em"></mspace><msub><mi>x</mi><mn>2</mn></msub><mo>−</mo><mo stretchy="false" form="prefix">(</mo><mn>2</mn><mo>+</mo><mn>2</mn><mi>δ</mi><mo stretchy="false" form="postfix">)</mo><mspace width="0.167em"></mspace><msub><mi>e</mi><mn>1</mn></msub><mo>−</mo><mo stretchy="false" form="prefix">(</mo><mn>2</mn><mo>−</mo><mi>δ</mi><mo stretchy="false" form="postfix">)</mo><mspace width="0.167em"></mspace><msub><mi>e</mi><mn>2</mn></msub><mi>.</mi></mrow><annotation encoding="application/x-tex">220+10\,\delta-(1+\delta)\,x_2-(2+2\delta)\,e_1-(2-\delta)\,e_2 .</annotation></semantics></math></p>
+<p>Le plan reste le meilleur si les trois parenthèses sont positives ou nulles&nbsp;: <math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>δ</mi><mo>≥</mo><mi>−</mi><mn>1</mn><mo>,</mo><mspace width="2.0em"></mspace><mi>δ</mi><mo>≥</mo><mi>−</mi><mn>1</mn><mo>,</mo><mspace width="2.0em"></mspace><mi>δ</mi><mo>≤</mo><mn>2</mn><mi>.</mi></mrow><annotation encoding="application/x-tex">\delta\ge-1,\qquad\delta\ge-1,\qquad\delta\le2 .</annotation></semantics></math> Le gain du jus peut donc aller de <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>4</mn><mo>−</mo><mn>1</mn><mo>=</mo><mn>3</mn></mrow><annotation encoding="application/x-tex">4-1=3</annotation></semantics></math> à <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>4</mn><mo>+</mo><mn>2</mn><mo>=</mo><mn>6</mn></mrow><annotation encoding="application/x-tex">4+2=6</annotation></semantics></math>. Dans cet intervalle, le plan est toujours <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mn>10</mn><mo>,</mo><mn>0</mn><mo>,</mo><mn>30</mn><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(10,0,30)</annotation></semantics></math>, et le total bouge de 10 par unité, car on fait 10 lots.</p>
+<p>Pour la sauce, la ligne est <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>x</mi><mn>3</mn></msub><mo>=</mo><mn>30</mn><mo>−</mo><msub><mi>x</mi><mn>2</mn></msub><mo>+</mo><msub><mi>e</mi><mn>1</mn></msub><mo>−</mo><msub><mi>e</mi><mn>2</mn></msub></mrow><annotation encoding="application/x-tex">x_3=30-x_2+e_1-e_2</annotation></semantics></math>. On trouve <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>δ</mi><mo>≥</mo><mi>−</mi><mn>1</mn></mrow><annotation encoding="application/x-tex">\delta\ge-1</annotation></semantics></math>, <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>δ</mi><mo>≤</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">\delta\le2</annotation></semantics></math> et <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>δ</mi><mo>≥</mo><mi>−</mi><mn>2</mn></mrow><annotation encoding="application/x-tex">\delta\ge-2</annotation></semantics></math>. Son gain peut aller de 5 à 8.</p>
+<div id="th-gain" class="theoreme enonce">
+<p>Théorème 7.1 <em>Intervalle d'un gain</em></p>
+<p>On part d’un dernier tableau, avec les gains nets <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>r</mi><mi>j</mi></msub><mo>≤</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">r_j\le0</annotation></semantics></math>.</p>
+<ol type="1">
+<li>Si le produit <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>k</mi><annotation encoding="application/x-tex">k</annotation></semantics></math> est <strong>hors de la base</strong>, la base reste la bonne tant que son gain ne dépasse pas <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>c</mi><mi>k</mi></msub><mo>−</mo><msub><mi>r</mi><mi>k</mi></msub></mrow><annotation encoding="application/x-tex">c_k-r_k</annotation></semantics></math>, c’est-à-dire la valeur de ses ressources.</li>
+<li>Si le produit <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>k</mi><annotation encoding="application/x-tex">k</annotation></semantics></math> est <strong>dans la base</strong>, soit <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>α</mi><mi>j</mi></msub><annotation encoding="application/x-tex">\alpha_j</annotation></semantics></math> les nombres de sa ligne. Son gain peut devenir <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>c</mi><mi>k</mi></msub><mo>+</mo><mi>δ</mi></mrow><annotation encoding="application/x-tex">c_k+\delta</annotation></semantics></math> tant que, pour chaque inconnue <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>j</mi><annotation encoding="application/x-tex">j</annotation></semantics></math> hors base, <math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>δ</mi><mo>≥</mo><mfrac><msub><mi>r</mi><mi>j</mi></msub><msub><mi>α</mi><mi>j</mi></msub></mfrac><mspace width="0.222em"></mspace><mrow><mspace width="0.333em"></mspace><mtext mathvariant="normal"> si </mtext><mspace width="0.333em"></mspace></mrow><msub><mi>α</mi><mi>j</mi></msub><mo>&gt;</mo><mn>0</mn><mo>,</mo><mspace width="2.0em"></mspace><mi>δ</mi><mo>≤</mo><mfrac><msub><mi>r</mi><mi>j</mi></msub><msub><mi>α</mi><mi>j</mi></msub></mfrac><mspace width="0.222em"></mspace><mrow><mspace width="0.333em"></mspace><mtext mathvariant="normal"> si </mtext><mspace width="0.333em"></mspace></mrow><msub><mi>α</mi><mi>j</mi></msub><mo>&lt;</mo><mn>0</mn><mi>.</mi></mrow><annotation encoding="application/x-tex">\delta\ge\frac{r_j}{\alpha_j}\ \text{ si }\alpha_j&gt;0,\qquad\delta\le\frac{r_j}{\alpha_j}\ \text{ si }\alpha_j&lt;0 .</annotation></semantics></math></li>
+</ol>
+</div>
+<div class="preuve enonce">
+<p>Démonstration</p>
+<p><em>1.</em> Les prix <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>c</mi><mi>B</mi></msub><msup><mi>B</mi><mrow><mi>−</mi><mn>1</mn></mrow></msup></mrow><annotation encoding="application/x-tex">c_BB^{-1}</annotation></semantics></math> ne contiennent pas <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>c</mi><mi>k</mi></msub><annotation encoding="application/x-tex">c_k</annotation></semantics></math>. Seul le gain net de <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>k</mi><annotation encoding="application/x-tex">k</annotation></semantics></math> change&nbsp;: il devient <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>r</mi><mi>k</mi></msub><mo>+</mo><mi>δ</mi></mrow><annotation encoding="application/x-tex">r_k+\delta</annotation></semantics></math>. Il reste négatif ou nul tant que <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>δ</mi><mo>≤</mo><mi>−</mi><msub><mi>r</mi><mi>k</mi></msub></mrow><annotation encoding="application/x-tex">\delta\le-r_k</annotation></semantics></math>.</p>
+<p><em>2.</em> On ajoute <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>δ</mi><mspace width="0.167em"></mspace><msub><mi>x</mi><mi>k</mi></msub></mrow><annotation encoding="application/x-tex">\delta\,x_k</annotation></semantics></math> au gain. Or <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>x</mi><mi>k</mi></msub><mo>=</mo><msubsup><mi>b</mi><mi>k</mi><mo>′</mo></msubsup><mo>−</mo><msub><mo>∑</mo><mi>j</mi></msub><msub><mi>α</mi><mi>j</mi></msub><msub><mi>x</mi><mi>j</mi></msub></mrow><annotation encoding="application/x-tex">x_k=b_k'-\sum_j\alpha_jx_j</annotation></semantics></math>, où la somme porte sur les inconnues hors base, et <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msubsup><mi>b</mi><mi>k</mi><mo>′</mo></msubsup><annotation encoding="application/x-tex">b_k'</annotation></semantics></math> est la valeur de <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>x</mi><mi>k</mi></msub><annotation encoding="application/x-tex">x_k</annotation></semantics></math>. Le nouveau gain net de <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>j</mi><annotation encoding="application/x-tex">j</annotation></semantics></math> est donc <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>r</mi><mi>j</mi></msub><mo>−</mo><mi>δ</mi><mspace width="0.167em"></mspace><msub><mi>α</mi><mi>j</mi></msub></mrow><annotation encoding="application/x-tex">r_j-\delta\,\alpha_j</annotation></semantics></math>. Il est négatif ou nul si <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>δ</mi><mspace width="0.167em"></mspace><msub><mi>α</mi><mi>j</mi></msub><mo>≥</mo><msub><mi>r</mi><mi>j</mi></msub></mrow><annotation encoding="application/x-tex">\delta\,\alpha_j\ge r_j</annotation></semantics></math>. On divise par <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>α</mi><mi>j</mi></msub><annotation encoding="application/x-tex">\alpha_j</annotation></semantics></math>, en retournant l’inégalité quand <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>α</mi><mi>j</mi></msub><annotation encoding="application/x-tex">\alpha_j</annotation></semantics></math> est négatif.</p>
+</div>
+</section>
+<section id="au-delà-des-bornes" class="level2">
+<h2 class="anchored" data-anchor-id="au-delà-des-bornes">Au-delà des bornes</h2>
+<p>Que se passe-t-il à la borne&nbsp;? Un gain net devient nul&nbsp;: l’inconnue correspondante peut entrer sans rien coûter. Juste après, elle entre vraiment.</p>
+<figure id="dessin-jus" class="figure"><svg xmlns="http://www.w3.org/2000/svg" class="fig" viewbox="0 0 760 300" role="img" aria-label="Le plan ne change qu'à 3 et à 6 : sauce seule, puis jus et sauce, puis jus seul"><polyline points="74.0,18.0 74.0,246.0 738.2,246.0" fill="none" stroke="var(--texte)" stroke-width="1.5" stroke-linejoin="round"></polyline><polyline points="320.0,218.8 320.0,246.0" fill="none" stroke="var(--texte2)" stroke-width="1.4" stroke-dasharray="5 5" stroke-linejoin="round"></polyline><polyline points="566.0,167.2 566.0,246.0" fill="none" stroke="var(--texte2)" stroke-width="1.4" stroke-dasharray="5 5" stroke-linejoin="round"></polyline><polyline points="74.0,218.8 320.0,218.8 566.0,167.2 721.8,36.5" fill="none" stroke="var(--domaine)" stroke-width="5" stroke-linejoin="round"></polyline><text x="197.0" y="204.8" text-anchor="middle" style="font:600 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">35 de sauce</text><text x="434.8" y="160.7" text-anchor="middle" style="font:600 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">10 de jus et 30 de sauce</text><text x="627.5" y="112.2" text-anchor="end" style="font:600 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">40 de jus</text><rect x="379.6" y="219.6" width="44.9" height="28" fill="var(--optimum)"></rect><text x="402.0" y="238.6" text-anchor="middle" style="font:600 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--suropt)">220</text><circle cx="402.0" cy="201.6" r="7.5" fill="var(--optimum)" stroke="var(--suropt)" stroke-width="2"></circle><text x="74.0" y="266.0" text-anchor="middle" style="font:400 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">0</text><text x="320.0" y="266.0" text-anchor="middle" style="font:400 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">3</text><text x="402.0" y="266.0" text-anchor="middle" style="font:400 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">4</text><text x="566.0" y="266.0" text-anchor="middle" style="font:400 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">6</text><text x="730.0" y="266.0" text-anchor="middle" style="font:400 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">8</text><text x="738.2" y="290.0" text-anchor="end" style="font:400 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">gain d'un lot de jus</text><text x="66.0" y="223.8" text-anchor="end" style="font:400 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">210</text><text x="66.0" y="69.0" text-anchor="end" style="font:400 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">300</text><text x="84.0" y="24.0" text-anchor="start" style="font:400 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">meilleur gain total</text></svg><figcaption>
+<strong>Figure&nbsp;7.2.</strong> Le meilleur gain total, selon ce que rapporte un lot de jus.
+</figcaption></figure>
+<ul>
+<li><strong>Sous 3</strong>, le jus ne vaut plus la peine. On peut faire 35 lots de sauce, avec un gain de 210. Un autre plan fait aussi bien&nbsp;: 10 lots de concentré et 20 de sauce. On garde le plus simple.</li>
+<li><strong>Au-dessus de 6</strong>, le jus rapporte plus que la sauce avec la même tonne de tomates. On ne fait plus que du jus&nbsp;: 40 lots.</li>
+</ul>
+<p>Entre 3 et 6, on peut se tromper sur le gain du jus. Le plan est quand même le bon.</p>
+</section>
+</section>
+<section id="ressource" class="level1">
+<h1>Changer une ressource</h1>
+<p>La conserverie reçoit <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>40</mn><mo>+</mo><mi>δ</mi></mrow><annotation encoding="application/x-tex">40+\delta</annotation></semantics></math> tonnes. Le plan de la base est <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>B</mi><mrow><mi>−</mi><mn>1</mn></mrow></msup><mi>b</mi></mrow><annotation encoding="application/x-tex">B^{-1}b</annotation></semantics></math>. Il change de <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>δ</mi><annotation encoding="application/x-tex">\delta</annotation></semantics></math> fois la première colonne de <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>B</mi><mrow><mi>−</mi><mn>1</mn></mrow></msup><annotation encoding="application/x-tex">B^{-1}</annotation></semantics></math>. Cette colonne est dans le tableau, sous <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>e</mi><mn>1</mn></msub><annotation encoding="application/x-tex">e_1</annotation></semantics></math>&nbsp;: <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mn>2</mn><mo>,</mo><mi>−</mi><mn>1</mn><mo>,</mo><mi>−</mi><mn>1</mn><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(2,-1,-1)</annotation></semantics></math>. <math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>x</mi><mn>1</mn></msub><mo>=</mo><mn>10</mn><mo>+</mo><mn>2</mn><mi>δ</mi><mo>,</mo><mspace width="2.0em"></mspace><msub><mi>x</mi><mn>3</mn></msub><mo>=</mo><mn>30</mn><mo>−</mo><mi>δ</mi><mo>,</mo><mspace width="2.0em"></mspace><msub><mi>e</mi><mn>3</mn></msub><mo>=</mo><mn>40</mn><mo>−</mo><mi>δ</mi><mi>.</mi></mrow><annotation encoding="application/x-tex">x_1=10+2\delta,\qquad x_3=30-\delta,\qquad e_3=40-\delta .</annotation></semantics></math></p>
+<p>Les trois valeurs doivent rester positives ou nulles&nbsp;: <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>δ</mi><mo>≥</mo><mi>−</mi><mn>5</mn></mrow><annotation encoding="application/x-tex">\delta\ge-5</annotation></semantics></math>, <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>δ</mi><mo>≤</mo><mn>30</mn></mrow><annotation encoding="application/x-tex">\delta\le30</annotation></semantics></math> et <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>δ</mi><mo>≤</mo><mn>40</mn></mrow><annotation encoding="application/x-tex">\delta\le40</annotation></semantics></math>. Les tomates peuvent donc aller de 35 à 70 tonnes. Dans cet intervalle, les prix restent <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mn>2</mn><mo>,</mo><mn>2</mn><mo>,</mo><mn>0</mn><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(2,2,0)</annotation></semantics></math>, et chaque tonne rapporte 2.</p>
+<p>Le même calcul, sous <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>e</mi><mn>2</mn></msub><annotation encoding="application/x-tex">e_2</annotation></semantics></math> et sous <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>e</mi><mn>3</mn></msub><annotation encoding="application/x-tex">e_3</annotation></semantics></math>, donne&nbsp;:</p>
+<ul>
+<li>cuisson&nbsp;: <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>x</mi><mn>1</mn></msub><mo>=</mo><mn>10</mn><mo>−</mo><mi>δ</mi></mrow><annotation encoding="application/x-tex">x_1=10-\delta</annotation></semantics></math> et <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>x</mi><mn>3</mn></msub><mo>=</mo><mn>30</mn><mo>+</mo><mi>δ</mi></mrow><annotation encoding="application/x-tex">x_3=30+\delta</annotation></semantics></math>, donc de 40 à 80 heures&nbsp;;</li>
+<li>mise en boîte&nbsp;: <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>e</mi><mn>3</mn></msub><mo>=</mo><mn>40</mn><mo>+</mo><mi>δ</mi></mrow><annotation encoding="application/x-tex">e_3=40+\delta</annotation></semantics></math>, donc à partir de 40 heures.</li>
+</ul>
+<div id="th-ressource" class="theoreme enonce">
+<p>Théorème 7.2 <em>Intervalle d'une ressource</em></p>
+<p>Soit <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>x</mi><mi>i</mi></msub><annotation encoding="application/x-tex">x_i</annotation></semantics></math> les valeurs de la base, et <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>β</mi><mi>i</mi></msub><annotation encoding="application/x-tex">\beta_i</annotation></semantics></math> les nombres de la colonne <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>k</mi><annotation encoding="application/x-tex">k</annotation></semantics></math> de <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>B</mi><mrow><mi>−</mi><mn>1</mn></mrow></msup><annotation encoding="application/x-tex">B^{-1}</annotation></semantics></math>. La ressource <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>k</mi><annotation encoding="application/x-tex">k</annotation></semantics></math> peut devenir <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>b</mi><mi>k</mi></msub><mo>+</mo><mi>δ</mi></mrow><annotation encoding="application/x-tex">b_k+\delta</annotation></semantics></math>, avec les mêmes prix, tant que, pour chaque ligne <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>i</mi><annotation encoding="application/x-tex">i</annotation></semantics></math>, <math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>δ</mi><mo>≥</mo><mi>−</mi><mfrac><msub><mi>x</mi><mi>i</mi></msub><msub><mi>β</mi><mi>i</mi></msub></mfrac><mspace width="0.222em"></mspace><mrow><mspace width="0.333em"></mspace><mtext mathvariant="normal"> si </mtext><mspace width="0.333em"></mspace></mrow><msub><mi>β</mi><mi>i</mi></msub><mo>&gt;</mo><mn>0</mn><mo>,</mo><mspace width="2.0em"></mspace><mi>δ</mi><mo>≤</mo><mi>−</mi><mfrac><msub><mi>x</mi><mi>i</mi></msub><msub><mi>β</mi><mi>i</mi></msub></mfrac><mspace width="0.222em"></mspace><mrow><mspace width="0.333em"></mspace><mtext mathvariant="normal"> si </mtext><mspace width="0.333em"></mspace></mrow><msub><mi>β</mi><mi>i</mi></msub><mo>&lt;</mo><mn>0</mn><mi>.</mi></mrow><annotation encoding="application/x-tex">\delta\ge-\frac{x_i}{\beta_i}\ \text{ si }\beta_i&gt;0,\qquad\delta\le-\frac{x_i}{\beta_i}\ \text{ si }\beta_i&lt;0 .</annotation></semantics></math> Le gain total change alors de <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>y</mi><mi>k</mi></msub><mspace width="0.167em"></mspace><mi>δ</mi></mrow><annotation encoding="application/x-tex">y_k\,\delta</annotation></semantics></math>.</p>
+</div>
+<div class="preuve enonce">
+<p>Démonstration</p>
+<p>Les gains nets ne contiennent pas <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>b</mi><annotation encoding="application/x-tex">b</annotation></semantics></math>&nbsp;: ils restent négatifs ou nuls. Il suffit donc que le plan reste possible. Il devient <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>x</mi><mi>i</mi></msub><mo>+</mo><mi>δ</mi><mspace width="0.167em"></mspace><msub><mi>β</mi><mi>i</mi></msub></mrow><annotation encoding="application/x-tex">x_i+\delta\,\beta_i</annotation></semantics></math>, et l’on demande <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>x</mi><mi>i</mi></msub><mo>+</mo><mi>δ</mi><mspace width="0.167em"></mspace><msub><mi>β</mi><mi>i</mi></msub><mo>≥</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">x_i+\delta\,\beta_i\ge0</annotation></semantics></math>. Le gain est <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>y</mi><mspace width="0.167em"></mspace><mi>b</mi></mrow><annotation encoding="application/x-tex">y\,b</annotation></semantics></math>, et <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>b</mi><annotation encoding="application/x-tex">b</annotation></semantics></math> change seulement dans sa place <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>k</mi><annotation encoding="application/x-tex">k</annotation></semantics></math>.</p>
+</div>
+<p>La ligne «&nbsp;cuisson&nbsp;» se lit aussi en mots. Une heure de plus fait un lot de sauce de plus, et un lot de jus de moins&nbsp;: gain <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>6</mn><mo>−</mo><mn>4</mn><mo>=</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">6-4=2</annotation></semantics></math>. C’est bien le prix fictif. Cet échange s’arrête quand il n’y a plus de jus, après 10 heures.</p>
+</section>
+<section id="marges" class="level1">
+<h1>Ce qui est solide, ce qui est fragile</h1>
+<p>Comparer 1 dinar et 5 tonnes n’a pas de sens. On compare donc les marges en pour cent de la valeur actuelle.</p>
+<figure id="dessin-marges" class="figure"><svg xmlns="http://www.w3.org/2000/svg" class="fig" viewbox="0 0 760 294" role="img" aria-label="Marges de chaque nombre, en pour cent ; les plus petites sont le gain du concentré, les tomates en baisse et la cuisson en hausse"><text x="158.0" y="35.0" text-anchor="end" style="font:400 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">gain du jus</text><rect x="350.0" y="16" width="70.0" height="27" fill="var(--domaine)" fill-opacity=".55"></rect><text x="342.0" y="35.0" text-anchor="end" style="font:600 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">−25 %</text><rect x="420.0" y="16" width="140.0" height="27" fill="var(--domaine)" fill-opacity=".55"></rect><text x="568.0" y="35.0" text-anchor="start" style="font:600 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">+50 %</text><text x="158.0" y="73.0" text-anchor="end" style="font:400 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">gain du concentré</text><rect x="246.4" y="54" width="173.6" height="27" fill="var(--domaine)" fill-opacity=".55"></rect><text x="333.2" y="73.0" text-anchor="middle" style="font:600 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">sans limite</text><rect x="420.0" y="54" width="31.1" height="27" fill="var(--erreur)" fill-opacity=".55"></rect><text x="459.1" y="73.0" text-anchor="start" style="font:600 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">+11 %</text><text x="158.0" y="111.0" text-anchor="end" style="font:400 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">gain de la sauce</text><rect x="373.3" y="92" width="46.7" height="27" fill="var(--domaine)" fill-opacity=".55"></rect><text x="365.3" y="111.0" text-anchor="end" style="font:600 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">−17 %</text><rect x="420.0" y="92" width="93.3" height="27" fill="var(--domaine)" fill-opacity=".55"></rect><text x="521.3" y="111.0" text-anchor="start" style="font:600 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">+33 %</text><text x="158.0" y="163.0" text-anchor="end" style="font:400 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">tomates</text><rect x="385.0" y="144" width="35.0" height="27" fill="var(--erreur)" fill-opacity=".55"></rect><text x="377.0" y="163.0" text-anchor="end" style="font:600 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">−12,5 %</text><rect x="420.0" y="144" width="210.0" height="27" fill="var(--domaine)" fill-opacity=".55"></rect><text x="638.0" y="163.0" text-anchor="start" style="font:600 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">+75 %</text><text x="158.0" y="201.0" text-anchor="end" style="font:400 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">cuisson</text><rect x="300.0" y="182" width="120.0" height="27" fill="var(--domaine)" fill-opacity=".55"></rect><text x="292.0" y="201.0" text-anchor="end" style="font:600 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">−43 %</text><rect x="420.0" y="182" width="40.0" height="27" fill="var(--erreur)" fill-opacity=".55"></rect><text x="468.0" y="201.0" text-anchor="start" style="font:600 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">+14 %</text><text x="158.0" y="239.0" text-anchor="end" style="font:400 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">mise en boîte</text><rect x="280.0" y="220" width="140.0" height="27" fill="var(--domaine)" fill-opacity=".55"></rect><text x="272.0" y="239.0" text-anchor="end" style="font:600 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">−50 %</text><rect x="420.0" y="220" width="173.6" height="27" fill="var(--domaine)" fill-opacity=".55"></rect><text x="506.8" y="239.0" text-anchor="middle" style="font:600 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">sans limite</text><polyline points="420.0,8.0 420.0,262.0" fill="none" stroke="var(--texte)" stroke-width="2.5" stroke-linejoin="round"></polyline><text x="420.0" y="284.0" text-anchor="middle" style="font:400 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">aujourd'hui</text></svg><figcaption>
+<strong>Figure&nbsp;7.3.</strong> La marge de chaque nombre, quand il change seul. En rouge, les marges de moins de 15&nbsp;%.
+</figcaption></figure>
+<p>Trois points sont fragiles.</p>
+<ul>
+<li>Le gain du <strong>concentré</strong>&nbsp;: une erreur de 11&nbsp;% suffit pour changer le plan.</li>
+<li>Les <strong>tomates</strong> en baisse&nbsp;: au-delà de 12,5&nbsp;% de perte, une tonne vaut 6, et non plus 2.</li>
+<li>La <strong>cuisson</strong> en hausse&nbsp;: après 14&nbsp;%, une heure de plus ne vaut plus rien.</li>
+</ul>
+<p>C’est là qu’il faut vérifier les données. Pour la mise en boîte, une estimation grossière suffit.</p>
+</section>
+<section id="cent" class="level1">
+<h1>Plusieurs changements à la fois</h1>
+<section id="la-règle-des-100" class="level2">
+<h2 class="anchored" data-anchor-id="la-règle-des-100">La règle des 100&nbsp;%</h2>
+<p>Les intervalles précédents supposent qu’<strong>un seul</strong> nombre change. Et si la conserverie reçoit 15 tonnes de plus, avec 5 heures de cuisson de plus&nbsp;?</p>
+<p>Seules, les tomates peuvent monter de 30, et la cuisson de 10. On utilise donc <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mfrac><mn>15</mn><mn>30</mn></mfrac><mo>=</mo><mn>50</mn><mspace width="0.222em"></mspace><mi>%</mi></mrow><annotation encoding="application/x-tex">\frac{15}{30}=50\ \%</annotation></semantics></math> de la première marge, et <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mfrac><mn>5</mn><mn>10</mn></mfrac><mo>=</mo><mn>50</mn><mspace width="0.222em"></mspace><mi>%</mi></mrow><annotation encoding="application/x-tex">\frac5{10}=50\ \%</annotation></semantics></math> de la seconde. Le total est de 100&nbsp;%.</p>
+<div id="th-cent" class="theoreme enonce">
+<p>Théorème 7.3 <em>La règle des 100 %</em></p>
+<p>Plusieurs ressources changent ensemble. Pour chacune, on calcule la <strong>part</strong> de sa marge que l’on utilise, dans le sens du changement. Si la somme des parts ne dépasse pas 100&nbsp;%, la base reste la bonne, et les prix ne changent pas.</p>
+<p>La même règle vaut pour plusieurs gains&nbsp;: si la somme des parts ne dépasse pas 100&nbsp;%, le plan ne change pas.</p>
+</div>
+<div class="preuve enonce">
+<p>Démonstration</p>
+<p>Pour les ressources, soit <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>b</mi><annotation encoding="application/x-tex">b</annotation></semantics></math> les quantités actuelles, <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>m</mi><mi>k</mi></msub><annotation encoding="application/x-tex">m_k</annotation></semantics></math> la marge de la ressource <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>k</mi><annotation encoding="application/x-tex">k</annotation></semantics></math> dans le sens du changement, et <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>λ</mi><mi>k</mi></msub><annotation encoding="application/x-tex">\lambda_k</annotation></semantics></math> la part utilisée. Notons <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>u</mi><mi>k</mi></msub><annotation encoding="application/x-tex">u_k</annotation></semantics></math> la colonne qui contient seulement <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>±</mi><mn>1</mn></mrow><annotation encoding="application/x-tex">\pm1</annotation></semantics></math> à la place <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>k</mi><annotation encoding="application/x-tex">k</annotation></semantics></math>. Les nouvelles quantités sont <math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>b</mi><mo>+</mo><munder><mo>∑</mo><mi>k</mi></munder><msub><mi>λ</mi><mi>k</mi></msub><msub><mi>m</mi><mi>k</mi></msub><msub><mi>u</mi><mi>k</mi></msub><mo>=</mo><mo minsize="180%" maxsize="180%" stretchy="true" form="prefix">(</mo><mn>1</mn><mo>−</mo><munder><mo>∑</mo><mi>k</mi></munder><msub><mi>λ</mi><mi>k</mi></msub><mo minsize="180%" maxsize="180%" stretchy="true" form="postfix">)</mo><mspace width="0.167em"></mspace><mi>b</mi><mo>+</mo><munder><mo>∑</mo><mi>k</mi></munder><msub><mi>λ</mi><mi>k</mi></msub><mspace width="0.167em"></mspace><mo stretchy="false" form="prefix">(</mo><mi>b</mi><mo>+</mo><msub><mi>m</mi><mi>k</mi></msub><msub><mi>u</mi><mi>k</mi></msub><mo stretchy="false" form="postfix">)</mo><mi>.</mi></mrow><annotation encoding="application/x-tex">b+\sum_k\lambda_km_ku_k=\Big(1-\sum_k\lambda_k\Big)\,b+\sum_k\lambda_k\,(b+m_ku_k) .</annotation></semantics></math> C’est une moyenne de vecteurs, avec des poids positifs ou nuls de somme 1. Pour chacun de ces vecteurs, la base donne un plan possible, par définition de la marge. On multiplie par <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>B</mi><mrow><mi>−</mi><mn>1</mn></mrow></msup><annotation encoding="application/x-tex">B^{-1}</annotation></semantics></math>&nbsp;: le nouveau plan est la même moyenne de plans possibles. Il est donc positif ou nul.</p>
+<p>Si une marge est sans limite, on la remplace par un nombre aussi grand que l’on veut&nbsp;: sa part devient aussi petite que l’on veut.</p>
+<p>Pour les gains, la preuve est la même. Les gains nets dépendent de <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>c</mi><annotation encoding="application/x-tex">c</annotation></semantics></math> de façon linéaire, et une moyenne de nombres négatifs ou nuls est négative ou nulle.</p>
+</div>
+<p>Avec 55 tonnes et 75 heures, les prix tiennent donc. Le gain passe à <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>220</mn><mo>+</mo><mn>15</mn><mo>×</mo><mn>2</mn><mo>+</mo><mn>5</mn><mo>×</mo><mn>2</mn><mo>=</mo><mn>260</mn></mrow><annotation encoding="application/x-tex">220+15\times2+5\times2=260</annotation></semantics></math>, et le plan est <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mn>35</mn><mo>,</mo><mn>0</mn><mo>,</mo><mn>20</mn><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(35,0,20)</annotation></semantics></math>.</p>
+</section>
+<section id="une-règle-prudente" class="level2">
+<h2 class="anchored" data-anchor-id="une-règle-prudente">Une règle prudente</h2>
+<p>La règle dit «&nbsp;c’est sûr&nbsp;». Elle ne dit jamais «&nbsp;c’est impossible&nbsp;». Avec 30 tonnes et 30 heures de plus, la somme des parts est <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>100</mn><mo>+</mo><mn>300</mn><mo>=</mo><mn>400</mn><mspace width="0.222em"></mspace><mi>%</mi></mrow><annotation encoding="application/x-tex">100+300=400\ \%</annotation></semantics></math>. Pourtant, les prix tiennent encore, avec le plan <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mn>40</mn><mo>,</mo><mn>0</mn><mo>,</mo><mn>30</mn><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(40,0,30)</annotation></semantics></math> et un gain de 340.</p>
+<figure id="dessin-cent" class="figure"><svg xmlns="http://www.w3.org/2000/svg" class="fig" viewbox="0 0 760 336" role="img" aria-label="La zone où les prix tiennent, plus grande que le losange de la règle des 100 %"><polygon points="60.0,325.0 346.0,45.5 588.0,45.5 588.0,153.0 236.0,325.0" fill="var(--domaine)" fill-opacity="0.22"></polygon><polygon points="192.0,196.0 236.0,153.0 500.0,196.0 236.0,325.0" fill="var(--domaine)" fill-opacity="0.5"></polygon><polyline points="192.0,196.0 236.0,153.0 500.0,196.0 236.0,325.0 192.0,196.0" fill="none" stroke="var(--domaine)" stroke-width="2.5" stroke-linejoin="round"></polyline><polyline points="24.8,196.0 693.6,196.0" fill="none" stroke="var(--texte)" stroke-width="1.5" stroke-linejoin="round"></polyline><polyline points="236.0,333.6 236.0,15.4" fill="none" stroke="var(--texte)" stroke-width="1.5" stroke-linejoin="round"></polyline><text x="693.6" y="220.0" text-anchor="end" style="font:400 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">tomates en plus</text><text x="228.0" y="24.0" text-anchor="end" style="font:400 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">cuisson en plus</text><circle cx="368.0" cy="174.5" r="7" fill="var(--texte)"></circle><text x="382.0" y="168.5" text-anchor="start" style="font:600 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">15 tonnes, 5 heures</text><circle cx="500.0" cy="67.0" r="7" fill="var(--texte)"></circle><text x="500.0" y="53.0" text-anchor="middle" style="font:600 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">30 et 30 : possible</text><text x="186.0" y="188.0" text-anchor="end" style="font:400 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">−5</text><text x="504.0" y="188.0" text-anchor="start" style="font:400 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">30</text><text x="244.0" y="147.0" text-anchor="start" style="font:400 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">10</text><text x="228.0" y="329.0" text-anchor="end" style="font:400 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">−30</text><text x="306.4" y="226.1" text-anchor="middle" style="font:600 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">la règle</text><text x="306.4" y="247.6" text-anchor="middle" style="font:600 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">des 100 %</text></svg><figcaption>
+<strong>Figure&nbsp;7.4.</strong> En foncé, ce que la règle garantit. En clair, tout ce qui marche vraiment.
+</figcaption></figure>
+<p>Pourquoi&nbsp;? Plus de tomates et plus de cuisson <strong>ensemble</strong> permettent de tout augmenter. Les deux changements s’aident. S’ils se gênent, la règle est plus proche de la vérité. Avec 3 tonnes de moins et 6 heures de plus, la somme est de 120&nbsp;%, et les prix changent vraiment.</p>
+<p>Quand la somme dépasse 100&nbsp;%, il faut donc vérifier&nbsp;: on calcule <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>B</mi><mrow><mi>−</mi><mn>1</mn></mrow></msup><mi>b</mi></mrow><annotation encoding="application/x-tex">B^{-1}b</annotation></semantics></math>, ou l’on refait le calcul.</p>
+</section>
+</section>
+<section id="recette" class="level1">
+<h1>Changer une recette</h1>
+<p>Une nouvelle machine cuit la sauce plus vite. Un lot demande <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>a</mi><annotation encoding="application/x-tex">a</annotation></semantics></math> heures au lieu de 2. Ici, un nombre de la matrice change, dans une colonne <strong>de la base</strong>. L’inverse change aussi, et il n’y a pas de règle simple. Mais on peut refaire le calcul avec la même base.</p>
+<p><em>Le plan.</em> On garde <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>x</mi><mn>1</mn></msub><mo>+</mo><msub><mi>x</mi><mn>3</mn></msub><mo>=</mo><mn>40</mn></mrow><annotation encoding="application/x-tex">x_1+x_3=40</annotation></semantics></math> et <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>x</mi><mn>1</mn></msub><mo>+</mo><mi>a</mi><mspace width="0.167em"></mspace><msub><mi>x</mi><mn>3</mn></msub><mo>=</mo><mn>70</mn></mrow><annotation encoding="application/x-tex">x_1+a\,x_3=70</annotation></semantics></math>. Donc <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>x</mi><mn>3</mn></msub><mo>=</mo><mstyle displaystyle="true"><mfrac><mn>30</mn><mrow><mi>a</mi><mo>−</mo><mn>1</mn></mrow></mfrac></mstyle></mrow><annotation encoding="application/x-tex">x_3=\dfrac{30}{a-1}</annotation></semantics></math> et <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>x</mi><mn>1</mn></msub><mo>=</mo><mn>40</mn><mo>−</mo><msub><mi>x</mi><mn>3</mn></msub></mrow><annotation encoding="application/x-tex">x_1=40-x_3</annotation></semantics></math>.</p>
+<p><em>Les prix.</em> Le jus et la sauce paient juste leurs ressources&nbsp;: <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>y</mi><mn>1</mn></msub><mo>+</mo><msub><mi>y</mi><mn>2</mn></msub><mo>=</mo><mn>4</mn></mrow><annotation encoding="application/x-tex">y_1+y_2=4</annotation></semantics></math> et <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>y</mi><mn>1</mn></msub><mo>+</mo><mi>a</mi><mspace width="0.167em"></mspace><msub><mi>y</mi><mn>2</mn></msub><mo>=</mo><mn>6</mn></mrow><annotation encoding="application/x-tex">y_1+a\,y_2=6</annotation></semantics></math>. Donc <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>y</mi><mn>2</mn></msub><mo>=</mo><mstyle displaystyle="true"><mfrac><mn>2</mn><mrow><mi>a</mi><mo>−</mo><mn>1</mn></mrow></mfrac></mstyle></mrow><annotation encoding="application/x-tex">y_2=\dfrac2{a-1}</annotation></semantics></math> et <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>y</mi><mn>1</mn></msub><mo>=</mo><mn>4</mn><mo>−</mo><msub><mi>y</mi><mn>2</mn></msub></mrow><annotation encoding="application/x-tex">y_1=4-y_2</annotation></semantics></math>.</p>
+<p>Il reste à vérifier.</p>
+<ul>
+<li><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>x</mi><mn>1</mn></msub><mo>≥</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">x_1\ge0</annotation></semantics></math> demande <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>a</mi><mo>≥</mo><mtext mathvariant="normal">1,75</mtext></mrow><annotation encoding="application/x-tex">a\ge\text{1,75}</annotation></semantics></math>.</li>
+<li><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>y</mi><mn>1</mn></msub><mo>≥</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">y_1\ge0</annotation></semantics></math> demande <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>a</mi><mo>≥</mo><mtext mathvariant="normal">1,5</mtext></mrow><annotation encoding="application/x-tex">a\ge\text{1,5}</annotation></semantics></math>.</li>
+<li>Le concentré doit rester trop cher&nbsp;: <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><msub><mi>y</mi><mn>1</mn></msub><mo>+</mo><mn>3</mn><msub><mi>y</mi><mn>2</mn></msub><mo>=</mo><mn>8</mn><mo>+</mo><msub><mi>y</mi><mn>2</mn></msub><mo>≥</mo><mn>9</mn></mrow><annotation encoding="application/x-tex">2y_1+3y_2=8+y_2\ge9</annotation></semantics></math>, donc <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>y</mi><mn>2</mn></msub><mo>≥</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">y_2\ge1</annotation></semantics></math> et <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>a</mi><mo>≤</mo><mn>3</mn></mrow><annotation encoding="application/x-tex">a\le3</annotation></semantics></math>.</li>
+</ul>
+<p>La base est la bonne pour <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>a</mi><annotation encoding="application/x-tex">a</annotation></semantics></math> entre 1,75 et 3 heures. Avec <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>a</mi><mo>=</mo><mtext mathvariant="normal">1,8</mtext></mrow><annotation encoding="application/x-tex">a=\text{1,8}</annotation></semantics></math>, on trouve <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>x</mi><mn>3</mn></msub><mo>=</mo><mtext mathvariant="normal">37,5</mtext></mrow><annotation encoding="application/x-tex">x_3=\text{37,5}</annotation></semantics></math> et <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>x</mi><mn>1</mn></msub><mo>=</mo><mtext mathvariant="normal">2,5</mtext></mrow><annotation encoding="application/x-tex">x_1=\text{2,5}</annotation></semantics></math>. Le gain est <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>10</mn><mo>+</mo><mn>225</mn><mo>=</mo><mn>235</mn></mrow><annotation encoding="application/x-tex">10+225=235</annotation></semantics></math>. La machine rapporte 15&nbsp;: on ne la paiera pas plus.</p>
+<p>Pour un produit <strong>hors de la base</strong>, c’est plus simple&nbsp;: les prix ne changent pas. Le concentré vaut <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><mo>×</mo><mn>2</mn><mo>+</mo><mi>h</mi><mo>×</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">2\times2+h\times2</annotation></semantics></math>, s’il demande <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>h</mi><annotation encoding="application/x-tex">h</annotation></semantics></math> heures de cuisson. Il devient intéressant si <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>4</mn><mo>+</mo><mn>2</mn><mi>h</mi><mo>&lt;</mo><mn>9</mn></mrow><annotation encoding="application/x-tex">4+2h&lt;9</annotation></semantics></math>, donc sous 2,5 heures.</p>
+<div class="methode enonce">
+<p>Méthode <em>Et si l'on ajoute quelque chose ?</em></p>
+<ul>
+<li><strong>Un nouveau produit</strong>&nbsp;: calculer son gain net avec les prix. S’il est positif, continuer le simplexe (chapitre 5).</li>
+<li><strong>Une nouvelle contrainte</strong>&nbsp;: regarder si le plan la respecte. Si non, faire le simplexe dual (chapitre 6).</li>
+</ul>
+</div>
+</section>
+<section id="rapport" class="level1">
+<h1>Lire le rapport d’un logiciel</h1>
+<p>Presque tous les logiciels donnent ces intervalles, sous des noms anglais.</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th style="text-align: left;">Dans le rapport</th>
+<th style="text-align: left;">Dans ce cours</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;"><em>reduced cost</em></td>
+<td style="text-align: left;">gain net</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><em>shadow price</em>, <em>dual value</em></td>
+<td style="text-align: left;">prix fictif</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><em>allowable increase</em></td>
+<td style="text-align: left;">marge vers le haut</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><em>allowable decrease</em></td>
+<td style="text-align: left;">marge vers le bas</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><em>slack</em></td>
+<td style="text-align: left;">écart, ce qui reste</td>
+</tr>
+</tbody>
+</table>
+<p>Trois pièges attendent le lecteur.</p>
+<div class="attention enonce">
+<p>Attention <em>Piège 1 : le sommet dégénéré</em></p>
+<p>Avec <strong>35 tonnes</strong> de tomates, le meilleur plan est <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mn>0</mn><mo>,</mo><mn>0</mn><mo>,</mo><mn>35</mn><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(0,0,35)</annotation></semantics></math>. Deux bases donnent ce plan.</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th style="text-align: left;">Base</th>
+<th style="text-align: center;">Prix</th>
+<th style="text-align: center;">Tomates</th>
+<th style="text-align: center;">Gain de la sauce</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>x</mi><mn>1</mn></msub><mo>,</mo><msub><mi>x</mi><mn>3</mn></msub><mo>,</mo><msub><mi>e</mi><mn>3</mn></msub></mrow><annotation encoding="application/x-tex">x_1,x_3,e_3</annotation></semantics></math></td>
+<td style="text-align: center;">(2, 2, 0)</td>
+<td style="text-align: center;">de 35 à 70</td>
+<td style="text-align: center;">de 5 à 8</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>x</mi><mn>3</mn></msub><mo>,</mo><msub><mi>e</mi><mn>2</mn></msub><mo>,</mo><msub><mi>e</mi><mn>3</mn></msub></mrow><annotation encoding="application/x-tex">x_3,e_2,e_3</annotation></semantics></math></td>
+<td style="text-align: center;">(6, 0, 0)</td>
+<td style="text-align: center;">de 0 à 35</td>
+<td style="text-align: center;">à partir de 4,5</td>
+</tr>
+</tbody>
+</table>
+<p>Un logiciel n’affiche qu’une ligne, selon le chemin suivi. Les deux sont justes, mais aucune n’est complète. Une tonne de <strong>plus</strong> vaut 2. Une tonne de <strong>moins</strong> coûte 6. Et le plan reste le meilleur dès que la sauce rapporte 4,5.</p>
+</div>
+<p>Un signe doit alerter&nbsp;: une marge <strong>nulle</strong> dans le rapport. Ici, chaque base a une borne exactement à 35 tonnes.</p>
+<ul>
+<li><strong>Piège 2&nbsp;: un seul changement à la fois.</strong> Les intervalles du rapport ne se combinent pas. Il faut la règle des 100&nbsp;%, ou un nouveau calcul.</li>
+<li><strong>Piège 3&nbsp;: les signes.</strong> Selon le logiciel, un problème de minimisation ou une contrainte <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mo>≥</mo><annotation encoding="application/x-tex">\ge</annotation></semantics></math> change le signe des prix. On vérifie sur un petit exemple connu.</li>
+</ul>
+<div class="reperes enonce">
+<p>Repères <em>« Soyez prudents ! »</em></p>
+<p>La règle des 100&nbsp;% vient du livre de Stephen Bradley, Arnoldo Hax et Thomas Magnanti <span class="citation" data-cites="bradley1977">(<a href="#ref-bradley1977" role="doc-biblioref">1977</a>)</span>. Vingt ans plus tard, Benjamin Jansen et ses collègues publient un article dont le titre se termine par «&nbsp;soyez prudents&nbsp;!&nbsp;». Ils y rapprochent la théorie et la pratique, avec le modèle d’une raffinerie <span class="citation" data-cites="jansen1997">(<a href="#ref-jansen1997" role="doc-biblioref">Jansen et al., 1997</a>)</span>.</p>
+</div>
+</section>
+<section id="page" class="level1">
+<h1>Une page pour la directrice</h1>
+<p>L’analyse n’est utile que si celui qui décide la comprend. Voici un modèle.</p>
+<div class="exemple enonce">
+<p>Exemple 7.4 <em>La note de l'analyste</em></p>
+<p><strong>Le plan.</strong> Faire 10 lots de jus et 30 lots de sauce. Pas de concentré. Le gain prévu est de 220.</p>
+<p><strong>Ce qui est solide.</strong> Le plan reste le même si un lot de jus rapporte entre 3 et 6, ou un lot de sauce entre 5 et 8.</p>
+<p><strong>Ce qui est fragile.</strong> Si un lot de concentré rapportait plus de 10, au lieu de 9, il faudrait en faire. Merci de vérifier ce chiffre.</p>
+<p><strong>Ce qui vaut la peine.</strong> Une tonne de tomates de plus rapporte 2, jusqu’à 70 tonnes. Une heure de cuisson de plus rapporte 2, jusqu’à 80 heures. Des heures de mise en boîte en plus ne servent à rien.</p>
+<p><strong>Le risque.</strong> Sous 35 tonnes de tomates, chaque tonne perdue coûte 6, et non 2.</p>
+</div>
+<p>La note ne parle ni de base, ni de tableau. Elle donne des décisions, des limites, et une question.</p>
+<div class="essai" id="essai"><p class="essai-t">Essayez : changez quatre nombres</p><div class="arrivees"><label for="es-1">Gain du jus : <output id="es-1o">4</output><input type="range" id="es-1" min="0" max="10" step="0.5" value="4"></label><label for="es-2">Gain de la sauce : <output id="es-2o">6</output><input type="range" id="es-2" min="0" max="10" step="0.5" value="6"></label><label for="es-3">Tomates : <output id="es-3o">40</output><input type="range" id="es-3" min="0" max="90" step="1" value="40"></label><label for="es-4">Cuisson : <output id="es-4o">70</output><input type="range" id="es-4" min="0" max="110" step="1" value="70"></label></div><svg id="es-svg" role="img" aria-label="Parts des marges utilisées, pour les gains et pour les ressources"></svg><p id="es-lu" aria-live="polite"></p></div>
+<script src="../../_commun/essai-marges.js"></script>
+</section>
+<section id="calcul" class="level1">
+<h1>Vérifier par le calcul</h1>
+<section id="avec-r" class="level2">
+<h2 class="anchored" data-anchor-id="avec-r">Avec R</h2>
+<p>La fonction part de la base finale. Elle calcule tous les intervalles, avec les deux théorèmes.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a>rapport <span class="ot">&lt;-</span> <span class="cf">function</span>(A, b, gain, base) {</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>  m <span class="ot">&lt;-</span> <span class="fu">nrow</span>(A); n <span class="ot">&lt;-</span> <span class="fu">ncol</span>(A)</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>  Tout <span class="ot">&lt;-</span> <span class="fu">cbind</span>(A, <span class="fu">diag</span>(m)); g <span class="ot">&lt;-</span> <span class="fu">c</span>(gain, <span class="fu">rep</span>(<span class="dv">0</span>, m))</span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>  Inv <span class="ot">&lt;-</span> <span class="fu">solve</span>(Tout[, base])</span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>  plan <span class="ot">&lt;-</span> <span class="fu">drop</span>(Inv <span class="sc">%*%</span> b)</span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>  prix <span class="ot">&lt;-</span> <span class="fu">drop</span>(g[base] <span class="sc">%*%</span> Inv)</span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>  Tab <span class="ot">&lt;-</span> Inv <span class="sc">%*%</span> Tout                       <span class="co"># le tableau final</span></span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>  net <span class="ot">&lt;-</span> g <span class="sc">-</span> <span class="fu">drop</span>(prix <span class="sc">%*%</span> Tout)</span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a>  hors <span class="ot">&lt;-</span> <span class="fu">setdiff</span>(<span class="dv">1</span><span class="sc">:</span>(n <span class="sc">+</span> m), base)</span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a>  bornes <span class="ot">&lt;-</span> <span class="cf">function</span>(q, d) <span class="fu">c</span>(<span class="at">baisse =</span> <span class="fu">max</span>(<span class="sc">-</span><span class="cn">Inf</span>, q[d <span class="sc">&gt;</span> <span class="dv">0</span>]),</span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a>                             <span class="at">hausse =</span> <span class="fu">min</span>(<span class="cn">Inf</span>, q[d <span class="sc">&lt;</span> <span class="dv">0</span>]))</span>
+<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a>  G <span class="ot">&lt;-</span> <span class="fu">t</span>(<span class="fu">sapply</span>(<span class="dv">1</span><span class="sc">:</span>n, <span class="cf">function</span>(j) {</span>
+<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> (<span class="sc">!</span>(j <span class="sc">%in%</span> base)) <span class="fu">return</span>(<span class="fu">c</span>(<span class="at">baisse =</span> <span class="sc">-</span><span class="cn">Inf</span>, <span class="at">hausse =</span> <span class="sc">-</span>net[j]))</span>
+<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a>    ligne <span class="ot">&lt;-</span> Tab[<span class="fu">match</span>(j, base), hors]</span>
+<span id="cb1-15"><a href="#cb1-15" aria-hidden="true" tabindex="-1"></a>    <span class="fu">bornes</span>(net[hors] <span class="sc">/</span> ligne, ligne)</span>
+<span id="cb1-16"><a href="#cb1-16" aria-hidden="true" tabindex="-1"></a>  }))</span>
+<span id="cb1-17"><a href="#cb1-17" aria-hidden="true" tabindex="-1"></a>  R <span class="ot">&lt;-</span> <span class="fu">t</span>(<span class="fu">sapply</span>(<span class="dv">1</span><span class="sc">:</span>m, <span class="cf">function</span>(k)</span>
+<span id="cb1-18"><a href="#cb1-18" aria-hidden="true" tabindex="-1"></a>    <span class="fu">bornes</span>(<span class="sc">-</span>plan <span class="sc">/</span> Inv[, k], Inv[, k])))</span>
+<span id="cb1-19"><a href="#cb1-19" aria-hidden="true" tabindex="-1"></a>  <span class="fu">rownames</span>(G) <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="st">"jus"</span>, <span class="st">"concentre"</span>, <span class="st">"sauce"</span>)[<span class="dv">1</span><span class="sc">:</span>n]</span>
+<span id="cb1-20"><a href="#cb1-20" aria-hidden="true" tabindex="-1"></a>  <span class="fu">rownames</span>(R) <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="st">"tomates"</span>, <span class="st">"cuisson"</span>, <span class="st">"mise"</span>)[<span class="dv">1</span><span class="sc">:</span>m]</span>
+<span id="cb1-21"><a href="#cb1-21" aria-hidden="true" tabindex="-1"></a>  <span class="fu">list</span>(<span class="at">gains =</span> <span class="fu">cbind</span>(<span class="at">valeur =</span> gain, <span class="at">de =</span> gain <span class="sc">+</span> G[, <span class="dv">1</span>],</span>
+<span id="cb1-22"><a href="#cb1-22" aria-hidden="true" tabindex="-1"></a>                     <span class="at">a =</span> gain <span class="sc">+</span> G[, <span class="dv">2</span>]),</span>
+<span id="cb1-23"><a href="#cb1-23" aria-hidden="true" tabindex="-1"></a>       <span class="at">ressources =</span> <span class="fu">cbind</span>(<span class="at">valeur =</span> b, <span class="at">prix =</span> prix,</span>
+<span id="cb1-24"><a href="#cb1-24" aria-hidden="true" tabindex="-1"></a>                          <span class="at">de =</span> b <span class="sc">+</span> R[, <span class="dv">1</span>], <span class="at">a =</span> b <span class="sc">+</span> R[, <span class="dv">2</span>]))</span>
+<span id="cb1-25"><a href="#cb1-25" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb1-26"><a href="#cb1-26" aria-hidden="true" tabindex="-1"></a>A <span class="ot">&lt;-</span> <span class="fu">rbind</span>(<span class="fu">c</span>(<span class="dv">1</span>, <span class="dv">2</span>, <span class="dv">1</span>), <span class="fu">c</span>(<span class="dv">1</span>, <span class="dv">3</span>, <span class="dv">2</span>), <span class="fu">c</span>(<span class="dv">1</span>, <span class="dv">3</span>, <span class="dv">1</span>))</span>
+<span id="cb1-27"><a href="#cb1-27" aria-hidden="true" tabindex="-1"></a><span class="fu">rapport</span>(A, <span class="fu">c</span>(<span class="dv">40</span>, <span class="dv">70</span>, <span class="dv">80</span>), <span class="fu">c</span>(<span class="dv">4</span>, <span class="dv">9</span>, <span class="dv">6</span>), <span class="fu">c</span>(<span class="dv">1</span>, <span class="dv">3</span>, <span class="dv">6</span>))</span></code></pre></div><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></div>
+<pre class="sortie">$gains
+          valeur   de  a
+jus            4    3  6
+concentre      9 -Inf 10
+sauce          6    5  8
+
+$ressources
+        valeur prix de   a
+tomates     40    2 35  70
+cuisson     70    2 40  80
+mise        80    0 40 Inf</pre>
+<p>On retrouve les six intervalles de la main.</p>
+</section>
+<section id="avec-python" class="level2">
+<h2 class="anchored" data-anchor-id="avec-python">Avec Python</h2>
+<p>On vérifie la règle des 100&nbsp;% sur quatre changements, avec un solveur. Puis on regarde le sommet dégénéré avec ses deux bases. Le gain de la sauce est essayé de 0 à 12, par pas de 0,25.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> scipy.optimize <span class="im">import</span> linprog</span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>A <span class="op">=</span> np.array([[<span class="dv">1</span>, <span class="dv">2</span>, <span class="dv">1</span>], [<span class="dv">1</span>, <span class="dv">3</span>, <span class="dv">2</span>], [<span class="dv">1</span>, <span class="dv">3</span>, <span class="dv">1</span>]], <span class="bu">float</span>)</span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a>b, c <span class="op">=</span> np.array([<span class="dv">40</span>, <span class="dv">70</span>, <span class="fl">80.</span>]), np.array([<span class="dv">4</span>, <span class="dv">9</span>, <span class="fl">6.</span>])</span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a>Tout <span class="op">=</span> np.hstack([A, np.eye(<span class="dv">3</span>)])</span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> tient(base, b, c):                 <span class="co"># la base est-elle la bonne ?</span></span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a>    g <span class="op">=</span> np.append(c, [<span class="dv">0</span>, <span class="dv">0</span>, <span class="dv">0</span>])</span>
+<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a>    plan <span class="op">=</span> np.linalg.solve(Tout[:, base], b)</span>
+<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a>    prix <span class="op">=</span> np.linalg.solve(Tout[:, base].T, g[base])</span>
+<span id="cb2-10"><a href="#cb2-10" aria-hidden="true" tabindex="-1"></a>    net <span class="op">=</span> g <span class="op">-</span> prix <span class="op">@</span> Tout</span>
+<span id="cb2-11"><a href="#cb2-11" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="bu">bool</span>(plan.<span class="bu">min</span>() <span class="op">&gt;</span> <span class="op">-</span><span class="fl">1e-9</span> <span class="kw">and</span> net.<span class="bu">max</span>() <span class="op">&lt;</span> <span class="fl">1e-9</span>)</span>
+<span id="cb2-12"><a href="#cb2-12" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> meilleur(b, c):</span>
+<span id="cb2-13"><a href="#cb2-13" aria-hidden="true" tabindex="-1"></a>    r <span class="op">=</span> linprog(<span class="op">-</span>c, A, b)</span>
+<span id="cb2-14"><a href="#cb2-14" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> [<span class="bu">round</span>(<span class="bu">float</span>(v), <span class="dv">2</span>) <span class="op">+</span> <span class="fl">0.0</span> <span class="cf">for</span> v <span class="kw">in</span> r.x], <span class="bu">round</span>(<span class="op">-</span>r.fun, <span class="dv">2</span>)</span>
+<span id="cb2-15"><a href="#cb2-15" aria-hidden="true" tabindex="-1"></a>base <span class="op">=</span> [<span class="dv">0</span>, <span class="dv">2</span>, <span class="dv">5</span>]                       <span class="co"># jus, sauce, écart de mise</span></span>
+<span id="cb2-16"><a href="#cb2-16" aria-hidden="true" tabindex="-1"></a>baisse, hausse <span class="op">=</span> np.array([<span class="dv">5</span>, <span class="dv">30</span>, <span class="dv">40</span>]), np.array([<span class="dv">30</span>, <span class="dv">10</span>, np.inf])</span>
+<span id="cb2-17"><a href="#cb2-17" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> part(d):                           <span class="co"># la règle des 100 %</span></span>
+<span id="cb2-18"><a href="#cb2-18" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="bu">float</span>(<span class="bu">sum</span>(np.where(d <span class="op">&gt;</span> <span class="dv">0</span>, d <span class="op">/</span> hausse, <span class="op">-</span>d <span class="op">/</span> baisse)))</span>
+<span id="cb2-19"><a href="#cb2-19" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"ressources en plus"</span>)</span>
+<span id="cb2-20"><a href="#cb2-20" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> d <span class="kw">in</span> ([<span class="dv">15</span>, <span class="dv">5</span>, <span class="dv">0</span>], [<span class="dv">10</span>, <span class="op">-</span><span class="dv">15</span>, <span class="dv">0</span>], [<span class="dv">30</span>, <span class="dv">30</span>, <span class="dv">0</span>], [<span class="op">-</span><span class="dv">3</span>, <span class="dv">6</span>, <span class="dv">0</span>]):</span>
+<span id="cb2-21"><a href="#cb2-21" aria-hidden="true" tabindex="-1"></a>    d <span class="op">=</span> np.array(d, <span class="bu">float</span>)</span>
+<span id="cb2-22"><a href="#cb2-22" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(d, <span class="ss">f"part </span><span class="sc">{</span>part(d)<span class="sc">:.0%}</span><span class="ss">"</span>, <span class="st">"prix gardés :"</span>,</span>
+<span id="cb2-23"><a href="#cb2-23" aria-hidden="true" tabindex="-1"></a>          tient(base, b <span class="op">+</span> d, c), <span class="op">*</span>meilleur(b <span class="op">+</span> d, c))</span>
+<span id="cb2-24"><a href="#cb2-24" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"un sommet dégénéré, avec 35 tonnes"</span>)</span>
+<span id="cb2-25"><a href="#cb2-25" aria-hidden="true" tabindex="-1"></a>b35 <span class="op">=</span> np.array([<span class="dv">35</span>, <span class="dv">70</span>, <span class="fl">80.</span>])</span>
+<span id="cb2-26"><a href="#cb2-26" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> base <span class="kw">in</span> ([<span class="dv">0</span>, <span class="dv">2</span>, <span class="dv">5</span>], [<span class="dv">2</span>, <span class="dv">4</span>, <span class="dv">5</span>]):</span>
+<span id="cb2-27"><a href="#cb2-27" aria-hidden="true" tabindex="-1"></a>    g <span class="op">=</span> np.append(c, [<span class="dv">0</span>, <span class="dv">0</span>, <span class="dv">0</span>])</span>
+<span id="cb2-28"><a href="#cb2-28" aria-hidden="true" tabindex="-1"></a>    prix <span class="op">=</span> np.linalg.solve(Tout[:, base].T, g[base])</span>
+<span id="cb2-29"><a href="#cb2-29" aria-hidden="true" tabindex="-1"></a>    bons <span class="op">=</span> [s <span class="cf">for</span> s <span class="kw">in</span> np.arange(<span class="dv">0</span>, <span class="fl">12.01</span>, <span class="fl">0.25</span>)</span>
+<span id="cb2-30"><a href="#cb2-30" aria-hidden="true" tabindex="-1"></a>            <span class="cf">if</span> tient(base, b35, np.array([<span class="dv">4</span>, <span class="dv">9</span>, s]))]</span>
+<span id="cb2-31"><a href="#cb2-31" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="st">"prix"</span>, prix.<span class="bu">round</span>(<span class="dv">6</span>) <span class="op">+</span> <span class="fl">0.0</span>,</span>
+<span id="cb2-32"><a href="#cb2-32" aria-hidden="true" tabindex="-1"></a>          <span class="st">"sauce de"</span>, bons[<span class="dv">0</span>], <span class="st">"à"</span>, bons[<span class="op">-</span><span class="dv">1</span>])</span></code></pre></div><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></div>
+<pre class="sortie">ressources en plus
+[15.  5.  0.] part 100% prix gardés : True [35.0, 0.0, 20.0] 260.0
+[ 10. -15.   0.] part 83% prix gardés : True [45.0, 0.0, 5.0] 210.0
+[30. 30.  0.] part 400% prix gardés : True [40.0, 0.0, 30.0] 340.0
+[-3.  6.  0.] part 120% prix gardés : False [0.0, 0.0, 37.0] 222.0
+un sommet dégénéré, avec 35 tonnes
+prix [2. 2. 0.] sauce de 5.0 à 8.0
+prix [6. 0. 0.] sauce de 4.5 à 12.0</pre>
+<p>À 100&nbsp;% ou moins, les prix sont toujours gardés. Au-dessus, tout peut arriver. Et les deux bases du sommet dégénéré donnent bien deux réponses. Le nombre 12 est seulement la fin de notre essai.</p>
+</section>
+</section>
+<section id="synthese" class="level1">
+<h1>Synthèse</h1>
+<div class="retenir enonce">
+<p>À retenir</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 31%">
+<col style="width: 31%">
+<col style="width: 37%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Ce qui change</th>
+<th style="text-align: left;">Ce qui tient</th>
+<th style="text-align: left;">Comment trouver les bornes</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">un gain, hors base</td>
+<td style="text-align: left;">le plan</td>
+<td style="text-align: left;">valeur des ressources</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">un gain, dans la base</td>
+<td style="text-align: left;">le plan</td>
+<td style="text-align: left;">sa ligne et les gains nets</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">une ressource</td>
+<td style="text-align: left;">les prix</td>
+<td style="text-align: left;">le plan et une colonne</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">plusieurs nombres</td>
+<td style="text-align: left;">la base, sous 100&nbsp;%</td>
+<td style="text-align: left;">somme des parts</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">une recette</td>
+<td style="text-align: left;">parfois la base</td>
+<td style="text-align: left;">refaire plan et prix</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>Nous avons étudié de petits changements autour du plan. Mais une directrice peut demander&nbsp;: «&nbsp;Montrez-moi le meilleur gain pour <strong>toutes</strong> les quantités de tomates, de 0 à 100 tonnes.&nbsp;» Il faut alors passer de base en base, d’un bout à l’autre. C’est la programmation paramétrique, le sujet du chapitre 8.</p>
+</section>
+<section id="exercices" class="level1">
+<h1>Questions et exercices</h1>
+<section id="questions-de-compréhension" class="level2">
+<h2 class="anchored" data-anchor-id="questions-de-compréhension">Questions de compréhension</h2>
+<ol type="1">
+<li>Pourquoi un petit changement de gain ne change-t-il pas du tout le plan&nbsp;?</li>
+<li>Pourquoi un petit changement de ressource change-t-il le plan, mais pas les prix&nbsp;?</li>
+<li>La somme des parts est de 130&nbsp;%. Que peut-on conclure&nbsp;?</li>
+<li>Que signale une marge nulle dans un rapport&nbsp;?</li>
+<li>Quels nombres faut-il vérifier en premier, et pourquoi&nbsp;?</li>
+</ol>
+</section>
+<section id="exercices-1" class="level2">
+<h2 class="anchored" data-anchor-id="exercices-1">Exercices</h2>
+<div class="exercice enonce">
+<p>Exercice 7.1 <em>Facile</em></p>
+<p>Répondez avec le tableau des intervalles, sans nouveau calcul de tableau. Un seul nombre change à la fois.</p>
+<ol type="1">
+<li>Un lot de jus rapporte 5. Quel est le plan, et quel est le gain&nbsp;?</li>
+<li>Un lot de sauce rapporte 7. Même question.</li>
+<li>Un lot de concentré rapporte 9,5. Même question.</li>
+<li>L’usine reçoit 50 tonnes de tomates. Quels sont les prix, le gain et le plan&nbsp;?</li>
+</ol>
+</div>
+<div class="exercice enonce">
+<p>Exercice 7.2 <em>Facile</em></p>
+<p>La laiterie maximise <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>300</mn><mi>x</mi><mo>+</mo><mn>800</mn><mi>y</mi></mrow><annotation encoding="application/x-tex">300x+800y</annotation></semantics></math>, avec <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi><mo>+</mo><mn>2</mn><mi>y</mi><mo>≤</mo><mn>40</mn></mrow><annotation encoding="application/x-tex">x+2y\le40</annotation></semantics></math> et <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>3</mn><mi>x</mi><mo>+</mo><mn>14</mn><mi>y</mi><mo>≤</mo><mn>168</mn></mrow><annotation encoding="application/x-tex">3x+14y\le168</annotation></semantics></math>. Le dernier tableau donne <math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi><mo>=</mo><mn>28</mn><mo>−</mo><mstyle displaystyle="false"><mfrac><mn>7</mn><mn>4</mn></mfrac></mstyle><msub><mi>e</mi><mn>1</mn></msub><mo>+</mo><mstyle displaystyle="false"><mfrac><mn>1</mn><mn>4</mn></mfrac></mstyle><msub><mi>e</mi><mn>2</mn></msub><mo>,</mo><mspace width="2.0em"></mspace><mtext mathvariant="normal">gain</mtext><mo>=</mo><mn>13</mn><mspace width="0.167em"></mspace><mn>200</mn><mo>−</mo><mn>225</mn><msub><mi>e</mi><mn>1</mn></msub><mo>−</mo><mn>25</mn><msub><mi>e</mi><mn>2</mn></msub><mi>.</mi></mrow><annotation encoding="application/x-tex">x=28-\tfrac74e_1+\tfrac14e_2,\qquad\text{gain}=13\,200-225e_1-25e_2 .</annotation></semantics></math></p>
+<ol type="1">
+<li>Le yaourt <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>x</mi><annotation encoding="application/x-tex">x</annotation></semantics></math> rapporte <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>300</mn><mo>+</mo><mi>δ</mi></mrow><annotation encoding="application/x-tex">300+\delta</annotation></semantics></math>. Écrivez le nouveau gain en fonction de <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>e</mi><mn>1</mn></msub><annotation encoding="application/x-tex">e_1</annotation></semantics></math> et <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>e</mi><mn>2</mn></msub><annotation encoding="application/x-tex">e_2</annotation></semantics></math>.</li>
+<li>Dans quel intervalle le gain du yaourt peut-il changer sans changer le plan&nbsp;?</li>
+</ol>
+</div>
+<div class="exercice enonce">
+<p>Exercice 7.3 <em>Facile</em></p>
+<p>Dans la même laiterie, l’inverse de la base est <math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>B</mi><mrow><mi>−</mi><mn>1</mn></mrow></msup><mo>=</mo><mfrac><mn>1</mn><mn>8</mn></mfrac><mrow><mo stretchy="true" form="prefix">(</mo><mtable><mtr><mtd columnalign="center" style="text-align: center"><mn>14</mn></mtd><mtd columnalign="center" style="text-align: center"><mi>−</mi><mn>2</mn></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mi>−</mi><mn>3</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>1</mn></mtd></mtr></mtable><mo stretchy="true" form="postfix">)</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">B^{-1}=\frac18\begin{pmatrix}14&amp;-2\\-3&amp;1\end{pmatrix}.</annotation></semantics></math></p>
+<ol type="1">
+<li>Il y a <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>40</mn><mo>+</mo><mi>δ</mi></mrow><annotation encoding="application/x-tex">40+\delta</annotation></semantics></math> unités de lait. Donnez le plan en fonction de <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>δ</mi><annotation encoding="application/x-tex">\delta</annotation></semantics></math>.</li>
+<li>Pour quelles quantités de lait le prix reste-t-il 225&nbsp;?</li>
+<li>Combien rapportent 10 unités de lait de plus&nbsp;? Et 20 unités de plus&nbsp;: que peut-on dire&nbsp;?</li>
+</ol>
+</div>
+<div class="exercice enonce">
+<p>Exercice 7.4 <em>Facile</em></p>
+<p>On veut rendre le concentré intéressant pour la conserverie. Les prix sont 2, 2 et 0.</p>
+<ol type="1">
+<li>Un lot demande <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>t</mi><annotation encoding="application/x-tex">t</annotation></semantics></math> tonnes de tomates, au lieu de 2. À partir de quelle valeur de <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>t</mi><annotation encoding="application/x-tex">t</annotation></semantics></math> faut-il en faire&nbsp;?</li>
+<li>Même question avec <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>h</mi><annotation encoding="application/x-tex">h</annotation></semantics></math> heures de cuisson, au lieu de 3.</li>
+<li>Peut-on y arriver en réduisant la mise en boîte&nbsp;? Pourquoi&nbsp;?</li>
+</ol>
+</div>
+<div class="exercice enonce">
+<p>Exercice 7.5 <em>Moyen</em></p>
+<p>La conserverie a ses deux contrats&nbsp;: <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>x</mi><mn>2</mn></msub><mo>≥</mo><mn>5</mn></mrow><annotation encoding="application/x-tex">x_2\ge5</annotation></semantics></math> et <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>x</mi><mn>1</mn></msub><mo>+</mo><msub><mi>x</mi><mn>2</mn></msub><mo>≥</mo><mn>15</mn></mrow><annotation encoding="application/x-tex">x_1+x_2\ge15</annotation></semantics></math>. Le plan est <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mn>10</mn><mo>,</mo><mn>5</mn><mo>,</mo><mn>20</mn><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(10,5,20)</annotation></semantics></math>, avec un gain de 205. Une tonne de tomates vaut 6.</p>
+<ol type="1">
+<li>On reçoit <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>t</mi><annotation encoding="application/x-tex">t</annotation></semantics></math> tonnes. Le jus et le concentré restent à 10 et 5 lots. Combien de sauce peut-on faire&nbsp;?</li>
+<li>Quelle quantité de cuisson reste-t-il&nbsp;? Pour quelles valeurs de <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>t</mi><annotation encoding="application/x-tex">t</annotation></semantics></math> le prix reste-t-il 6&nbsp;?</li>
+<li>Comparez avec l’intervalle sans contrat. Que remarquez-vous&nbsp;?</li>
+</ol>
+</div>
+<div class="exercice enonce">
+<p>Exercice 7.6 <em>Moyen</em></p>
+<p>Plusieurs gains changent dans la conserverie. Appliquez la règle des 100&nbsp;%, puis vérifiez avec les gains nets.</p>
+<ol type="1">
+<li>Jus 4,5 et sauce 6,5.</li>
+<li>Jus 3,5 et sauce 7.</li>
+<li>Jus 3,5 et sauce 7,5.</li>
+</ol>
+</div>
+<div class="exercice enonce">
+<p>Exercice 7.7 <em>Moyen</em></p>
+<p>Plusieurs ressources changent. Appliquez la règle des 100&nbsp;%, puis calculez le plan de la base.</p>
+<ol type="1">
+<li>10 tonnes de plus, et 15 heures de cuisson de moins.</li>
+<li>3 tonnes de moins, et 6 heures de cuisson de plus.</li>
+<li>Dans le premier cas, donnez le gain de deux façons.</li>
+</ol>
+</div>
+<div class="exercice enonce">
+<p>Exercice 7.8 <em>Moyen</em></p>
+<p>Tous les gains de la conserverie augmentent de 10&nbsp;%.</p>
+<ol type="1">
+<li>Calculez la somme des parts. Que dit la règle des 100&nbsp;%&nbsp;?</li>
+<li>Montrez que le plan reste pourtant le meilleur. Que devient le gain&nbsp;?</li>
+<li>Et si toutes les <strong>ressources</strong> augmentent de 10&nbsp;%&nbsp;? Donnez le plan, les prix et le gain.</li>
+</ol>
+</div>
+<div class="exercice enonce">
+<p>Exercice 7.9 <em>Moyen</em></p>
+<p>Un lot de jus rapporte maintenant 7.</p>
+<ol type="1">
+<li>Calculez les gains nets avec l’ancienne base. Quelle inconnue entre&nbsp;?</li>
+<li>Faites un pas du simplexe. Donnez le nouveau plan et le nouveau gain.</li>
+<li>À partir de quel gain du jus ce nouveau plan est-il le meilleur&nbsp;?</li>
+</ol>
+</div>
+<div class="exercice enonce">
+<p>Exercice 7.10 <em>Avancé</em></p>
+<p><strong>Une recette change.</strong> Un lot de jus demande <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>a</mi><annotation encoding="application/x-tex">a</annotation></semantics></math> tonnes de tomates, au lieu de 1.</p>
+<ol type="1">
+<li>On garde la base <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>x</mi><mn>1</mn></msub><mo>,</mo><msub><mi>x</mi><mn>3</mn></msub><mo>,</mo><msub><mi>e</mi><mn>3</mn></msub></mrow><annotation encoding="application/x-tex">x_1,x_3,e_3</annotation></semantics></math>. Montrez que <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>x</mi><mn>1</mn></msub><mo>=</mo><mstyle displaystyle="true"><mfrac><mn>10</mn><mrow><mn>2</mn><mi>a</mi><mo>−</mo><mn>1</mn></mrow></mfrac></mstyle></mrow><annotation encoding="application/x-tex">x_1=\dfrac{10}{2a-1}</annotation></semantics></math>, et calculez <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>x</mi><mn>3</mn></msub><annotation encoding="application/x-tex">x_3</annotation></semantics></math>.</li>
+<li>Calculez les prix <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>y</mi><mn>1</mn></msub><annotation encoding="application/x-tex">y_1</annotation></semantics></math> et <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>y</mi><mn>2</mn></msub><annotation encoding="application/x-tex">y_2</annotation></semantics></math> en fonction de <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>a</mi><annotation encoding="application/x-tex">a</annotation></semantics></math>.</li>
+<li>Pour quelles valeurs de <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>a</mi><annotation encoding="application/x-tex">a</annotation></semantics></math> la base est-elle la bonne&nbsp;? <em>Indication&nbsp;: le concentré reste toujours trop cher.</em></li>
+<li>Une nouvelle presse donne <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>a</mi><mo>=</mo><mtext mathvariant="normal">0,9</mtext></mrow><annotation encoding="application/x-tex">a=\text{0,9}</annotation></semantics></math>. Quel est le gain&nbsp;? Combien vaut la presse&nbsp;?</li>
+</ol>
+</div>
+<div class="exercice enonce">
+<p>Exercice 7.11 <em>Avancé</em></p>
+<p><strong>Un sommet dégénéré.</strong> La conserverie n’a que 35 tonnes de tomates. Le plan est <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mn>0</mn><mo>,</mo><mn>0</mn><mo>,</mo><mn>35</mn><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(0,0,35)</annotation></semantics></math>.</p>
+<ol type="1">
+<li>Quelles inconnues sont nulles&nbsp;? Combien en faut-il pour une base&nbsp;?</li>
+<li>Avec la base <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>x</mi><mn>3</mn></msub><mo>,</mo><msub><mi>e</mi><mn>2</mn></msub><mo>,</mo><msub><mi>e</mi><mn>3</mn></msub></mrow><annotation encoding="application/x-tex">x_3,e_2,e_3</annotation></semantics></math>, l’inverse est <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="true" form="prefix">(</mo><mtable><mtr><mtd columnalign="center" style="text-align: center"><mn>1</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>0</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>0</mn></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mi>−</mi><mn>2</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>1</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>0</mn></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mi>−</mi><mn>1</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>0</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>1</mn></mtd></mtr></mtable><mo stretchy="true" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\begin{pmatrix}1&amp;0&amp;0\\-2&amp;1&amp;0\\-1&amp;0&amp;1\end{pmatrix}</annotation></semantics></math>. Calculez les prix, et l’intervalle des tomates.</li>
+<li>Avec cette même base, cherchez l’intervalle du gain de la sauce.</li>
+<li>Le rapport d’un logiciel donne «&nbsp;gain de la sauce&nbsp;: de 5 à 8&nbsp;». Le plan change-t-il vraiment si la sauce rapporte 4,8&nbsp;?</li>
+</ol>
+</div>
+<div class="exercice enonce">
+<p>Exercice 7.12 <em>Avancé</em></p>
+<p><strong>Le gain total, selon les gains des produits.</strong> Soit <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>W</mi><mo stretchy="false" form="prefix">(</mo><mi>c</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">W(c)</annotation></semantics></math> le meilleur gain total, pour les gains <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>c</mi><annotation encoding="application/x-tex">c</annotation></semantics></math>. Les ressources ne changent pas.</p>
+<ol type="1">
+<li>Soit <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>x</mi><annotation encoding="application/x-tex">x</annotation></semantics></math> un meilleur plan pour <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mfrac><mn>1</mn><mn>2</mn></mfrac><mo stretchy="false" form="prefix">(</mo><mi>c</mi><mo>+</mo><msup><mi>c</mi><mo>′</mo></msup><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\frac12(c+c')</annotation></semantics></math>. Montrez que <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>W</mi><mo minsize="120%" maxsize="120%" stretchy="true" form="prefix">(</mo><mfrac><mn>1</mn><mn>2</mn></mfrac><mo stretchy="false" form="prefix">(</mo><mi>c</mi><mo>+</mo><msup><mi>c</mi><mo>′</mo></msup><mo stretchy="false" form="postfix">)</mo><mo minsize="120%" maxsize="120%" stretchy="true" form="postfix">)</mo><mo>≤</mo><mfrac><mn>1</mn><mn>2</mn></mfrac><mo minsize="120%" maxsize="120%" stretchy="true" form="prefix">(</mo><mi>W</mi><mo stretchy="false" form="prefix">(</mo><mi>c</mi><mo stretchy="false" form="postfix">)</mo><mo>+</mo><mi>W</mi><mo stretchy="false" form="prefix">(</mo><msup><mi>c</mi><mo>′</mo></msup><mo stretchy="false" form="postfix">)</mo><mo minsize="120%" maxsize="120%" stretchy="true" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">W\big(\frac12(c+c')\big)\le\frac12\big(W(c)+W(c')\big)</annotation></semantics></math>.</li>
+<li>Vérifiez-le pour un gain du jus de 2 et de 8.</li>
+<li>Au chapitre 6, on a vu l’inégalité contraire pour les ressources. Expliquez cette différence en une phrase.</li>
+</ol>
+</div>
+<p>Les solutions détaillées sont dans <a href="../../documents/lin-07-cor.html">un document séparé</a>.</p>
+</section>
+</section>
+<section id="références" class="level1">
+<h1>Références</h1>
+<div id="refs" class="references csl-bib-body hanging-indent" data-entry-spacing="0" data-line-spacing="2" role="list">
+<div id="ref-bradley1977" class="csl-entry" role="listitem">
+Bradley, S. P., Hax, A. C., et Magnanti, T. L. (1977). <em>Applied Mathematical Programming</em>. Addison-Wesley.
+</div>
+<div id="ref-jansen1997" class="csl-entry" role="listitem">
+Jansen, B., Jong, J. J. de, Roos, C., et Terlaky, T. (1997). Sensitivity Analysis in Linear Programming: Just Be Careful! <em>European Journal of Operational Research</em>, <em>101</em>(1), 15‑28. <a href="https://doi.org/10.1016/S0377-2217(96)00172-5">https://doi.org/10.1016/S0377-2217(96)00172-5</a>
+</div>
+</div>
+<nav class="suite" aria-label="Chapitres voisins"><div><span>Chapitre précédent</span><a href="06-dualite.html">Dualité et prix fictifs</a></div><div><span>Chapitre suivant</span>Programmation paramétrique, prévu</div></nav>
+
+
+</section>
+
+</main> <!-- /main -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    // Ensure there is a toggle, if there isn't float one in the top right
+    if (window.document.querySelector('.quarto-color-scheme-toggle') === null) {
+      const toggle = window.document.createElement('button');
+      toggle.type = "button";
+      toggle.setAttribute("role", "switch");
+      toggle.setAttribute("aria-checked", "false");
+      toggle.classList.add('top-right');
+      toggle.classList.add('quarto-color-scheme-toggle');
+      toggle.setAttribute("aria-label", "Basculer le mode sombre");
+      toggle.onclick = function() { try { window.quartoToggleColorScheme(); } catch {} return false; };
+      const i = window.document.createElement("i");
+      i.classList.add('bi');
+      toggle.appendChild(i);
+      // Put the toggle in a landmark of its own, so that landmark navigation
+      // can reach it.
+      //
+      // The container is always a fresh direct child of body, and the toggle is
+      // never moved into page furniture that the theme or the author controls.
+      // The toggle is positioned against the page, so any ancestor that
+      // establishes a containing block captures it: a positioned element or a
+      // grid for position: absolute, and transform, filter, will-change or
+      // contain for position: fixed. A direct child of body has none of these
+      // to inherit, and the shift when one appears is silent and visual.
+      //
+      // ARIA says a document should have at most one banner, and axe reports a
+      // duplicate whether or not the banners carry distinct labels. So use a
+      // header when the page has no banner yet, and a named region otherwise.
+      //
+      // A header is a banner wherever it sits, unless it is inside sectioning
+      // content, so this cannot just look at the children of body: a custom
+      // page layout wraps the title block header in a plain div. An explicit
+      // role="banner" always counts.
+      const sectioning = 'article, aside, main, nav, section, [role="article"], [role="complementary"], [role="main"], [role="navigation"], [role="region"]';
+      const hasBanner = Array.from(
+        window.document.querySelectorAll('header:not([role]), [role="banner"]')
+      ).some(function(el) {
+        return el.hasAttribute("role") || el.closest(sectioning) === null;
+      });
+      const container = window.document.createElement(hasBanner ? "div" : "header");
+      if (hasBanner) {
+        container.setAttribute("role", "region");
+        container.setAttribute("aria-label", "Basculer le mode sombre");
+      }
+      container.classList.add('quarto-color-scheme-toggle-container');
+      container.appendChild(toggle);
+      window.document.body.appendChild(container);
+    }
+    setColorSchemeToggle(hasAlternateSentinel())
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copié");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copié");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp("https:\/\/kebhic\.github\.io\/optim\/");
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+      window.quartoDecorateExternalLinks = function (root) {
+     var links = (root || window.document).querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+          if (!link.classList.contains('no-external-icon')) {
+          }
+        }
+      }
+      };
+      window.quartoDecorateExternalLinks(window.document);
+    // Esc closes the popup (WCAG 1.4.13) and focus leaving both trigger and
+    // popup closes it (WCAG 2.4.11); tippy handles neither for interactive popups.
+    const hideOnEscAndFocusOut = {
+      name: 'hideOnEscAndFocusOut',
+      defaultValue: true,
+      fn(instance) {
+        const dismiss = () => {
+          // A show scheduled by the trigger delay would otherwise reopen it
+          instance.clearDelayTimeouts();
+          instance.hide();
+        };
+        const onKeyDown = (event) => {
+          if (event.key !== 'Escape') {
+            return;
+          }
+          // Keep Esc from also reaching page handlers (e.g. reveal.js overview),
+          // except an open reveal.js slide menu, which Esc should close too.
+          // The menu handles keys only when its keyboard option is on.
+          const menuHandlesEsc = window.Reveal?.getPlugin?.('menu')?.isOpen() &&
+            window.Reveal.getConfig().menu?.keyboard !== false;
+          if (!menuHandlesEsc) {
+            event.stopPropagation();
+          }
+          if (instance.popper.contains(window.document.activeElement)) {
+            // Disabled while refocusing so the focus trigger does not reopen it
+            instance.disable();
+            instance.reference.focus();
+            instance.enable();
+          }
+          dismiss();
+        };
+        const onFocusOut = (event) => {
+          const target = event.relatedTarget;
+          if (target && !instance.reference.contains(target) &&
+              !instance.popper.contains(target)) {
+            dismiss();
+          }
+        };
+        // On the trigger too: a click trigger (code-annotations: select) has no
+        // blur handling. Attached for the instance's lifetime so leaving the
+        // trigger also cancels a show still pending on the trigger delay.
+        instance.reference.addEventListener('focusout', onFocusOut);
+        return {
+          onShow() {
+            window.document.addEventListener('keydown', onKeyDown, true);
+            instance.popper.addEventListener('focusout', onFocusOut);
+          },
+          onHide() {
+            window.document.removeEventListener('keydown', onKeyDown, true);
+            instance.popper.removeEventListener('focusout', onFocusOut);
+          },
+          onDestroy() {
+            instance.reference.removeEventListener('focusout', onFocusOut);
+          },
+        };
+      },
+    };
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+        plugins: [hideOnEscAndFocusOut],
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          // Each band is positioned against its own containing block, which is
+          // not the offsetParent of the lines, so place it from client rects.
+          const placeBand = (band, firstEl, lastEl, codeBlock) => {
+            const container = band.offsetParent;
+            if (container === null) {
+              return;
+            }
+            const containerRect = container.getBoundingClientRect();
+            // Reveal.js scales slides with a transform, so convert client
+            // pixels back to the CSS pixels of the container.
+            const scale = containerRect.height / container.offsetHeight || 1;
+            const firstRect = firstEl.getBoundingClientRect();
+            const lastRect = lastEl.getBoundingClientRect();
+            const top = (firstRect.top - containerRect.top) / scale - container.clientTop + container.scrollTop;
+            const height = (lastRect.bottom - firstRect.top) / scale;
+            band.style.top = top - 2 + "px";
+            band.style.height = height + 4 + "px";
+            if (codeBlock) {
+              // Without the copy button wrapper, the containing block is wider
+              // than the code block, so span the code block explicitly.
+              const blockRect = codeBlock.getBoundingClientRect();
+              band.style.left = (blockRect.left - containerRect.left) / scale - container.clientLeft + container.scrollLeft + "px";
+              band.style.width = blockRect.width / scale + "px";
+            }
+          };
+          if (lineIds.length > 0) {
+            const el = window.document.getElementById(lineIds[0]);
+            const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+            const parent = el.parentElement.parentElement;
+            // cook up a div (if necessary) and position it
+            let div = window.document.getElementById("code-annotation-line-highlight");
+            if (div === null) {
+              div = window.document.createElement("div");
+              div.setAttribute("id", "code-annotation-line-highlight");
+              div.style.position = 'absolute';
+              parent.appendChild(div);
+            }
+            placeBand(div, el, lastEl, parent.closest("div.sourceCode") || parent);
+            let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+            if (gutterDiv === null) {
+              gutterDiv = window.document.createElement("div");
+              gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+              gutterDiv.style.position = 'absolute';
+              const codeCell = window.document.getElementById(targetCell);
+              const gutter = codeCell.querySelector('.code-annotation-gutter');
+              gutter.appendChild(gutterDiv);
+            }
+            placeBand(gutterDiv, el, lastEl);
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+  <script type="application/javascript">
+  window.quartoScrollableRegionsLabels = {"code":"Code défilable","output":"Sortie défilable"};
+  </script>
+</div> <!-- /content -->
+<footer class="footer">
+  <div class="nav-footer">
+    <div class="nav-footer-left">
+      &nbsp;
+    </div>   
+    <div class="nav-footer-center">
+<div class="pied">
+<div>
+<p>
+<strong>OPTIM</strong>
+</p>
+<p>
+Hicham Kebieche, Université Abderrahmane Mira de Béjaïa
+</p>
+<p>
+Textes&nbsp;: <a class="ligne" href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.fr">CC BY-NC-SA 4.0</a>. Programmes&nbsp;: MIT.
+</p>
+</div>
+<div>
+<a href="../../projet/index.html">Le projet</a><a href="../../projet/avancement.html">Avancement</a><a href="https://github.com/kebhic/optim">Sources du site</a>
+</div>
+<div>
+<a href="https://kebhic.github.io/mathematics/">Mathématiques</a><a href="https://kebhic.github.io/micro/">Microéconomie</a><a href="https://kebhic.github.io/macro/">Macroéconomie</a><a href="https://kebhic.github.io/stat_proba/">Statistique et probabilités</a><a href="https://kebhic.github.io/econometrics/">Econometrics</a>
+</div>
+</div>
+</div>
+    <div class="nav-footer-right">
+      &nbsp;
+    </div>
+  </div>
+</footer>
+
+
+
+
+</body></html>
