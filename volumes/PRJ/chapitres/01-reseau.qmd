@@ -1,0 +1,364 @@
+---
+title: "Décrire un projet par un réseau"
+chapitre: 1
+metadata-files: [../../../commun/latex/pdf.yml]
+include-before-body:
+  text: '\ouverture{Gestion de projet, chapitre 1}{Décrire un projet\newline par un réseau}{Licence 3}{Gestion de projet, chapitre 1}'
+---
+
+::: {.objectifs}
+Après ce chapitre, vous saurez :
+
+- découper un projet en tâches, avec leurs durées ;
+- trouver ce que chaque tâche doit attendre, sans lien inutile ;
+- dessiner le réseau et ranger les tâches en niveaux ;
+- trouver un ordre possible, et démontrer quand il existe ;
+- reconnaître un cercle vicieux dans un projet ;
+- lire l'autre dessin, où les tâches sont des flèches.
+
+Il n'y a pas de connaissance à avoir avant. Le volume *Introduction à la recherche opérationnelle* aide à lire les inégalités.
+:::
+
+# Une date pour l'ouverture {#probleme}
+
+Une directrice veut ouvrir une crèche. Il faut des plans, une autorisation, des travaux, des meubles, une équipe. Les parents lui demandent : « Quand ouvrez-vous ? »
+
+Elle additionne toutes les durées : 38 semaines. L'architecte répond : « Non, beaucoup moins. Pendant les travaux, vous pouvez recruter. » Le banquier est inquiet : « Et si une tâche en bloque une autre ? »
+
+Avant de donner une date, il faut donc répondre à une question plus simple : **qu'est-ce qui dépend de quoi ?** Ce chapitre répond avec un dessin, le réseau. Le chapitre 2 calculera les dates.
+
+Ce projet nous accompagnera dans tout le volume. Les durées sont fictives.
+
+# La liste des tâches {#liste}
+
+## Découper
+
+::: {#defi-tache .definition titre="Tâche, antécédent"}
+Une **tâche** est un travail qui a un début, une fin et une durée. Une tâche $i$ est un **antécédent** de la tâche $j$ si $j$ ne peut pas commencer avant la fin de $i$.
+:::
+
+Une bonne tâche a un nom avec un verbe, une personne responsable, et une fin que l'on peut constater. « S'occuper des meubles » est trop vague. « Commander les meubles » finit quand la commande est signée.
+
+Attendre peut aussi être une tâche. Personne ne travaille pendant la livraison des meubles, mais il faut six semaines, et la suite en dépend.
+
+## Chercher les antécédents
+
+Pour chaque tâche, on pose une seule question : **qu'est-ce qui doit être fini juste avant ?**
+
+| | Tâche | Durée (semaines) | Après |
+|:--|:--------------------------------|---:|:-----|
+| A | Dessiner les plans | 3 | |
+| B | Obtenir l'autorisation | 4 | A |
+| C | Faire les travaux | 8 | B |
+| D | Commander les meubles | 2 | A |
+| E | Attendre la livraison | 6 | D |
+| F | Recruter l'équipe | 5 | B |
+| G | Former l'équipe | 3 | F |
+| H | Installer les meubles | 2 | C, E |
+| I | Inscrire les enfants | 4 | B |
+| J | Passer la visite de sécurité | 1 | G, H |
+
+Il y a dix tâches et onze liens. La somme des durées est bien $3+4+8+2+6+5+3+2+4+1=38$.
+
+::: {.attention titre="Une habitude n'est pas une obligation"}
+« On recrute toujours après les travaux » est une habitude. « On installe les meubles après les travaux » est une obligation : sans sol, pas de meubles. On garde seulement les obligations. Un lien de trop peut retarder tout le projet.
+:::
+
+## Écrire les liens avec des dates
+
+Notons $d_j$ la durée de la tâche $j$, et $s_j$ sa date de début. On compte les semaines à partir de 0. Chaque lien de $i$ vers $j$ devient une inégalité :
+$$s_j\ge s_i+d_i .$$
+Par exemple, $s_H\ge s_C+8$ et $s_H\ge s_E+6$. Avec les conditions $s_j\ge0$, cela fait un système d'inégalités linéaires. Des dates qui respectent toutes les inégalités forment un **calendrier**.
+
+## Un lien inutile
+
+Quelqu'un remarque : « La visite de sécurité se fait après les travaux. Il manque le lien de C vers J ! » Il a raison pour la visite, mais tort pour le lien.
+
+![La flèche en tirets ne dit rien de nouveau.](../figures/inutile.svg){#dessin-inutile}
+
+::: {#prop-inutile .proposition titre="Un lien inutile"}
+S'il existe un autre chemin de $i$ à $j$ dans le réseau, on peut enlever le lien direct de $i$ vers $j$. Les calendriers possibles restent les mêmes.
+:::
+
+::: {.preuve}
+Soit $i\to k_1\to k_2\to\dots\to k_p\to j$ cet autre chemin. Prenons un calendrier qui respecte ses liens. On avance le long du chemin :
+$$\begin{aligned}s_{k_1}&\ge s_i+d_i,\\s_{k_2}&\ge s_{k_1}+d_{k_1}\ge s_i+d_i,\ \dots\end{aligned}$$
+Les durées sont positives ou nulles : la date ne recule jamais. À la fin, $s_j\ge s_i+d_i$. L'inégalité du lien direct est donc déjà vraie. L'enlever n'ajoute aucun calendrier.
+:::
+
+On enlève ces liens pour y voir clair. Dans un projet de cent tâches, un dessin plein de liens inutiles ne se lit plus. L'exercice 12 montre que l'on peut les enlever **tous ensemble**, s'il n'y a pas de cercle.
+
+# Le réseau {#reseau}
+
+## Dessiner
+
+::: {#defi-reseau .definition titre="Réseau, chemin, cercle"}
+Le **réseau** d'un projet a un rond par tâche, et une flèche de chaque antécédent vers la tâche qui l'attend. Un **chemin** est une suite de flèches qui se suivent. Un **cercle** (circuit) est un chemin qui revient à son point de départ.
+:::
+
+![Le réseau de la crèche.](../figures/reseau.svg){#dessin-reseau}
+
+On lit le dessin de gauche à droite. De A à J, il y a trois chemins : A, B, F, G, J ; A, B, C, H, J ; et A, D, E, H, J. La tâche I ne mène à rien : elle finit de son côté.
+
+## Ranger en niveaux
+
+Où placer chaque tâche ? On utilise des **niveaux**. Une tâche sans antécédent est au niveau 1. Pour les autres, on prend le plus grand niveau de leurs antécédents, et on ajoute 1.
+
+- A est au niveau 1.
+- B et D attendent seulement A : niveau 2.
+- C, F et I attendent B, et E attend D : niveau 3.
+- G attend F, et H attend C et E : niveau 4.
+- J attend G et H : niveau 5.
+
+Ainsi, toutes les flèches vont vers la droite. Deux tâches du même niveau ne dépendent jamais l'une de l'autre, car le niveau augmente à chaque flèche.
+
+::: {.attention titre="Un niveau n'est pas une date"}
+C et I sont au même niveau. Cela ne veut pas dire qu'elles commencent ou finissent ensemble. Le niveau compte des **tâches**, pas des semaines.
+:::
+
+::: {.reperes titre="Trois équipes, au même moment"}
+Aux États-Unis, James Kelley et Morgan Walker présentent en 1959 la méthode du chemin critique, née de travaux avec l'entreprise chimique DuPont [@kelley1959]. La même année, Donald Malcolm et ses collègues décrivent PERT, créée pour le programme de missiles Polaris de la marine [@malcolm1959]. En France, Bernard Roy étudie des problèmes de ce type avec la théorie des graphes [@roy1959]. Sa méthode, dite des potentiels, place les tâches sur les ronds, comme ici.
+:::
+
+# Un ordre possible {#ordre}
+
+## Combien d'ordres ?
+
+La directrice est seule pour commencer. Elle veut une simple liste : quoi faire en premier, en deuxième, et ainsi de suite. Il y a $10!=3\,628\,800$ façons de ranger dix tâches. Mais installer les meubles avant de les commander n'a pas de sens.
+
+::: {#defi-ordre .definition titre="Ordre possible"}
+Un **ordre possible** est une liste de toutes les tâches, où chaque tâche vient après tous ses antécédents.
+:::
+
+En les comptant avec un ordinateur, on trouve **536** ordres possibles. C'est environ un sur 6 800. Au hasard, on n'a presque aucune chance d'en trouver un.
+
+## La méthode
+
+Une tâche est **libre** si tous ses antécédents sont déjà dans la liste.
+
+::: {.methode titre="Trouver un ordre"}
+1. Chercher une tâche libre qui n'est pas encore dans la liste. S'il y en a plusieurs, en choisir une.
+2. L'ajouter à la fin de la liste.
+3. Recommencer. Si aucune tâche n'est libre et qu'il en reste, il y a un cercle.
+:::
+
+Appliquons-la à la crèche. En cas de choix, on prend la première lettre.
+
+| Pas | Tâches libres | On choisit |
+|:--|:--------------|:--:|
+| 1 | A | A |
+| 2 | B, D | B |
+| 3 | C, D, F, I | C |
+| 4 | D, F, I | D |
+| 5 | E, F, I | E |
+| 6 | F, H, I | F |
+| 7 | G, H, I | G |
+| 8 | H, I | H |
+| 9 | I, J | I |
+| 10 | J | J |
+
+On trouve l'ordre alphabétique. Ce n'est pas un hasard : nous avons donné les lettres dans un bon ordre. Avec d'autres choix, on trouverait par exemple A, D, E, B, F, I, C, H, G, J.
+
+Au pas 3, quatre tâches sont libres. Avec quatre équipes, elles pourraient avancer **en même temps**. C'est là que le projet gagne du temps.
+
+## Pourquoi cela marche
+
+::: {#prop-libre .proposition titre="Il y a toujours une tâche libre"}
+Si un réseau n'a pas de cercle, au moins une de ses tâches n'a pas d'antécédent.
+:::
+
+::: {.preuve}
+Supposons le contraire : chaque tâche a un antécédent. On part d'une tâche, on passe à l'un de ses antécédents, puis à un antécédent de celui-ci, et ainsi de suite. On ne s'arrête jamais. Mais le nombre de tâches est fini : on retombe un jour sur une tâche déjà vue. Entre les deux passages, on a suivi un cercle, en sens inverse. C'est impossible.
+:::
+
+::: {#th-ordre .theoreme titre="Quand un ordre existe"}
+Un projet a un ordre possible **si et seulement si** son réseau n'a pas de cercle. La méthode donne alors un ordre possible. S'il y a un cercle, elle s'arrête avant la fin.
+:::
+
+::: {.preuve}
+*S'il y a un cercle*, supposons qu'il existe un ordre possible. Le long du cercle, chaque tâche vient après la précédente dans la liste. En revenant au départ, la première tâche viendrait après elle-même. C'est impossible. La méthode ne peut donc pas finir, car une liste complète serait un ordre possible.
+
+*S'il n'y a pas de cercle*, regardons les tâches qui ne sont pas encore dans la liste, avec les flèches entre elles. Ce petit réseau n'a pas de cercle non plus. D'après la proposition, une de ses tâches n'y a pas d'antécédent. Tous ses antécédents sont donc déjà dans la liste : elle est libre. La méthode ne se bloque jamais, et chaque pas ajoute une tâche. Elle finit, et chaque tâche vient après ses antécédents.
+:::
+
+::: {.reperes titre="Trier de grands réseaux"}
+En 1962, A. B. Kahn publie une méthode de ce genre, pour des réseaux trop grands pour les programmes de l'époque [@kahn1962]. Son résumé cite PERT comme exemple. On parle aujourd'hui de **tri topologique**. Votre ordinateur en fait un quand il installe un logiciel qui en demande d'autres.
+:::
+
+# Le cercle vicieux {#cercle}
+
+La directrice réfléchit au salaire de l'équipe. « Je préfère recruter seulement **après** la visite de sécurité. Ainsi, je ne paie personne si la visite se passe mal. »
+
+L'idée paraît prudente. On ajoute le lien de J vers F, et l'on applique la méthode. On place A, B, C, D, E, H et I. Il reste F, G et J, et aucune n'est libre.
+
+- F attend J : c'est la nouvelle règle.
+- J attend G : l'inspecteur veut voir une équipe formée.
+- G attend F : on ne forme pas une équipe que l'on n'a pas.
+
+![Un cercle : aucune de ces trois tâches ne peut commencer.](../figures/cercle.svg){#dessin-cercle}
+
+Avec les dates, l'impossibilité se voit aussi. Les trois liens donnent
+$$\begin{aligned}s_G&\ge s_F+5\\s_J&\ge s_G+3\\s_F&\ge s_J+1\end{aligned}$$
+On additionne : $s_G+s_J+s_F\ge s_F+s_G+s_J+9$, c'est-à-dire $0\ge9$. Aucun calendrier n'existe.
+
+::: {.methode titre="Trouver le cercle, puis le couper"}
+1. Partir d'une tâche bloquée.
+2. Remonter vers un antécédent bloqué lui aussi. Il y en a toujours un.
+3. Continuer jusqu'à retomber sur une tâche déjà vue : le cercle est là.
+4. Regarder chaque lien du cercle. Lequel n'est pas une vraie obligation ?
+:::
+
+Ici, le lien à couper est la nouvelle règle. La directrice peut se protéger autrement : signer des contrats qui commencent après la visite, ou demander une première visite avant le recrutement. Couper un cercle est une décision, pas un calcul.
+
+Une tâche bloquée n'est pas toujours **dans** le cercle. Elle peut simplement attendre une tâche du cercle. C'est pourquoi il faut remonter.
+
+::: {.content-visible when-format="html"}
+```{=html}
+<div class="essai" id="essai"><p class="essai-t">Essayez : ajoutez un lien</p><p id="es-q">Choisissez une règle de plus. Le projet reste-t-il possible ?</p><p><label for="es-b">La tâche <select id="es-b"><option>A</option><option>B</option><option>C</option><option>D</option><option>E</option><option selected>F</option><option>G</option><option>H</option><option>I</option><option>J</option></select></label> <label for="es-a">doit aussi attendre la tâche <select id="es-a"><option>A</option><option>B</option><option>C</option><option>D</option><option>E</option><option>F</option><option>G</option><option>H</option><option>I</option><option selected>J</option></select></label></p><svg id="es-svg" role="img" aria-label="Réseau de la crèche avec le lien ajouté"></svg><p id="es-lu" aria-live="polite"></p></div>
+<script src="../../_commun/essai-reseau.js"></script>
+```
+:::
+
+# L'autre dessin {#fleches}
+
+Dans beaucoup de livres et de logiciels anciens, le dessin est différent. Les tâches sont les **flèches**. Les ronds sont des **étapes** : des moments où quelque chose est fini. On dit « réseau PERT », ou « réseau à flèches ».
+
+Changeons un détail du projet. L'équipe recrutée doit aider à installer les meubles. H attend donc aussi F.
+
+![La même crèche, avec H qui attend aussi F. Chaque flèche porte une tâche et sa durée.](../figures/fleches.svg){#dessin-fleches}
+
+Regardons l'étape 5, où finit F. La tâche G part de là. La tâche H attend C, E **et** F, mais G n'attend que F. On ne peut pas réunir les étapes 5 et 6 : G devrait alors attendre aussi C et E. On ajoute donc une flèche en tirets, de durée nulle.
+
+::: {#defi-fictive .definition titre="Tâche fictive"}
+Une **tâche fictive** a une durée nulle et ne demande aucun travail. Elle sert seulement à dire qu'une étape doit en attendre une autre.
+:::
+
+Les étapes sont numérotées pour que chaque flèche aille d'un petit numéro vers un plus grand. C'est encore un ordre possible, cette fois entre les étapes.
+
+| | Tâches sur les ronds | Tâches sur les flèches |
+|:------------------|:-----------------------|:-----------------------|
+| Un rond | une tâche | une étape |
+| Une flèche | un lien | une tâche |
+| Tâches fictives | jamais nécessaires | parfois nécessaires |
+| Ajouter un lien | une flèche de plus | parfois tout redessiner |
+
+Dans ce volume, nous mettons les tâches sur les **ronds**. C'est plus simple à dessiner et à corriger.
+
+# Vérifier par le calcul {#calcul}
+
+## Avec R
+
+On écrit seulement les onze liens. À chaque tour, on enlève toutes les tâches libres : cela donne les niveaux.
+
+```r
+# les liens : "AB" veut dire que A finit avant B
+liens <- c("AB", "AD", "BC", "BF", "BI", "CH",
+           "DE", "EH", "FG", "GJ", "HJ")
+avant <- substr(liens, 1, 1); apres <- substr(liens, 2, 2)
+reste <- LETTERS[1:10]; niveau <- 0
+while (length(reste) > 0) {
+  # libre : aucun lien n'arrive d'une tache qui reste
+  bloque <- apres[avant %in% reste]
+  libre <- setdiff(reste, bloque)
+  if (length(libre) == 0) stop("il y a un cercle")
+  niveau <- niveau + 1
+  cat("niveau", niveau, ":", libre, "\n")
+  reste <- setdiff(reste, libre)
+}
+```
+
+::: {.sortie}
+```
+niveau 1 : A
+niveau 2 : B D
+niveau 3 : C E F I
+niveau 4 : G H
+niveau 5 : J
+```
+:::
+
+On retrouve les cinq niveaux du dessin.
+
+## Avec Python
+
+La première fonction suit la méthode du cours. La deuxième remonte le cercle quand la méthode se bloque. La troisième compte tous les ordres possibles.
+
+```python
+from functools import lru_cache
+creche = dict(A="", B="A", C="B", D="A", E="D",
+              F="B", G="F", H="CE", I="B", J="GH")
+def trouver(avant):
+    """Un ordre possible, ou un cercle."""
+    ordre = []
+    while len(ordre) < len(avant):
+        libres = [t for t in avant if t not in ordre
+                  and all(p in ordre for p in avant[t])]
+        if not libres:
+            return cercle(avant, ordre)
+        ordre.append(libres[0])
+    return "ordre  " + " ".join(ordre)
+def cercle(avant, faites):
+    """Remonte de tâche bloquée en tâche bloquée."""
+    vues = [next(t for t in avant if t not in faites)]
+    while True:
+        p = next(q for q in avant[vues[-1]] if q not in faites)
+        if p in vues:
+            return "cercle " + " ".join(vues[vues.index(p):][::-1])
+        vues.append(p)
+@lru_cache(None)
+def compter(faites=frozenset()):
+    """Le nombre d'ordres possibles pour finir la crèche."""
+    if len(faites) == len(creche):
+        return 1
+    return sum(compter(faites | {t}) for t in creche
+               if t not in faites and set(creche[t]) <= faites)
+print(trouver(creche))
+print(trouver({**creche, "F": "BJ"}))
+print("ordres possibles :", compter())
+```
+
+::: {.sortie}
+```
+ordre  A B C D E F G H I J
+cercle G J F
+ordres possibles : 536
+```
+:::
+
+Le cercle se lit de gauche à droite : G mène à J, J mène à F, et F ramène à G.
+
+# Synthèse {#synthese}
+
+::: {.retenir}
+| Question | Réponse |
+|:----------------------------|:------------------------------------------|
+| Que doit attendre une tâche ? | ce qui finit **juste avant** elle |
+| Que dit un lien ? | $s_j\ge s_i+d_i$ |
+| Quand un lien est-il inutile ? | un autre chemin le contient déjà |
+| À quoi sert un niveau ? | à dessiner, pas à dater |
+| Quand un ordre existe-t-il ? | quand il n'y a pas de cercle |
+| Que faire d'un cercle ? | le trouver, puis couper une fausse obligation |
+:::
+
+Nous savons maintenant ce qui dépend de quoi. Mais les parents attendent toujours une date. Combien de semaines faut-il, si chaque tâche commence dès que possible ? C'est le sujet du chapitre 2.
+
+# Questions et exercices {#exercices}
+
+## Questions de compréhension
+
+1. Pourquoi « attendre la livraison » est-elle une tâche ?
+2. Pourquoi ne met-on pas de lien de A vers C ?
+3. Deux tâches du même niveau peuvent-elles dépendre l'une de l'autre ? Pourquoi ?
+4. Que veut dire « la méthode se bloque » ?
+5. À quoi sert une tâche fictive ?
+
+## Exercices
+
+{{< include ../exercices/_01-enonces.qmd >}}
+
+Les solutions détaillées sont dans un document séparé.
+
+# Références {.unnumbered}
+
+::: {#refs}
+:::
