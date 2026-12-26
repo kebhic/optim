@@ -1,0 +1,380 @@
+---
+title: "Programmation paramétrique"
+chapitre: 8
+metadata-files: [../../../commun/latex/pdf.yml]
+include-before-body:
+  text: '\ouverture{Programmation linéaire, chapitre 8}{Programmation\newline paramétrique}{Licence 3}{Programmation linéaire, chapitre 8}'
+---
+
+::: {.objectifs}
+Après ce chapitre, vous saurez :
+
+- donner le meilleur plan pour toutes les valeurs d'un nombre ;
+- passer d'une base à la suivante avec un seul pivot ;
+- expliquer la forme de la courbe du gain ;
+- trouver les compromis entre deux buts ;
+- lire une courbe pour acheter, vendre ou négocier.
+
+Il faut avoir lu les chapitres 1 à 7.
+:::
+
+# Une réponse pour toutes les récoltes {#probleme}
+
+La conserverie prépare la saison prochaine. La récolte de tomates sera connue plus tard : peut-être 20 tonnes, peut-être 90. La directrice demande : « Donnez-moi le meilleur plan pour **chaque** récolte possible, de 0 à 100 tonnes. »
+
+On note $t$ la quantité de tomates. Les nombres sont fictifs.
+$$\begin{aligned}\text{maximiser}\quad&4x_1+9x_2+6x_3\\\text{avec}\quad&x_1+2x_2+x_3\le t&&\text{(tomates)}\\&x_1+3x_2+2x_3\le70&&\text{(cuisson)}\\&x_1+3x_2+x_3\le80&&\text{(mise en boîte)}\end{aligned}$$
+
+Faire cent calculs, un par tonne ? Ce serait long, et incomplet : que faire pour 34,5 tonnes ?
+
+Le chapitre 7 donne une meilleure idée. Entre deux bornes, la base ne change pas, et tout est **droit** : le plan et le gain changent à vitesse constante. Il suffit donc de trouver les **points de rupture**, où la base change.
+
+::: {#defi-param .definition titre="Programme paramétrique"}
+Un programme paramétrique est un programme linéaire dont certains nombres dépendent d'un paramètre $t$ : les ressources $b+t\,d$, ou les gains $c+t\,f$. Le résoudre, c'est donner un meilleur plan pour **chaque** valeur de $t$.
+:::
+
+# Faire varier une ressource {#ressource}
+
+## Partir du plan connu
+
+Avec 40 tonnes, la base est $x_1,x_3,e_3$. Remplaçons 40 par $t$. Le plan $B^{-1}b$ devient :
+$$x_1=2t-70,\qquad x_3=70-t,\qquad e_3=80-t .$$
+Le gain est $2t+2\times70=140+2t$. Cette base est la bonne si les trois valeurs sont positives ou nulles : de $t=35$ à $t=70$.
+
+## Vers le haut : au-delà de 70
+
+À $t=70$, la sauce tombe à zéro. Au-delà, $x_3$ serait négatif. Mais les gains nets, eux, sont toujours bons : c'est exactement la situation du **simplexe dual** (chapitre 6).
+
+Voici le tableau, écrit avec $t$ :
+
+:::: {.tableau}
+$$\begin{array}{c|cccccc|c}&x_1&x_2&x_3&e_1&e_2&e_3&\\\hline x_1&1&1&0&2&-1&0&2t-70\\x_3&0&1&1&\mathbf{-1}&1&0&70-t\\e_3&0&1&0&-1&0&1&80-t\\\hline&0&-1&0&-2&-2&0&-140-2t\end{array}$$
+::::
+
+La ligne de $x_3$ sort. Elle contient un seul nombre négatif, sous $e_1$ : $e_1$ entre. Après le pivot :
+
+:::: {.tableau}
+$$\begin{array}{c|cccccc|c}&x_1&x_2&x_3&e_1&e_2&e_3&\\\hline x_1&1&3&2&0&1&0&70\\e_1&0&-1&-1&1&-1&0&t-70\\e_3&0&0&-1&0&-1&1&10\\\hline&0&-3&-2&0&-4&0&-280\end{array}$$
+::::
+
+On fait 70 lots de jus, et il reste $t-70$ tonnes. Toutes les valeurs sont positives dès que $t\ge70$, et rien ne diminue ensuite. Cette base est la bonne **pour toujours**. Le gain reste à 280.
+
+## Vers le bas : en dessous de 35
+
+À $t=35$, le jus tombe à zéro. En dessous, c'est $x_1$ qui sort. Sa ligne a un seul nombre négatif, sous $e_2$ : $e_2$ entre. On trouve
+$$x_3=t,\qquad e_2=70-2t,\qquad e_3=80-t,\qquad\text{gain}=6t .$$
+Cette base est la bonne de 0 à 35 tonnes. En dessous de 0, il n'y a plus de plan.
+
+## La réponse complète
+
+| Récolte | Jus | Sauce | Gain | Une tonne vaut |
+|:-----------------|:---------|:---------|:----------|--:|
+| de 0 à 35 | 0 | $t$ | $6t$ | 6 |
+| de 35 à 70 | $2t-70$ | $70-t$ | $140+2t$ | 2 |
+| plus de 70 | 70 | 0 | 280 | 0 |
+
+Deux pivots ont suffi pour répondre à toutes les questions de la directrice.
+
+![Le plan, selon la récolte. Il change de direction à 35 et à 70 tonnes.](../figures/plan-tomates.svg){#dessin-plan}
+
+La figure a une surprise. La sauce **monte puis redescend**. Avec peu de tomates, la sauce les utilise le mieux. Quand les tomates deviennent abondantes, c'est la cuisson qui manque, et le jus en demande deux fois moins. Une bonne récolte ne veut donc pas dire « plus de tout ».
+
+::: {.methode titre="Balayer les valeurs d'un paramètre dans les ressources"}
+1. Résoudre pour une valeur $t_0$.
+2. Écrire le plan de la base avec $t$. Trouver la première valeur où une inconnue devient nulle : c'est un point de rupture.
+3. Faire un pas du **simplexe dual** : cette inconnue sort.
+4. Recommencer avec la nouvelle base. S'arrêter quand plus rien ne devient négatif, ou quand aucune inconnue ne peut entrer.
+:::
+
+# Faire varier un gain {#gain}
+
+Le marché de la sauce est agité. Un lot rapporte $s$ au lieu de 6. Cette fois, le plan reste possible, mais les prix changent. On utilise le simplexe ordinaire.
+
+*La base de départ.* Avec $x_1,x_3,e_3$, le gain est $40+30s$. Les gains nets sont $5-s$ pour le concentré, $s-8$ pour $e_1$ et $4-s$ pour $e_2$. Ils sont négatifs ou nuls pour $s$ entre 5 et 8.
+
+*Au-dessus de 8.* Le gain net de $e_1$ devient positif : $e_1$ entre. Sa colonne est $(2,-1,-1)$, donc le jus sort. On arrive à $(0,0,35)$, avec un gain de $35s$. Ce plan est le meilleur pour tout $s\ge8$.
+
+*En dessous de 5.* Le concentré entre. Sa colonne est $(1,1,1)$, avec les quotients 10, 30 et 40 : le jus sort. On arrive à $(0,10,20)$, avec un gain de $90+20s$. Les nouveaux gains nets sont $s-5$ pour le jus, $3s-18$ pour $e_1$ et $9-2s$ pour $e_2$. Ils sont bons jusqu'à $s=4{,}5$.
+
+*En dessous de 4,5.* $e_2$ entre, et la sauce sort. On arrive à $(0,20,0)$, avec un gain de 180, qui ne dépend plus de $s$.
+
+![Le meilleur gain, selon ce que rapporte un lot de sauce.](../figures/gain-sauce.svg){#dessin-sauce}
+
+Entre 4,5 et 5, le plan est un mélange de concentré et de sauce. Cet intervalle est petit : on aurait pu le manquer en essayant seulement 4, 5, 6 et 7. Le balayage, lui, ne rate rien.
+
+# La forme de la courbe {#forme}
+
+Les deux courbes sont faites de segments. Mais elles ne tournent pas dans le même sens. Avec les ressources, la pente **diminue** : 6, 2, 0. Avec un gain, la pente **augmente** : 0, 20, 30, 35.
+
+::: {#th-forme .theoreme titre="Forme du meilleur gain"}
+On suppose qu'un meilleur plan existe pour chaque $t$ d'un intervalle.
+
+1. Si les ressources sont $b+t\,d$, le meilleur gain est une fonction **concave** de $t$, faite d'un nombre fini de segments.
+2. Si les gains sont $c+t\,f$, le meilleur gain est une fonction **convexe** de $t$, faite d'un nombre fini de segments.
+:::
+
+::: {.preuve}
+*1.* D'après la dualité forte, le meilleur gain est le plus petit total $y\,(b+t\,d)$, parmi les offres acceptées $y$. Le domaine de ces offres ne dépend pas de $t$. Un meilleur choix se trouve à un sommet (chapitre 2), et il y a un nombre fini de sommets $y^1,\dots,y^N$. Donc
+$$\text{gain}(t)=\min_k\big(y^kb+t\,y^kd\big).$$
+C'est le plus petit de $N$ droites. À chaque instant, on suit la droite la plus basse. Si l'on change de droite, c'est pour une droite de pente plus petite. La courbe est donc faite de segments, et ses pentes diminuent : elle est concave.
+
+*2.* Le domaine des plans ne dépend pas de $t$. Le meilleur gain est le plus grand total parmi ses sommets $x^1,\dots,x^M$ :
+$$\text{gain}(t)=\max_k\big(c\,x^k+t\,f\,x^k\big).$$
+C'est le plus grand de $M$ droites. Quand on change, c'est pour une pente plus grande : la courbe est convexe.
+:::
+
+La pente a toujours un sens. Dans le premier cas, c'est $y\,d$ : la valeur de ce que l'on ajoute. Dans le second, c'est $f\,x$ : ici, le nombre de lots de sauce.
+
+# Plusieurs nombres à la fois {#ensemble}
+
+Un voisin propose un échange : il donne une tonne de tomates contre une heure de cuisson. Combien d'échanges faut-il accepter ?
+
+Après $t$ échanges, les ressources sont $40+t$, $70-t$ et 80. Le vecteur $d$ est $(1,-1,0)$. Avec la base actuelle :
+$$x_1=10+3t,\qquad x_3=30-2t,\qquad e_3=40-t,\qquad\text{gain}=220+2t-2t=220 .$$
+
+Le gain ne bouge pas ! Une tonne vaut 2, une heure vaut 2 : l'échange est neutre. Mais il a des limites.
+
+- **Jusqu'à 15 échanges**, le gain reste 220. Le plan passe de $(10,0,30)$ à $(55,0,0)$.
+- **Au-delà de 15**, la cuisson manque seule. Une heure vaut 4, et une tonne 0. Chaque échange coûte 4.
+- **Dans l'autre sens**, après $\frac{10}3$ échanges, les tomates manquent seules. Chaque échange coûte 6.
+
+La conserverie peut donc accepter pour rendre service, ou si l'échange simplifie son travail. Elle n'y gagne rien. En revanche, si le voisin donne une tonne **et** demande une demi-heure, l'échange rapporte $2-1=1$.
+
+# Deux buts à la fois {#deux-buts}
+
+## L'eau
+
+La région manque d'eau. Un lot de jus utilise 1 unité d'eau, un lot de concentré 2, et un lot de sauce 2. Le meilleur plan, $(10,0,30)$, en utilise $10+60=70$. La directrice veut gagner **et** économiser l'eau. Les deux buts se gênent.
+
+Donnons un prix à l'eau, comme une taxe de $\lambda$ par unité. On maximise
+$$\begin{aligned}&\text{gain}-\lambda\times\text{eau}\\&\quad=(4-\lambda)\,x_1+(9-2\lambda)\,x_2\\&\quad\ +(6-2\lambda)\,x_3 .\end{aligned}$$
+C'est un programme paramétrique : $\lambda$ change les gains. On balaie, à partir de $\lambda=0$.
+
+| Taxe | Meilleur plan | Eau | Gain sans la taxe |
+|:-----------------|:-:|--:|--:|
+| de 0 à 1 | $(10,0,30)$ | 70 | 220 |
+| de 1 à 1,5 | $(0,10,20)$ | 60 | 210 |
+| de 1,5 à 4,5 | $(0,20,0)$ | 40 | 180 |
+| plus de 4,5 | $(0,0,0)$ | 0 | 0 |
+
+![Chaque point est un plan. La ligne verte réunit les meilleurs compromis.](../figures/eau.svg){#dessin-eau}
+
+## Des plans que l'on ne regrette pas
+
+Le jus seul, $(40,0,0)$, utilise 40 unités d'eau et rapporte 160. Mais 20 lots de concentré utilisent la même eau et rapportent 180. Personne ne devrait choisir le jus seul.
+
+::: {#defi-domine .definition titre="Plan dominé"}
+Un plan est **dominé** si un autre plan utilise au plus autant d'eau, rapporte au moins autant, et fait strictement mieux sur l'un des deux. Un plan non dominé s'appelle un **compromis efficace**.
+:::
+
+::: {#th-efficace .theoreme titre="La taxe donne des compromis efficaces"}
+Si un plan est le meilleur pour une taxe $\lambda>0$, alors il n'est pas dominé.
+:::
+
+::: {.preuve}
+Soit $x$ ce plan. Supposons qu'un plan $x'$ le domine. Alors $\text{gain}(x')\ge\text{gain}(x)$ et $\text{eau}(x')\le\text{eau}(x)$, avec au moins une inégalité stricte. Comme $\lambda>0$, on a
+$$\text{gain}(x')-\lambda\,\text{eau}(x')>\text{gain}(x)-\lambda\,\text{eau}(x).$$
+Mais $x$ était le meilleur pour cette taxe. C'est impossible.
+:::
+
+Entre deux coins de la ligne verte, il y a d'autres compromis efficaces. On les obtient en mélangeant les deux plans. La moitié de $(10,0,30)$ et la moitié de $(0,10,20)$ donnent $(5,5,25)$, avec 65 unités d'eau et un gain de 215.
+
+## Taxe ou quota ?
+
+Au lieu d'une taxe, la région peut fixer un **quota** : au plus $W$ unités d'eau. C'est une ressource de plus, et son prix fictif est la pente de la ligne verte.
+
+- De 0 à 40 unités, une unité d'eau vaut 4,5.
+- De 40 à 60, elle vaut 1,5.
+- De 60 à 70, elle vaut 1. Après 70, elle ne vaut plus rien.
+
+Un quota de 60 et une taxe entre 1 et 1,5 conduisent au même plan. La taxe et le quota sont les deux faces du même problème : c'est encore la dualité.
+
+::: {.reperes titre="Deux buts, puis plusieurs"}
+Thomas Saaty et Saul Gass étudient en 1954 un but qui dépend d'un paramètre [@saaty1954]. Ils publient l'année suivante le détail de l'algorithme [@gass1955]. Leur approche servait à traiter des problèmes avec deux buts, puis plusieurs. Un volume suivant de cette bibliothèque reprendra ce sujet : la décision multicritère.
+:::
+
+# Combien de points de rupture ? {#nombre}
+
+Nos courbes ont deux ou trois points de rupture. Est-ce toujours aussi peu ?
+
+Nous avons tiré au hasard 30 usines de chaque taille, avec autant de ressources que de produits, et compté les coins de la ligne « eau et gain ».
+
+| Produits | Coins en moyenne | Au plus |
+|--:|--:|--:|
+| 5 | 3,5 | 7 |
+| 20 | 9,2 | 19 |
+| 50 | 19,8 | 42 |
+
+Le nombre de coins reste raisonnable : ici, il augmente moins vite que le nombre de produits. Mais il existe des exemples faits exprès où il **double** à chaque nouvelle inconnue. Katta Murty en a donné en 1980 [@murty1980]. C'est la même histoire que pour le simplexe, au chapitre 3 : un pire cas terrible, et des cas ordinaires faciles.
+
+::: {.attention titre="Un point de rupture, plusieurs bases"}
+Au point de rupture, le plan est dégénéré, ou il y a plusieurs meilleurs plans. Il faut parfois plusieurs pivots avant d'avancer. Si un pas a une longueur nulle, ce n'est pas une erreur : on continue, avec une règle qui évite de tourner en rond.
+:::
+
+# Lire la courbe pour décider {#decider}
+
+Revenons aux tomates. La coopérative les vend au prix $p$ par tonne. La conserverie n'en a pas encore. Combien doit-elle en acheter ?
+
+La règle est simple : acheter **tant qu'une tonne vaut plus que son prix**. La réponse se lit dans la dernière colonne du premier tableau.
+
+![Combien de tonnes acheter, selon le prix du marché.](../figures/demande.svg){#dessin-demande}
+
+- Au-dessus de 6, on n'achète rien.
+- Entre 2 et 6, on achète 35 tonnes. Au prix 3, il reste $210-105=105$.
+- En dessous de 2, on achète 70 tonnes. Au prix 1,5, il reste $280-105=175$.
+
+Cet escalier est la **courbe de demande** de l'usine. Elle ne vient pas d'un sondage, mais du calcul. Elle montre aussi un fait utile pour négocier : entre 2 et 6, une baisse du prix ne fait pas acheter plus. Un vendeur qui le sait ne baissera pas son prix de 5 à 4.
+
+::: {.content-visible when-format="html"}
+```{=html}
+<div class="essai" id="essai"><p class="essai-t">Essayez : balayez un nombre</p><div class="arrivees"><label for="es-k">Ce qui varie : <select id="es-k"><option value="t" selected>la récolte</option><option value="s">un gain</option><option value="e">la taxe</option></select></label><label for="es-c"><span id="es-n">Tomates</span> : <output id="es-o">40</output><input type="range" id="es-c" min="0" max="100" step="1" value="40"></label></div><svg id="es-svg" role="img" aria-label="La courbe du meilleur gain et le point choisi"></svg><p id="es-lu" aria-live="polite"></p></div>
+<script src="../../_commun/essai-balayage.js"></script>
+```
+:::
+
+# Vérifier par le calcul {#calcul}
+
+## Avec R
+
+La fonction fait un pas du simplexe dual à chaque point de rupture. On retrouve les deux balayages faits à la main.
+
+```r
+# b change : b0 + t * d. On part d'une base bonne pour t = debut.
+balayage <- function(A, b0, d, gain, base, debut) {
+  m <- nrow(A); n <- ncol(A)
+  Tout <- cbind(A, diag(m)); g <- c(gain, rep(0, m))
+  noms <- c(paste0("x", 1:n), paste0("e", 1:m))
+  t <- debut
+  repeat {
+    Inv <- solve(Tout[, base])
+    p <- drop(Inv %*% b0); q <- drop(Inv %*% d)     # plan p + t q
+    prix <- drop(g[base] %*% Inv)
+    t2 <- ifelse(q < -1e-9, -p / q, Inf)
+    s <- which.min(t2)
+    cat("de", t, "a", t2[s], ": base", noms[base],
+        "| gain", sum(prix * b0), "+", sum(prix * d), "t\n")
+    if (t2[s] == Inf) break                         # plus de limite
+    ligne <- drop(Inv[s, ] %*% Tout)                # simplexe dual
+    net <- g - drop(prix %*% Tout)
+    ligne[base] <- 0
+    if (all(ligne > -1e-9)) { cat("ensuite, aucun plan\n"); break }
+    k <- which.min(ifelse(ligne < -1e-9, net / ligne, Inf))
+    base[s] <- k; t <- t2[s]
+  }
+}
+A <- rbind(c(1, 2, 1), c(1, 3, 2), c(1, 3, 1))
+gain <- c(4, 9, 6)
+cat("tomates\n")
+balayage(A, c(0, 70, 80), c(1, 0, 0), gain, c(3, 5, 6), 0)
+cat("une tonne de plus, une heure de moins\n")
+balayage(A, c(40, 70, 80), c(1, -1, 0), gain, c(1, 3, 6), 0)
+```
+
+::: {.sortie}
+```
+tomates
+de 0 a 35 : base x3 e2 e3 | gain 0 + 6 t
+de 35 a 70 : base x3 x1 e3 | gain 140 + 2 t
+de 70 a Inf : base e1 x1 e3 | gain 280 + 0 t
+une tonne de plus, une heure de moins
+de 0 a 15 : base x1 x3 e3 | gain 220 + 0 t
+de 15 a 70 : base x1 e1 e3 | gain 280 + -4 t
+ensuite, aucun plan
+```
+:::
+
+## Avec Python
+
+Voici une autre méthode, pour les deux buts. On trace la droite entre deux compromis connus. Puis on cherche un plan au-dessus de cette droite, avec la taxe égale à sa pente. S'il existe, c'est un nouveau coin, et l'on recommence des deux côtés.
+
+```python
+import numpy as np
+from scipy.optimize import linprog
+A = np.array([[1, 2, 1], [1, 3, 2], [1, 3, 1]], float)
+b, gain = np.array([40, 70, 80.]), np.array([4, 9, 6.])
+eau = np.array([1, 2, 2.])
+def point(c, A=A, b=b, gain=gain, eau=eau):
+    x = linprog(-c, A, b).x
+    return round(float(eau @ x), 6), round(float(gain @ x), 6)
+def compromis(gauche, droite, **k):    # coins entre deux points
+    (e1, g1), (e2, g2) = gauche, droite
+    if e2 - e1 < 1e-6:
+        return []
+    taxe = (g2 - g1) / (e2 - e1)
+    c = k.get("gain", gain) - taxe * k.get("eau", eau)
+    e, g = point(c, **k)
+    if g - taxe * e < g1 - taxe * e1 + 1e-6:
+        return []                      # rien au-dessus de la droite
+    return (compromis(gauche, (e, g), **k) + [(e, g)]
+            + compromis((e, g), droite, **k))
+debut, fin = (0.0, 0.0), point(gain)
+coins = [debut] + compromis(debut, fin) + [fin]
+print("eau et gain :", coins)
+print("taxes :", [round((h[1] - k[1]) / (h[0] - k[0]), 2) + 0.0
+                  for k, h in zip(coins, coins[1:])])
+for quota in (20, 50, 65):
+    r = linprog(-gain, np.vstack([A, eau]), np.append(b, quota))
+    print("quota", quota, "gain", round(-r.fun, 2),
+          "prix de l'eau", round(-r.ineqlin.marginals[3], 2))
+hasard = np.random.default_rng(8)
+for n in (5, 20, 50):                  # combien de coins ?
+    N = []
+    for _ in range(30):
+        k = dict(A=hasard.integers(1, 10, (n, n)).astype(float),
+                 b=hasard.integers(50, 200, n).astype(float),
+                 gain=hasard.integers(1, 10, n).astype(float),
+                 eau=hasard.integers(1, 10, n).astype(float))
+        fin = point(k["gain"], **k)
+        N.append(len(compromis(debut, fin, **k)) + 2)
+    print(n, "produits :", round(np.mean(N), 1), "coins,",
+          "au plus", max(N))
+```
+
+::: {.sortie}
+```
+eau et gain : [(0.0, 0.0), (40.0, 180.0), (60.0, 210.0), (70.0, 220.0)]
+taxes : [4.5, 1.5, 1.0]
+quota 20 gain 90.0 prix de l'eau 4.5
+quota 50 gain 195.0 prix de l'eau 1.5
+quota 65 gain 215.0 prix de l'eau 1.0
+5 produits : 3.5 coins, au plus 7
+20 produits : 9.2 coins, au plus 19
+50 produits : 19.8 coins, au plus 42
+```
+:::
+
+Les quatre coins et les trois taxes sont ceux du cours. Et le prix de l'eau, donné par le quota, est bien la pente de la ligne.
+
+# Synthèse {#synthese}
+
+::: {.retenir}
+| Ce qui varie | Le pas suivant | La courbe du gain |
+|:--------------------|:----------------------|:------------------------|
+| les ressources | simplexe dual | concave, pentes en baisse |
+| les gains | simplexe ordinaire | convexe, pentes en hausse |
+| deux buts | une taxe qui monte | ligne des compromis |
+| un prix d'achat | comparer à la pente | escalier de la demande |
+:::
+
+Nous avons maintenant tous les outils : formuler, résoudre, prouver, donner un prix, tester, balayer. Le chapitre 9 les réunit dans des **études de cas** complètes, de la question du décideur à la note finale.
+
+# Questions et exercices {#exercices}
+
+## Questions de compréhension
+
+1. Pourquoi suffit-il de connaître les points de rupture pour tracer toute la courbe ?
+2. Pourquoi utilise-t-on le simplexe dual quand une ressource varie, et le simplexe ordinaire quand un gain varie ?
+3. Que signifie la pente de la courbe du gain, dans chacun des deux cas ?
+4. Pourquoi un plan dominé ne peut-il pas être choisi par une taxe positive ?
+5. Pourquoi une baisse de prix ne fait-elle pas toujours acheter plus ?
+
+## Exercices
+
+{{< include ../exercices/_08-enonces.qmd >}}
+
+Les solutions détaillées sont dans un document séparé.
+
+# Références {.unnumbered}
+
+::: {#refs}
+:::
