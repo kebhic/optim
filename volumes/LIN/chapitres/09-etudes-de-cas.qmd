@@ -1,0 +1,429 @@
+---
+title: "Études de cas"
+chapitre: 9
+metadata-files: [../../../commun/latex/pdf.yml]
+include-before-body:
+  text: '\ouverture{Programmation linéaire, chapitre 9}{Études de cas}{Licence 3}{Programmation linéaire, chapitre 9}'
+---
+
+::: {.objectifs}
+Après ce chapitre, vous saurez :
+
+- passer d'une question en français à un modèle, puis à une décision ;
+- prouver une réponse à la main avec les prix fictifs ;
+- dire ce qui est solide et ce qui est fragile ;
+- reconnaître un cas où la programmation linéaire ne suffit plus ;
+- écrire une note d'une page pour celui qui décide.
+
+Il faut avoir lu les chapitres 1 à 8.
+:::
+
+# Une démarche en sept étapes {#demarche}
+
+Un éleveur veut nourrir ses poules au moindre coût. Un atelier prépare la haute saison. Un magasin cherche combien d'employés il lui faut. Ces trois personnes ne parlent pas de programme linéaire. Elles posent une question, et elles attendent une décision.
+
+![La démarche, de la question à la note.](../figures/demarche.svg){#dessin-demarche}
+
+::: {.methode titre="De la question à la note"}
+1. **Question.** Qui décide ? Que peut-il changer ?
+2. **Données.** Quels nombres ? Dans quelles unités ? Qui les donne ?
+3. **Modèle.** Les inconnues, le but, les contraintes.
+4. **Réponse.** Un plan, à la main ou avec un logiciel.
+5. **Preuve.** Les prix fictifs montrent qu'on ne peut pas faire mieux.
+6. **Fragilité.** Quels nombres peuvent changer la décision ?
+7. **Note.** Une page, sans vocabulaire technique.
+:::
+
+La flèche qui remonte est importante. Souvent, l'étude de la fragilité montre un oubli, et l'on corrige le modèle.
+
+Tous les nombres de ce chapitre sont fictifs. Les trois cas sont petits pour que tout se calcule à la main.
+
+# L'éleveur : nourrir au moindre coût {#eleveur}
+
+## Question et données
+
+Un éleveur prépare 100 kilos d'aliment pour ses poules. Il mélange de l'orge, du soja et du son. L'aliment doit apporter au moins 18 kilos de protéines et 260 000 kilocalories. Quelle est la recette la moins chère ?
+
+| | Prix du kilo | Protéines | Énergie |
+|:-----|------------:|------------:|------------:|
+| Orge | 40 DA | 10 % | 3 000 kcal |
+| Soja | 100 DA | 45 % | 2 500 kcal |
+| Son | 20 DA | 15 % | 1 500 kcal |
+
+## Modèle
+
+On note $x_1$, $x_2$, $x_3$ les kilos d'orge, de soja et de son. On compte l'énergie en milliers de kilocalories.
+$$\begin{aligned}\text{min.}\quad&40x_1+100x_2+20x_3\\\text{avec}\quad&0{,}10x_1+0{,}45x_2+0{,}15x_3\ge18\\&3x_1+2{,}5x_2+1{,}5x_3\ge260\\&x_1+x_2+x_3=100\end{aligned}$$
+
+Les trois lignes sont les protéines, l'énergie et le poids. Bien sûr, $x_1,x_2,x_3\ge0$.
+
+## Réponse
+
+L'égalité donne $x_1=100-x_2-x_3$. On remplace dans les deux autres lignes :
+$$\begin{aligned}0{,}35x_2+0{,}05x_3&\ge8\\0{,}5x_2+1{,}5x_3&\le40\end{aligned}$$
+
+On peut donc dessiner les recettes avec deux axes seulement.
+
+![Les recettes possibles forment un triangle. Le reste des 100 kilos est de l'orge.](../figures/ration.svg){#dessin-ration}
+
+Le coût devient $4000+60x_2-20x_3$. On veut peu de soja et beaucoup de son. On va donc au coin en haut à gauche, où les deux droites se croisent :
+$$\begin{aligned}7x_2+x_3&=160\\x_2+3x_3&=80\end{aligned}$$
+On trouve $x_2=20$ et $x_3=20$.
+
+La recette est 60 kilos d'orge, 20 de soja et 20 de son. Elle coûte $2400+2000+400=4800$ DA.
+
+## Preuve
+
+On cherche un prix $p$ pour un kilo de protéines, un prix $q$ pour mille kilocalories, et un prix $m$ pour un kilo de mélange. On demande que chaque aliment utilisé vaille exactement son prix :
+$$\begin{aligned}0{,}10p+3q+m&=40\\0{,}45p+2{,}5q+m&=100\\0{,}15p+1{,}5q+m&=20\end{aligned}$$
+On trouve $p=200$, $q=20$ et $m=-40$.
+
+Prenons maintenant **n'importe quelle** recette possible. Son coût est
+$$\begin{aligned}&200\times\text{protéines}+20\times\text{énergie}\\&\quad-40\times\text{poids}\end{aligned}$$
+Elle a au moins 18 de protéines et 260 d'énergie, et son poids est 100. Son coût est donc au moins
+$$3600+5200-4000=4800 .$$
+Aucune recette ne peut coûter moins. La preuve tient en deux lignes, et l'éleveur peut la vérifier avec une calculatrice.
+
+Ces prix ont un sens. Exiger un kilo de protéines en plus coûte 200 DA. Le prix du poids est négatif, car la place est rare : un kilo de mélange en plus, sans autre exigence, ferait économiser 40 DA.
+
+## Un vendeur propose du maïs {#mais}
+
+Le maïs contient 9 % de protéines et 3 300 kilocalories par kilo. Il coûte 43 DA, donc plus que l'orge. Faut-il en acheter ?
+
+On calcule ce qu'il **vaut** pour l'éleveur, avec les prix fictifs :
+$$\begin{aligned}&0{,}09\times200+3{,}3\times20-40\\&\quad=18+66-40=44\end{aligned}$$
+Il vaut 44 DA et coûte 43 DA. Il faut en acheter.
+
+On recommence avec le maïs. La nouvelle recette est 50 kilos de maïs, 20 de soja et 30 de son, pour 4 750 DA. Elle ne contient **plus d'orge**. L'éleveur économise 50 DA pour 100 kilos. Un aliment plus cher rend le mélange moins cher, parce qu'il laisse plus de place au son.
+
+## Fragilité
+
+Seul, chaque prix peut beaucoup changer sans changer la recette de départ : l'orge entre 7 et 140 DA environ, le soja au-dessus de 34, le son en dessous de 48. Il n'y a rien d'étonnant : avec trois aliments et trois contraintes serrées, il ne reste presque pas de choix.
+
+La vraie question est donc ailleurs : quels **autres** aliments peut-on acheter ? Et que manque-t-il dans le modèle ? Une vraie ration demande aussi du calcium, des vitamines, et un goût que les animaux acceptent.
+
+::: {.exemple titre="La note pour l'éleveur"}
+**La recette.** Pour 100 kilos, mélanger 50 kilos de maïs, 20 de soja et 30 de son. Coût : 4 750 DA, au lieu de 4 800 DA avec de l'orge.
+
+**La limite.** Si le maïs dépasse 44 DA le kilo, revenir à 60 kilos d'orge, 20 de soja et 20 de son.
+
+**Ce qui coûte cher.** Chaque kilo de protéines exigé en plus coûte environ 200 DA. Merci de vérifier que 18 kilos sont bien nécessaires.
+
+**Avant d'appliquer.** Le calcul ne tient compte ni du calcium, ni des vitamines. Un vétérinaire doit valider la recette.
+:::
+
+::: {.reperes titre="Le premier problème d'alimentation"}
+En 1945, George Stigler cherche la nourriture la moins chère qui suffit à un adulte pendant un an [@stigler1945]. Il n'a pas de méthode exacte, et il trouve une très bonne réponse par essais. George Dantzig raconte ensuite comment ce problème a servi à essayer le simplexe, puis comment il a voulu l'utiliser pour son propre régime [@dantzig1990]. L'ordinateur lui a proposé des menus que personne ne voudrait manger : il manquait des contraintes.
+:::
+
+# L'atelier : produire avant la haute saison {#atelier}
+
+## Question et données
+
+Un atelier fabrique des chauffages. Il doit livrer 80, 90, 130 puis 140 pièces, sur quatre mois. Il peut faire 100 pièces par mois en heures normales, et 30 de plus en heures supplémentaires.
+
+- Une pièce coûte 10 en heures normales, et 14 en heures supplémentaires.
+- Garder une pièce un mois de plus coûte 1.
+
+Les coûts sont en milliers de dinars. Quand faut-il produire ?
+
+## Modèle
+
+Pour le mois $t$, on note $n_t$ les pièces en heures normales, $s_t$ les pièces en heures supplémentaires et $k_t$ le stock à la fin du mois. Au départ, $k_0=0$.
+$$\begin{aligned}\text{min.}\quad&\sum_t(10n_t+14s_t+k_t)\\\text{avec}\quad&k_{t-1}+n_t+s_t-k_t=d_t\\&0\le n_t\le100,\quad0\le s_t\le30\\&k_t\ge0\end{aligned}$$
+
+L'égalité est la phrase « ce que j'avais, plus ce que je fabrique, moins ce que je garde, c'est ce que je livre ».
+
+## Réponse
+
+On peut raisonner sans tableau.
+
+*Combien d'heures supplémentaires ?* La demande totale est 440. Les heures normales donnent 400. Il faut donc 40 pièces en heures supplémentaires, au moins.
+
+*Quand ?* Le plus **tard** possible, pour ne pas payer de stock. Le quatrième mois en prend 30, sa limite. Les 10 autres se font au troisième mois.
+
+![Le plan de l'atelier. Le trait noir est la demande du mois.](../figures/atelier.svg){#dessin-atelier}
+
+| Mois | 1 | 2 | 3 | 4 |
+|:----------------|---:|---:|---:|---:|
+| Demande | 80 | 90 | 130 | 140 |
+| Normales | 100 | 100 | 100 | 100 |
+| Supplémentaires | 0 | 0 | 10 | 30 |
+| Stock final | 20 | 30 | 10 | 0 |
+
+Le coût est $4000+560+60=4620$.
+
+## Preuve
+
+Ce raisonnement paraît bon. Mais est-il complet ? Les prix fictifs vont le dire. On cherche ce que coûte une pièce de plus, mois par mois.
+
+- **Mois 3.** Les heures supplémentaires sont ouvertes, et il en reste : une pièce de plus coûte 14.
+- **Mois 4.** Les heures sont pleines. On fait la pièce au mois 3, et on la garde un mois : 15.
+- **Mois 2.** Une pièce livrée en plus au mois 2 manque au stock. On la refait au mois 3, mais on évite un mois de stock : $14-1=13$.
+- **Mois 1.** De même : 12.
+
+Avec ces prix, la demande vaut
+$$\begin{aligned}&12\times80+13\times90\\&\quad+14\times130+15\times140=6050\end{aligned}$$
+Il faut enlever ce que rapportent les places limitées. Une place en heures normales rapporte $12-10$, puis 3, 4 et 5. Cela fait $100\times(2+3+4+5)=1400$. Une place en heures supplémentaires rapporte 0, 0, 0, puis $15-14=1$. Cela fait 30. Au total,
+$$6050-1400-30=4620 .$$
+C'est exactement le coût du plan. D'après la dualité (chapitre 6), aucun plan ne coûte moins.
+
+Les prix montent de 1 par mois : c'est le coût du stock. Ce n'est pas un hasard.
+
+::: {#prop-mois .proposition titre="Le prix d'un mois au suivant"}
+Dans un problème de production avec stock, soit $p_t$ le prix fictif d'une pièce livrée au mois $t$, et $h$ le coût de garde d'un mois. Alors
+$$p_{t+1}\le p_t+h .$$
+Si le meilleur plan garde un stock à la fin du mois $t$, alors $p_{t+1}=p_t+h$.
+:::
+
+::: {.preuve}
+L'inconnue $k_t$ apparaît dans deux égalités : avec $-1$ au mois $t$, et avec $+1$ au mois $t+1$. Dans un problème où l'on minimise, un prix fictif n'attribue jamais à une inconnue plus que son coût :
+$$-p_t+p_{t+1}\le h .$$
+C'est la première partie. Si $k_t>0$, les écarts complémentaires (chapitre 6) donnent l'égalité.
+:::
+
+L'idée est simple. Si une pièce valait beaucoup plus le mois prochain, on en fabriquerait une aujourd'hui, et on la garderait. Quand le stock est vide, le prix peut au contraire baisser d'un coup.
+
+## Fragilité
+
+- **Une commande de plus.** Au quatrième mois, un client demande une pièce. Elle coûte 15. On refuse s'il paie moins. Ce prix est bon pour 20 pièces : après, les heures supplémentaires du troisième mois sont pleines, et le prix passe à 16.
+- **Le coût de garde.** Les pièces du premier mois attendent deux mois pour servir au troisième. Elles évitent une heure supplémentaire, qui coûte 4 de plus. Si garder coûte plus de 2 par mois, cela ne vaut plus la peine. On fait alors 80 pièces au premier mois, et 30 en heures supplémentaires au troisième.
+- **La prévision.** Le modèle suppose que l'on connaît la demande quatre mois à l'avance. C'est l'hypothèse la plus fragile.
+
+::: {.exemple titre="La note pour le chef d'atelier"}
+**Le plan.** Faire 100 pièces chaque mois en heures normales, dès maintenant. Prévoir 10 pièces en heures supplémentaires au troisième mois, et 30 au quatrième. Coût total : 4 620 milliers de dinars.
+
+**Prix minimum.** Pour une commande de plus au quatrième mois, ne pas accepter moins de 15 par pièce, jusqu'à 20 pièces.
+
+**À surveiller.** Le stock monte à 30 pièces à la fin du deuxième mois. Y a-t-il la place ? Si garder une pièce coûte plus de 2 par mois, il faut refaire le plan.
+
+**À refaire chaque mois.** Les demandes des mois 3 et 4 sont des prévisions. On applique le premier mois, puis on recalcule.
+:::
+
+::: {.reperes titre="Un tableau pour planifier"}
+En 1956, Edward Bowman montre que ce problème s'écrit comme un problème de transport : on « transporte » des pièces d'un mois vers un autre [@bowman1956]. Un volume de cette bibliothèque reprendra cette idée avec les réseaux.
+:::
+
+# Le magasin : combien d'employés ? {#magasin}
+
+## Question et données
+
+Un magasin est ouvert tous les jours. Chaque employé travaille cinq jours de suite, puis se repose deux jours. Voici le nombre de personnes nécessaires :
+
+| lun | mar | mer | jeu | ven | sam | dim |
+|---:|---:|---:|---:|---:|---:|---:|
+| 13 | 11 | 8 | 11 | 7 | 11 | 12 |
+
+Combien faut-il d'employés, au moins ?
+
+## Modèle
+
+Une première idée serait de prendre pour inconnue le nombre de présents chaque jour. Mais ces sept nombres sont liés, et on ne saurait pas écrire les repos. La bonne inconnue est **le jour où la semaine de travail commence**.
+
+On note $x_j$ le nombre d'employés qui commencent le jour $j$. Le lundi, on voit ceux qui ont commencé le lundi, le dimanche, le samedi, le vendredi ou le jeudi :
+$$x_{\text{lun}}+x_{\text{dim}}+x_{\text{sam}}+x_{\text{ven}}+x_{\text{jeu}}\ge13 .$$
+On écrit une ligne de ce genre par jour, et on minimise la somme des sept inconnues.
+
+## Une réponse étrange
+
+Le logiciel donne 15,33 employés :
+
+| lun | mar | mer | jeu | ven | sam | dim |
+|---:|---:|---:|---:|---:|---:|---:|
+| 1 | 2,33 | 0 | 4,33 | 0 | 4,33 | 3,33 |
+
+On ne peut pas embaucher un tiers de personne. Que faire ?
+
+*Arrondir vers le haut* donne $1+3+0+5+0+5+4=18$. Ce planning est possible, car on n'a fait qu'ajouter des gens. Mais il est peut-être trop cher.
+
+*Enlever une personne, tant que c'est possible.* Avec 18 personnes, on voit 15, 13, 13, 13, 9, 13 et 14 présents. Il y en a deux de trop chaque jour, au moins. On enlève deux personnes qui commencent le dimanche. Il en reste **16**, et tous les besoins sont couverts :
+
+![Les présents, avec 16 employés. Le trait est le besoin du jour.](../figures/planning.svg){#dessin-planning}
+
+## Preuve
+
+Peut-on descendre à 15 ? Regardons seulement quatre jours : lundi, mardi, jeudi et samedi. Ils demandent
+$$13+11+11+11=46\ \text{présences} .$$
+Un employé se repose deux jours de suite. Or, parmi deux jours de suite, il y a toujours au moins un de ces quatre jours. Chaque employé en couvre donc **trois au plus**. Avec 15 employés, on a au plus 45 présences, et il en faut 46. C'est impossible. **La réponse est 16.**
+
+Comment a-t-on choisi ces quatre jours ? Ce sont ceux dont le prix fictif n'est pas nul. Ils valent $\frac13$ chacun, et $\frac{46}3=15{,}33$. Le programme linéaire n'a pas donné le planning, mais il a donné la preuve.
+
+::: {#prop-borne .proposition titre="Une limite sûre pour les nombres entiers"}
+Soit $z$ le plus petit total d'un programme linéaire. Si l'on exige en plus des nombres entiers, et si chaque unité compte pour 1 dans le total, alors le meilleur total entier est au moins $z$, arrondi vers le haut.
+:::
+
+::: {.preuve}
+Une solution entière est aussi une solution du programme linéaire. Son total est donc au moins $z$. Mais ce total est un nombre entier. Il est donc au moins égal au premier entier qui n'est pas plus petit que $z$.
+:::
+
+Ici, $z=15{,}33$ et l'on a trouvé un planning avec 16 personnes. La limite est atteinte, donc 16 est le meilleur. Ce n'est pas toujours aussi facile : parfois, la limite n'est pas atteinte, et il faut d'autres méthodes. Ce sera l'objet du volume sur les nombres entiers.
+
+::: {.attention titre="Arrondir n'est pas résoudre"}
+Arrondir vers le haut donne ici une réponse possible, mais trop chère. Dans d'autres problèmes, l'arrondi ne respecte même plus les contraintes. On le vérifie toujours, et on le compare à la limite.
+:::
+
+## Fragilité
+
+Le lundi décide. Si le magasin accepte 12 personnes le lundi, au lieu de 13, les quatre jours demandent 45 présences, et 15 employés peuvent suffire. L'exercice 9 le montre. Une personne de moins le mercredi, au contraire, ne change rien : son prix fictif est nul, et il y a déjà trois personnes de trop.
+
+::: {.exemple titre="La note pour le gérant"}
+**Combien.** Il faut 16 employés. Avec 15, c'est impossible, quel que soit le planning.
+
+**Qui commence quand.** Un le lundi, trois le mardi, cinq le jeudi, cinq le samedi, deux le dimanche.
+
+**Une économie possible.** Avec 12 personnes le lundi au lieu de 13, on passe à 15 employés. La treizième personne est-elle vraiment nécessaire ?
+
+**À savoir.** Il y a trois personnes de plus que nécessaire le mercredi, deux le vendredi et deux le samedi. Ces jours conviennent pour les congés ou la formation. Le calcul ne compte pas les absences.
+:::
+
+::: {.reperes titre="Des péages aux magasins"}
+En 1954, George Dantzig propose d'utiliser la programmation linéaire pour les horaires des employés d'un péage [@dantzig1954]. En 1976, Kenneth Baker fait le point sur les plannings qui se répètent [@baker1976]. En 1980, John Bartholdi, James Orlin et Donald Ratliff étudient les plannings où, comme ici, les jours de travail se suivent [@bartholdi1980].
+:::
+
+::: {.content-visible when-format="html"}
+```{=html}
+<div class="essai" id="essai"><p class="essai-t">Essayez : faites le planning du magasin</p><p id="es-q">Combien d’employés commencent chaque jour ? Couvrez tous les besoins avec le moins de personnes possible.</p><div class="arrivees"><label for="es-0">Lundi : <output id="es-0o">1</output><input type="range" id="es-0" min="0" max="8" step="1" value="1"></label><label for="es-1">Mardi : <output id="es-1o">3</output><input type="range" id="es-1" min="0" max="8" step="1" value="3"></label><label for="es-2">Mercredi : <output id="es-2o">0</output><input type="range" id="es-2" min="0" max="8" step="1" value="0"></label><label for="es-3">Jeudi : <output id="es-3o">5</output><input type="range" id="es-3" min="0" max="8" step="1" value="5"></label><label for="es-4">Vendredi : <output id="es-4o">0</output><input type="range" id="es-4" min="0" max="8" step="1" value="0"></label><label for="es-5">Samedi : <output id="es-5o">5</output><input type="range" id="es-5" min="0" max="8" step="1" value="5"></label><label for="es-6">Dimanche : <output id="es-6o">4</output><input type="range" id="es-6" min="0" max="8" step="1" value="4"></label></div><svg id="es-svg" role="img" aria-label="Présents et besoins pour chaque jour de la semaine"></svg><p id="es-lu" aria-live="polite"></p></div>
+<script src="../../_commun/essai-planning.js"></script>
+```
+:::
+
+# Relire un modèle {#relire}
+
+Les trois cas ont appris trois choses différentes.
+
+| Cas | Ce que les prix ont donné |
+|:------------------|:------------------------------------------------|
+| L'éleveur | la valeur d'un aliment que l'on n'a pas encore |
+| L'atelier | le prix minimum d'une commande |
+| Le magasin | la preuve, même quand la réponse n'est pas entière |
+
+Avant d'envoyer une note, on relit son travail avec cette grille.
+
+::: {.methode titre="Dix questions avant d'envoyer"}
+1. La question du décideur est-elle écrite en une phrase ?
+2. Chaque inconnue est-elle une chose qu'il peut vraiment décider ?
+3. Les unités sont-elles les mêmes des deux côtés de chaque ligne ?
+4. D'où vient chaque nombre ? Lesquels sont des prévisions ?
+5. Le plan respecte-t-il toutes les contraintes ? L'a-t-on vérifié à la main ?
+6. Le coût du plan est-il égal au total donné par les prix fictifs ?
+7. Les réponses doivent-elles être entières ?
+8. Quel nombre changerait la décision, s'il bougeait un peu ?
+9. Qu'est-ce que le modèle ne dit pas ?
+10. Une personne qui n'a pas lu ce livre comprend-elle la note ?
+:::
+
+# Vérifier par le calcul {#calcul}
+
+## Avec R
+
+Pour l'éleveur, trois équations suffisent. La même matrice donne la recette, puis, une fois retournée, les prix fictifs.
+
+```r
+# colonnes : orge, soja, son ; lignes : proteines, energie, poids
+N    <- rbind(c(0.10, 0.45, 0.15), c(3, 2.5, 1.5), c(1, 1, 1))
+prix <- c(40, 100, 20)
+b    <- c(18, 260, 100)
+x <- solve(N, b)
+y <- solve(t(N), prix)
+cat("recette :", x, "\n")
+cat("cout    :", sum(prix * x), "\n")
+cat("prix fictifs :", y, "\n")
+cat("preuve  :", sum(y * b), "\n")
+mais <- c(0.09, 3.3, 1)
+cat("le mais vaut :", sum(y * mais), "\n")
+# avec du mais a 43 : il remplace l'orge
+N2 <- cbind(N[, 2:3], mais); p2 <- c(100, 20, 43)
+x2 <- solve(N2, b); y2 <- solve(t(N2), p2)
+cat("recette :", x2, " cout :", sum(p2 * x2), "\n")
+cat("l'orge vaut maintenant :", round(sum(y2 * N[, 1]), 2), "\n")
+```
+
+::: {.sortie}
+```
+recette : 60 20 20
+cout    : 4800
+prix fictifs : 200 20 -40
+preuve  : 4800
+le mais vaut : 44
+recette : 20 30 50  cout : 4750
+l'orge vaut maintenant : 39.17
+```
+:::
+
+Avec le maïs, l'orge vaut 39,17 DA et coûte 40 DA : on ne l'achète plus.
+
+## Avec Python
+
+Pour l'atelier et le magasin, on utilise une bibliothèque. La fonction `linprog` résout le programme linéaire, et `milp` cherche des nombres entiers.
+
+```python
+import numpy as np
+from scipy.optimize import linprog, milp, LinearConstraint
+# l'atelier : 4 mois ; normales, supplementaires, stocks
+d = [80, 90, 130, 140]
+cout = [10] * 4 + [14] * 4 + [1] * 4
+R = np.hstack([np.eye(4), np.eye(4), np.eye(4, k=-1) - np.eye(4)])
+bornes = [(0, 100)] * 4 + [(0, 30)] * 4 + [(0, None)] * 4
+r = linprog(cout, A_eq=R, b_eq=d, bounds=bornes)
+z = np.round(r.x).astype(int)
+print("normales", z[:4], "suppl.", z[4:8], "stocks", z[8:])
+print("cout", round(r.fun), " prix", np.round(r.eqlin.marginals))
+# le magasin : un employe commence le jour j, pour 5 jours
+D = np.array([13, 11, 8, 11, 7, 11, 12])
+A = np.array([[(i - j) % 7 < 5 for j in range(7)]
+              for i in range(7)], float)
+r = linprog(np.ones(7), -A, -D)
+haut = np.ceil(r.x - 1e-9)
+print("lineaire", round(r.fun, 2), " arrondi", int(haut.sum()))
+e = milp(np.ones(7), integrality=np.ones(7),
+         constraints=LinearConstraint(A, D, np.inf))
+print("entier  ", round(e.fun))
+x = np.array([1, 3, 0, 5, 0, 5, 2])
+print("presents", (A @ x).astype(int), " total", x.sum())
+```
+
+::: {.sortie}
+```
+normales [100 100 100 100] suppl. [ 0  0 10 30] stocks [20 30 10  0]
+cout 4620  prix [12. 13. 14. 15.]
+lineaire 15.33  arrondi 18
+entier   16
+presents [13 11 11 11  9 13 12]  total 16
+```
+:::
+
+On retrouve les deux plans du cours, les prix 12, 13, 14 et 15, et les trois totaux du magasin.
+
+# Synthèse {#synthese}
+
+::: {.retenir}
+- On part d'une question, et on revient à une décision.
+- La bonne inconnue est celle qui rend les contraintes faciles à écrire.
+- Un prix fictif sert à prouver, mais aussi à acheter, à vendre et à négocier.
+- D'un mois au suivant, un prix monte au plus du coût de garde.
+- Quand la réponse doit être entière, le programme linéaire donne une limite sûre.
+- Une note dit quoi faire, jusqu'où, et ce qu'il faut vérifier.
+:::
+
+Ce chapitre termine le volume. Vous savez maintenant formuler un programme linéaire, le résoudre, le prouver, le faire varier et l'expliquer. D'autres volumes suivent ces chemins : les réseaux, les nombres entiers et les décisions avec plusieurs buts.
+
+# Questions et exercices {#exercices}
+
+## Questions de compréhension
+
+1. Pourquoi le maïs, plus cher que l'orge, rend-il la recette moins chère ?
+2. Pourquoi place-t-on les heures supplémentaires le plus tard possible ?
+3. Pourquoi l'inconnue du magasin est-elle le jour du début, et non le nombre de présents ?
+4. Que donne le programme linéaire quand sa réponse n'est pas entière ?
+5. Pourquoi une note doit-elle dire ce que le modèle oublie ?
+
+## Exercices
+
+{{< include ../exercices/_09-enonces.qmd >}}
+
+Les solutions détaillées sont dans un document séparé.
+
+# Références {.unnumbered}
+
+::: {#refs}
+:::
