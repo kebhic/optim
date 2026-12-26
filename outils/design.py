@@ -45,7 +45,9 @@ MOTIF = {
  14: '<path d="M4 5h16v16H4zM12 5v16M4 13h16"/><circle cx="16" cy="17" r="1.600" class="plein"/>', 15: PIC["FIN"],
  16: '<path d="M3 20h18"/><path d="M4 17c6 0 7-10 16-11"/><g class="plein" stroke="none"><circle cx="6" cy="15" r=".9"/><circle cx="9" cy="17" r=".9"/><circle cx="11" cy="11" r=".9"/><circle cx="14" cy="11" r=".9"/><circle cx="16" cy="6" r=".9"/><circle cx="19" cy="9" r=".9"/></g>',
  17: '<path d="M9 5l-6 7 6 7M15 5l6 7-6 7"/>'}
-def motif(k): return f'<svg class="motif" viewBox="0 0 24 24" aria-hidden="true">{MOTIF[V[k]["collection"]]}</svg>'
+# Un dessin propre à un volume, quand il diffère de celui de sa collection.
+MOTIF_V = {"GRA": '<path d="M3 12 7 6h9l4 6-4 6H7zM7 6l4.500 6L16 6M7 18l4.500-6 4.500 6"/><g class="plein" stroke="none"><circle cx="3" cy="12" r="1.200"/><circle cx="7" cy="6" r="1.200"/><circle cx="7" cy="18" r="1.200"/><circle cx="11.500" cy="12" r="1.200"/><circle cx="16" cy="6" r="1.200"/><circle cx="16" cy="18" r="1.200"/><circle cx="20" cy="12" r="1.200"/></g>'}
+def motif(k): return f'<svg class="motif" viewBox="0 0 24 24" aria-hidden="true">{MOTIF_V.get(k) or MOTIF[V[k]["collection"]]}</svg>'
 def luc(n):
     import re
     s = (RACINE / "commun" / "icones" / f"{n}.svg").read_text(encoding="utf8")

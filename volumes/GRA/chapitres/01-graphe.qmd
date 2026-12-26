@@ -1,0 +1,397 @@
+---
+title: "Modéliser par un graphe"
+chapitre: 1
+metadata-files: [../../../commun/latex/pdf.yml]
+include-before-body:
+  text: '\ouverture{Graphes, flots et réseaux, chapitre 1}{Modéliser par\newline un graphe}{Licence 3}{Graphes, flots et réseaux, chapitre 1}'
+---
+
+::: {.objectifs}
+Après ce chapitre, vous saurez :
+
+- transformer un plan en graphe, avec des sommets et des arêtes ;
+- écrire un graphe pour un ordinateur ;
+- vérifier que tous les lieux sont reliés, même si une route est coupée ;
+- dire si l'on peut parcourir toutes les routes une seule fois ;
+- trouver le plus court tour, quand ce n'est pas possible.
+
+Il n'y a pas de connaissance à avoir avant.
+:::
+
+# Dix routes à inspecter {#probleme}
+
+Une société des eaux dessert sept lieux : le réservoir R, cinq villages A, B, C, D, E et l'hôpital H. Dix routes les relient. Les tuyaux passent sous les routes.
+
+![Les sept lieux et les dix routes. Les longueurs sont en kilomètres. Le dessin n'est pas à l'échelle.](../figures/carte.svg){#dessin-carte}
+
+Les dix routes mesurent 53 km en tout. Ces nombres sont fictifs. Ce plan nous accompagnera dans tout le volume.
+
+Chaque mois, un technicien doit inspecter **toutes** les routes. Il part du réservoir, et il y revient. Le directeur demande :
+
+- « Peut-il voir chaque route une seule fois ? Il ferait alors 53 km. »
+- « Sinon, quel est le plus court trajet ? »
+
+# Dessiner l'essentiel {#dessin}
+
+::: {#defi-graphe .definition titre="Graphe"}
+Un **graphe** est formé de points, les **sommets**, et de liens entre deux sommets, les **arêtes**. Deux sommets reliés par une arête sont **voisins**. Le **degré** d'un sommet est le nombre d'arêtes qui le touchent.
+:::
+
+Ici, les sommets sont les lieux, et les arêtes sont les routes. On note $n$ le nombre de sommets et $m$ le nombre d'arêtes : $n=7$ et $m=10$. L'arête entre A et C s'écrit AC, ou CA : c'est la même.
+
+| Lieu | R | A | B | C | D | E | H |
+|:------|--:|--:|--:|--:|--:|--:|--:|
+| Degré | 2 | 3 | 3 | 4 | 3 | 3 | 2 |
+
+Un graphe oublie presque tout : la forme des routes, les virages, la place des villages. Il garde une seule chose : **qui est relié à qui**. Le même graphe peut donc avoir deux dessins très différents.
+
+![Deux dessins du même graphe. Chaque lieu a les mêmes voisins à gauche et à droite.](../figures/deux-dessins.svg){#dessin-deux}
+
+Si l'on ajoute un nombre sur chaque arête, comme une longueur ou un prix, on dit que le graphe est **pondéré**.
+
+::: {.attention titre="Avec ou sans sens"}
+Une route se prend dans les deux sens : c'est une **arête**. Parfois, le lien a un sens : une rue à sens unique, ou une tâche qui en attend une autre. On dessine alors une flèche, que l'on appelle un **arc**. Le graphe est **orienté**. Dans ce chapitre, sauf dans l'exercice 7, il n'y a que des arêtes.
+:::
+
+## Compter les bouts
+
+::: {#th-degres .theoreme titre="La somme des degrés"}
+La somme des degrés est égale au double du nombre d'arêtes. Le nombre de sommets de degré **impair** est donc toujours pair.
+:::
+
+::: {.preuve}
+Chaque arête a deux bouts. En additionnant les degrés, on compte chaque arête deux fois, une fois à chaque bout. La somme est donc $2m$.
+
+Ce nombre est pair. Les degrés pairs ont une somme paire. Les degrés impairs ont donc, eux aussi, une somme paire. Une somme de nombres impairs est paire seulement s'ils sont en nombre pair.
+:::
+
+Ici, $2+3+3+4+3+3+2=20=2\times10$. Quatre lieux ont un degré impair : A, B, D et E.
+
+# Écrire pour l'ordinateur {#ecrire}
+
+Un ordinateur ne voit pas le dessin. On lui donne le graphe de l'une de ces deux façons.
+
+**La liste des voisins.** Pour chaque sommet, on écrit ses voisins.
+
+| Lieu | Voisins |
+|:-----|:-----------|
+| R | A, B |
+| A | R, C, D |
+| B | R, C, E |
+| C | A, B, D, E |
+| D | A, C, H |
+| E | B, C, H |
+| H | D, E |
+
+**La matrice** (matrice d'adjacence). On écrit un tableau carré $M$. La case $M_{ij}$ vaut 1 si les sommets $i$ et $j$ sont voisins, et 0 sinon.
+
+| | R | A | B | C | D | E | H |
+|:--|--:|--:|--:|--:|--:|--:|--:|
+| R | 0 | 1 | 1 | 0 | 0 | 0 | 0 |
+| A | 1 | 0 | 0 | 1 | 1 | 0 | 0 |
+| B | 1 | 0 | 0 | 1 | 0 | 1 | 0 |
+| C | 0 | 1 | 1 | 0 | 1 | 1 | 0 |
+| D | 0 | 1 | 0 | 1 | 0 | 0 | 1 |
+| E | 0 | 0 | 1 | 1 | 0 | 0 | 1 |
+| H | 0 | 0 | 0 | 0 | 1 | 1 | 0 |
+
+La matrice est symétrique, car AC et CA sont la même route. La somme d'une ligne est le degré du sommet.
+
+La liste a $2m$ noms, et la matrice a $n^2$ cases. Pour sept lieux, cela ne compte pas. Pour une grande ville, la liste est bien plus courte (exercice 9).
+
+# Peut-on aller partout ? {#connexe}
+
+::: {#defi-chaine .definition titre="Chaîne, cycle, graphe connexe"}
+Une **chaîne** est une suite d'arêtes qui se suivent. Un **cycle** est une chaîne qui revient à son départ, sans reprendre une arête ni passer deux fois par un autre sommet. Un graphe est **connexe** si une chaîne relie chaque sommet à chaque autre.
+:::
+
+Par exemple, R, A, C, E est une chaîne. A, C, D, A est un cycle.
+
+::: {.methode titre="Marquer de proche en proche"}
+1. Marquer un sommet de départ.
+2. Marquer tous les voisins d'un sommet marqué.
+3. Recommencer, jusqu'à ce que rien ne change.
+4. Si tous les sommets sont marqués, le graphe est connexe.
+:::
+
+Partons du réservoir. On marque R, puis A et B, puis C, D et E, puis H. Les sept lieux sont marqués : le graphe est connexe.
+
+## Combien de routes au minimum ?
+
+::: {#th-connexe .theoreme titre="Le minimum d'arêtes"}
+Un graphe connexe de $n$ sommets a au moins $n-1$ arêtes.
+:::
+
+::: {.preuve}
+On efface toutes les arêtes. Il reste $n$ sommets seuls, donc $n$ morceaux séparés. On remet les arêtes une par une. Chaque arête relie au plus deux morceaux en un seul : le nombre de morceaux baisse de 1 au plus. À la fin, il reste un seul morceau. Il a donc fallu au moins $n-1$ arêtes.
+:::
+
+Six routes suffiraient donc peut-être pour relier les sept lieux. Lesquelles ? C'est la question du chapitre 2.
+
+## Un réseau solide
+
+Pourquoi avoir dix routes, et non six ? Pour résister aux pannes.
+
+::: {#prop-cycle .proposition titre="Une arête que l'on peut perdre"}
+Dans un graphe connexe, si une arête est sur un cycle, on peut l'enlever : le graphe reste connexe.
+:::
+
+::: {.preuve}
+Soit $xy$ cette arête. Le reste du cycle est une chaîne qui relie $x$ et $y$ sans elle. Dans toute chaîne qui utilisait $xy$, on remplace cette arête par le reste du cycle. Chaque sommet est donc encore relié à chaque autre.
+:::
+
+Ici, quatre cycles couvrent toutes les routes : R, A, C, B ; A, C, D ; B, C, E ; et C, D, H, E. **Si une seule route est coupée, tous les lieux restent reliés.** L'hôpital garde toujours un accès.
+
+# Un tour sans repasser {#tour}
+
+Revenons au technicien. Il cherche un trajet qui utilise chaque arête **une fois exactement**, et qui revient au départ. On l'appelle un **tour eulérien**.
+
+Regardons un village. Chaque fois que le technicien y arrive par une route, il en repart par une autre. Les routes vont donc **deux par deux**. Le degré doit être pair. Or A, B, D et E ont trois routes.
+
+![Le nombre de routes de chaque lieu. En rouge, les nombres impairs.](../figures/impairs.svg){#dessin-impairs}
+
+La réponse à la première question est donc **non**. Aucun ordre ne permet de voir chaque route une seule fois. Il n'est pas utile de les essayer.
+
+Et si tous les degrés étaient pairs ? Le tour existe alors toujours.
+
+::: {#th-euler .theoreme titre="Tour eulérien"}
+Un graphe connexe a un tour qui passe une fois par chaque arête si, et seulement si, tous ses degrés sont pairs.
+:::
+
+::: {.preuve}
+*Si le tour existe.* À chaque passage par un sommet, on arrive par une arête et l'on repart par une autre. Au départ, la première arête va avec la dernière. Les arêtes de chaque sommet vont donc deux par deux : son degré est pair.
+
+*Si les degrés sont pairs.* On part d'un sommet $x$, et l'on avance sur des arêtes jamais prises, tant que c'est possible. Quand on arrive à un sommet $y$ différent de $x$, on a pris un nombre impair de ses arêtes. Comme son degré est pair, il en reste une. On peut donc toujours repartir. On ne peut s'arrêter qu'en $x$.
+
+On a obtenu un premier tour. S'il ne contient pas toutes les arêtes, l'une des arêtes qui restent touche un sommet $y$ de ce tour, car le graphe est connexe. Les arêtes qui restent ont encore des degrés pairs, car le tour a pris un nombre pair d'arêtes à chaque sommet. On part de $y$ sur ces arêtes, et l'on revient en $y$ pour la même raison. On **insère** ce petit tour dans le premier. On recommence, jusqu'à ce qu'il ne reste plus rien.
+:::
+
+Cette preuve donne aussi une méthode : avancer, revenir, insérer. Le programme en Python l'utilise.
+
+::: {.reperes titre="Les ponts de Königsberg"}
+Au XVIII^e^ siècle, la ville de Königsberg avait sept ponts, entre une île et trois rives. Peut-on les traverser tous une seule fois ? Leonhard Euler répond non, dans un texte écrit en 1735 et publié en 1741 [@euler1741]. Les quatre terres ont des degrés impairs. On considère souvent cet article comme le début de la théorie des graphes.
+:::
+
+![Les sept ponts de Königsberg. Chaque nombre est un degré.](../figures/ponts.svg){#dessin-ponts}
+
+# Le meilleur tour {#postier}
+
+Le technicien doit repasser sur certaines routes. Lesquelles ? On veut ajouter le moins de kilomètres possible.
+
+Repasser sur une route revient à la **dessiner une deuxième fois**. Il faut que tous les degrés deviennent pairs. Le problème porte seulement sur A, B, D et E.
+
+Relions A et D par une chaîne, et doublons ses routes. Au milieu de la chaîne, chaque sommet gagne deux routes : son degré reste pair ou impair, comme avant. Aux deux bouts, A et D gagnent une route : leur degré devient pair. **On relie donc les sommets impairs deux par deux.**
+
+::: {#th-postier .theoreme titre="La longueur du meilleur tour"}
+La longueur du plus court tour qui passe par toutes les arêtes d'un graphe connexe est la somme de toutes les longueurs, plus le **plus petit total** obtenu en reliant les sommets de degré impair deux par deux, chacun au plus court.
+:::
+
+::: {.preuve}
+*Ce total suffit.* On double les arêtes des chaînes choisies. Tous les degrés deviennent pairs, et le graphe reste connexe. D'après le théorème précédent, il a un tour eulérien.
+
+*On ne peut pas faire moins.* Prenons un tour quelconque qui passe par toutes les arêtes. Dessinons seulement les passages **en plus** : une arête prise trois fois donne deux traits. Dans le tour, chaque sommet a un nombre pair de passages d'arêtes. Les passages en plus ont donc un degré impair exactement aux sommets impairs du graphe.
+
+Partons d'un sommet impair, sur ces traits en plus, en n'en prenant aucun deux fois. On ne peut rester bloqué que sur un autre sommet impair. On a trouvé une chaîne entre deux sommets impairs. On efface ses traits : ces deux sommets deviennent pairs, et les autres ne changent pas. On recommence avec les sommets impairs qui restent.
+
+Les traits en plus contiennent donc des chaînes, sans trait commun, qui relient les sommets impairs deux par deux. Leur longueur est au moins le plus petit total.
+:::
+
+Calculons les plus courtes distances entre nos quatre lieux. Sur ce petit plan, on les trouve à l'œil. Le chapitre 3 donnera une méthode.
+
+| Paire | Trajet | km |
+|:--|:-----------|--:|
+| AB | A, C, B | 4 |
+| AD | A, C, D | 6 |
+| AE | A, C, B, E | 7 |
+| BD | B, C, D | 8 |
+| BE | B, E | 3 |
+| DE | D, C, B, E | 11 |
+
+Il y a trois façons de les relier deux par deux.
+
+$$\begin{aligned}\text{AD et BE :}\quad&6+3=\mathbf{9}\\\text{AB et DE :}\quad&4+11=15\\\text{AE et BD :}\quad&7+8=15\end{aligned}$$
+
+![Les trois façons de relier A, B, D et E.](../figures/trois-facons.svg){#dessin-trois}
+
+La meilleure relie A à D et B à E. Le technicien repasse sur AC, CD et BE. Le tour mesure
+$$53+9=\mathbf{62}\ \text{km}.$$
+
+::: {.exemple titre="Construire le tour"}
+On double AC, CD et BE. Il y a maintenant 13 étapes. En voici un ordre possible :
+$$\begin{aligned}&\text{R, A, C, A, D, C, D, H,}\\&\text{E, C, B, E, B, R.}\end{aligned}$$
+On vérifie les longueurs :
+$$\begin{aligned}&9+1+1+8+5+5+2\\&\quad+9+7+3+3+3+6=62 .\end{aligned}$$
+:::
+
+![Le tour de 62 km. Les étapes sont numérotées de 1 à 13. En vert, les routes parcourues deux fois.](../figures/tour.svg){#dessin-tour}
+
+Le directeur a sa réponse. Le technicien fera 62 km. Il en passe 9 sur des routes déjà vues, et personne ne peut faire mieux.
+
+::: {.attention titre="Quand il y a beaucoup de sommets impairs"}
+Avec 4 sommets impairs, il y a 3 façons de les relier. Avec 10, il y en a 945. Avec 20, il y en a plus de 650 millions. On ne peut plus les essayer toutes. Mais il existe une méthode rapide, donnée par Jack Edmonds et Ellis Johnson en 1973 [@edmonds1973]. Elle utilise les **couplages**, que nous verrons au chapitre 8. Ce problème s'appelle le **problème du postier chinois**.
+:::
+
+Le même calcul sert pour le ramassage des ordures, le déneigement, la distribution du courrier, ou le relevé des compteurs. Chaque rue doit être parcourue, et chaque kilomètre inutile coûte du carburant.
+
+::: {.content-visible when-format="html"}
+```{=html}
+<div class="essai" id="essai"><p class="essai-t">Essayez : inspectez toutes les routes</p><p id="es-q">Partez du réservoir R. Choisissez le lieu suivant. Revenez à R quand tout est vu.</p><div id="es-b" style="display:flex;flex-wrap:wrap;gap:.5rem;margin-top:.7rem"></div><svg id="es-svg" role="img" aria-label="Plan des dix routes, avec le nombre de passages sur chacune"></svg><p id="es-lu" aria-live="polite"></p></div>
+<script src="../../_commun/essai-tour.js"></script>
+```
+:::
+
+# Vérifier par le calcul {#calcul}
+
+## Avec R
+
+On écrit la matrice. On calcule les degrés, puis on coupe les routes une par une.
+
+```r
+routes <- c("RA","RB","AC","BC","AD","BE","CD","CE","DH","EH")
+lieux <- c("R","A","B","C","D","E","H")
+a <- substr(routes, 1, 1); b <- substr(routes, 2, 2)
+# la matrice : 1 s'il y a une route, 0 sinon
+M <- matrix(0, 7, 7, dimnames = list(lieux, lieux))
+M[cbind(a, b)] <- 1; M[cbind(b, a)] <- 1
+print(M)
+print(rowSums(M))                  # le degre de chaque lieu
+cat("Somme des degres :", sum(M), "\n")
+atteint <- function(M, depart) {   # marquer de proche en proche
+  marques <- depart
+  repeat {
+    suite <- colSums(M[marques, , drop = FALSE]) > 0
+    tous <- union(marques, lieux[suite])
+    if (length(tous) == length(marques)) return(marques)
+    marques <- tous
+  }
+}
+coupee <- sapply(seq_along(routes), function(k) {
+  N <- M; N[a[k], b[k]] <- 0; N[b[k], a[k]] <- 0
+  length(atteint(N, "R"))
+})
+cat("Lieux atteints, si une route est coupee :", coupee, "\n")
+```
+
+::: {.sortie}
+```
+  R A B C D E H
+R 0 1 1 0 0 0 0
+A 1 0 0 1 1 0 0
+B 1 0 0 1 0 1 0
+C 0 1 1 0 1 1 0
+D 0 1 0 1 0 0 1
+E 0 0 1 1 0 0 1
+H 0 0 0 0 1 1 0
+R A B C D E H
+2 3 3 4 3 3 2
+Somme des degres : 20
+Lieux atteints, si une route est coupee : 7 7 7 7 7 7 7 7 7 7
+```
+:::
+
+Les 7 lieux sont toujours atteints : le réseau résiste à une panne.
+
+## Avec Python
+
+On cherche les sommets impairs, les plus courtes distances, la meilleure façon de les relier, puis le tour.
+
+```python
+from math import inf
+routes = dict(RA=9, RB=6, AC=1, BC=3, AD=8, BE=3, CD=5, CE=7,
+              DH=2, EH=9)
+lieux = "RABCDEH"
+def degre(x, aretes):
+    return sum(x in e for e in aretes)
+impairs = [x for x in lieux if degre(x, routes) % 2]
+print("degrés impairs :", *impairs)
+# la plus courte distance entre deux lieux, et le trajet
+d = {(x, y): (0 if x == y else inf, x) for x in lieux for y in lieux}
+for (x, y), km in routes.items():
+    d[x, y], d[y, x] = (km, x + y), (km, y + x)
+for k in lieux:                      # passer par k aide-t-il ?
+    for x in lieux:
+        for y in lieux:
+            km = d[x, k][0] + d[k, y][0]
+            if km < d[x, y][0]:
+                d[x, y] = (km, d[x, k][1] + d[k, y][1][1:])
+def ranger(s):                       # toutes les façons, par deux
+    if not s:
+        yield []
+    for y in s[1:]:
+        reste = [z for z in s[1:] if z != y]
+        for suite in ranger(reste):
+            yield [(s[0], y)] + suite
+def cout(paires):
+    return sum(d[p][0] for p in paires)
+for paires in ranger(impairs):
+    print(*[x + y for x, y in paires], ":", cout(paires), "km")
+meilleur = min(ranger(impairs), key=cout)
+aretes = list(routes)                # on double les routes à refaire
+for p in meilleur:
+    trajet = d[p][1]
+    aretes += [x + y for x, y in zip(trajet, trajet[1:])]
+pile, tour = ["R"], []               # construire le tour
+while pile:
+    x = pile[-1]
+    e = next((e for e in aretes if x in e), None)
+    if e:
+        aretes.remove(e)
+        pile.append(e.replace(x, ""))
+    else:
+        tour.append(pile.pop())
+print("tour :", *tour[::-1])
+print("longueur :", sum(routes.values()) + cout(meilleur), "km")
+```
+
+::: {.sortie}
+```
+degrés impairs : A B D E
+AB DE : 15 km
+AD BE : 9 km
+AE BD : 15 km
+tour : R A C B E C D A C D H E B R
+longueur : 62 km
+```
+:::
+
+Le tour n'est pas dans le même ordre que le nôtre, mais il a la même longueur. Il existe plusieurs meilleurs tours.
+
+# Synthèse {#synthese}
+
+::: {.retenir}
+- Un graphe garde une seule chose : qui est relié à qui.
+- La somme des degrés est le double du nombre d'arêtes.
+- Pour relier $n$ sommets, il faut au moins $n-1$ arêtes.
+- Une arête sur un cycle peut être coupée sans isoler personne.
+- Un tour sans repasser existe si tous les degrés sont pairs, et seulement dans ce cas.
+- Sinon, on relie les sommets impairs deux par deux, au plus court.
+
+| Le tour du technicien | km |
+|:---------------------------|--:|
+| Toutes les routes, une fois | 53 |
+| Routes à refaire : AC, CD, BE | 9 |
+| Meilleur tour | 62 |
+:::
+
+Le réseau a dix routes, mais six suffisent peut-être pour relier les sept lieux. La société veut changer ses vieux tuyaux, et le tuyau coûte cher. Quelles routes choisir pour utiliser le moins de tuyau possible ? Le chapitre 2 répond, avec une règle étonnamment simple.
+
+# Questions et exercices {#exercices}
+
+## Questions de compréhension
+
+1. Qu'est-ce qu'un graphe oublie, quand on le compare à une carte ?
+2. Pourquoi le nombre de sommets de degré impair est-il toujours pair ?
+3. Un graphe a 8 sommets et 6 arêtes. Peut-il être connexe ?
+4. Pourquoi suffit-il de compter les routes de chaque lieu pour savoir si un tour existe ?
+5. Pourquoi relie-t-on les sommets impairs **deux par deux** ?
+
+## Exercices
+
+{{< include ../exercices/_01-enonces.qmd >}}
+
+Les solutions détaillées sont dans un document séparé.
+
+# Références {.unnumbered}
+
+::: {#refs}
+:::

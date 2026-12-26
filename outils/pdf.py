@@ -38,7 +38,8 @@ DOCS = {"STK": [("chapitres/01-pourquoi-un-stock", "STK-01-NOT"), ("exercices/01
                 ("chapitres/06-temps-cout", "PRJ-06-NOT"), ("exercices/06-enonces", "PRJ-06-EXE"), ("exercices/06-corriges", "PRJ-06-COR"),
                 ("chapitres/07-ressources", "PRJ-07-NOT"), ("exercices/07-enonces", "PRJ-07-EXE"), ("exercices/07-corriges", "PRJ-07-COR"),
                 ("chapitres/08-projets", "PRJ-08-NOT"), ("exercices/08-enonces", "PRJ-08-EXE"), ("exercices/08-corriges", "PRJ-08-COR"),
-                ("chapitres/09-portefeuille", "PRJ-09-NOT"), ("exercices/09-enonces", "PRJ-09-EXE"), ("exercices/09-corriges", "PRJ-09-COR")]}
+                ("chapitres/09-portefeuille", "PRJ-09-NOT"), ("exercices/09-enonces", "PRJ-09-EXE"), ("exercices/09-corriges", "PRJ-09-COR")],
+        "GRA": [("chapitres/01-graphe", "GRA-01-NOT"), ("exercices/01-enonces", "GRA-01-EXE"), ("exercices/01-corriges", "GRA-01-COR")]}
 def court(s): return s.replace("../../../", "").replace("../figures/", "figures/").replace("../exercices/", "")
 def assembler(v, src, nom):
     d = T / nom; shutil.rmtree(d, ignore_errors=True); d.mkdir(parents=True); V_ = RACINE / "volumes" / v
@@ -49,9 +50,9 @@ def assembler(v, src, nom):
         (d / f).parent.mkdir(parents=True, exist_ok=True); (d / f).write_text(court((RACINE / f).read_text(encoding="utf8")), encoding="utf8")
     habiller(v, d / "commun/latex/entete.tex"); shutil.copytree(RACINE / "commun/polices/pdf", d / "commun/polices/pdf"); return d
 def habiller(v, f):
-    """Ajoute à un fichier de style la couleur et le motif du rayon du volume, puis ceux de sa collection, s'ils diffèrent de ceux de Gérer."""
+    """Ajoute à un fichier de style la couleur et le motif du rayon du volume, puis ceux de sa collection ou du volume, s'ils diffèrent de ceux de Gérer."""
     x = RACINE / "commun/latex" / f"rayon-{rayon(v)}.tex"
-    for y in (x, RACINE / "commun/latex" / f"collection-{V[v]['collection']}.tex"):
+    for y in (x, RACINE / "commun/latex" / f"collection-{V[v]['collection']}.tex", RACINE / "commun/latex" / f"volume-{v}.tex"):
         if y.is_file(): f.write_text(f.read_text(encoding="utf8") + "\n" + y.read_text(encoding="utf8"), encoding="utf8")
 def beamer(v, nom, sortie):
     """Une source, deux versions : claire et sombre."""
