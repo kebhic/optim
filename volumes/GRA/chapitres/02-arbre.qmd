@@ -1,0 +1,396 @@
+---
+title: "Arbre couvrant minimal"
+chapitre: 2
+metadata-files: [../../../commun/latex/pdf.yml]
+include-before-body:
+  text: '\ouverture{Graphes, flots et réseaux, chapitre 2}{Arbre couvrant\newline minimal}{Licence 3}{Graphes, flots et réseaux, chapitre 2}'
+---
+
+::: {.objectifs}
+Après ce chapitre, vous saurez :
+
+- reconnaître un arbre, et compter ses arêtes ;
+- relier tous les lieux avec le moins de kilomètres, de deux façons ;
+- prouver que le résultat est le meilleur ;
+- vérifier un réseau sans refaire tout le calcul ;
+- dire ce que coûte une panne, et ce que coûte la sécurité.
+
+Il faut connaître les mots du chapitre 1 : sommet, arête, chaîne, cycle, graphe connexe.
+:::
+
+# Changer les vieux tuyaux {#probleme}
+
+La société des eaux du chapitre 1 veut poser des tuyaux neufs. Ils suivent les routes. Le réservoir R doit être relié aux cinq villages et à l'hôpital H.
+
+![Les sept lieux et les dix routes, avec leur longueur en kilomètres.](../figures/carte.svg){#dessin-rappel}
+
+Poser un tuyau sur les dix routes demande 53 km. C'est inutile : l'eau peut traverser un village pour aller au suivant. Le directeur demande : **« Quelles routes choisir, pour relier tout le monde avec le moins de tuyau possible ? »**
+
+Nous supposons que le prix dépend seulement de la longueur. Un kilomètre coûte la même chose partout. Les nombres sont fictifs.
+
+# Un réseau sans cycle {#arbre}
+
+Si le réseau contient un cycle, on peut enlever l'une de ses arêtes, et tout reste relié. C'est un résultat du chapitre 1. **Le réseau le plus court n'a donc pas de cycle.**
+
+::: {#defi-arbre .definition titre="Arbre"}
+Un **arbre** est un graphe connexe sans cycle. Un **arbre couvrant** d'un graphe est un arbre qui contient tous ses sommets, et seulement certaines de ses arêtes.
+:::
+
+::: {#th-arbre .theoreme titre="Le nombre d'arêtes d'un arbre"}
+Un graphe connexe de $n$ sommets est un arbre si, et seulement si, il a exactement $n-1$ arêtes.
+:::
+
+::: {.preuve}
+On efface toutes les arêtes. Il reste $n$ morceaux, un par sommet. On remet les arêtes une par une. Il y a deux cas.
+
+- L'arête relie deux morceaux différents. Le nombre de morceaux baisse de 1. Elle ne ferme pas de cycle.
+- Ses deux bouts sont déjà dans le même morceau. Le nombre de morceaux ne change pas. Elle ferme un cycle.
+
+À la fin, il reste un seul morceau. Le premier cas est donc arrivé exactement $n-1$ fois. Le graphe a $n-1$ arêtes si, et seulement si, le second cas n'arrive jamais. Et il n'arrive jamais si, et seulement si, il n'y a pas de cycle : la dernière arête remise d'un cycle est toujours dans le second cas.
+:::
+
+Pour sept lieux, il faut donc 6 routes. On peut choisir 6 routes parmi 10 de 210 façons. Mais certaines laissent un lieu seul. Un calcul complet montre que **96 choix** sont des arbres couvrants. Ils mesurent de 20 à 44 km.
+
+Ici, on peut les essayer tous avec un ordinateur. Pour une grande ville, c'est impossible. Il faut une règle.
+
+::: {#prop-chaine .proposition titre="Un seul chemin"}
+Dans un arbre, une seule chaîne relie deux sommets donnés, sans repasser par le même sommet. Si l'on ajoute une arête entre eux, on ferme un seul cycle.
+:::
+
+::: {.preuve}
+Une chaîne existe, car l'arbre est connexe. S'il y en avait deux, elles se sépareraient à un sommet, puis elles se retrouveraient plus loin : il y aurait un cycle. Quand on ajoute une arête, un cycle nouveau contient cette arête et une chaîne entre ses deux bouts. Il y en a donc un seul.
+:::
+
+# La règle de Kruskal {#kruskal}
+
+L'idée est simple : prendre d'abord les routes les plus courtes.
+
+::: {.methode titre="La règle de Kruskal"}
+1. Ranger les arêtes, de la plus courte à la plus longue.
+2. Regarder chaque arête dans cet ordre.
+3. Si elle relie deux morceaux différents, la prendre.
+4. Si elle ferme un cycle, la refuser.
+5. S'arrêter quand on a $n-1$ arêtes.
+:::
+
+Appliquons la règle.
+
+| Route | km | Décision | Total |
+|:---|--:|:-------------------|--:|
+| AC | 1 | on prend | 1 |
+| DH | 2 | on prend | 3 |
+| BC | 3 | on prend | 6 |
+| BE | 3 | on prend | 9 |
+| CD | 5 | on prend | 14 |
+| RB | 6 | on prend | **20** |
+
+On a 6 routes : on s'arrête. Les sept lieux sont reliés avec **20 km**. Les quatre autres routes, CE, AD, RA et EH, sont plus longues. Chacune fermerait un cycle.
+
+![Les six étapes de la règle de Kruskal. En vert épais, la route que l'on vient de prendre.](../figures/kruskal.svg){#dessin-kruskal}
+
+BC et BE ont la même longueur. On peut commencer par l'une ou par l'autre. Ici, le résultat est le même.
+
+Remarquez les étapes 1 et 2 : AC et DH ne se touchent pas. La règle de Kruskal fait grandir **plusieurs morceaux** à la fois. À la fin, ils se rejoignent.
+
+# La règle de Prim {#prim}
+
+Un chef de chantier préfère partir du réservoir, et avancer de proche en proche.
+
+::: {.methode titre="La règle de Prim"}
+1. Partir d'un sommet.
+2. Regarder toutes les arêtes qui vont d'un sommet déjà relié à un sommet qui ne l'est pas encore.
+3. Prendre la plus courte.
+4. Recommencer, jusqu'à ce que tous les sommets soient reliés.
+:::
+
+Partons de R.
+
+| Déjà reliés | Routes possibles, et km | Choix |
+|:-----------|:-------------------|:--|
+| R | RA 9, RB 6 | RB |
+| R, B | RA 9, BC 3, BE 3 | BC |
+| R, B, C | RA 9, BE 3, AC 1, CD 5, CE 7 | AC |
+| R, B, C, A | BE 3, CD 5, CE 7, AD 8 | BE |
+| R, B, C, A, E | CD 5, AD 8, EH 9 | CD |
+| R, B, C, A, E, D | DH 2, EH 9 | DH |
+
+On trouve les mêmes six routes, dans un autre ordre :
+$$6+3+1+3+5+2=20\ \text{km}.$$
+
+![Le réseau choisi : six routes, et 20 km. Les quatre routes refusées sont en pointillé.](../figures/arbre.svg){#dessin-arbre}
+
+::: {.reperes titre="Trois noms, et un premier oublié"}
+Joseph Kruskal publie sa règle en 1956 [@kruskal1956]. Robert Prim publie la sienne en 1957 [@prim1957]. Il pense aux lignes de téléphone. Mais la première solution est plus ancienne : le mathématicien tchèque Otakar Borůvka la donne dès 1926. Son problème était de relier des villes par l'électricité, en Moravie. Ses deux articles ont été traduits en anglais en 2001 [@nesetril2001].
+:::
+
+# Pourquoi cela marche {#preuve}
+
+Prendre toujours le plus court semble dangereux. On pourrait le regretter plus tard. Ici, on ne le regrette jamais. Une seule idée le prouve : **couper le plan en deux**.
+
+::: {#th-coupe .theoreme titre="La plus courte qui traverse"}
+On a déjà pris des arêtes, et elles font partie d'un arbre couvrant minimal. On sépare les sommets en deux groupes, sans séparer deux sommets déjà reliés. Alors on peut prendre l'arête **la plus courte** qui va d'un groupe à l'autre : le nouveau choix fait encore partie d'un arbre couvrant minimal.
+:::
+
+::: {.preuve}
+Soit $e$ cette arête la plus courte. Soit $M$ un arbre couvrant minimal qui contient les arêtes déjà prises.
+
+Si $M$ contient $e$, c'est fini. Sinon, on ajoute $e$ à $M$ : un cycle se ferme. Ce cycle passe d'un groupe à l'autre par $e$. Il doit revenir. Il contient donc une autre arête $f$ qui traverse aussi. Cette arête n'est pas une arête déjà prise, car celles-ci ne traversent pas.
+
+On enlève $f$, qui est sur le cycle. Le graphe reste connexe, et il a encore $n-1$ arêtes : c'est un arbre couvrant. Sa longueur est celle de $M$, plus $e$, moins $f$. Or $e$ n'est pas plus longue que $f$. Le nouvel arbre n'est donc pas plus long que $M$ : il est minimal. Il contient $e$ et les arêtes déjà prises.
+:::
+
+![Un groupe avec A et C, et un groupe avec les autres. Cinq routes traversent. La plus courte est BC.](../figures/coupe.svg){#dessin-coupe}
+
+::: {#th-regles .theoreme titre="Les deux règles sont justes"}
+Dans un graphe connexe, la règle de Kruskal et la règle de Prim donnent un arbre couvrant minimal.
+:::
+
+::: {.preuve}
+Au début, on n'a rien pris : ce choix fait partie de tout arbre minimal. À chaque étape, on applique le théorème précédent.
+
+*Prim.* Un groupe est formé des sommets déjà reliés, et l'autre des sommets restants. La règle prend l'arête la plus courte qui traverse.
+
+*Kruskal.* La règle prend une arête $xy$. Un groupe est le morceau qui contient $x$, et l'autre contient tout le reste. Une arête plus courte qui traverse aurait déjà été examinée. Ses deux bouts étaient alors dans deux morceaux différents, donc la règle l'aurait prise, et elle ne traverserait plus. Ainsi, $xy$ est bien la plus courte qui traverse.
+
+À la fin, on a $n-1$ arêtes, qui font partie d'un arbre minimal. Un arbre a $n-1$ arêtes. C'est donc cet arbre.
+:::
+
+::: {.attention titre="Prendre le meilleur tout de suite ne marche pas partout"}
+Une règle qui prend chaque fois le meilleur choix du moment s'appelle une règle **gloutonne**. Pour l'arbre minimal, elle est juste. Pour d'autres problèmes, elle se trompe. Par exemple, pour aller de R à H, prenons toujours la route la plus courte vers un lieu nouveau. On passe par R, B, C, A, D, H, et l'on fait 20 km. Pourtant, 16 km suffisent. Le chapitre 3 donnera la bonne méthode.
+:::
+
+# Vérifier un réseau {#verifier}
+
+Un ingénieur vous montre un réseau, et il dit : « C'est le plus court. » Faut-il tout recalculer ? Non.
+
+::: {#th-verifier .theoreme titre="Le contrôle par les cycles"}
+Un arbre couvrant est minimal si, et seulement si, chaque arête refusée est **au moins aussi longue** que toutes les autres arêtes du cycle qu'elle ferme.
+:::
+
+::: {.preuve}
+*Si l'arbre est minimal.* Supposons qu'une arête refusée $f$ soit plus courte qu'une arête $e$ de son cycle. On échange $e$ et $f$ : on obtient un arbre plus court. C'est impossible.
+
+*Si le contrôle est bon.* Soit $T$ notre arbre. Parmi les arbres minimaux, on choisit celui qui a le plus d'arêtes communes avec $T$. On l'appelle $M$. Supposons que $M$ soit différent de $T$. Il existe une arête $e$ de $T$ qui n'est pas dans $M$. Si l'on enlève $e$, l'arbre $T$ se sépare en deux groupes. Dans $M$, la chaîne entre les deux bouts de $e$ traverse par une arête $f$, qui n'est pas dans $T$.
+
+Le cycle que $f$ ferme dans $T$ contient $e$. D'après le contrôle, $f$ est au moins aussi longue que $e$. Dans $M$, on remplace $f$ par $e$. On obtient un arbre couvrant qui n'est pas plus long. Il est donc minimal, et il a une arête commune de plus avec $T$. C'est impossible, à cause du choix de $M$. Donc $M=T$, et $T$ est minimal.
+:::
+
+Voici le contrôle de notre réseau.
+
+| Route refusée | km | Le reste du cycle | Sa plus longue |
+|:------|--:|:------------|--:|
+| CE | 7 | C, B, E | 3 |
+| AD | 8 | A, C, D | 5 |
+| RA | 9 | R, B, C, A | 6 |
+| EH | 9 | E, B, C, D, H | 5 |
+
+Chaque route refusée est plus longue que toutes les autres de son cycle. Le réseau est donc le plus court. Quatre lignes remplacent 210 essais.
+
+![La route RA ferme un cycle. Elle fait 9 km, et la plus longue des autres en fait 6.](../figures/cycle.svg){#dessin-cycle}
+
+::: {.content-visible when-format="html"}
+```{=html}
+<div class="essai" id="essai"><p class="essai-t">Essayez : posez vos tuyaux</p><p id="es-q">Choisissez des routes. Cherchez à relier les sept lieux avec le moins de kilomètres.</p><div id="es-b" role="group" aria-labelledby="es-q" style="display:flex;flex-wrap:wrap;gap:.5rem;margin-top:.7rem"></div><svg id="es-svg" role="img" aria-label="Plan des dix routes. Les routes choisies sont en trait épais."></svg><p id="es-lu" aria-live="polite"></p></div>
+<script src="../../_commun/essai-tuyaux.js"></script>
+```
+:::
+
+# Ce que l'arbre ne donne pas {#limites}
+
+## Il ne donne pas toujours le trajet le plus court
+
+L'arbre rend le **total** petit. Il ne rend pas petit chaque trajet. De E à H, l'eau suit E, B, C, D, H :
+$$3+3+5+2=13\ \text{km}.$$
+La route directe EH fait 9 km. Mais elle coûterait 9 km de tuyau en plus.
+
+## Il ne résiste à aucune panne
+
+Dans un arbre, chaque arête est nécessaire. Si l'on en coupe une, l'arbre se sépare en deux morceaux.
+
+Que faire si une route devient inutilisable, par exemple après un glissement de terrain ? On garde les cinq autres. Puis on prend **la plus courte route qui relie les deux morceaux**. Entre parenthèses, voici les kilomètres.
+
+| Route perdue | On prend | Total | De plus |
+|:------|:------|--:|--:|
+| AC (1) | AD (8) | 27 | 7 |
+| DH (2) | EH (9) | 27 | 7 |
+| BC (3) | CE (7) | 24 | 4 |
+| BE (3) | CE (7) | 24 | 4 |
+| CD (5) | AD (8) | 23 | 3 |
+| RB (6) | RA (9) | 23 | 3 |
+
+Regardez bien ce tableau. **Les deux routes les plus courtes sont les plus chères à perdre.** AC fait seulement 1 km. Mais sans elle, il faut faire un grand détour. La valeur d'une route n'est pas sa longueur : c'est ce qu'il faut payer pour la remplacer.
+
+# Deux décisions {#decisions}
+
+## Payer pour la sécurité
+
+L'hôpital ne peut pas rester sans eau. Le directeur veut un réseau qui résiste à **une** coupure, n'importe laquelle.
+
+Il faut alors que chaque lieu ait au moins deux tuyaux. Le calcul de tous les choix donne le meilleur réseau : R, A, C, D, H, E, B, R. C'est une boucle, qui passe par les sept lieux :
+$$9+1+5+2+9+3+6=35\ \text{km}.$$
+
+![À gauche, la boucle de 35 km résiste à une coupure. À droite, avec deux réservoirs, 14 km suffisent.](../figures/decisions.svg){#dessin-decisions}
+
+La sécurité coûte donc $35-20=15$ km de tuyau. C'est 75 % de plus. Le calcul ne dit pas s'il faut payer. Il donne le prix, et le directeur décide.
+
+::: {.attention titre="Un problème beaucoup plus difficile"}
+Pour l'arbre, il existe une règle rapide. Pour le réseau qui résiste à une coupure, on ne connaît pas de règle rapide et toujours juste. Ici, il y a 10 routes, et l'on peut essayer les 1 024 choix possibles.
+:::
+
+## Construire un second réservoir
+
+On peut aussi construire un réservoir près de l'hôpital, en H. Chaque village doit alors être relié à **l'un des deux** réservoirs, R ou H. Il n'est plus nécessaire de relier R et H.
+
+Une astuce suffit. On ajoute une route **imaginaire** RH, de longueur 0. Elle dit que les deux réservoirs sont déjà reliés. Puis on applique la règle de Kruskal.
+
+| Route | km | Décision | Total |
+|:---|--:|:-------------------|--:|
+| RH | 0 | on prend | 0 |
+| AC | 1 | on prend | 1 |
+| DH | 2 | on prend | 3 |
+| BC | 3 | on prend | 6 |
+| BE | 3 | on prend | 9 |
+| CD | 5 | on prend | **14** |
+
+Il suffit de 14 km. On économise RB, donc 6 km. Mais toute l'eau vient maintenant de H, et R ne sert plus. Un seul réservoir et des tuyaux étroits suffiront-ils pour cinq villages ? L'arbre ne répond pas : il compte les kilomètres, et non les litres. Le chapitre 4 parlera des quantités.
+
+# Vérifier par le calcul {#calcul}
+
+## Avec R
+
+On écrit la règle de Kruskal. Le programme donne un numéro à chaque morceau. Puis il enlève chaque route choisie, et il recommence.
+
+```r
+km <- c(RA=9, RB=6, AC=1, BC=3, AD=8, BE=3, CD=5, CE=7,
+        DH=2, EH=9)
+arbre <- function(km) {                # la regle de Kruskal
+  lieux <- unique(unlist(strsplit(names(km), "")))
+  morceau <- setNames(seq_along(lieux), lieux)
+  prises <- c()
+  for (r in names(sort(km))) {  # la plus courte d'abord
+    x <- substr(r, 1, 1); y <- substr(r, 2, 2)
+    if (morceau[x] != morceau[y]) {    # deux morceaux : on prend
+      morceau[morceau == morceau[y]] <- morceau[x]
+      prises <- c(prises, r)
+    }                                  # sinon : cycle, on refuse
+  }
+  prises
+}
+choix <- arbre(km)
+cat("Routes choisies :", choix, "\n")
+cat("Total :", sum(km[choix]), "km\n")
+for (r in choix) {              # une route devient inutilisable
+  reste <- km[names(km) != r]
+  N <- arbre(reste)
+  cat("Sans", r, ": on prend", setdiff(N, choix),
+      "et le total devient", sum(reste[N]), "km\n")
+}
+```
+
+::: {.sortie}
+```
+Routes choisies : AC DH BC BE CD RB
+Total : 20 km
+Sans AC : on prend AD et le total devient 27 km
+Sans DH : on prend EH et le total devient 27 km
+Sans BC : on prend CE et le total devient 24 km
+Sans BE : on prend CE et le total devient 24 km
+Sans CD : on prend AD et le total devient 23 km
+Sans RB : on prend RA et le total devient 23 km
+```
+:::
+
+On retrouve les 20 km, et le tableau des routes perdues.
+
+## Avec Python
+
+On écrit la règle de Prim. Puis on contrôle, en essayant tous les choix de six routes.
+
+```python
+from itertools import combinations
+routes = dict(RA=9, RB=6, AC=1, BC=3, AD=8, BE=3, CD=5, CE=7,
+              DH=2, EH=9)
+def km(choix):
+    return sum(routes[r] for r in choix)
+# la règle de Prim, à partir du réservoir
+relies, arbre = {"R"}, []
+while len(relies) < 7:
+    sortent = [r for r in routes
+               if (r[0] in relies) != (r[1] in relies)]
+    r = min(sortent, key=routes.get)     # la plus courte qui sort
+    arbre.append(r)
+    relies |= set(r)
+    print(r, routes[r], "km")
+print("total :", km(arbre), "km")
+# contrôle : tous les choix de six routes
+def relie_tout(choix):
+    vus = {"R"}
+    for _ in range(6):
+        for r in choix:
+            if set(r) & vus:
+                vus |= set(r)
+    return len(vus) == 7
+choix = list(combinations(routes, 6))
+arbres = sorted((a for a in choix if relie_tout(a)), key=km)
+print(len(choix), "choix,", len(arbres), "arbres")
+print("les plus courts :", *[km(a) for a in arbres[:3]], "km")
+print("le plus long :", km(arbres[-1]), "km")
+```
+
+::: {.sortie}
+```
+RB 6 km
+BC 3 km
+AC 1 km
+BE 3 km
+CD 5 km
+DH 2 km
+total : 20 km
+210 choix, 96 arbres
+les plus courts : 20 23 23 km
+le plus long : 44 km
+```
+:::
+
+Un seul arbre mesure 20 km. Les deux suivants mesurent 23 km.
+
+# Synthèse {#synthese}
+
+::: {.retenir}
+- Un arbre est connexe et sans cycle. Il a $n-1$ arêtes.
+- Kruskal : on prend l'arête la plus courte, sauf si elle ferme un cycle.
+- Prim : on part d'un sommet, et l'on prend la plus courte arête qui sort.
+- Les deux règles sont justes, car la plus courte arête qui traverse est toujours un bon choix.
+- Contrôle : chaque arête refusée est au moins aussi longue que les autres de son cycle.
+- L'arbre minimal ne donne pas toujours les plus courts trajets, et il ne résiste pas à une coupure.
+
+| Réseau | km |
+|:------------------------------|--:|
+| Toutes les routes | 53 |
+| Le plus court réseau | 20 |
+| Le réseau qui résiste à une coupure | 35 |
+| Le plus court, avec deux réservoirs | 14 |
+:::
+
+Le réseau est posé. Maintenant, une ambulance doit aller du réservoir à l'hôpital. Elle ne veut pas un petit total : elle veut **son** trajet le plus court. Prendre chaque fois la route la plus courte ne marche pas. Le chapitre 3 donne la bonne méthode.
+
+# Questions et exercices {#exercices}
+
+## Questions de compréhension
+
+1. Pourquoi le réseau le plus court n'a-t-il jamais de cycle ?
+2. Un réseau relie 30 villages sans cycle. Combien a-t-il de routes ?
+3. Quelle est la différence entre la règle de Kruskal et celle de Prim ?
+4. Comment vérifier un réseau, sans refaire le calcul ?
+5. Pourquoi la perte d'une route de 1 km peut-elle coûter 7 km ?
+
+## Exercices
+
+{{< include ../exercices/_02-enonces.qmd >}}
+
+Les solutions détaillées sont dans un document séparé.
+
+# Références {.unnumbered}
+
+::: {#refs}
+:::
