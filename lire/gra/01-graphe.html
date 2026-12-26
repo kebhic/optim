@@ -1,0 +1,1640 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="fr" xml:lang="fr"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.11.10">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+<meta name="description" content="Graphes, flots et réseaux, chapitre 1.">
+
+<title>Modéliser par un graphe – OPTIM</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+/* CSS for citations */
+div.csl-bib-body { }
+div.csl-entry {
+  clear: both;
+  margin-bottom: 0em;
+}
+.hanging-indent div.csl-entry {
+  margin-left:2em;
+  text-indent:-2em;
+}
+div.csl-left-margin {
+  min-width:2em;
+  float:left;
+}
+div.csl-right-inline {
+  margin-left:2em;
+  padding-left:1em;
+}
+div.csl-indent {
+  margin-left: 2em;
+}</style>
+
+
+<script src="../../site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="../../site_libs/quarto-nav/headroom.min.js"></script>
+<script src="../../site_libs/clipboard/clipboard.min.js"></script>
+<script src="../../site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="../../site_libs/quarto-search/fuse.min.js"></script>
+<script src="../../site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="../../">
+<script src="../../site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="../../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="../../site_libs/quarto-html/scrollable-regions/scrollable-regions.js" type="module"></script>
+<script src="../../site_libs/quarto-html/popper.min.js"></script>
+<script src="../../site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="../../site_libs/quarto-html/anchor.min.js"></script>
+<link href="../../site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="../../site_libs/quarto-html/quarto-syntax-highlighting-f464d875ff700da5945df5f7ee5c383a.css" rel="stylesheet" class="quarto-color-scheme" id="quarto-text-highlighting-styles">
+<link href="../../site_libs/quarto-html/quarto-syntax-highlighting-dark-415d9d4835c8cb3f7f86b86795a7156b.css" rel="stylesheet" class="quarto-color-scheme quarto-color-alternate" id="quarto-text-highlighting-styles">
+<link href="../../site_libs/quarto-html/quarto-syntax-highlighting-f464d875ff700da5945df5f7ee5c383a.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
+<script src="../../site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="../../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="../../site_libs/bootstrap/bootstrap-3a33d8d969700d01769455d857638825.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="../../site_libs/bootstrap/bootstrap-dark-b1ff1ba9860619438314f42559710dbe.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<link href="../../site_libs/bootstrap/bootstrap-3a33d8d969700d01769455d857638825.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "navbar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "end",
+  "type": "overlay",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "language": {
+    "search-no-results-text": "Pas de résultats",
+    "search-matching-documents-text": "documents trouvés",
+    "search-copy-link-title": "Copier le lien vers la recherche",
+    "search-hide-matches-text": "Cacher les correspondances additionnelles",
+    "search-more-match-text": "correspondance de plus dans ce document",
+    "search-more-matches-text": "correspondances de plus dans ce document",
+    "search-clear-button-title": "Effacer",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Annuler",
+    "search-submit-button-title": "Envoyer",
+    "search-label": "Recherche"
+  }
+}</script>
+
+
+<link rel="stylesheet" href="../../_commun/jetons.css">
+<link rel="stylesheet" href="../../_commun/site.css">
+<link rel="canonical" href="https://kebhic.github.io/optim/lire/gra/01-graphe.html">
+</head>
+
+<body class="nav-fixed chapitre lecture quarto-light"><a id="quarto-skip-link" class="visually-hidden-focusable" href="#quarto-document-content">Aller au contenu principal</a><script id="quarto-html-before-body" type="application/javascript">
+    const toggleBodyColorMode = (bsSheetEl) => {
+      const mode = bsSheetEl.getAttribute("data-mode");
+      const bodyEl = window.document.querySelector("body");
+      if (mode === "dark") {
+        bodyEl.classList.add("quarto-dark");
+        bodyEl.classList.remove("quarto-light");
+      } else {
+        bodyEl.classList.add("quarto-light");
+        bodyEl.classList.remove("quarto-dark");
+      }
+    }
+    const toggleBodyColorPrimary = () => {
+      const bsSheetEl = window.document.querySelector("link#quarto-bootstrap:not([rel=disabled-stylesheet])");
+      if (bsSheetEl) {
+        toggleBodyColorMode(bsSheetEl);
+      }
+    }
+    const setColorSchemeToggle = (alternate) => {
+      const toggles = window.document.querySelectorAll('.quarto-color-scheme-toggle');
+      for (let i=0; i < toggles.length; i++) {
+        const toggle = toggles[i];
+        if (toggle) {
+          toggle.setAttribute("aria-checked", alternate ? "true" : "false");
+          if (alternate) {
+            toggle.classList.add("alternate");
+          } else {
+            toggle.classList.remove("alternate");
+          }
+        }
+      }
+    };
+    const toggleColorMode = (alternate) => {
+      // Switch the stylesheets
+      const primaryStylesheets = window.document.querySelectorAll('link.quarto-color-scheme:not(.quarto-color-alternate)');
+      const alternateStylesheets = window.document.querySelectorAll('link.quarto-color-scheme.quarto-color-alternate');
+      manageTransitions('#quarto-margin-sidebar .nav-link', false);
+      if (alternate) {
+        // note: dark is layered on light, we don't disable primary!
+        enableStylesheet(alternateStylesheets);
+        for (const sheetNode of alternateStylesheets) {
+          if (sheetNode.id === "quarto-bootstrap") {
+            toggleBodyColorMode(sheetNode);
+          }
+        }
+      } else {
+        disableStylesheet(alternateStylesheets);
+        enableStylesheet(primaryStylesheets)
+        toggleBodyColorPrimary();
+      }
+      manageTransitions('#quarto-margin-sidebar .nav-link', true);
+      // Switch the toggles
+      setColorSchemeToggle(alternate)
+    }
+    // Hack to workaround the fact that safari doesn't
+    // properly recolor the scrollbar when toggling (#1455).
+    // Not run on load: stylesheets are set before first paint there, and
+    // scrolling would undo the scroll to a URL fragment (#14973).
+    // The one pixel nudge keeps the reader where they were.
+    const refreshSafariScrollbar = () => {
+      if (navigator.userAgent.indexOf('Safari') > 0 && navigator.userAgent.indexOf('Chrome') == -1) {
+        manageTransitions("body", false);
+        const scrollY = window.scrollY;
+        window.scrollTo(0, scrollY > 0 ? scrollY - 1 : 1);
+        setTimeout(() => {
+          window.scrollTo(0, scrollY);
+          manageTransitions("body", true);
+        }, 40);
+      }
+    }
+    const disableStylesheet = (stylesheets) => {
+      for (let i=0; i < stylesheets.length; i++) {
+        const stylesheet = stylesheets[i];
+        stylesheet.rel = 'disabled-stylesheet';
+      }
+    }
+    const enableStylesheet = (stylesheets) => {
+      for (let i=0; i < stylesheets.length; i++) {
+        const stylesheet = stylesheets[i];
+        if(stylesheet.rel !== 'stylesheet') { // for Chrome, which will still FOUC without this check
+          stylesheet.rel = 'stylesheet';
+        }
+      }
+    }
+    const manageTransitions = (selector, allowTransitions) => {
+      const els = window.document.querySelectorAll(selector);
+      for (let i=0; i < els.length; i++) {
+        const el = els[i];
+        if (allowTransitions) {
+          el.classList.remove('notransition');
+        } else {
+          el.classList.add('notransition');
+        }
+      }
+    }
+    const isFileUrl = () => {
+      return window.location.protocol === 'file:';
+    }
+    const hasAlternateSentinel = () => {
+      let styleSentinel = getColorSchemeSentinel();
+      if (styleSentinel !== null) {
+        return styleSentinel === "alternate";
+      } else {
+        return false;
+      }
+    }
+    const setStyleSentinel = (alternate) => {
+      const value = alternate ? "alternate" : "default";
+      if (!isFileUrl()) {
+        window.localStorage.setItem("quarto-color-scheme", value);
+      } else {
+        localAlternateSentinel = value;
+      }
+    }
+    const getColorSchemeSentinel = () => {
+      if (!isFileUrl()) {
+        const storageValue = window.localStorage.getItem("quarto-color-scheme");
+        return storageValue != null ? storageValue : localAlternateSentinel;
+      } else {
+        return localAlternateSentinel;
+      }
+    }
+    const toggleGiscusIfUsed = (isAlternate, darkModeDefault) => {
+      const baseTheme = document.querySelector('#giscus-base-theme')?.value ?? 'light';
+      const alternateTheme = document.querySelector('#giscus-alt-theme')?.value ?? 'dark';
+      let newTheme = '';
+      if(authorPrefersDark) {
+        newTheme = isAlternate ? baseTheme : alternateTheme;
+      } else {
+        newTheme = isAlternate ? alternateTheme : baseTheme;
+      }
+      const changeGiscusTheme = () => {
+        // From: https://github.com/giscus/giscus/issues/336
+        const sendMessage = (message) => {
+          const iframe = document.querySelector('iframe.giscus-frame');
+          if (!iframe) return;
+          iframe.contentWindow.postMessage({ giscus: message }, 'https://giscus.app');
+        }
+        sendMessage({
+          setConfig: {
+            theme: newTheme
+          }
+        });
+      }
+      const isGiscussLoaded = window.document.querySelector('iframe.giscus-frame') !== null;
+      if (isGiscussLoaded) {
+        changeGiscusTheme();
+      }
+    };
+    const authorPrefersDark = false;
+    const queryPrefersDark = window.matchMedia('(prefers-color-scheme: dark)');
+    const darkModeDefault = queryPrefersDark.matches;
+      document.querySelector('link#quarto-text-highlighting-styles.quarto-color-scheme-extra').rel = 'disabled-stylesheet';
+      document.querySelector('link#quarto-bootstrap.quarto-color-scheme-extra').rel = 'disabled-stylesheet';
+    let localAlternateSentinel = darkModeDefault ? 'alternate' : 'default';
+    // Dark / light mode switch
+    window.quartoToggleColorScheme = () => {
+      // Read the current dark / light value
+      let toAlternate = !hasAlternateSentinel();
+      toggleColorMode(toAlternate);
+      refreshSafariScrollbar();
+      setStyleSentinel(toAlternate);
+      toggleGiscusIfUsed(toAlternate, darkModeDefault);
+      window.dispatchEvent(new Event('resize'));
+    };
+    queryPrefersDark.addEventListener("change", e => {
+      if(window.localStorage.getItem("quarto-color-scheme") !== null)
+        return;
+      const alternate = e.matches
+      toggleColorMode(alternate);
+      refreshSafariScrollbar();
+      localAlternateSentinel = e.matches ? 'alternate' : 'default'; // this is used alongside local storage!
+      toggleGiscusIfUsed(alternate, darkModeDefault);
+    });
+    // Switch to dark mode if need be
+    if (hasAlternateSentinel()) {
+      toggleColorMode(true);
+    } else {
+      toggleColorMode(false);
+    }
+  </script>
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+    <nav class="navbar navbar-expand-lg " data-bs-theme="dark" aria-label="Site web">
+      <div class="navbar-container container-fluid">
+      <div class="navbar-brand-container mx-auto">
+    <a class="navbar-brand" href="../../index.html">
+    <span class="navbar-title">OPTIM</span>
+    </a>
+  </div>
+          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" aria-expanded="false" aria-label="Basculer la navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+  <span class="navbar-toggler-icon"></span>
+</button>
+          <div class="collapse navbar-collapse" id="navbarCollapse">
+            <ul class="navbar-nav navbar-nav-scroll me-auto">
+  <li class="nav-item">
+    <a class="nav-link" href="../../collections/index.html"> 
+<span class="menu-text">Collections</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../parcours.html"> 
+<span class="menu-text">Parcours</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../applications.html"> 
+<span class="menu-text">Applications</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../logiciels.html"> 
+<span class="menu-text">Logiciels</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../documents.html"> 
+<span class="menu-text">Documents</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../projet/index.html"> 
+<span class="menu-text">Le projet</span></a>
+  </li>  
+</ul>
+          </div> <!-- /navcollapse -->
+            <div class="quarto-navbar-tools">
+  <button type="button" role="switch" aria-checked="false" class="quarto-color-scheme-toggle quarto-navigation-tool  px-1" onclick="window.quartoToggleColorScheme(); return false;" title="Basculer le mode sombre" aria-label="Basculer le mode sombre"><i class="bi"></i></button>
+</div>
+            <div id="quarto-search" class="" title="Recherche"></div>
+      </div> <!-- /container-fluid -->
+    </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article page-navbar">
+<!-- sidebar -->
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" aria-labelledby="toc-title" class="toc-active">
+    <h2 id="toc-title">Dans ce chapitre</h2>
+   
+  <ul class="collapse">
+  <li><a href="#probleme" id="toc-probleme" class="nav-link active" data-scroll-target="#probleme">Dix routes à inspecter</a></li>
+  <li><a href="#dessin" id="toc-dessin" class="nav-link" data-scroll-target="#dessin">Dessiner l’essentiel</a>
+  <ul class="collapse">
+  <li><a href="#compter-les-bouts" id="toc-compter-les-bouts" class="nav-link" data-scroll-target="#compter-les-bouts">Compter les bouts</a></li>
+  </ul></li>
+  <li><a href="#ecrire" id="toc-ecrire" class="nav-link" data-scroll-target="#ecrire">Écrire pour l’ordinateur</a></li>
+  <li><a href="#connexe" id="toc-connexe" class="nav-link" data-scroll-target="#connexe">Peut-on aller partout&nbsp;?</a>
+  <ul class="collapse">
+  <li><a href="#combien-de-routes-au-minimum" id="toc-combien-de-routes-au-minimum" class="nav-link" data-scroll-target="#combien-de-routes-au-minimum">Combien de routes au minimum&nbsp;?</a></li>
+  <li><a href="#un-réseau-solide" id="toc-un-réseau-solide" class="nav-link" data-scroll-target="#un-réseau-solide">Un réseau solide</a></li>
+  </ul></li>
+  <li><a href="#tour" id="toc-tour" class="nav-link" data-scroll-target="#tour">Un tour sans repasser</a></li>
+  <li><a href="#postier" id="toc-postier" class="nav-link" data-scroll-target="#postier">Le meilleur tour</a></li>
+  <li><a href="#calcul" id="toc-calcul" class="nav-link" data-scroll-target="#calcul">Vérifier par le calcul</a>
+  <ul class="collapse">
+  <li><a href="#avec-r" id="toc-avec-r" class="nav-link" data-scroll-target="#avec-r">Avec R</a></li>
+  <li><a href="#avec-python" id="toc-avec-python" class="nav-link" data-scroll-target="#avec-python">Avec Python</a></li>
+  </ul></li>
+  <li><a href="#synthese" id="toc-synthese" class="nav-link" data-scroll-target="#synthese">Synthèse</a></li>
+  <li><a href="#exercices" id="toc-exercices" class="nav-link" data-scroll-target="#exercices">Questions et exercices</a>
+  <ul class="collapse">
+  <li><a href="#questions-de-compréhension" id="toc-questions-de-compréhension" class="nav-link" data-scroll-target="#questions-de-compréhension">Questions de compréhension</a></li>
+  <li><a href="#exercices-1" id="toc-exercices-1" class="nav-link" data-scroll-target="#exercices-1">Exercices</a></li>
+  </ul></li>
+  <li><a href="#références" id="toc-références" class="nav-link" data-scroll-target="#références">Références</a></li>
+  </ul>
+</nav>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content" tabindex="-1">
+
+
+<header id="title-block-header" class="quarto-title-block default">
+<div class="quarto-title">
+<h1 class="title">Modéliser par un graphe</h1>
+</div>
+
+<div>
+  <div class="description">
+    Graphes, flots et réseaux, chapitre 1.
+  </div>
+</div>
+
+
+<div class="quarto-title-meta">
+
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<nav class="langues" aria-label="Langue"><ul><li><span aria-current="true" lang="fr">FR</span></li><li><a href="../../en/index.html" lang="en" hreflang="en" title="English">EN</a></li></ul></nav><nav class="fil" aria-label="Fil d’Ariane"><ol><li><a href="../../volumes/gra.html">Graphes, flots et réseaux</a></li><li aria-current="page">Modéliser par un graphe</li></ol></nav><script defer="" src="../../_commun/site.js"></script>
+<div class="autour"><a class="bt bt-1" href="../../telechargements/GRA-01-NOT.pdf">Télécharger le PDF</a><a href="../../documents/gra-01-bea.html">Beamer</a><a href="../../documents/gra-01-ani.html">Animation</a><a href="../../documents/gra-01-exe.html">Exercices</a><a href="../../documents/gra-01-cor.html">Corrigés</a><a href="../../documents/gra-01-cod.html">Code</a></div>
+<div class="objectifs enonce">
+<p>Objectifs</p>
+<p>Après ce chapitre, vous saurez&nbsp;:</p>
+<ul>
+<li>transformer un plan en graphe, avec des sommets et des arêtes&nbsp;;</li>
+<li>écrire un graphe pour un ordinateur&nbsp;;</li>
+<li>vérifier que tous les lieux sont reliés, même si une route est coupée&nbsp;;</li>
+<li>dire si l’on peut parcourir toutes les routes une seule fois&nbsp;;</li>
+<li>trouver le plus court tour, quand ce n’est pas possible.</li>
+</ul>
+<p>Il n’y a pas de connaissance à avoir avant.</p>
+</div>
+<section id="probleme" class="level1">
+<h1>Dix routes à inspecter</h1>
+<p>Une société des eaux dessert sept lieux&nbsp;: le réservoir R, cinq villages A, B, C, D, E et l’hôpital H. Dix routes les relient. Les tuyaux passent sous les routes.</p>
+<figure id="dessin-carte" class="figure"><svg xmlns="http://www.w3.org/2000/svg" class="fig" viewbox="0 0 760 300" role="img" aria-label="Sept lieux et dix routes, avec leur longueur en kilomètres"><polyline points="70.0,149.0 225.0,44.0" fill="none" stroke="var(--texte2)" stroke-width="3" stroke-linejoin="round"></polyline><polyline points="70.0,149.0 225.0,254.0" fill="none" stroke="var(--texte2)" stroke-width="3" stroke-linejoin="round"></polyline><polyline points="225.0,44.0 380.0,149.0" fill="none" stroke="var(--texte2)" stroke-width="3" stroke-linejoin="round"></polyline><polyline points="225.0,254.0 380.0,149.0" fill="none" stroke="var(--texte2)" stroke-width="3" stroke-linejoin="round"></polyline><polyline points="225.0,44.0 535.0,44.0" fill="none" stroke="var(--texte2)" stroke-width="3" stroke-linejoin="round"></polyline><polyline points="225.0,254.0 535.0,254.0" fill="none" stroke="var(--texte2)" stroke-width="3" stroke-linejoin="round"></polyline><polyline points="380.0,149.0 535.0,44.0" fill="none" stroke="var(--texte2)" stroke-width="3" stroke-linejoin="round"></polyline><polyline points="380.0,149.0 535.0,254.0" fill="none" stroke="var(--texte2)" stroke-width="3" stroke-linejoin="round"></polyline><polyline points="535.0,44.0 690.0,149.0" fill="none" stroke="var(--texte2)" stroke-width="3" stroke-linejoin="round"></polyline><polyline points="535.0,254.0 690.0,149.0" fill="none" stroke="var(--texte2)" stroke-width="3" stroke-linejoin="round"></polyline><rect x="134.5" y="83.5" width="26" height="26" fill="var(--fond)"></rect><text x="147.5" y="102.5" text-anchor="middle" style="font:600 17px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">9</text><rect x="134.5" y="188.5" width="26" height="26" fill="var(--fond)"></rect><text x="147.5" y="207.5" text-anchor="middle" style="font:600 17px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">6</text><rect x="289.5" y="83.5" width="26" height="26" fill="var(--fond)"></rect><text x="302.5" y="102.5" text-anchor="middle" style="font:600 17px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">1</text><rect x="289.5" y="188.5" width="26" height="26" fill="var(--fond)"></rect><text x="302.5" y="207.5" text-anchor="middle" style="font:600 17px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">3</text><rect x="367.0" y="31.0" width="26" height="26" fill="var(--fond)"></rect><text x="380.0" y="50.0" text-anchor="middle" style="font:600 17px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">8</text><rect x="367.0" y="241.0" width="26" height="26" fill="var(--fond)"></rect><text x="380.0" y="260.0" text-anchor="middle" style="font:600 17px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">3</text><rect x="444.5" y="83.5" width="26" height="26" fill="var(--fond)"></rect><text x="457.5" y="102.5" text-anchor="middle" style="font:600 17px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">5</text><rect x="444.5" y="188.5" width="26" height="26" fill="var(--fond)"></rect><text x="457.5" y="207.5" text-anchor="middle" style="font:600 17px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">7</text><rect x="599.5" y="83.5" width="26" height="26" fill="var(--fond)"></rect><text x="612.5" y="102.5" text-anchor="middle" style="font:600 17px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">2</text><rect x="599.5" y="188.5" width="26" height="26" fill="var(--fond)"></rect><text x="612.5" y="207.5" text-anchor="middle" style="font:600 17px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">9</text><circle cx="70.0" cy="149.0" r="22" fill="var(--domaine)"></circle><text x="70.0" y="155.3" text-anchor="middle" style="font:600 18px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--fond)">R</text><circle cx="225.0" cy="44.0" r="22" fill="var(--domaine)"></circle><text x="225.0" y="50.3" text-anchor="middle" style="font:600 18px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--fond)">A</text><circle cx="225.0" cy="254.0" r="22" fill="var(--domaine)"></circle><text x="225.0" y="260.3" text-anchor="middle" style="font:600 18px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--fond)">B</text><circle cx="380.0" cy="149.0" r="22" fill="var(--domaine)"></circle><text x="380.0" y="155.3" text-anchor="middle" style="font:600 18px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--fond)">C</text><circle cx="535.0" cy="44.0" r="22" fill="var(--domaine)"></circle><text x="535.0" y="50.3" text-anchor="middle" style="font:600 18px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--fond)">D</text><circle cx="535.0" cy="254.0" r="22" fill="var(--domaine)"></circle><text x="535.0" y="260.3" text-anchor="middle" style="font:600 18px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--fond)">E</text><circle cx="690.0" cy="149.0" r="22" fill="var(--domaine)"></circle><text x="690.0" y="155.3" text-anchor="middle" style="font:600 18px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--fond)">H</text></svg><figcaption>
+<strong>Figure&nbsp;1.1.</strong> Les sept lieux et les dix routes. Les longueurs sont en kilomètres. Le dessin n’est pas à l’échelle.
+</figcaption></figure>
+<p>Les dix routes mesurent 53 km en tout. Ces nombres sont fictifs. Ce plan nous accompagnera dans tout le volume.</p>
+<p>Chaque mois, un technicien doit inspecter <strong>toutes</strong> les routes. Il part du réservoir, et il y revient. Le directeur demande&nbsp;:</p>
+<ul>
+<li>«&nbsp;Peut-il voir chaque route une seule fois&nbsp;? Il ferait alors 53 km.&nbsp;»</li>
+<li>«&nbsp;Sinon, quel est le plus court trajet&nbsp;?&nbsp;»</li>
+</ul>
+</section>
+<section id="dessin" class="level1">
+<h1>Dessiner l’essentiel</h1>
+<div id="defi-graphe" class="definition enonce">
+<p>Définition 1.1 <em>Graphe</em></p>
+<p>Un <strong>graphe</strong> est formé de points, les <strong>sommets</strong>, et de liens entre deux sommets, les <strong>arêtes</strong>. Deux sommets reliés par une arête sont <strong>voisins</strong>. Le <strong>degré</strong> d’un sommet est le nombre d’arêtes qui le touchent.</p>
+</div>
+<p>Ici, les sommets sont les lieux, et les arêtes sont les routes. On note <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>n</mi><annotation encoding="application/x-tex">n</annotation></semantics></math> le nombre de sommets et <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>m</mi><annotation encoding="application/x-tex">m</annotation></semantics></math> le nombre d’arêtes&nbsp;: <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mo>=</mo><mn>7</mn></mrow><annotation encoding="application/x-tex">n=7</annotation></semantics></math> et <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>m</mi><mo>=</mo><mn>10</mn></mrow><annotation encoding="application/x-tex">m=10</annotation></semantics></math>. L’arête entre A et C s’écrit AC, ou CA&nbsp;: c’est la même.</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th style="text-align: left;">Lieu</th>
+<th style="text-align: right;">R</th>
+<th style="text-align: right;">A</th>
+<th style="text-align: right;">B</th>
+<th style="text-align: right;">C</th>
+<th style="text-align: right;">D</th>
+<th style="text-align: right;">E</th>
+<th style="text-align: right;">H</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Degré</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">2</td>
+</tr>
+</tbody>
+</table>
+<p>Un graphe oublie presque tout&nbsp;: la forme des routes, les virages, la place des villages. Il garde une seule chose&nbsp;: <strong>qui est relié à qui</strong>. Le même graphe peut donc avoir deux dessins très différents.</p>
+<figure id="dessin-deux" class="figure"><svg xmlns="http://www.w3.org/2000/svg" class="fig" viewbox="0 0 760 290" role="img" aria-label="Le même graphe dessiné de deux façons : les sommets ont changé de place, les routes sont les mêmes"><polyline points="40.0,142.0 114.0,60.0" fill="none" stroke="var(--texte2)" stroke-width="3" stroke-linejoin="round"></polyline><polyline points="40.0,142.0 114.0,224.0" fill="none" stroke="var(--texte2)" stroke-width="3" stroke-linejoin="round"></polyline><polyline points="114.0,60.0 188.0,142.0" fill="none" stroke="var(--texte2)" stroke-width="3" stroke-linejoin="round"></polyline><polyline points="114.0,224.0 188.0,142.0" fill="none" stroke="var(--texte2)" stroke-width="3" stroke-linejoin="round"></polyline><polyline points="114.0,60.0 262.0,60.0" fill="none" stroke="var(--texte2)" stroke-width="3" stroke-linejoin="round"></polyline><polyline points="114.0,224.0 262.0,224.0" fill="none" stroke="var(--texte2)" stroke-width="3" stroke-linejoin="round"></polyline><polyline points="188.0,142.0 262.0,60.0" fill="none" stroke="var(--texte2)" stroke-width="3" stroke-linejoin="round"></polyline><polyline points="188.0,142.0 262.0,224.0" fill="none" stroke="var(--texte2)" stroke-width="3" stroke-linejoin="round"></polyline><polyline points="262.0,60.0 336.0,142.0" fill="none" stroke="var(--texte2)" stroke-width="3" stroke-linejoin="round"></polyline><polyline points="262.0,224.0 336.0,142.0" fill="none" stroke="var(--texte2)" stroke-width="3" stroke-linejoin="round"></polyline><polyline points="570.0,36.0 621.2,241.3" fill="none" stroke="var(--texte2)" stroke-width="3" stroke-linejoin="round"></polyline><polyline points="570.0,36.0 518.8,241.3" fill="none" stroke="var(--texte2)" stroke-width="3" stroke-linejoin="round"></polyline><polyline points="621.2,241.3 662.3,76.7" fill="none" stroke="var(--texte2)" stroke-width="3" stroke-linejoin="round"></polyline><polyline points="518.8,241.3 662.3,76.7" fill="none" stroke="var(--texte2)" stroke-width="3" stroke-linejoin="round"></polyline><polyline points="621.2,241.3 455.0,168.0" fill="none" stroke="var(--texte2)" stroke-width="3" stroke-linejoin="round"></polyline><polyline points="518.8,241.3 477.7,76.7" fill="none" stroke="var(--texte2)" stroke-width="3" stroke-linejoin="round"></polyline><polyline points="662.3,76.7 455.0,168.0" fill="none" stroke="var(--texte2)" stroke-width="3" stroke-linejoin="round"></polyline><polyline points="662.3,76.7 477.7,76.7" fill="none" stroke="var(--texte2)" stroke-width="3" stroke-linejoin="round"></polyline><polyline points="455.0,168.0 685.0,168.0" fill="none" stroke="var(--texte2)" stroke-width="3" stroke-linejoin="round"></polyline><polyline points="477.7,76.7 685.0,168.0" fill="none" stroke="var(--texte2)" stroke-width="3" stroke-linejoin="round"></polyline><circle cx="40.0" cy="142.0" r="18" fill="var(--domaine)"></circle><text x="40.0" y="147.6" text-anchor="middle" style="font:600 16px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--fond)">R</text><circle cx="114.0" cy="60.0" r="18" fill="var(--domaine)"></circle><text x="114.0" y="65.6" text-anchor="middle" style="font:600 16px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--fond)">A</text><circle cx="114.0" cy="224.0" r="18" fill="var(--domaine)"></circle><text x="114.0" y="229.6" text-anchor="middle" style="font:600 16px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--fond)">B</text><circle cx="188.0" cy="142.0" r="18" fill="var(--domaine)"></circle><text x="188.0" y="147.6" text-anchor="middle" style="font:600 16px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--fond)">C</text><circle cx="262.0" cy="60.0" r="18" fill="var(--domaine)"></circle><text x="262.0" y="65.6" text-anchor="middle" style="font:600 16px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--fond)">D</text><circle cx="262.0" cy="224.0" r="18" fill="var(--domaine)"></circle><text x="262.0" y="229.6" text-anchor="middle" style="font:600 16px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--fond)">E</text><circle cx="336.0" cy="142.0" r="18" fill="var(--domaine)"></circle><text x="336.0" y="147.6" text-anchor="middle" style="font:600 16px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--fond)">H</text><circle cx="570.0" cy="36.0" r="18" fill="var(--domaine)"></circle><text x="570.0" y="41.6" text-anchor="middle" style="font:600 16px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--fond)">R</text><circle cx="621.2" cy="241.3" r="18" fill="var(--domaine)"></circle><text x="621.2" y="246.9" text-anchor="middle" style="font:600 16px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--fond)">A</text><circle cx="518.8" cy="241.3" r="18" fill="var(--domaine)"></circle><text x="518.8" y="246.9" text-anchor="middle" style="font:600 16px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--fond)">B</text><circle cx="662.3" cy="76.7" r="18" fill="var(--domaine)"></circle><text x="662.3" y="82.3" text-anchor="middle" style="font:600 16px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--fond)">C</text><circle cx="455.0" cy="168.0" r="18" fill="var(--domaine)"></circle><text x="455.0" y="173.6" text-anchor="middle" style="font:600 16px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--fond)">D</text><circle cx="477.7" cy="76.7" r="18" fill="var(--domaine)"></circle><text x="477.7" y="82.3" text-anchor="middle" style="font:600 16px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--fond)">E</text><circle cx="685.0" cy="168.0" r="18" fill="var(--domaine)"></circle><text x="685.0" y="173.6" text-anchor="middle" style="font:600 16px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--fond)">H</text></svg><figcaption>
+<strong>Figure&nbsp;1.2.</strong> Deux dessins du même graphe. Chaque lieu a les mêmes voisins à gauche et à droite.
+</figcaption></figure>
+<p>Si l’on ajoute un nombre sur chaque arête, comme une longueur ou un prix, on dit que le graphe est <strong>pondéré</strong>.</p>
+<div class="attention enonce">
+<p>Attention <em>Avec ou sans sens</em></p>
+<p>Une route se prend dans les deux sens&nbsp;: c’est une <strong>arête</strong>. Parfois, le lien a un sens&nbsp;: une rue à sens unique, ou une tâche qui en attend une autre. On dessine alors une flèche, que l’on appelle un <strong>arc</strong>. Le graphe est <strong>orienté</strong>. Dans ce chapitre, sauf dans l’exercice 7, il n’y a que des arêtes.</p>
+</div>
+<section id="compter-les-bouts" class="level2">
+<h2 class="anchored" data-anchor-id="compter-les-bouts">Compter les bouts</h2>
+<div id="th-degres" class="theoreme enonce">
+<p>Théorème 1.2 <em>La somme des degrés</em></p>
+<p>La somme des degrés est égale au double du nombre d’arêtes. Le nombre de sommets de degré <strong>impair</strong> est donc toujours pair.</p>
+</div>
+<div class="preuve enonce">
+<p>Démonstration</p>
+<p>Chaque arête a deux bouts. En additionnant les degrés, on compte chaque arête deux fois, une fois à chaque bout. La somme est donc <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><mi>m</mi></mrow><annotation encoding="application/x-tex">2m</annotation></semantics></math>.</p>
+<p>Ce nombre est pair. Les degrés pairs ont une somme paire. Les degrés impairs ont donc, eux aussi, une somme paire. Une somme de nombres impairs est paire seulement s’ils sont en nombre pair.</p>
+</div>
+<p>Ici, <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><mo>+</mo><mn>3</mn><mo>+</mo><mn>3</mn><mo>+</mo><mn>4</mn><mo>+</mo><mn>3</mn><mo>+</mo><mn>3</mn><mo>+</mo><mn>2</mn><mo>=</mo><mn>20</mn><mo>=</mo><mn>2</mn><mo>×</mo><mn>10</mn></mrow><annotation encoding="application/x-tex">2+3+3+4+3+3+2=20=2\times10</annotation></semantics></math>. Quatre lieux ont un degré impair&nbsp;: A, B, D et E.</p>
+</section>
+</section>
+<section id="ecrire" class="level1">
+<h1>Écrire pour l’ordinateur</h1>
+<p>Un ordinateur ne voit pas le dessin. On lui donne le graphe de l’une de ces deux façons.</p>
+<p><strong>La liste des voisins.</strong> Pour chaque sommet, on écrit ses voisins.</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th style="text-align: left;">Lieu</th>
+<th style="text-align: left;">Voisins</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">R</td>
+<td style="text-align: left;">A, B</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">A</td>
+<td style="text-align: left;">R, C, D</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">B</td>
+<td style="text-align: left;">R, C, E</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">C</td>
+<td style="text-align: left;">A, B, D, E</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">D</td>
+<td style="text-align: left;">A, C, H</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">E</td>
+<td style="text-align: left;">B, C, H</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">H</td>
+<td style="text-align: left;">D, E</td>
+</tr>
+</tbody>
+</table>
+<p><strong>La matrice</strong> (matrice d’adjacence). On écrit un tableau carré <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>M</mi><annotation encoding="application/x-tex">M</annotation></semantics></math>. La case <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>M</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><annotation encoding="application/x-tex">M_{ij}</annotation></semantics></math> vaut 1 si les sommets <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>i</mi><annotation encoding="application/x-tex">i</annotation></semantics></math> et <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>j</mi><annotation encoding="application/x-tex">j</annotation></semantics></math> sont voisins, et 0 sinon.</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th style="text-align: left;"></th>
+<th style="text-align: right;">R</th>
+<th style="text-align: right;">A</th>
+<th style="text-align: right;">B</th>
+<th style="text-align: right;">C</th>
+<th style="text-align: right;">D</th>
+<th style="text-align: right;">E</th>
+<th style="text-align: right;">H</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">R</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">A</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">B</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">C</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">D</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">1</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">E</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">1</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">H</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">0</td>
+</tr>
+</tbody>
+</table>
+<p>La matrice est symétrique, car AC et CA sont la même route. La somme d’une ligne est le degré du sommet.</p>
+<p>La liste a <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><mi>m</mi></mrow><annotation encoding="application/x-tex">2m</annotation></semantics></math> noms, et la matrice a <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>n</mi><mn>2</mn></msup><annotation encoding="application/x-tex">n^2</annotation></semantics></math> cases. Pour sept lieux, cela ne compte pas. Pour une grande ville, la liste est bien plus courte (exercice 9).</p>
+</section>
+<section id="connexe" class="level1">
+<h1>Peut-on aller partout&nbsp;?</h1>
+<div id="defi-chaine" class="definition enonce">
+<p>Définition 1.3 <em>Chaîne, cycle, graphe connexe</em></p>
+<p>Une <strong>chaîne</strong> est une suite d’arêtes qui se suivent. Un <strong>cycle</strong> est une chaîne qui revient à son départ, sans reprendre une arête ni passer deux fois par un autre sommet. Un graphe est <strong>connexe</strong> si une chaîne relie chaque sommet à chaque autre.</p>
+</div>
+<p>Par exemple, R, A, C, E est une chaîne. A, C, D, A est un cycle.</p>
+<div class="methode enonce">
+<p>Méthode <em>Marquer de proche en proche</em></p>
+<ol type="1">
+<li>Marquer un sommet de départ.</li>
+<li>Marquer tous les voisins d’un sommet marqué.</li>
+<li>Recommencer, jusqu’à ce que rien ne change.</li>
+<li>Si tous les sommets sont marqués, le graphe est connexe.</li>
+</ol>
+</div>
+<p>Partons du réservoir. On marque R, puis A et B, puis C, D et E, puis H. Les sept lieux sont marqués&nbsp;: le graphe est connexe.</p>
+<section id="combien-de-routes-au-minimum" class="level2">
+<h2 class="anchored" data-anchor-id="combien-de-routes-au-minimum">Combien de routes au minimum&nbsp;?</h2>
+<div id="th-connexe" class="theoreme enonce">
+<p>Théorème 1.4 <em>Le minimum d'arêtes</em></p>
+<p>Un graphe connexe de <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>n</mi><annotation encoding="application/x-tex">n</annotation></semantics></math> sommets a au moins <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mo>−</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">n-1</annotation></semantics></math> arêtes.</p>
+</div>
+<div class="preuve enonce">
+<p>Démonstration</p>
+<p>On efface toutes les arêtes. Il reste <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>n</mi><annotation encoding="application/x-tex">n</annotation></semantics></math> sommets seuls, donc <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>n</mi><annotation encoding="application/x-tex">n</annotation></semantics></math> morceaux séparés. On remet les arêtes une par une. Chaque arête relie au plus deux morceaux en un seul&nbsp;: le nombre de morceaux baisse de 1 au plus. À la fin, il reste un seul morceau. Il a donc fallu au moins <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mo>−</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">n-1</annotation></semantics></math> arêtes.</p>
+</div>
+<p>Six routes suffiraient donc peut-être pour relier les sept lieux. Lesquelles&nbsp;? C’est la question du chapitre 2.</p>
+</section>
+<section id="un-réseau-solide" class="level2">
+<h2 class="anchored" data-anchor-id="un-réseau-solide">Un réseau solide</h2>
+<p>Pourquoi avoir dix routes, et non six&nbsp;? Pour résister aux pannes.</p>
+<div id="prop-cycle" class="proposition enonce">
+<p>Proposition 1.5 <em>Une arête que l'on peut perdre</em></p>
+<p>Dans un graphe connexe, si une arête est sur un cycle, on peut l’enlever&nbsp;: le graphe reste connexe.</p>
+</div>
+<div class="preuve enonce">
+<p>Démonstration</p>
+<p>Soit <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi><mi>y</mi></mrow><annotation encoding="application/x-tex">xy</annotation></semantics></math> cette arête. Le reste du cycle est une chaîne qui relie <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>x</mi><annotation encoding="application/x-tex">x</annotation></semantics></math> et <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>y</mi><annotation encoding="application/x-tex">y</annotation></semantics></math> sans elle. Dans toute chaîne qui utilisait <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi><mi>y</mi></mrow><annotation encoding="application/x-tex">xy</annotation></semantics></math>, on remplace cette arête par le reste du cycle. Chaque sommet est donc encore relié à chaque autre.</p>
+</div>
+<p>Ici, quatre cycles couvrent toutes les routes&nbsp;: R, A, C, B&nbsp;; A, C, D&nbsp;; B, C, E&nbsp;; et C, D, H, E. <strong>Si une seule route est coupée, tous les lieux restent reliés.</strong> L’hôpital garde toujours un accès.</p>
+</section>
+</section>
+<section id="tour" class="level1">
+<h1>Un tour sans repasser</h1>
+<p>Revenons au technicien. Il cherche un trajet qui utilise chaque arête <strong>une fois exactement</strong>, et qui revient au départ. On l’appelle un <strong>tour eulérien</strong>.</p>
+<p>Regardons un village. Chaque fois que le technicien y arrive par une route, il en repart par une autre. Les routes vont donc <strong>deux par deux</strong>. Le degré doit être pair. Or A, B, D et E ont trois routes.</p>
+<figure id="dessin-impairs" class="figure"><svg xmlns="http://www.w3.org/2000/svg" class="fig" viewbox="0 0 760 300" role="img" aria-label="Le nombre de routes de chaque lieu : A, B, D et E ont trois routes, un nombre impair"><polyline points="70.0,149.0 225.0,44.0" fill="none" stroke="var(--texte2)" stroke-width="3" stroke-linejoin="round"></polyline><polyline points="70.0,149.0 225.0,254.0" fill="none" stroke="var(--texte2)" stroke-width="3" stroke-linejoin="round"></polyline><polyline points="225.0,44.0 380.0,149.0" fill="none" stroke="var(--texte2)" stroke-width="3" stroke-linejoin="round"></polyline><polyline points="225.0,254.0 380.0,149.0" fill="none" stroke="var(--texte2)" stroke-width="3" stroke-linejoin="round"></polyline><polyline points="225.0,44.0 535.0,44.0" fill="none" stroke="var(--texte2)" stroke-width="3" stroke-linejoin="round"></polyline><polyline points="225.0,254.0 535.0,254.0" fill="none" stroke="var(--texte2)" stroke-width="3" stroke-linejoin="round"></polyline><polyline points="380.0,149.0 535.0,44.0" fill="none" stroke="var(--texte2)" stroke-width="3" stroke-linejoin="round"></polyline><polyline points="380.0,149.0 535.0,254.0" fill="none" stroke="var(--texte2)" stroke-width="3" stroke-linejoin="round"></polyline><polyline points="535.0,44.0 690.0,149.0" fill="none" stroke="var(--texte2)" stroke-width="3" stroke-linejoin="round"></polyline><polyline points="535.0,254.0 690.0,149.0" fill="none" stroke="var(--texte2)" stroke-width="3" stroke-linejoin="round"></polyline><circle cx="70.0" cy="149.0" r="22" fill="var(--domaine)"></circle><text x="70.0" y="155.3" text-anchor="middle" style="font:600 18px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--fond)">2</text><circle cx="225.0" cy="44.0" r="22" fill="var(--erreur)"></circle><text x="225.0" y="50.3" text-anchor="middle" style="font:600 18px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--fond)">3</text><circle cx="225.0" cy="254.0" r="22" fill="var(--erreur)"></circle><text x="225.0" y="260.3" text-anchor="middle" style="font:600 18px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--fond)">3</text><circle cx="380.0" cy="149.0" r="22" fill="var(--domaine)"></circle><text x="380.0" y="155.3" text-anchor="middle" style="font:600 18px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--fond)">4</text><circle cx="535.0" cy="44.0" r="22" fill="var(--erreur)"></circle><text x="535.0" y="50.3" text-anchor="middle" style="font:600 18px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--fond)">3</text><circle cx="535.0" cy="254.0" r="22" fill="var(--erreur)"></circle><text x="535.0" y="260.3" text-anchor="middle" style="font:600 18px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--fond)">3</text><circle cx="690.0" cy="149.0" r="22" fill="var(--domaine)"></circle><text x="690.0" y="155.3" text-anchor="middle" style="font:600 18px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--fond)">2</text><text x="36.0" y="155.0" text-anchor="middle" style="font:600 18px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">R</text><text x="225.0" y="15.0" text-anchor="middle" style="font:600 18px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">A</text><text x="225.0" y="296.0" text-anchor="middle" style="font:600 18px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">B</text><text x="380.0" y="120.0" text-anchor="middle" style="font:600 18px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">C</text><text x="535.0" y="15.0" text-anchor="middle" style="font:600 18px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">D</text><text x="535.0" y="296.0" text-anchor="middle" style="font:600 18px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">E</text><text x="724.0" y="155.0" text-anchor="middle" style="font:600 18px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">H</text></svg><figcaption>
+<strong>Figure&nbsp;1.3.</strong> Le nombre de routes de chaque lieu. En rouge, les nombres impairs.
+</figcaption></figure>
+<p>La réponse à la première question est donc <strong>non</strong>. Aucun ordre ne permet de voir chaque route une seule fois. Il n’est pas utile de les essayer.</p>
+<p>Et si tous les degrés étaient pairs&nbsp;? Le tour existe alors toujours.</p>
+<div id="th-euler" class="theoreme enonce">
+<p>Théorème 1.6 <em>Tour eulérien</em></p>
+<p>Un graphe connexe a un tour qui passe une fois par chaque arête si, et seulement si, tous ses degrés sont pairs.</p>
+</div>
+<div class="preuve enonce">
+<p>Démonstration</p>
+<p><em>Si le tour existe.</em> À chaque passage par un sommet, on arrive par une arête et l’on repart par une autre. Au départ, la première arête va avec la dernière. Les arêtes de chaque sommet vont donc deux par deux&nbsp;: son degré est pair.</p>
+<p><em>Si les degrés sont pairs.</em> On part d’un sommet <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>x</mi><annotation encoding="application/x-tex">x</annotation></semantics></math>, et l’on avance sur des arêtes jamais prises, tant que c’est possible. Quand on arrive à un sommet <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>y</mi><annotation encoding="application/x-tex">y</annotation></semantics></math> différent de <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>x</mi><annotation encoding="application/x-tex">x</annotation></semantics></math>, on a pris un nombre impair de ses arêtes. Comme son degré est pair, il en reste une. On peut donc toujours repartir. On ne peut s’arrêter qu’en <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>x</mi><annotation encoding="application/x-tex">x</annotation></semantics></math>.</p>
+<p>On a obtenu un premier tour. S’il ne contient pas toutes les arêtes, l’une des arêtes qui restent touche un sommet <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>y</mi><annotation encoding="application/x-tex">y</annotation></semantics></math> de ce tour, car le graphe est connexe. Les arêtes qui restent ont encore des degrés pairs, car le tour a pris un nombre pair d’arêtes à chaque sommet. On part de <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>y</mi><annotation encoding="application/x-tex">y</annotation></semantics></math> sur ces arêtes, et l’on revient en <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>y</mi><annotation encoding="application/x-tex">y</annotation></semantics></math> pour la même raison. On <strong>insère</strong> ce petit tour dans le premier. On recommence, jusqu’à ce qu’il ne reste plus rien.</p>
+</div>
+<p>Cette preuve donne aussi une méthode&nbsp;: avancer, revenir, insérer. Le programme en Python l’utilise.</p>
+<div class="reperes enonce">
+<p>Repères <em>Les ponts de Königsberg</em></p>
+<p>Au XVIII<sup>e</sup> siècle, la ville de Königsberg avait sept ponts, entre une île et trois rives. Peut-on les traverser tous une seule fois&nbsp;? Leonhard Euler répond non, dans un texte écrit en 1735 et publié en 1741 <span class="citation" data-cites="euler1741">(<a href="#ref-euler1741" role="doc-biblioref">Euler, 1741</a>)</span>. Les quatre terres ont des degrés impairs. On considère souvent cet article comme le début de la théorie des graphes.</p>
+</div>
+<figure id="dessin-ponts" class="figure"><svg xmlns="http://www.w3.org/2000/svg" class="fig" viewbox="0 0 760 276" role="img" aria-label="Les sept ponts de Königsberg : quatre terres, de degrés 5, 3, 3 et 3"><path d="M230 138Q246.0 71.0 330 40" fill="none" stroke="var(--texte2)" stroke-width="3"></path><path d="M230 138Q302.0 107.0 330 40" fill="none" stroke="var(--texte2)" stroke-width="3"></path><path d="M230 138Q246.0 205.0 330 236" fill="none" stroke="var(--texte2)" stroke-width="3"></path><path d="M230 138Q302.0 169.0 330 236" fill="none" stroke="var(--texte2)" stroke-width="3"></path><path d="M230 138Q375.0 138.0 520 138" fill="none" stroke="var(--texte2)" stroke-width="3"></path><path d="M330 40Q425.0 89.0 520 138" fill="none" stroke="var(--texte2)" stroke-width="3"></path><path d="M330 236Q425.0 187.0 520 138" fill="none" stroke="var(--texte2)" stroke-width="3"></path><circle cx="230.0" cy="138.0" r="22" fill="var(--erreur)"></circle><text x="230.0" y="144.3" text-anchor="middle" style="font:600 18px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--fond)">5</text><circle cx="330.0" cy="40.0" r="22" fill="var(--erreur)"></circle><text x="330.0" y="46.3" text-anchor="middle" style="font:600 18px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--fond)">3</text><circle cx="330.0" cy="236.0" r="22" fill="var(--erreur)"></circle><text x="330.0" y="242.3" text-anchor="middle" style="font:600 18px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--fond)">3</text><circle cx="520.0" cy="138.0" r="22" fill="var(--erreur)"></circle><text x="520.0" y="144.3" text-anchor="middle" style="font:600 18px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--fond)">3</text><text x="196.0" y="144.0" text-anchor="end" style="font:400 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">île</text><text x="362.0" y="34.0" text-anchor="start" style="font:400 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">rive nord</text><text x="362.0" y="254.0" text-anchor="start" style="font:400 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">rive sud</text><text x="552.0" y="144.0" text-anchor="start" style="font:400 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">rive est</text></svg><figcaption>
+<strong>Figure&nbsp;1.4.</strong> Les sept ponts de Königsberg. Chaque nombre est un degré.
+</figcaption></figure>
+</section>
+<section id="postier" class="level1">
+<h1>Le meilleur tour</h1>
+<p>Le technicien doit repasser sur certaines routes. Lesquelles&nbsp;? On veut ajouter le moins de kilomètres possible.</p>
+<p>Repasser sur une route revient à la <strong>dessiner une deuxième fois</strong>. Il faut que tous les degrés deviennent pairs. Le problème porte seulement sur A, B, D et E.</p>
+<p>Relions A et D par une chaîne, et doublons ses routes. Au milieu de la chaîne, chaque sommet gagne deux routes&nbsp;: son degré reste pair ou impair, comme avant. Aux deux bouts, A et D gagnent une route&nbsp;: leur degré devient pair. <strong>On relie donc les sommets impairs deux par deux.</strong></p>
+<div id="th-postier" class="theoreme enonce">
+<p>Théorème 1.7 <em>La longueur du meilleur tour</em></p>
+<p>La longueur du plus court tour qui passe par toutes les arêtes d’un graphe connexe est la somme de toutes les longueurs, plus le <strong>plus petit total</strong> obtenu en reliant les sommets de degré impair deux par deux, chacun au plus court.</p>
+</div>
+<div class="preuve enonce">
+<p>Démonstration</p>
+<p><em>Ce total suffit.</em> On double les arêtes des chaînes choisies. Tous les degrés deviennent pairs, et le graphe reste connexe. D’après le théorème précédent, il a un tour eulérien.</p>
+<p><em>On ne peut pas faire moins.</em> Prenons un tour quelconque qui passe par toutes les arêtes. Dessinons seulement les passages <strong>en plus</strong>&nbsp;: une arête prise trois fois donne deux traits. Dans le tour, chaque sommet a un nombre pair de passages d’arêtes. Les passages en plus ont donc un degré impair exactement aux sommets impairs du graphe.</p>
+<p>Partons d’un sommet impair, sur ces traits en plus, en n’en prenant aucun deux fois. On ne peut rester bloqué que sur un autre sommet impair. On a trouvé une chaîne entre deux sommets impairs. On efface ses traits&nbsp;: ces deux sommets deviennent pairs, et les autres ne changent pas. On recommence avec les sommets impairs qui restent.</p>
+<p>Les traits en plus contiennent donc des chaînes, sans trait commun, qui relient les sommets impairs deux par deux. Leur longueur est au moins le plus petit total.</p>
+</div>
+<p>Calculons les plus courtes distances entre nos quatre lieux. Sur ce petit plan, on les trouve à l’œil. Le chapitre 3 donnera une méthode.</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th style="text-align: left;">Paire</th>
+<th style="text-align: left;">Trajet</th>
+<th style="text-align: right;">km</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">AB</td>
+<td style="text-align: left;">A, C, B</td>
+<td style="text-align: right;">4</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">AD</td>
+<td style="text-align: left;">A, C, D</td>
+<td style="text-align: right;">6</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">AE</td>
+<td style="text-align: left;">A, C, B, E</td>
+<td style="text-align: right;">7</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">BD</td>
+<td style="text-align: left;">B, C, D</td>
+<td style="text-align: right;">8</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">BE</td>
+<td style="text-align: left;">B, E</td>
+<td style="text-align: right;">3</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">DE</td>
+<td style="text-align: left;">D, C, B, E</td>
+<td style="text-align: right;">11</td>
+</tr>
+</tbody>
+</table>
+<p>Il y a trois façons de les relier deux par deux.</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mtable><mtr><mtd columnalign="right" style="text-align: right; padding-right: 0"><mtext mathvariant="normal">AD et BE :</mtext><mspace width="1.0em"></mspace></mtd><mtd columnalign="left" style="text-align: left; padding-left: 0"><mn>6</mn><mo>+</mo><mn>3</mn><mo>=</mo><mn mathvariant="bold">𝟗</mn></mtd></mtr><mtr><mtd columnalign="right" style="text-align: right; padding-right: 0"><mtext mathvariant="normal">AB et DE :</mtext><mspace width="1.0em"></mspace></mtd><mtd columnalign="left" style="text-align: left; padding-left: 0"><mn>4</mn><mo>+</mo><mn>11</mn><mo>=</mo><mn>15</mn></mtd></mtr><mtr><mtd columnalign="right" style="text-align: right; padding-right: 0"><mtext mathvariant="normal">AE et BD :</mtext><mspace width="1.0em"></mspace></mtd><mtd columnalign="left" style="text-align: left; padding-left: 0"><mn>7</mn><mo>+</mo><mn>8</mn><mo>=</mo><mn>15</mn></mtd></mtr></mtable><annotation encoding="application/x-tex">\begin{aligned}\text{AD et BE :}\quad&amp;6+3=\mathbf{9}\\\text{AB et DE :}\quad&amp;4+11=15\\\text{AE et BD :}\quad&amp;7+8=15\end{aligned}</annotation></semantics></math></p>
+<figure id="dessin-trois" class="figure"><svg xmlns="http://www.w3.org/2000/svg" class="fig" viewbox="0 0 760 216" role="img" aria-label="Trois façons de relier A, B, D et E deux par deux : 9, 15 et 15 kilomètres"><polyline points="28.0,124.0 78.0,62.0" fill="none" stroke="var(--filet)" stroke-width="2.5" stroke-linejoin="round"></polyline><polyline points="28.0,124.0 78.0,186.0" fill="none" stroke="var(--filet)" stroke-width="2.5" stroke-linejoin="round"></polyline><polyline points="78.0,62.0 128.0,124.0" fill="none" stroke="var(--filet)" stroke-width="2.5" stroke-linejoin="round"></polyline><polyline points="78.0,186.0 128.0,124.0" fill="none" stroke="var(--filet)" stroke-width="2.5" stroke-linejoin="round"></polyline><polyline points="78.0,62.0 178.0,62.0" fill="none" stroke="var(--filet)" stroke-width="2.5" stroke-linejoin="round"></polyline><polyline points="78.0,186.0 178.0,186.0" fill="none" stroke="var(--filet)" stroke-width="2.5" stroke-linejoin="round"></polyline><polyline points="128.0,124.0 178.0,62.0" fill="none" stroke="var(--filet)" stroke-width="2.5" stroke-linejoin="round"></polyline><polyline points="128.0,124.0 178.0,186.0" fill="none" stroke="var(--filet)" stroke-width="2.5" stroke-linejoin="round"></polyline><polyline points="178.0,62.0 228.0,124.0" fill="none" stroke="var(--filet)" stroke-width="2.5" stroke-linejoin="round"></polyline><polyline points="178.0,186.0 228.0,124.0" fill="none" stroke="var(--filet)" stroke-width="2.5" stroke-linejoin="round"></polyline><polyline points="78.0,62.0 128.0,124.0" fill="none" stroke="var(--domaine)" stroke-width="6" stroke-linejoin="round"></polyline><polyline points="128.0,124.0 178.0,62.0" fill="none" stroke="var(--domaine)" stroke-width="6" stroke-linejoin="round"></polyline><polyline points="78.0,186.0 178.0,186.0" fill="none" stroke="var(--domaine)" stroke-width="6" stroke-linejoin="round"></polyline><circle cx="28.0" cy="124.0" r="13" fill="var(--texte2)"></circle><text x="28.0" y="128.9" text-anchor="middle" style="font:600 14px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--fond)">R</text><circle cx="78.0" cy="62.0" r="13" fill="var(--domaine)"></circle><text x="78.0" y="66.9" text-anchor="middle" style="font:600 14px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--fond)">A</text><circle cx="78.0" cy="186.0" r="13" fill="var(--domaine)"></circle><text x="78.0" y="190.9" text-anchor="middle" style="font:600 14px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--fond)">B</text><circle cx="128.0" cy="124.0" r="13" fill="var(--texte2)"></circle><text x="128.0" y="128.9" text-anchor="middle" style="font:600 14px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--fond)">C</text><circle cx="178.0" cy="62.0" r="13" fill="var(--domaine)"></circle><text x="178.0" y="66.9" text-anchor="middle" style="font:600 14px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--fond)">D</text><circle cx="178.0" cy="186.0" r="13" fill="var(--domaine)"></circle><text x="178.0" y="190.9" text-anchor="middle" style="font:600 14px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--fond)">E</text><circle cx="228.0" cy="124.0" r="13" fill="var(--texte2)"></circle><text x="228.0" y="128.9" text-anchor="middle" style="font:600 14px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--fond)">H</text><text x="128.0" y="30.0" text-anchor="middle" style="font:600 17px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">AD et BE : 9 km</text><polyline points="280.0,124.0 330.0,62.0" fill="none" stroke="var(--filet)" stroke-width="2.5" stroke-linejoin="round"></polyline><polyline points="280.0,124.0 330.0,186.0" fill="none" stroke="var(--filet)" stroke-width="2.5" stroke-linejoin="round"></polyline><polyline points="330.0,62.0 380.0,124.0" fill="none" stroke="var(--filet)" stroke-width="2.5" stroke-linejoin="round"></polyline><polyline points="330.0,186.0 380.0,124.0" fill="none" stroke="var(--filet)" stroke-width="2.5" stroke-linejoin="round"></polyline><polyline points="330.0,62.0 430.0,62.0" fill="none" stroke="var(--filet)" stroke-width="2.5" stroke-linejoin="round"></polyline><polyline points="330.0,186.0 430.0,186.0" fill="none" stroke="var(--filet)" stroke-width="2.5" stroke-linejoin="round"></polyline><polyline points="380.0,124.0 430.0,62.0" fill="none" stroke="var(--filet)" stroke-width="2.5" stroke-linejoin="round"></polyline><polyline points="380.0,124.0 430.0,186.0" fill="none" stroke="var(--filet)" stroke-width="2.5" stroke-linejoin="round"></polyline><polyline points="430.0,62.0 480.0,124.0" fill="none" stroke="var(--filet)" stroke-width="2.5" stroke-linejoin="round"></polyline><polyline points="430.0,186.0 480.0,124.0" fill="none" stroke="var(--filet)" stroke-width="2.5" stroke-linejoin="round"></polyline><polyline points="330.0,62.0 380.0,124.0" fill="none" stroke="var(--erreur)" stroke-width="6" stroke-linejoin="round"></polyline><polyline points="380.0,124.0 330.0,186.0" fill="none" stroke="var(--erreur)" stroke-width="6" stroke-linejoin="round"></polyline><polyline points="430.0,62.0 380.0,124.0" fill="none" stroke="var(--erreur)" stroke-width="6" stroke-linejoin="round"></polyline><polyline points="380.0,124.0 330.0,186.0" fill="none" stroke="var(--erreur)" stroke-width="6" stroke-linejoin="round"></polyline><polyline points="330.0,186.0 430.0,186.0" fill="none" stroke="var(--erreur)" stroke-width="6" stroke-linejoin="round"></polyline><circle cx="280.0" cy="124.0" r="13" fill="var(--texte2)"></circle><text x="280.0" y="128.9" text-anchor="middle" style="font:600 14px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--fond)">R</text><circle cx="330.0" cy="62.0" r="13" fill="var(--domaine)"></circle><text x="330.0" y="66.9" text-anchor="middle" style="font:600 14px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--fond)">A</text><circle cx="330.0" cy="186.0" r="13" fill="var(--domaine)"></circle><text x="330.0" y="190.9" text-anchor="middle" style="font:600 14px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--fond)">B</text><circle cx="380.0" cy="124.0" r="13" fill="var(--texte2)"></circle><text x="380.0" y="128.9" text-anchor="middle" style="font:600 14px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--fond)">C</text><circle cx="430.0" cy="62.0" r="13" fill="var(--domaine)"></circle><text x="430.0" y="66.9" text-anchor="middle" style="font:600 14px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--fond)">D</text><circle cx="430.0" cy="186.0" r="13" fill="var(--domaine)"></circle><text x="430.0" y="190.9" text-anchor="middle" style="font:600 14px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--fond)">E</text><circle cx="480.0" cy="124.0" r="13" fill="var(--texte2)"></circle><text x="480.0" y="128.9" text-anchor="middle" style="font:600 14px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--fond)">H</text><text x="380.0" y="30.0" text-anchor="middle" style="font:600 17px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">AB et DE : 15 km</text><polyline points="532.0,124.0 582.0,62.0" fill="none" stroke="var(--filet)" stroke-width="2.5" stroke-linejoin="round"></polyline><polyline points="532.0,124.0 582.0,186.0" fill="none" stroke="var(--filet)" stroke-width="2.5" stroke-linejoin="round"></polyline><polyline points="582.0,62.0 632.0,124.0" fill="none" stroke="var(--filet)" stroke-width="2.5" stroke-linejoin="round"></polyline><polyline points="582.0,186.0 632.0,124.0" fill="none" stroke="var(--filet)" stroke-width="2.5" stroke-linejoin="round"></polyline><polyline points="582.0,62.0 682.0,62.0" fill="none" stroke="var(--filet)" stroke-width="2.5" stroke-linejoin="round"></polyline><polyline points="582.0,186.0 682.0,186.0" fill="none" stroke="var(--filet)" stroke-width="2.5" stroke-linejoin="round"></polyline><polyline points="632.0,124.0 682.0,62.0" fill="none" stroke="var(--filet)" stroke-width="2.5" stroke-linejoin="round"></polyline><polyline points="632.0,124.0 682.0,186.0" fill="none" stroke="var(--filet)" stroke-width="2.5" stroke-linejoin="round"></polyline><polyline points="682.0,62.0 732.0,124.0" fill="none" stroke="var(--filet)" stroke-width="2.5" stroke-linejoin="round"></polyline><polyline points="682.0,186.0 732.0,124.0" fill="none" stroke="var(--filet)" stroke-width="2.5" stroke-linejoin="round"></polyline><polyline points="582.0,62.0 632.0,124.0" fill="none" stroke="var(--erreur)" stroke-width="6" stroke-linejoin="round"></polyline><polyline points="632.0,124.0 582.0,186.0" fill="none" stroke="var(--erreur)" stroke-width="6" stroke-linejoin="round"></polyline><polyline points="582.0,186.0 682.0,186.0" fill="none" stroke="var(--erreur)" stroke-width="6" stroke-linejoin="round"></polyline><polyline points="582.0,186.0 632.0,124.0" fill="none" stroke="var(--erreur)" stroke-width="6" stroke-linejoin="round"></polyline><polyline points="632.0,124.0 682.0,62.0" fill="none" stroke="var(--erreur)" stroke-width="6" stroke-linejoin="round"></polyline><circle cx="532.0" cy="124.0" r="13" fill="var(--texte2)"></circle><text x="532.0" y="128.9" text-anchor="middle" style="font:600 14px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--fond)">R</text><circle cx="582.0" cy="62.0" r="13" fill="var(--domaine)"></circle><text x="582.0" y="66.9" text-anchor="middle" style="font:600 14px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--fond)">A</text><circle cx="582.0" cy="186.0" r="13" fill="var(--domaine)"></circle><text x="582.0" y="190.9" text-anchor="middle" style="font:600 14px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--fond)">B</text><circle cx="632.0" cy="124.0" r="13" fill="var(--texte2)"></circle><text x="632.0" y="128.9" text-anchor="middle" style="font:600 14px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--fond)">C</text><circle cx="682.0" cy="62.0" r="13" fill="var(--domaine)"></circle><text x="682.0" y="66.9" text-anchor="middle" style="font:600 14px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--fond)">D</text><circle cx="682.0" cy="186.0" r="13" fill="var(--domaine)"></circle><text x="682.0" y="190.9" text-anchor="middle" style="font:600 14px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--fond)">E</text><circle cx="732.0" cy="124.0" r="13" fill="var(--texte2)"></circle><text x="732.0" y="128.9" text-anchor="middle" style="font:600 14px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--fond)">H</text><text x="632.0" y="30.0" text-anchor="middle" style="font:600 17px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">AE et BD : 15 km</text></svg><figcaption>
+<strong>Figure&nbsp;1.5.</strong> Les trois façons de relier A, B, D et E.
+</figcaption></figure>
+<p>La meilleure relie A à D et B à E. Le technicien repasse sur AC, CD et BE. Le tour mesure <math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>53</mn><mo>+</mo><mn>9</mn><mo>=</mo><mn mathvariant="bold">𝟔𝟐</mn><mspace width="0.222em"></mspace><mtext mathvariant="normal">km</mtext><mi>.</mi></mrow><annotation encoding="application/x-tex">53+9=\mathbf{62}\ \text{km}.</annotation></semantics></math></p>
+<div class="exemple enonce">
+<p>Exemple 1.8 <em>Construire le tour</em></p>
+<p>On double AC, CD et BE. Il y a maintenant 13 étapes. En voici un ordre possible&nbsp;: <math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mtable><mtr><mtd columnalign="right" style="text-align: right; padding-right: 0"></mtd><mtd columnalign="left" style="text-align: left; padding-left: 0"><mtext mathvariant="normal">R, A, C, A, D, C, D, H,</mtext></mtd></mtr><mtr><mtd columnalign="right" style="text-align: right; padding-right: 0"></mtd><mtd columnalign="left" style="text-align: left; padding-left: 0"><mtext mathvariant="normal">E, C, B, E, B, R.</mtext></mtd></mtr></mtable><annotation encoding="application/x-tex">\begin{aligned}&amp;\text{R, A, C, A, D, C, D, H,}\\&amp;\text{E, C, B, E, B, R.}\end{aligned}</annotation></semantics></math> On vérifie les longueurs&nbsp;: <math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mtable><mtr><mtd columnalign="right" style="text-align: right; padding-right: 0"></mtd><mtd columnalign="left" style="text-align: left; padding-left: 0"><mn>9</mn><mo>+</mo><mn>1</mn><mo>+</mo><mn>1</mn><mo>+</mo><mn>8</mn><mo>+</mo><mn>5</mn><mo>+</mo><mn>5</mn><mo>+</mo><mn>2</mn></mtd></mtr><mtr><mtd columnalign="right" style="text-align: right; padding-right: 0"></mtd><mtd columnalign="left" style="text-align: left; padding-left: 0"><mspace width="1.0em"></mspace><mo>+</mo><mn>9</mn><mo>+</mo><mn>7</mn><mo>+</mo><mn>3</mn><mo>+</mo><mn>3</mn><mo>+</mo><mn>3</mn><mo>+</mo><mn>6</mn><mo>=</mo><mn>62</mn><mi>.</mi></mtd></mtr></mtable><annotation encoding="application/x-tex">\begin{aligned}&amp;9+1+1+8+5+5+2\\&amp;\quad+9+7+3+3+3+6=62 .\end{aligned}</annotation></semantics></math></p>
+</div>
+<figure id="dessin-tour" class="figure"><svg xmlns="http://www.w3.org/2000/svg" class="fig" viewbox="0 0 760 300" role="img" aria-label="Un tour de 62 kilomètres : les étapes sont numérotées de 1 à 13, et trois routes sont parcourues deux fois"><polyline points="225.0,44.0 70.0,149.0" fill="none" stroke="var(--texte2)" stroke-width="3.5" stroke-linejoin="round"></polyline><polyline points="220.0,51.5 375.0,156.5" fill="none" stroke="var(--domaine)" stroke-width="3.5" stroke-linejoin="round"></polyline><polyline points="230.0,36.5 385.0,141.5" fill="none" stroke="var(--domaine)" stroke-width="3.5" stroke-linejoin="round"></polyline><polyline points="225.0,44.0 535.0,44.0" fill="none" stroke="var(--texte2)" stroke-width="3.5" stroke-linejoin="round"></polyline><polyline points="385.0,156.5 540.0,51.5" fill="none" stroke="var(--domaine)" stroke-width="3.5" stroke-linejoin="round"></polyline><polyline points="375.0,141.5 530.0,36.5" fill="none" stroke="var(--domaine)" stroke-width="3.5" stroke-linejoin="round"></polyline><polyline points="535.0,44.0 690.0,149.0" fill="none" stroke="var(--texte2)" stroke-width="3.5" stroke-linejoin="round"></polyline><polyline points="535.0,254.0 690.0,149.0" fill="none" stroke="var(--texte2)" stroke-width="3.5" stroke-linejoin="round"></polyline><polyline points="380.0,149.0 535.0,254.0" fill="none" stroke="var(--texte2)" stroke-width="3.5" stroke-linejoin="round"></polyline><polyline points="225.0,254.0 380.0,149.0" fill="none" stroke="var(--texte2)" stroke-width="3.5" stroke-linejoin="round"></polyline><polyline points="225.0,263.0 535.0,263.0" fill="none" stroke="var(--domaine)" stroke-width="3.5" stroke-linejoin="round"></polyline><polyline points="225.0,245.0 535.0,245.0" fill="none" stroke="var(--domaine)" stroke-width="3.5" stroke-linejoin="round"></polyline><polyline points="225.0,254.0 70.0,149.0" fill="none" stroke="var(--texte2)" stroke-width="3.5" stroke-linejoin="round"></polyline><rect x="136.5" y="83.5" width="22" height="26" fill="var(--fond)"></rect><text x="147.5" y="102.5" text-anchor="middle" style="font:600 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">1</text><rect x="264.8" y="76.3" width="22" height="26" fill="var(--fond)"></rect><text x="275.8" y="95.3" text-anchor="middle" style="font:600 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">2</text><rect x="318.2" y="90.7" width="22" height="26" fill="var(--fond)"></rect><text x="329.2" y="109.7" text-anchor="middle" style="font:600 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">3</text><rect x="369.0" y="31.0" width="22" height="26" fill="var(--fond)"></rect><text x="380.0" y="50.0" text-anchor="middle" style="font:600 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">4</text><rect x="429.8" y="105.7" width="22" height="26" fill="var(--fond)"></rect><text x="440.8" y="124.7" text-anchor="middle" style="font:600 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">5</text><rect x="463.2" y="61.3" width="22" height="26" fill="var(--fond)"></rect><text x="474.2" y="80.3" text-anchor="middle" style="font:600 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">6</text><rect x="601.5" y="83.5" width="22" height="26" fill="var(--fond)"></rect><text x="612.5" y="102.5" text-anchor="middle" style="font:600 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">7</text><rect x="601.5" y="188.5" width="22" height="26" fill="var(--fond)"></rect><text x="612.5" y="207.5" text-anchor="middle" style="font:600 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">8</text><rect x="446.5" y="188.5" width="22" height="26" fill="var(--fond)"></rect><text x="457.5" y="207.5" text-anchor="middle" style="font:600 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">9</text><rect x="291.5" y="188.5" width="22" height="26" fill="var(--fond)"></rect><text x="302.5" y="207.5" text-anchor="middle" style="font:600 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">10</text><rect x="325.6" y="250.0" width="22" height="26" fill="var(--fond)"></rect><text x="336.6" y="269.0" text-anchor="middle" style="font:600 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">11</text><rect x="412.4" y="232.0" width="22" height="26" fill="var(--fond)"></rect><text x="423.4" y="251.0" text-anchor="middle" style="font:600 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">12</text><rect x="136.5" y="188.5" width="22" height="26" fill="var(--fond)"></rect><text x="147.5" y="207.5" text-anchor="middle" style="font:600 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">13</text><circle cx="70.0" cy="149.0" r="22" fill="var(--domaine)"></circle><text x="70.0" y="155.3" text-anchor="middle" style="font:600 18px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--fond)">R</text><circle cx="225.0" cy="44.0" r="22" fill="var(--domaine)"></circle><text x="225.0" y="50.3" text-anchor="middle" style="font:600 18px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--fond)">A</text><circle cx="225.0" cy="254.0" r="22" fill="var(--domaine)"></circle><text x="225.0" y="260.3" text-anchor="middle" style="font:600 18px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--fond)">B</text><circle cx="380.0" cy="149.0" r="22" fill="var(--domaine)"></circle><text x="380.0" y="155.3" text-anchor="middle" style="font:600 18px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--fond)">C</text><circle cx="535.0" cy="44.0" r="22" fill="var(--domaine)"></circle><text x="535.0" y="50.3" text-anchor="middle" style="font:600 18px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--fond)">D</text><circle cx="535.0" cy="254.0" r="22" fill="var(--domaine)"></circle><text x="535.0" y="260.3" text-anchor="middle" style="font:600 18px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--fond)">E</text><circle cx="690.0" cy="149.0" r="22" fill="var(--domaine)"></circle><text x="690.0" y="155.3" text-anchor="middle" style="font:600 18px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--fond)">H</text></svg><figcaption>
+<strong>Figure&nbsp;1.6.</strong> Le tour de 62 km. Les étapes sont numérotées de 1 à 13. En vert, les routes parcourues deux fois.
+</figcaption></figure>
+<p>Le directeur a sa réponse. Le technicien fera 62 km. Il en passe 9 sur des routes déjà vues, et personne ne peut faire mieux.</p>
+<div class="attention enonce">
+<p>Attention <em>Quand il y a beaucoup de sommets impairs</em></p>
+<p>Avec 4 sommets impairs, il y a 3 façons de les relier. Avec 10, il y en a 945. Avec 20, il y en a plus de 650 millions. On ne peut plus les essayer toutes. Mais il existe une méthode rapide, donnée par Jack Edmonds et Ellis Johnson en 1973 <span class="citation" data-cites="edmonds1973">(<a href="#ref-edmonds1973" role="doc-biblioref">Edmonds et Johnson, 1973</a>)</span>. Elle utilise les <strong>couplages</strong>, que nous verrons au chapitre 8. Ce problème s’appelle le <strong>problème du postier chinois</strong>.</p>
+</div>
+<p>Le même calcul sert pour le ramassage des ordures, le déneigement, la distribution du courrier, ou le relevé des compteurs. Chaque rue doit être parcourue, et chaque kilomètre inutile coûte du carburant.</p>
+<div class="essai" id="essai"><p class="essai-t">Essayez : inspectez toutes les routes</p><p id="es-q">Partez du réservoir R. Choisissez le lieu suivant. Revenez à R quand tout est vu.</p><div id="es-b" style="display:flex;flex-wrap:wrap;gap:.5rem;margin-top:.7rem"></div><svg id="es-svg" role="img" aria-label="Plan des dix routes, avec le nombre de passages sur chacune"></svg><p id="es-lu" aria-live="polite"></p></div>
+<script src="../../_commun/essai-tour.js"></script>
+</section>
+<section id="calcul" class="level1">
+<h1>Vérifier par le calcul</h1>
+<section id="avec-r" class="level2">
+<h2 class="anchored" data-anchor-id="avec-r">Avec R</h2>
+<p>On écrit la matrice. On calcule les degrés, puis on coupe les routes une par une.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a>routes <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="st">"RA"</span>,<span class="st">"RB"</span>,<span class="st">"AC"</span>,<span class="st">"BC"</span>,<span class="st">"AD"</span>,<span class="st">"BE"</span>,<span class="st">"CD"</span>,<span class="st">"CE"</span>,<span class="st">"DH"</span>,<span class="st">"EH"</span>)</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>lieux <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="st">"R"</span>,<span class="st">"A"</span>,<span class="st">"B"</span>,<span class="st">"C"</span>,<span class="st">"D"</span>,<span class="st">"E"</span>,<span class="st">"H"</span>)</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>a <span class="ot">&lt;-</span> <span class="fu">substr</span>(routes, <span class="dv">1</span>, <span class="dv">1</span>); b <span class="ot">&lt;-</span> <span class="fu">substr</span>(routes, <span class="dv">2</span>, <span class="dv">2</span>)</span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="co"># la matrice : 1 s'il y a une route, 0 sinon</span></span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>M <span class="ot">&lt;-</span> <span class="fu">matrix</span>(<span class="dv">0</span>, <span class="dv">7</span>, <span class="dv">7</span>, <span class="at">dimnames =</span> <span class="fu">list</span>(lieux, lieux))</span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>M[<span class="fu">cbind</span>(a, b)] <span class="ot">&lt;-</span> <span class="dv">1</span>; M[<span class="fu">cbind</span>(b, a)] <span class="ot">&lt;-</span> <span class="dv">1</span></span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a><span class="fu">print</span>(M)</span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a><span class="fu">print</span>(<span class="fu">rowSums</span>(M))                  <span class="co"># le degre de chaque lieu</span></span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span>(<span class="st">"Somme des degres :"</span>, <span class="fu">sum</span>(M), <span class="st">"</span><span class="sc">\n</span><span class="st">"</span>)</span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a>atteint <span class="ot">&lt;-</span> <span class="cf">function</span>(M, depart) {   <span class="co"># marquer de proche en proche</span></span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a>  marques <span class="ot">&lt;-</span> depart</span>
+<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a>  <span class="cf">repeat</span> {</span>
+<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a>    suite <span class="ot">&lt;-</span> <span class="fu">colSums</span>(M[marques, , <span class="at">drop =</span> <span class="cn">FALSE</span>]) <span class="sc">&gt;</span> <span class="dv">0</span></span>
+<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a>    tous <span class="ot">&lt;-</span> <span class="fu">union</span>(marques, lieux[suite])</span>
+<span id="cb1-15"><a href="#cb1-15" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> (<span class="fu">length</span>(tous) <span class="sc">==</span> <span class="fu">length</span>(marques)) <span class="fu">return</span>(marques)</span>
+<span id="cb1-16"><a href="#cb1-16" aria-hidden="true" tabindex="-1"></a>    marques <span class="ot">&lt;-</span> tous</span>
+<span id="cb1-17"><a href="#cb1-17" aria-hidden="true" tabindex="-1"></a>  }</span>
+<span id="cb1-18"><a href="#cb1-18" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb1-19"><a href="#cb1-19" aria-hidden="true" tabindex="-1"></a>coupee <span class="ot">&lt;-</span> <span class="fu">sapply</span>(<span class="fu">seq_along</span>(routes), <span class="cf">function</span>(k) {</span>
+<span id="cb1-20"><a href="#cb1-20" aria-hidden="true" tabindex="-1"></a>  N <span class="ot">&lt;-</span> M; N[a[k], b[k]] <span class="ot">&lt;-</span> <span class="dv">0</span>; N[b[k], a[k]] <span class="ot">&lt;-</span> <span class="dv">0</span></span>
+<span id="cb1-21"><a href="#cb1-21" aria-hidden="true" tabindex="-1"></a>  <span class="fu">length</span>(<span class="fu">atteint</span>(N, <span class="st">"R"</span>))</span>
+<span id="cb1-22"><a href="#cb1-22" aria-hidden="true" tabindex="-1"></a>})</span>
+<span id="cb1-23"><a href="#cb1-23" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span>(<span class="st">"Lieux atteints, si une route est coupee :"</span>, coupee, <span class="st">"</span><span class="sc">\n</span><span class="st">"</span>)</span></code></pre></div><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></div>
+<pre class="sortie">  R A B C D E H
+R 0 1 1 0 0 0 0
+A 1 0 0 1 1 0 0
+B 1 0 0 1 0 1 0
+C 0 1 1 0 1 1 0
+D 0 1 0 1 0 0 1
+E 0 0 1 1 0 0 1
+H 0 0 0 0 1 1 0
+R A B C D E H
+2 3 3 4 3 3 2
+Somme des degres : 20
+Lieux atteints, si une route est coupee : 7 7 7 7 7 7 7 7 7 7</pre>
+<p>Les 7 lieux sont toujours atteints&nbsp;: le réseau résiste à une panne.</p>
+</section>
+<section id="avec-python" class="level2">
+<h2 class="anchored" data-anchor-id="avec-python">Avec Python</h2>
+<p>On cherche les sommets impairs, les plus courtes distances, la meilleure façon de les relier, puis le tour.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> math <span class="im">import</span> inf</span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>routes <span class="op">=</span> <span class="bu">dict</span>(RA<span class="op">=</span><span class="dv">9</span>, RB<span class="op">=</span><span class="dv">6</span>, AC<span class="op">=</span><span class="dv">1</span>, BC<span class="op">=</span><span class="dv">3</span>, AD<span class="op">=</span><span class="dv">8</span>, BE<span class="op">=</span><span class="dv">3</span>, CD<span class="op">=</span><span class="dv">5</span>, CE<span class="op">=</span><span class="dv">7</span>,</span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>              DH<span class="op">=</span><span class="dv">2</span>, EH<span class="op">=</span><span class="dv">9</span>)</span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a>lieux <span class="op">=</span> <span class="st">"RABCDEH"</span></span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> degre(x, aretes):</span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="bu">sum</span>(x <span class="kw">in</span> e <span class="cf">for</span> e <span class="kw">in</span> aretes)</span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a>impairs <span class="op">=</span> [x <span class="cf">for</span> x <span class="kw">in</span> lieux <span class="cf">if</span> degre(x, routes) <span class="op">%</span> <span class="dv">2</span>]</span>
+<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"degrés impairs :"</span>, <span class="op">*</span>impairs)</span>
+<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a><span class="co"># la plus courte distance entre deux lieux, et le trajet</span></span>
+<span id="cb2-10"><a href="#cb2-10" aria-hidden="true" tabindex="-1"></a>d <span class="op">=</span> {(x, y): (<span class="dv">0</span> <span class="cf">if</span> x <span class="op">==</span> y <span class="cf">else</span> inf, x) <span class="cf">for</span> x <span class="kw">in</span> lieux <span class="cf">for</span> y <span class="kw">in</span> lieux}</span>
+<span id="cb2-11"><a href="#cb2-11" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> (x, y), km <span class="kw">in</span> routes.items():</span>
+<span id="cb2-12"><a href="#cb2-12" aria-hidden="true" tabindex="-1"></a>    d[x, y], d[y, x] <span class="op">=</span> (km, x <span class="op">+</span> y), (km, y <span class="op">+</span> x)</span>
+<span id="cb2-13"><a href="#cb2-13" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> k <span class="kw">in</span> lieux:                      <span class="co"># passer par k aide-t-il ?</span></span>
+<span id="cb2-14"><a href="#cb2-14" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> x <span class="kw">in</span> lieux:</span>
+<span id="cb2-15"><a href="#cb2-15" aria-hidden="true" tabindex="-1"></a>        <span class="cf">for</span> y <span class="kw">in</span> lieux:</span>
+<span id="cb2-16"><a href="#cb2-16" aria-hidden="true" tabindex="-1"></a>            km <span class="op">=</span> d[x, k][<span class="dv">0</span>] <span class="op">+</span> d[k, y][<span class="dv">0</span>]</span>
+<span id="cb2-17"><a href="#cb2-17" aria-hidden="true" tabindex="-1"></a>            <span class="cf">if</span> km <span class="op">&lt;</span> d[x, y][<span class="dv">0</span>]:</span>
+<span id="cb2-18"><a href="#cb2-18" aria-hidden="true" tabindex="-1"></a>                d[x, y] <span class="op">=</span> (km, d[x, k][<span class="dv">1</span>] <span class="op">+</span> d[k, y][<span class="dv">1</span>][<span class="dv">1</span>:])</span>
+<span id="cb2-19"><a href="#cb2-19" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> ranger(s):                       <span class="co"># toutes les façons, par deux</span></span>
+<span id="cb2-20"><a href="#cb2-20" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="kw">not</span> s:</span>
+<span id="cb2-21"><a href="#cb2-21" aria-hidden="true" tabindex="-1"></a>        <span class="cf">yield</span> []</span>
+<span id="cb2-22"><a href="#cb2-22" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> y <span class="kw">in</span> s[<span class="dv">1</span>:]:</span>
+<span id="cb2-23"><a href="#cb2-23" aria-hidden="true" tabindex="-1"></a>        reste <span class="op">=</span> [z <span class="cf">for</span> z <span class="kw">in</span> s[<span class="dv">1</span>:] <span class="cf">if</span> z <span class="op">!=</span> y]</span>
+<span id="cb2-24"><a href="#cb2-24" aria-hidden="true" tabindex="-1"></a>        <span class="cf">for</span> suite <span class="kw">in</span> ranger(reste):</span>
+<span id="cb2-25"><a href="#cb2-25" aria-hidden="true" tabindex="-1"></a>            <span class="cf">yield</span> [(s[<span class="dv">0</span>], y)] <span class="op">+</span> suite</span>
+<span id="cb2-26"><a href="#cb2-26" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> cout(paires):</span>
+<span id="cb2-27"><a href="#cb2-27" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="bu">sum</span>(d[p][<span class="dv">0</span>] <span class="cf">for</span> p <span class="kw">in</span> paires)</span>
+<span id="cb2-28"><a href="#cb2-28" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> paires <span class="kw">in</span> ranger(impairs):</span>
+<span id="cb2-29"><a href="#cb2-29" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="op">*</span>[x <span class="op">+</span> y <span class="cf">for</span> x, y <span class="kw">in</span> paires], <span class="st">":"</span>, cout(paires), <span class="st">"km"</span>)</span>
+<span id="cb2-30"><a href="#cb2-30" aria-hidden="true" tabindex="-1"></a>meilleur <span class="op">=</span> <span class="bu">min</span>(ranger(impairs), key<span class="op">=</span>cout)</span>
+<span id="cb2-31"><a href="#cb2-31" aria-hidden="true" tabindex="-1"></a>aretes <span class="op">=</span> <span class="bu">list</span>(routes)                <span class="co"># on double les routes à refaire</span></span>
+<span id="cb2-32"><a href="#cb2-32" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> p <span class="kw">in</span> meilleur:</span>
+<span id="cb2-33"><a href="#cb2-33" aria-hidden="true" tabindex="-1"></a>    trajet <span class="op">=</span> d[p][<span class="dv">1</span>]</span>
+<span id="cb2-34"><a href="#cb2-34" aria-hidden="true" tabindex="-1"></a>    aretes <span class="op">+=</span> [x <span class="op">+</span> y <span class="cf">for</span> x, y <span class="kw">in</span> <span class="bu">zip</span>(trajet, trajet[<span class="dv">1</span>:])]</span>
+<span id="cb2-35"><a href="#cb2-35" aria-hidden="true" tabindex="-1"></a>pile, tour <span class="op">=</span> [<span class="st">"R"</span>], []               <span class="co"># construire le tour</span></span>
+<span id="cb2-36"><a href="#cb2-36" aria-hidden="true" tabindex="-1"></a><span class="cf">while</span> pile:</span>
+<span id="cb2-37"><a href="#cb2-37" aria-hidden="true" tabindex="-1"></a>    x <span class="op">=</span> pile[<span class="op">-</span><span class="dv">1</span>]</span>
+<span id="cb2-38"><a href="#cb2-38" aria-hidden="true" tabindex="-1"></a>    e <span class="op">=</span> <span class="bu">next</span>((e <span class="cf">for</span> e <span class="kw">in</span> aretes <span class="cf">if</span> x <span class="kw">in</span> e), <span class="va">None</span>)</span>
+<span id="cb2-39"><a href="#cb2-39" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> e:</span>
+<span id="cb2-40"><a href="#cb2-40" aria-hidden="true" tabindex="-1"></a>        aretes.remove(e)</span>
+<span id="cb2-41"><a href="#cb2-41" aria-hidden="true" tabindex="-1"></a>        pile.append(e.replace(x, <span class="st">""</span>))</span>
+<span id="cb2-42"><a href="#cb2-42" aria-hidden="true" tabindex="-1"></a>    <span class="cf">else</span>:</span>
+<span id="cb2-43"><a href="#cb2-43" aria-hidden="true" tabindex="-1"></a>        tour.append(pile.pop())</span>
+<span id="cb2-44"><a href="#cb2-44" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"tour :"</span>, <span class="op">*</span>tour[::<span class="op">-</span><span class="dv">1</span>])</span>
+<span id="cb2-45"><a href="#cb2-45" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"longueur :"</span>, <span class="bu">sum</span>(routes.values()) <span class="op">+</span> cout(meilleur), <span class="st">"km"</span>)</span></code></pre></div><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></div>
+<pre class="sortie">degrés impairs : A B D E
+AB DE : 15 km
+AD BE : 9 km
+AE BD : 15 km
+tour : R A C B E C D A C D H E B R
+longueur : 62 km</pre>
+<p>Le tour n’est pas dans le même ordre que le nôtre, mais il a la même longueur. Il existe plusieurs meilleurs tours.</p>
+</section>
+</section>
+<section id="synthese" class="level1">
+<h1>Synthèse</h1>
+<div class="retenir enonce">
+<p>À retenir</p>
+<ul>
+<li>Un graphe garde une seule chose&nbsp;: qui est relié à qui.</li>
+<li>La somme des degrés est le double du nombre d’arêtes.</li>
+<li>Pour relier <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>n</mi><annotation encoding="application/x-tex">n</annotation></semantics></math> sommets, il faut au moins <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mo>−</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">n-1</annotation></semantics></math> arêtes.</li>
+<li>Une arête sur un cycle peut être coupée sans isoler personne.</li>
+<li>Un tour sans repasser existe si tous les degrés sont pairs, et seulement dans ce cas.</li>
+<li>Sinon, on relie les sommets impairs deux par deux, au plus court.</li>
+</ul>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th style="text-align: left;">Le tour du technicien</th>
+<th style="text-align: right;">km</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Toutes les routes, une fois</td>
+<td style="text-align: right;">53</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Routes à refaire&nbsp;: AC, CD, BE</td>
+<td style="text-align: right;">9</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Meilleur tour</td>
+<td style="text-align: right;">62</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>Le réseau a dix routes, mais six suffisent peut-être pour relier les sept lieux. La société veut changer ses vieux tuyaux, et le tuyau coûte cher. Quelles routes choisir pour utiliser le moins de tuyau possible&nbsp;? Le chapitre 2 répond, avec une règle étonnamment simple.</p>
+</section>
+<section id="exercices" class="level1">
+<h1>Questions et exercices</h1>
+<section id="questions-de-compréhension" class="level2">
+<h2 class="anchored" data-anchor-id="questions-de-compréhension">Questions de compréhension</h2>
+<ol type="1">
+<li>Qu’est-ce qu’un graphe oublie, quand on le compare à une carte&nbsp;?</li>
+<li>Pourquoi le nombre de sommets de degré impair est-il toujours pair&nbsp;?</li>
+<li>Un graphe a 8 sommets et 6 arêtes. Peut-il être connexe&nbsp;?</li>
+<li>Pourquoi suffit-il de compter les routes de chaque lieu pour savoir si un tour existe&nbsp;?</li>
+<li>Pourquoi relie-t-on les sommets impairs <strong>deux par deux</strong>&nbsp;?</li>
+</ol>
+</section>
+<section id="exercices-1" class="level2">
+<h2 class="anchored" data-anchor-id="exercices-1">Exercices</h2>
+<div class="exercice enonce">
+<p>Exercice 1.1 <em>Facile</em></p>
+<p>Cinq ordinateurs P, Q, S, T, U sont reliés par cinq câbles&nbsp;: PQ, PS, QS, ST, TU.</p>
+<ol type="1">
+<li>Dessinez le graphe. Donnez le degré de chaque ordinateur, et vérifiez le théorème sur la somme.</li>
+<li>Écrivez la matrice du graphe.</li>
+<li>Quels câbles peut-on couper sans isoler personne&nbsp;? Quels câbles sont dangereux&nbsp;?</li>
+</ol>
+</div>
+<div class="exercice enonce">
+<p>Exercice 1.2 <em>Facile</em></p>
+<p>Un club organise un petit championnat entre 7 équipes. Chaque équipe doit jouer contre 4 autres.</p>
+<ol type="1">
+<li>Quels sont les sommets et les arêtes du graphe&nbsp;?</li>
+<li>Combien y a-t-il de matchs en tout&nbsp;?</li>
+<li>On veut maintenant que chaque équipe joue exactement 3 matchs. Montrez que c’est impossible.</li>
+</ol>
+</div>
+<div class="exercice enonce">
+<p>Exercice 1.3 <em>Facile</em></p>
+<p>Une ville a huit arrêts de bus, numérotés de 1 à 8. Les liaisons directes sont 1-2, 2-5, 5-1, 3-4, 4-6, 6-7, 7-3 et 6-8.</p>
+<ol type="1">
+<li>Partez de l’arrêt 1, et marquez de proche en proche. Quels arrêts atteignez-vous&nbsp;?</li>
+<li>Le réseau est-il connexe&nbsp;? Combien de morceaux a-t-il&nbsp;?</li>
+<li>Combien de liaisons faut-il ajouter, au minimum, pour pouvoir aller partout&nbsp;?</li>
+</ol>
+</div>
+<div class="exercice enonce">
+<p>Exercice 1.4 <em>Facile</em></p>
+<p><strong>La maison.</strong> On veut dessiner une maison sans lever le crayon, et sans repasser sur un trait. Le carré a les coins 1, 2 (en bas) et 3, 4 (en haut), avec ses quatre côtés 1-2, 2-3, 3-4, 4-1 et ses deux diagonales 1-3, 2-4. Le toit a le sommet 5, relié à 3 et à 4.</p>
+<ol type="1">
+<li>Donnez le degré de chaque point.</li>
+<li>Peut-on faire le dessin en revenant au point de départ&nbsp;?</li>
+<li>Trouvez une façon de faire le dessin sans revenir. Où faut-il commencer&nbsp;?</li>
+</ol>
+</div>
+<div class="exercice enonce">
+<p>Exercice 1.5 <em>Moyen</em></p>
+<p><strong>Sans revenir au réservoir.</strong> Le technicien peut maintenant finir où il veut.</p>
+<ol type="1">
+<li>Il part de A et finit en D. Quels degrés doivent être pairs&nbsp;? Montrez qu’il lui suffit de 56 km.</li>
+<li>Il part de R et finit en D. Quels sommets faut-il relier deux par deux&nbsp;? Quelle est la longueur du trajet&nbsp;?</li>
+<li>Il part de R. Comparez avec le tour de 62 km. Qu’est-ce qui vous surprend&nbsp;?</li>
+</ol>
+</div>
+<div class="exercice enonce">
+<p>Exercice 1.6 <em>Moyen</em></p>
+<p><strong>Une route de plus, un tour plus court.</strong> La région construit une route de 4 km entre D et E. Le technicien doit l’inspecter aussi.</p>
+<ol type="1">
+<li>Quels sommets ont maintenant un degré impair&nbsp;?</li>
+<li>Quelle est la longueur du meilleur tour&nbsp;?</li>
+<li>Expliquez pourquoi le tour est plus court, alors qu’il y a plus de routes à voir.</li>
+</ol>
+</div>
+<div class="exercice enonce">
+<p>Exercice 1.7 <em>Moyen</em></p>
+<p><strong>Des rues à sens unique.</strong> Dans un graphe orienté, le degré sortant d’un sommet est le nombre d’arcs qui en partent. Le degré entrant est le nombre d’arcs qui y arrivent.</p>
+<ol type="1">
+<li>Montrez que la somme des degrés sortants et la somme des degrés entrants sont égales au nombre d’arcs.</li>
+<li>Une balayeuse veut parcourir chaque arc une fois, et revenir. Quelle condition les degrés doivent-ils vérifier&nbsp;?</li>
+<li>Les arcs sont A vers B, B vers C, C vers A, C vers D et D vers C. La condition est-elle vraie&nbsp;? Donnez un tour.</li>
+</ol>
+</div>
+<div class="exercice enonce">
+<p>Exercice 1.8 <em>Moyen</em></p>
+<p><strong>Le camion de ramassage.</strong> Un quartier est une grille de 3 rues sur 3 rues&nbsp;: 9 carrefours et 12 morceaux de rue de 100 mètres.</p>
+<ol type="1">
+<li>Dessinez le graphe. Quels carrefours ont un degré impair&nbsp;?</li>
+<li>Quelle est la plus courte distance entre deux de ces carrefours&nbsp;?</li>
+<li>Quelle est la longueur du plus court tour qui passe dans toutes les rues&nbsp;? Donnez les rues à refaire.</li>
+</ol>
+</div>
+<div class="exercice enonce">
+<p>Exercice 1.9 <em>Moyen</em></p>
+<p><strong>Liste ou matrice&nbsp;?</strong> Une grande ville a 10&nbsp;000 carrefours et 15&nbsp;000 morceaux de rue.</p>
+<ol type="1">
+<li>Combien de cases a la matrice&nbsp;? Combien d’entre elles valent 1&nbsp;?</li>
+<li>Combien de noms contient la liste des voisins&nbsp;?</li>
+<li>Avec la matrice, combien de cases faut-il lire pour trouver les voisins d’un carrefour&nbsp;? Et avec la liste, en moyenne&nbsp;?</li>
+</ol>
+</div>
+<div class="exercice enonce">
+<p>Exercice 1.10 <em>Avancé</em></p>
+<p><strong>Deux villages semblables.</strong> Un graphe a <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mo>≥</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">n\ge2</annotation></semantics></math> sommets. Deux sommets sont reliés par une arête au plus, et aucune arête ne relie un sommet à lui-même.</p>
+<ol type="1">
+<li>Quelles sont les valeurs possibles d’un degré&nbsp;?</li>
+<li>Montrez que les degrés 0 et <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mo>−</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">n-1</annotation></semantics></math> ne peuvent pas être présents dans le même graphe.</li>
+<li>Déduisez-en que deux sommets ont toujours le même degré.</li>
+</ol>
+</div>
+<div class="exercice enonce">
+<p>Exercice 1.11 <em>Avancé</em></p>
+<p><strong>Multiplier la matrice.</strong> Soit <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>M</mi><annotation encoding="application/x-tex">M</annotation></semantics></math> la matrice du plan des dix routes.</p>
+<ol type="1">
+<li>Montrez que la case <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mi>i</mi><mo>,</mo><mi>j</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(i,j)</annotation></semantics></math> de <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>M</mi><mn>2</mn></msup><annotation encoding="application/x-tex">M^2</annotation></semantics></math> compte les trajets de deux routes qui vont de <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>i</mi><annotation encoding="application/x-tex">i</annotation></semantics></math> à <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>j</mi><annotation encoding="application/x-tex">j</annotation></semantics></math>.</li>
+<li>Calculez cette case pour C et H, puis pour A et E. Vérifiez sur le dessin.</li>
+<li>Que valent les cases de la diagonale de <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>M</mi><mn>2</mn></msup><annotation encoding="application/x-tex">M^2</annotation></semantics></math>&nbsp;? Quelle est leur somme&nbsp;?</li>
+</ol>
+</div>
+<div class="exercice enonce">
+<p>Exercice 1.12 <em>Avancé</em></p>
+<p><strong>Jamais trois fois.</strong> On étudie les plus courts tours d’un graphe connexe. Les longueurs sont positives.</p>
+<ol type="1">
+<li>Un tour passe trois fois, ou plus, par la même arête. Montrez que l’on peut enlever deux passages, et garder un tour qui passe par toutes les arêtes.</li>
+<li>Déduisez-en que le plus court tour mesure au plus le double de la longueur totale.</li>
+<li>Dans le chapitre, relier A à E et B à D utilise deux fois la route BC. Retirez ces deux passages. Que retrouvez-vous&nbsp;?</li>
+</ol>
+</div>
+<p>Les solutions détaillées sont dans <a href="../../documents/gra-01-cor.html">un document séparé</a>.</p>
+</section>
+</section>
+<section id="références" class="level1">
+<h1>Références</h1>
+<div id="refs" class="references csl-bib-body hanging-indent" data-entry-spacing="0" data-line-spacing="2" role="list">
+<div id="ref-edmonds1973" class="csl-entry" role="listitem">
+Edmonds, J., et Johnson, E. L. (1973). Matching, <span>Euler</span> Tours and the <span>Chinese</span> Postman. <em>Mathematical Programming</em>, <em>5</em>(1), 88‑124. <a href="https://doi.org/10.1007/BF01580113">https://doi.org/10.1007/BF01580113</a>
+</div>
+<div id="ref-euler1741" class="csl-entry" role="listitem">
+Euler, L. (1741). Solutio problematis ad geometriam situs pertinentis. <em>Commentarii academiae scientiarum Petropolitanae</em>, <em>8</em>, 128‑140. <a href="https://scholarlycommons.pacific.edu/euler-works/53/">https://scholarlycommons.pacific.edu/euler-works/53/</a>
+</div>
+</div>
+<nav class="suite" aria-label="Chapitres voisins"><div><span>Chapitre suivant</span>Arbre couvrant minimal, prévu</div></nav>
+
+
+</section>
+
+</main> <!-- /main -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    // Ensure there is a toggle, if there isn't float one in the top right
+    if (window.document.querySelector('.quarto-color-scheme-toggle') === null) {
+      const toggle = window.document.createElement('button');
+      toggle.type = "button";
+      toggle.setAttribute("role", "switch");
+      toggle.setAttribute("aria-checked", "false");
+      toggle.classList.add('top-right');
+      toggle.classList.add('quarto-color-scheme-toggle');
+      toggle.setAttribute("aria-label", "Basculer le mode sombre");
+      toggle.onclick = function() { try { window.quartoToggleColorScheme(); } catch {} return false; };
+      const i = window.document.createElement("i");
+      i.classList.add('bi');
+      toggle.appendChild(i);
+      // Put the toggle in a landmark of its own, so that landmark navigation
+      // can reach it.
+      //
+      // The container is always a fresh direct child of body, and the toggle is
+      // never moved into page furniture that the theme or the author controls.
+      // The toggle is positioned against the page, so any ancestor that
+      // establishes a containing block captures it: a positioned element or a
+      // grid for position: absolute, and transform, filter, will-change or
+      // contain for position: fixed. A direct child of body has none of these
+      // to inherit, and the shift when one appears is silent and visual.
+      //
+      // ARIA says a document should have at most one banner, and axe reports a
+      // duplicate whether or not the banners carry distinct labels. So use a
+      // header when the page has no banner yet, and a named region otherwise.
+      //
+      // A header is a banner wherever it sits, unless it is inside sectioning
+      // content, so this cannot just look at the children of body: a custom
+      // page layout wraps the title block header in a plain div. An explicit
+      // role="banner" always counts.
+      const sectioning = 'article, aside, main, nav, section, [role="article"], [role="complementary"], [role="main"], [role="navigation"], [role="region"]';
+      const hasBanner = Array.from(
+        window.document.querySelectorAll('header:not([role]), [role="banner"]')
+      ).some(function(el) {
+        return el.hasAttribute("role") || el.closest(sectioning) === null;
+      });
+      const container = window.document.createElement(hasBanner ? "div" : "header");
+      if (hasBanner) {
+        container.setAttribute("role", "region");
+        container.setAttribute("aria-label", "Basculer le mode sombre");
+      }
+      container.classList.add('quarto-color-scheme-toggle-container');
+      container.appendChild(toggle);
+      window.document.body.appendChild(container);
+    }
+    setColorSchemeToggle(hasAlternateSentinel())
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copié");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copié");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp("https:\/\/kebhic\.github\.io\/optim\/");
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+      window.quartoDecorateExternalLinks = function (root) {
+     var links = (root || window.document).querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+          if (!link.classList.contains('no-external-icon')) {
+          }
+        }
+      }
+      };
+      window.quartoDecorateExternalLinks(window.document);
+    // Esc closes the popup (WCAG 1.4.13) and focus leaving both trigger and
+    // popup closes it (WCAG 2.4.11); tippy handles neither for interactive popups.
+    const hideOnEscAndFocusOut = {
+      name: 'hideOnEscAndFocusOut',
+      defaultValue: true,
+      fn(instance) {
+        const dismiss = () => {
+          // A show scheduled by the trigger delay would otherwise reopen it
+          instance.clearDelayTimeouts();
+          instance.hide();
+        };
+        const onKeyDown = (event) => {
+          if (event.key !== 'Escape') {
+            return;
+          }
+          // Keep Esc from also reaching page handlers (e.g. reveal.js overview),
+          // except an open reveal.js slide menu, which Esc should close too.
+          // The menu handles keys only when its keyboard option is on.
+          const menuHandlesEsc = window.Reveal?.getPlugin?.('menu')?.isOpen() &&
+            window.Reveal.getConfig().menu?.keyboard !== false;
+          if (!menuHandlesEsc) {
+            event.stopPropagation();
+          }
+          if (instance.popper.contains(window.document.activeElement)) {
+            // Disabled while refocusing so the focus trigger does not reopen it
+            instance.disable();
+            instance.reference.focus();
+            instance.enable();
+          }
+          dismiss();
+        };
+        const onFocusOut = (event) => {
+          const target = event.relatedTarget;
+          if (target && !instance.reference.contains(target) &&
+              !instance.popper.contains(target)) {
+            dismiss();
+          }
+        };
+        // On the trigger too: a click trigger (code-annotations: select) has no
+        // blur handling. Attached for the instance's lifetime so leaving the
+        // trigger also cancels a show still pending on the trigger delay.
+        instance.reference.addEventListener('focusout', onFocusOut);
+        return {
+          onShow() {
+            window.document.addEventListener('keydown', onKeyDown, true);
+            instance.popper.addEventListener('focusout', onFocusOut);
+          },
+          onHide() {
+            window.document.removeEventListener('keydown', onKeyDown, true);
+            instance.popper.removeEventListener('focusout', onFocusOut);
+          },
+          onDestroy() {
+            instance.reference.removeEventListener('focusout', onFocusOut);
+          },
+        };
+      },
+    };
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+        plugins: [hideOnEscAndFocusOut],
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          // Each band is positioned against its own containing block, which is
+          // not the offsetParent of the lines, so place it from client rects.
+          const placeBand = (band, firstEl, lastEl, codeBlock) => {
+            const container = band.offsetParent;
+            if (container === null) {
+              return;
+            }
+            const containerRect = container.getBoundingClientRect();
+            // Reveal.js scales slides with a transform, so convert client
+            // pixels back to the CSS pixels of the container.
+            const scale = containerRect.height / container.offsetHeight || 1;
+            const firstRect = firstEl.getBoundingClientRect();
+            const lastRect = lastEl.getBoundingClientRect();
+            const top = (firstRect.top - containerRect.top) / scale - container.clientTop + container.scrollTop;
+            const height = (lastRect.bottom - firstRect.top) / scale;
+            band.style.top = top - 2 + "px";
+            band.style.height = height + 4 + "px";
+            if (codeBlock) {
+              // Without the copy button wrapper, the containing block is wider
+              // than the code block, so span the code block explicitly.
+              const blockRect = codeBlock.getBoundingClientRect();
+              band.style.left = (blockRect.left - containerRect.left) / scale - container.clientLeft + container.scrollLeft + "px";
+              band.style.width = blockRect.width / scale + "px";
+            }
+          };
+          if (lineIds.length > 0) {
+            const el = window.document.getElementById(lineIds[0]);
+            const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+            const parent = el.parentElement.parentElement;
+            // cook up a div (if necessary) and position it
+            let div = window.document.getElementById("code-annotation-line-highlight");
+            if (div === null) {
+              div = window.document.createElement("div");
+              div.setAttribute("id", "code-annotation-line-highlight");
+              div.style.position = 'absolute';
+              parent.appendChild(div);
+            }
+            placeBand(div, el, lastEl, parent.closest("div.sourceCode") || parent);
+            let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+            if (gutterDiv === null) {
+              gutterDiv = window.document.createElement("div");
+              gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+              gutterDiv.style.position = 'absolute';
+              const codeCell = window.document.getElementById(targetCell);
+              const gutter = codeCell.querySelector('.code-annotation-gutter');
+              gutter.appendChild(gutterDiv);
+            }
+            placeBand(gutterDiv, el, lastEl);
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+  <script type="application/javascript">
+  window.quartoScrollableRegionsLabels = {"code":"Code défilable","output":"Sortie défilable"};
+  </script>
+</div> <!-- /content -->
+<footer class="footer">
+  <div class="nav-footer">
+    <div class="nav-footer-left">
+      &nbsp;
+    </div>   
+    <div class="nav-footer-center">
+<div class="pied">
+<div>
+<p>
+<strong>OPTIM</strong>
+</p>
+<p>
+Hicham Kebieche, Université Abderrahmane Mira de Béjaïa
+</p>
+<p>
+Textes&nbsp;: <a class="ligne" href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.fr">CC BY-NC-SA 4.0</a>. Programmes&nbsp;: MIT.
+</p>
+</div>
+<div>
+<a href="../../projet/index.html">Le projet</a><a href="../../projet/avancement.html">Avancement</a><a href="https://github.com/kebhic/optim">Sources du site</a>
+</div>
+<div>
+<a href="https://kebhic.github.io/mathematics/">Mathématiques</a><a href="https://kebhic.github.io/micro/">Microéconomie</a><a href="https://kebhic.github.io/macro/">Macroéconomie</a><a href="https://kebhic.github.io/stat_proba/">Statistique et probabilités</a><a href="https://kebhic.github.io/econometrics/">Econometrics</a>
+</div>
+</div>
+</div>
+    <div class="nav-footer-right">
+      &nbsp;
+    </div>
+  </div>
+</footer>
+
+
+
+
+</body></html>
