@@ -1,0 +1,314 @@
+---
+title: "Accélérer un projet"
+chapitre: 5
+metadata-files: [../../../commun/latex/pdf.yml]
+include-before-body:
+  text: '\ouverture{Gestion de projet, chapitre 5}{Accélérer un projet}{Licence 3}{Gestion de projet, chapitre 5}'
+---
+
+::: {.objectifs}
+Après ce chapitre, vous saurez :
+
+- dire si accélérer une tâche fait gagner du temps au projet ;
+- choisir les tâches à accélérer au moindre prix, semaine par semaine ;
+- traiter plusieurs chemins critiques à la fois ;
+- trouver la durée la plus courte possible ;
+- reconnaître les cas où la méthode simple se trompe.
+
+Il faut avoir lu les chapitres 1 à 3.
+:::
+
+# Le maire est pressé {#probleme}
+
+Le maire veut inaugurer la crèche après **15 semaines**, et non 18. « Dites-moi combien il faut payer », dit-il à la directrice.
+
+On peut souvent faire une tâche plus vite, avec plus d'argent. On paie des heures supplémentaires aux ouvriers. On prend un second livreur. On confie le recrutement à un cabinet. Mais tout a une limite : on ne construit pas une crèche en un jour.
+
+La directrice demande à chaque responsable deux nombres : combien de semaines il peut gagner, et le prix d'une semaine gagnée. Dans le tableau, « Gain » est le nombre de semaines que l'on peut gagner, et « Prix » est le prix d'une semaine, en milliers de dinars. Tous ces nombres sont fictifs.
+
+| | Tâche | Durée | Gain | Prix |
+|:--|:--------|---:|---:|---:|
+| A | Dessiner les plans | 3 | 1 | 50 |
+| B | Obtenir l'autorisation | 4 | 0 | |
+| C | Faire les travaux | 8 | 3 | 30 |
+| D | Commander les meubles | 2 | 1 | 5 |
+| E | Attendre la livraison | 6 | 2 | 8 |
+| F | Recruter l'équipe | 5 | 2 | 20 |
+| G | Former l'équipe | 3 | 1 | 15 |
+| H | Installer les meubles | 2 | 1 | 40 |
+| I | Inscrire les enfants | 4 | 1 | 10 |
+| J | Passer la visite de sécurité | 1 | 0 | |
+
+L'autorisation B et la visite J dépendent de l'administration. On ne peut pas les accélérer.
+
+Dans ce chapitre, les durées sont sûres, et l'on gagne des semaines entières.
+
+# La mauvaise idée {#mauvaise}
+
+La semaine la moins chère est celle de la commande D : 5 seulement. Achetons-la. La commande dure alors 1 semaine au lieu de 2. Le projet dure toujours... **18 semaines**.
+
+D a 4 semaines de marge. Les meubles arrivent plus tôt, et ils attendent plus longtemps. On a payé pour rien. C'est la même chose pour E et pour I.
+
+![Le prix d'une semaine gagnée, sur chaque tâche. Le chemin critique est en foncé.](../figures/prix.svg){#dessin-prix}
+
+Pour finir plus tôt, il faut raccourcir le chemin critique A, B, C, H, J. On peut agir sur A (50), sur C (30) ou sur H (40). La moins chère est C. On gagne une semaine sur les travaux, pour 30. Le projet dure 17 semaines.
+
+On recommence. Le chemin critique est toujours le même, et il reste des semaines à gagner sur C. On paie encore 30. Le projet dure **16 semaines**.
+
+# Deux chemins critiques à la fois {#deux}
+
+À 16 semaines, la situation change. Le chemin de l'équipe, A, B, F, G, J, dure aussi 16 semaines. Il y a **deux** chemins critiques. Raccourcir encore C seul ne sert plus à rien.
+
+::: {#th-touche .theoreme titre="Gagner une semaine"}
+Les durées sont des nombres entiers. On raccourcit d'une semaine chaque tâche d'un ensemble $S$. La durée du projet diminue si, et seulement si, chaque chemin critique contient au moins une tâche de $S$.
+:::
+
+::: {.preuve}
+*C'est nécessaire.* Si un chemin critique ne contient aucune tâche de $S$, sa longueur est toujours $D$. Le projet dure donc encore au moins $D$.
+
+*C'est suffisant.* Chaque chemin critique perd au moins une semaine : il mesure $D-1$ au plus. Un chemin non critique mesurait moins de $D$, donc $D-1$ au plus, car les longueurs sont entières. Il n'a pas grandi. Tous les chemins mesurent donc $D-1$ au plus.
+:::
+
+On dit que l'ensemble $S$ **touche** tous les chemins critiques. Cherchons les ensembles possibles pour la crèche.
+
+| On raccourcit | Travaux | Équipe | Prix |
+|:-------------------------|:-------------|:-------------|---:|
+| C et G | par C | par G | 45 |
+| A | par A | par A | 50 |
+| C et F | par C | par F | 50 |
+| H et G | par H | par G | 55 |
+| H et F | par H | par F | 60 |
+
+La tâche A est sur les deux chemins. Elle les touche seule. Mais elle coûte 50, et le couple C, G coûte 45. On choisit C et G. Le projet dure **15 semaines**.
+
+La directrice peut répondre au maire : 15 semaines, pour $30+30+45=105$ milliers de dinars. La crèche ouvrirait le 18 avril 2027, au lieu du 9 mai.
+
+![Le projet normal en barres fines, le projet accéléré en barres épaisses. Les tâches C et G sont raccourcies.](../figures/quinze.svg){#dessin-quinze}
+
+# La méthode, étape par étape {#methode}
+
+::: {.methode titre="Accélérer au moindre prix"}
+1. Trouver tous les chemins critiques.
+2. Parmi les tâches que l'on peut encore accélérer, chercher les ensembles qui touchent **tous** ces chemins.
+3. Choisir l'ensemble le moins cher, et gagner une semaine sur chacune de ses tâches.
+4. Regarder si une tâche déjà raccourcie peut **reprendre** une semaine sans allonger le projet. Si oui, la lui rendre.
+5. Recommencer, jusqu'à la durée voulue, jusqu'à la fin du budget, ou jusqu'à ce qu'il n'y ait plus d'ensemble possible.
+:::
+
+Continuons après 15 semaines. Les travaux C ont déjà gagné leurs 3 semaines, et G sa semaine. Il reste A, seule, pour 50, ou bien F et H, pour 60. On choisit A : 14 semaines. Ensuite, il ne reste que F et H : 13 semaines.
+
+| Durée | On raccourcit | Prix de l'étape | Total |
+|---:|:---------------------|---:|---:|
+| 18 | rien | | 0 |
+| 17 | C | 30 | 30 |
+| 16 | C | 30 | 60 |
+| 15 | C et G | 45 | 105 |
+| 14 | A | 50 | 155 |
+| 13 | F et H | 60 | 215 |
+
+![La longueur des trois grands chemins à chaque étape. En foncé, les chemins critiques.](../figures/etapes.svg){#dessin-etapes}
+
+La quatrième règle de la méthode n'a pas servi ici : aucune semaine achetée n'est devenue inutile. Nous verrons un cas où elle sert.
+
+![Le prix de chaque semaine gagnée.](../figures/facture.svg){#dessin-facture}
+
+Chaque semaine coûte autant que la précédente, ou plus. C'est naturel : on commence par les plus faciles, et le nombre de chemins critiques augmente.
+
+# On ne peut pas aller plus vite {#limite}
+
+À 13 semaines, la méthode s'arrête. Est-ce la méthode qui est faible, ou est-ce vraiment impossible ?
+
+::: {#prop-mini .proposition titre="La durée la plus courte"}
+La durée la plus courte est celle du projet où **toutes** les tâches sont accélérées au maximum.
+:::
+
+::: {.preuve}
+Quand on raccourcit une tâche, aucun chemin ne s'allonge. La durée du projet, qui est la longueur du plus long chemin, ne peut donc pas augmenter. En raccourcissant tout au maximum, on obtient la plus petite valeur possible.
+:::
+
+Pour la crèche, au maximum, le chemin des travaux dure $2+4+5+1+1=13$ semaines. Aucun budget ne donne moins de 13.
+
+Mais accélérer **tout** coûterait 266. Notre méthode arrive aussi à 13 semaines, pour 215. Les 51 de différence sont perdus : ils paient des semaines sur D, E, I et F qui ne servent à rien.
+
+# Le piège du retour en arrière {#piege}
+
+La méthode choisit la meilleure étape **à chaque fois**. Donne-t-elle toujours le meilleur total ? Prenons un petit projet de cinq tâches, en jours. Le prix est celui d'un jour gagné.
+
+| Tâche | Durée | Après | Gain | Prix |
+|:-----|---:|:------|---:|---:|
+| P | 3 | | 1 | 20 |
+| Q | 6 | | 0 | |
+| M | 4 | P | 3 | 10 |
+| R | 6 | P | 0 | |
+| S | 3 | Q, M | 1 | 20 |
+
+Il y a trois chemins : P, M, S dure 10 jours ; P, R dure 9 jours ; Q, S dure 9 jours. Le projet dure 10 jours.
+
+*Première étape.* La tâche critique la moins chère est M. On paie 10. Le projet dure 9 jours, et les trois chemins sont critiques.
+
+*Deuxième étape.* Pour toucher P, R, il faut P. Pour toucher Q, S, il faut S. On raccourcit P et S, pour 40. Le projet dure 8 jours. Le total est **50**.
+
+Mais regardons le chemin P, M, S. Il a perdu un jour sur M, un sur P et un sur S. Il ne dure plus que 7 jours ! M peut **reprendre** son jour. On récupère 10, et le projet dure toujours 8 jours. Le meilleur prix est donc **40**.
+
+![À gauche, le jour acheté sur M ne sert plus à rien.](../figures/piege.svg){#dessin-piege}
+
+Le bon achat pour 9 jours était M. Le bon achat pour 8 jours est P et S, **sans** M. Les meilleurs choix ne s'ajoutent pas toujours l'un à l'autre.
+
+::: {#prop-premiere .proposition titre="La première semaine est toujours bien achetée"}
+On part des durées normales, en nombres entiers. L'ensemble le moins cher qui touche tous les chemins critiques donne le meilleur prix pour gagner une semaine.
+:::
+
+::: {.preuve}
+Prenons n'importe quel plan qui finit à $D-1$ au plus. Chaque chemin critique a perdu au moins une semaine, donc il contient une tâche raccourcie. Les tâches raccourcies forment un ensemble qui touche tous les chemins critiques. Le plan paie au moins une semaine sur chacune d'elles. Il coûte donc au moins autant que l'ensemble le moins cher.
+:::
+
+Cette preuve ne marche plus à la deuxième étape, car on ne part plus des durées normales. Un plan peut alors **rendre** une semaine, et notre calcul ne l'avait pas prévu.
+
+::: {.attention titre="Que faut-il en conclure ?"}
+La méthode est simple, et elle donne souvent le meilleur prix. La règle 4 corrige une partie de ses erreurs, mais nous n'avons pas démontré qu'elle les corrige toutes. Pour être sûr, il faut essayer toutes les combinaisons, ou utiliser la méthode exacte du chapitre 6.
+:::
+
+::: {.reperes titre="Une méthode exacte dès 1961"}
+En 1961, deux articles étudient ce problème : celui de Kelley, qui en fait un programme linéaire [@kelley1961], et celui de Fulkerson, qui calcule la courbe des prix avec un réseau de flot [@fulkerson1961].
+:::
+
+::: {.content-visible when-format="html"}
+```{=html}
+<div class="essai" id="essai"><p class="essai-t">Essayez : achetez des semaines</p><p id="es-q">Appuyez sur une tâche pour lui acheter une semaine. Atteignez 15 semaines, au meilleur prix.</p><p id="es-b" style="display:flex;flex-wrap:wrap;gap:.4rem;margin:.8rem 0 0!important"></p><svg id="es-svg" role="img" aria-label="Diagramme en barres de la crèche accélérée"></svg><p id="es-lu" aria-live="polite"></p></div>
+<script src="../../_commun/essai-acheter.js"></script>
+```
+:::
+
+# Vérifier par le calcul {#calcul}
+
+## Avec R
+
+Le programme suit la méthode du cours. À chaque étape, il range les ensembles de tâches du moins cher au plus cher. Il s'arrête sur le premier qui fait gagner une semaine.
+
+```r
+duree <- c(A=3, B=4, C=8, D=2, E=6, F=5, G=3, H=2, I=4, J=1)
+gain  <- c(A=1, B=0, C=3, D=1, E=2, F=2, G=1, H=1, I=1, J=0)
+prix  <- c(A=50, B=0, C=30, D=5, E=8, F=20, G=15, H=40, I=10, J=0)
+chemins <- strsplit(c("ABCHJ", "ABFGJ", "ADEHJ", "ABI"), "")
+fin <- function(d) max(sapply(chemins, function(k) sum(d[k])))
+total <- 0
+repeat {
+  x <- names(gain)[gain > 0]            # encore accelerables
+  s <- expand.grid(rep(list(0:1), length(x)))
+  s <- as.matrix(s[order(as.matrix(s) %*% prix[x]), ])
+  avant <- fin(duree); trouve <- FALSE
+  for (i in seq_len(nrow(s))) {         # du moins cher au plus cher
+    d <- duree; d[x] <- d[x] - s[i, ]
+    if (fin(d) < avant) { trouve <- TRUE; break }
+  }
+  if (!trouve) break
+  y <- x[s[i, ] == 1]; total <- total + sum(prix[y])
+  gain[y] <- gain[y] - 1; duree <- d
+  nom <- format(paste(y, collapse = " et "), width = 7)
+  cat(fin(d), "semaines :", nom, "prix", sum(prix[y]),
+      " total", total, "\n")
+}
+```
+
+::: {.sortie}
+```
+17 semaines : C       prix 30  total 30
+16 semaines : C       prix 30  total 60
+15 semaines : C et G  prix 45  total 105
+14 semaines : A       prix 50  total 155
+13 semaines : F et H  prix 60  total 215
+```
+:::
+
+On retrouve le tableau du cours. Ce programme ne rend jamais une semaine : il suit les règles 1, 2, 3 et 5.
+
+## Avec Python
+
+Cette fois, on essaie **toutes** les combinaisons. Pour la crèche, il y en a 1 152. C'est un contrôle complet de notre réponse.
+
+```python
+from itertools import product
+def meilleur(duree, gain, prix, chemins):
+    """Moindre prix pour chaque durée, en essayant tous les choix."""
+    prix_min = {}
+    for y in product(*[range(gain[x] + 1) for x in duree]):
+        y = dict(zip(duree, y))
+        fin = max(sum(duree[x] - y[x] for x in c) for c in chemins)
+        cout = sum(prix[x] * y[x] for x in duree)
+        if cout < prix_min.get(fin, (float("inf"),))[0]:
+            choix = [f"{x}-{k}" for x, k in y.items() if k]
+            prix_min[fin] = cout, choix
+    return sorted(prix_min.items(), reverse=True)
+print("La crèche")
+T = "ABCDEFGHIJ"
+for fin, (cout, choix) in meilleur(
+        dict(zip(T, (3, 4, 8, 2, 6, 5, 3, 2, 4, 1))),
+        dict(zip(T, (1, 0, 3, 1, 2, 2, 1, 1, 1, 0))),
+        dict(zip(T, (50, 0, 30, 5, 8, 20, 15, 40, 10, 0))),
+        ["ABCHJ", "ABFGJ", "ADEHJ", "ABI"]):
+    print(fin, "semaines, prix", cout, *choix)
+print("Le petit exemple")
+T = "PQMRS"
+for fin, (cout, choix) in meilleur(
+        dict(zip(T, (3, 6, 4, 6, 3))), dict(zip(T, (1, 0, 3, 0, 1))),
+        dict(zip(T, (20, 0, 10, 0, 20))), ["PR", "PMS", "QS"]):
+    print(fin, "jours, prix", cout, *choix)
+```
+
+::: {.sortie}
+```
+La crèche
+18 semaines, prix 0
+17 semaines, prix 30 C-1
+16 semaines, prix 60 C-2
+15 semaines, prix 105 C-3 G-1
+14 semaines, prix 155 A-1 C-3 G-1
+13 semaines, prix 215 A-1 C-3 F-1 G-1 H-1
+Le petit exemple
+10 jours, prix 0
+9 jours, prix 10 M-1
+8 jours, prix 40 P-1 S-1
+```
+:::
+
+« C-3 » veut dire : 3 semaines gagnées sur C. Pour la crèche, les prix de la méthode simple sont les meilleurs prix, à chaque durée. Pour le petit exemple, le meilleur prix à 8 jours est bien 40, et non 50.
+
+Mais cette recherche ne peut pas servir partout. Avec 40 tâches que l'on peut raccourcir d'une semaine, il y a $2^{40}$ combinaisons, soit plus de mille milliards.
+
+# Synthèse {#synthese}
+
+::: {.retenir}
+- Accélérer une tâche qui a une marge ne fait rien gagner.
+- Pour gagner une semaine, il faut toucher **chaque** chemin critique.
+- À chaque étape, on compare les ensembles de tâches, et non les tâches seules.
+- On regarde si une semaine déjà payée est devenue inutile.
+- Il y a une durée minimale, quel que soit le budget.
+
+| Question du maire | Réponse |
+|:------------------------------|:------------------------|
+| Combien pour 15 semaines ? | 105 milliers de dinars |
+| La durée la plus courte ? | 13 semaines, pour 215 |
+:::
+
+Nous savons combien coûte chaque semaine gagnée. Mais cela **vaut-il** la peine ? Finir plus tôt fait aussi des économies : moins de loyer, moins de salaires. Le chapitre 6 compare ces deux forces, et cherche la meilleure durée.
+
+# Questions et exercices {#exercices}
+
+## Questions de compréhension
+
+1. Pourquoi la semaine la moins chère n'est-elle pas toujours la bonne ?
+2. Pourquoi la tâche A est-elle intéressante quand il y a deux chemins critiques ?
+3. Pourquoi chaque semaine gagnée a-t-elle tendance à coûter plus cher ?
+4. Que veut dire « rendre une semaine » ?
+5. Pourquoi accélérer toutes les tâches est-il un gaspillage ?
+
+## Exercices
+
+{{< include ../exercices/_05-enonces.qmd >}}
+
+Les solutions détaillées sont dans un document séparé.
+
+# Références {.unnumbered}
+
+::: {#refs}
+:::

@@ -78,7 +78,7 @@ local function tableau(t)
 end
 local function div(d)
   if d.classes:includes("debut") then debut(d); return {} end
-  if d.classes:includes("sortie") and tex() then return {R("\\begin{sortie}\\mbox{}"), R((d.content[1].text:gsub("[%%&#_$]", "\\%0"):gsub(" ", "~"):gsub("\n", "\\\\\n\\mbox{}"))), R("\\end{sortie}")} end
+  if d.classes:includes("sortie") and tex() then return {R("\\begin{sortie}\\mbox{}"), R((d.content[1].text:gsub("[%%&#_${}]", "\\%0"):gsub(" ", "~"):gsub("\n", "\\\\\n\\mbox{}"))), R("\\end{sortie}")} end
   if d.classes:includes("sortie") then return pandoc.RawBlock("html", '<pre class="sortie">' .. d.content[1].text:gsub("&", "&amp;"):gsub("<", "&lt;") .. "</pre>") end
   return enonce(d)
 end
@@ -94,7 +94,7 @@ return {{Pandoc = function(doc)
       if x.t == "Header" and y and y.t == "Header" and z and z.t == "Div" and genre(z) then b:insert(R("\\needspace{80mm}")) end
       if x.t == "Header" and y and y.t == "Para" and z and z.t == "Table" then b:insert(R("\\needspace{" .. (#z.bodies[1].body * 8 + 45) .. "mm}")) end
       if x.t == "Header" and y and y.t == "Div" then
-        if y.content[1] and y.content[1].t == "Table" then y = y.content[1] elseif genre(y) then b:insert(R("\\needspace{65mm}")) end end
+        if y.content[1] and y.content[1].t == "Table" then y = y.content[1] elseif genre(y) then local u = y.content[2]; b:insert(R("\\needspace{" .. (u and u.t == "Table" and #u.bodies[1].body * 7 + 92 or 65) .. "mm}")) end end
       if x.t == "Header" and y and y.t == "Table" then b:insert(R("\\needspace{" .. (#y.bodies[1].body * 9 + 30) .. "mm}")) end; b:insert(x) end
     doc.blocks = b
   end
