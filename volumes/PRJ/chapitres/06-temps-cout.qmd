@@ -1,0 +1,348 @@
+---
+title: "Arbitrer entre temps et coût"
+chapitre: 6
+metadata-files: [../../../commun/latex/pdf.yml]
+include-before-body:
+  text: '\ouverture{Gestion de projet, chapitre 6}{Arbitrer entre\newline temps et coût}{Licence 3}{Gestion de projet, chapitre 6}'
+---
+
+::: {.objectifs}
+Après ce chapitre, vous saurez :
+
+- calculer le coût total d'un projet pour chaque durée ;
+- trouver la durée la moins chère, et démontrer qu'elle l'est ;
+- dire comment elle change quand le coût d'une semaine change ;
+- écrire le problème comme un programme linéaire ;
+- tenir compte d'une prime ou d'une pénalité de retard.
+
+Il faut avoir lu le chapitre 5, et le début du volume *Programmation linéaire*.
+:::
+
+# Aller vite coûte cher, aller lentement aussi {#probleme}
+
+Le maire a renoncé à sa date. Il dit à la directrice : « Choisissez la durée la **moins chère**. »
+
+Au chapitre 5, aller plus vite coûtait de l'argent. Si l'on ne regarde que ce prix, le mieux est de ne rien accélérer. Mais il y a un autre coût. Jusqu'à l'ouverture, la directrice loue un local pour son bureau, et elle paie un chef de projet. Les deux ensemble coûtent **48** milliers de dinars par semaine. Une semaine de moins, c'est 48 économisés.
+
+::: {#defi-couts .definition titre="Deux sortes de coûts"}
+Le **coût d'accélération** est l'argent payé pour raccourcir des tâches. Le **coût par semaine**, noté $h$, est payé chaque semaine jusqu'à la fin du projet. Il ne dépend pas des tâches.
+:::
+
+Les livres parlent souvent de **coûts directs** pour les tâches, et de **coûts indirects** pour le reste. Le coût normal des tâches ne change pas avec la durée. On peut donc l'oublier pour choisir.
+
+Tous les nombres sont fictifs, en milliers de dinars.
+
+# Le coût total {#total}
+
+Pour chaque durée, on prend le moindre prix d'accélération, trouvé au chapitre 5. On ajoute 48 fois la durée.
+
+| Durée | Accélération | Coût des semaines | Total |
+|--:|--:|--:|--:|
+| 18 | 0 | 864 | 864 |
+| 17 | 30 | 816 | 846 |
+| 16 | 60 | 768 | 828 |
+| 15 | 105 | 720 | **825** |
+| 14 | 155 | 672 | 827 |
+| 13 | 215 | 624 | 839 |
+
+![En clair, le coût des semaines. En rouge, l'accélération. Au-dessus, le total.](../figures/deux-couts.svg){#dessin-deux-couts}
+
+La durée la moins chère est de **15 semaines**, pour 825. Quand on va trop lentement, on paie trop de semaines. Quand on va trop vite, on paie trop d'accélération.
+
+![Le coût total. L'axe commence à 820, pour bien voir le creux.](../figures/creux.svg){#dessin-creux}
+
+Le creux est assez plat. Finir en 14 semaines coûte seulement 2 de plus. Finir en 16 semaines coûte 3 de plus. La directrice peut donc choisir 14 ou 16 pour une autre raison, sans perdre beaucoup.
+
+# Une règle pour décider {#regle}
+
+Faut-il calculer toute la table ? Non. On peut avancer semaine par semaine, et poser une seule question : **la semaine suivante coûte-t-elle moins qu'elle ne fait économiser ?**
+
+- De 18 à 17 : elle coûte 30 et économise 48. Oui.
+- De 17 à 16 : 30 contre 48. Oui.
+- De 16 à 15 : 45 contre 48. Oui.
+- De 15 à 14 : 50 contre 48. Non. On s'arrête.
+
+On trouve encore 15 semaines. Mais cette règle est-elle sûre ? Peut-être qu'après une semaine chère viennent des semaines très bon marché. Nous nous serions arrêtés trop tôt. Il faut une preuve que cela n'arrive pas.
+
+## La courbe des prix est convexe
+
+On note $g(D)$ le moindre prix pour finir en $D$ semaines au plus. On permet ici d'acheter des **morceaux** de semaine, à un prix proportionnel.
+
+![Le moindre prix, selon la durée voulue. De droite à gauche, la pente est de plus en plus forte.](../figures/pentes.svg){#dessin-pentes}
+
+::: {#th-convexe .theoreme titre="Chaque semaine coûte au moins autant que la précédente"}
+La fonction $g$ est convexe. Une semaine gagnée ne coûte donc jamais moins que la semaine gagnée avant elle.
+:::
+
+::: {.preuve}
+*Mélanger deux plans.* Prenons le meilleur plan pour $D_1$ et le meilleur plan pour $D_2$. Un plan donne une date de début et un nombre de semaines gagnées pour chaque tâche. Pour $\lambda$ entre 0 et 1, on fabrique un plan **moyen** : chaque nombre du nouveau plan est $\lambda$ fois celui du premier, plus $(1-\lambda)$ fois celui du second.
+
+Toutes les règles du projet sont des inégalités linéaires. Les deux plans les respectent, donc le plan moyen aussi. Il finit en $\lambda D_1+(1-\lambda)D_2$ au plus. Son prix est la moyenne des deux prix. Le meilleur prix ne peut pas être plus grand :
+$$\begin{aligned}g\big(\lambda D_1+(1-\lambda)D_2\big)&\le\lambda\,g(D_1)\\&\quad+(1-\lambda)\,g(D_2).\end{aligned}$$
+C'est la définition d'une fonction convexe.
+
+*Les semaines.* On prend $D_1=D-1$, $D_2=D+1$ et $\lambda=\frac12$. On trouve $2\,g(D)\le g(D-1)+g(D+1)$, donc
+$$g(D)-g(D+1)\le g(D-1)-g(D).$$
+À gauche, c'est le prix pour passer de $D+1$ à $D$. À droite, c'est le prix de la semaine suivante.
+:::
+
+::: {.attention titre="Des morceaux de semaine ?"}
+La preuve utilise des moyennes, donc des morceaux de semaine. Pour la crèche, cela ne change rien : aux durées entières, le meilleur prix est le même avec ou sans morceaux. C'est toujours vrai quand les durées et les gains possibles sont entiers. Nous l'admettons.
+:::
+
+## La règle est sûre
+
+::: {#th-regle .theoreme titre="La règle d'arrêt"}
+On part de la durée normale. On accélère tant que la semaine suivante coûte au plus $h$. La durée où l'on s'arrête a le plus petit coût total.
+:::
+
+::: {.preuve}
+Soit $D^*$ la durée d'arrêt.
+
+*Plus lentement.* Pour passer d'une durée plus longue à $D^*$, chaque semaine a coûté au plus $h$, et a économisé $h$. Le total n'a jamais augmenté. Aucune durée plus longue n'est donc meilleure.
+
+*Plus vite.* La semaine suivante coûte plus que $h$, ou bien elle est impossible. D'après le théorème précédent, toutes les autres coûtent au moins autant. Chacune augmente donc le total. Aucune durée plus courte n'est meilleure.
+:::
+
+Sans la convexité, la règle peut se tromper. L'exercice 10 en donne un exemple.
+
+# Et si le loyer change ? {#loyer}
+
+Le propriétaire annonce une hausse. Il suffit de comparer $h$ aux prix 30, 30, 45, 50 et 60.
+
+| Coût par semaine $h$ | Meilleure durée |
+|:----------------------|--:|
+| moins de 30 | 18 |
+| entre 30 et 45 | 16 |
+| entre 45 et 50 | 15 |
+| entre 50 et 60 | 14 |
+| plus de 60 | 13 |
+
+![La meilleure durée, selon le coût d'une semaine.](../figures/loyer.svg){#dessin-loyer}
+
+La durée de 17 semaines n'est jamais **la seule** meilleure : les deux premières semaines ont le même prix. À la frontière, par exemple $h=50$, les deux durées 15 et 14 coûtent autant.
+
+::: {#prop-monotone .proposition titre="Plus la semaine coûte cher, plus on se presse"}
+Quand $h$ augmente, la meilleure durée ne peut pas augmenter.
+:::
+
+::: {.preuve}
+Soit $h_1<h_2$, et soit $D_1$ et $D_2$ de meilleures durées pour ces deux coûts. Chacune est au moins aussi bonne que l'autre, pour son propre coût :
+$$\begin{aligned}h_1D_1+g(D_1)&\le h_1D_2+g(D_2),\\h_2D_2+g(D_2)&\le h_2D_1+g(D_1).\end{aligned}$$
+On additionne. Les termes $g$ se simplifient, et il reste $(h_2-h_1)(D_2-D_1)\le0$. Comme $h_2-h_1>0$, on a $D_2\le D_1$.
+:::
+
+# La méthode exacte : un programme linéaire {#lineaire}
+
+Au chapitre 5, la méthode étape par étape pouvait se tromper. Voici une méthode qui ne se trompe pas. Elle calcule tout en une seule fois.
+
+## Écrire le problème
+
+Pour chaque tâche $j$, il y a deux inconnues :
+
+- $s_j$, la date de début ;
+- $y_j$, le nombre de semaines gagnées, entre 0 et le gain possible $u_j$.
+
+La dernière inconnue est $z$, la fin du projet. On note $c_j$ le prix d'une semaine gagnée sur $j$. La tâche $j$ dure maintenant $d_j-y_j$.
+$$\begin{aligned}\text{minimiser}\quad&h\,z+\sum_j c_j\,y_j\\\text{avec}\quad&s_k\ge s_j+d_j-y_j\\&z\ge s_j+d_j-y_j\\&0\le y_j\le u_j,\quad s_j\ge0 .\end{aligned}$$
+
+La première règle vaut pour chaque lien de $j$ vers $k$. Les autres valent pour chaque tâche $j$. Par exemple, les travaux C et l'installation H donnent $s_H\ge s_C+8-y_C$, avec $0\le y_C\le3$. Pour la crèche, il y a 11 liens et 10 tâches, donc 21 contraintes, sans compter les bornes.
+
+Un logiciel donne $z=15$, $y_C=3$, $y_G=1$, et un coût de 825. C'est notre réponse.
+
+## Une preuve à la main
+
+Peut-on croire le logiciel ? Voici une preuve courte. Le chemin des travaux et le chemin de l'équipe donnent
+$$\begin{aligned}z&\ge18-y_A-y_C-y_H,\\z&\ge16-y_A-y_F-y_G .\end{aligned}$$
+On partage les 48 en deux : 33 pour le premier chemin, 15 pour le second. On multiplie, et l'on additionne :
+$$\begin{aligned}48\,z&\ge33\times18+15\times16\\&\quad-48\,y_A-33\,y_C-33\,y_H\\&\quad-15\,y_F-15\,y_G .\end{aligned}$$
+Les deux produits font 834. On ajoute maintenant les prix d'accélération, $50\,y_A+30\,y_C+40\,y_H+20\,y_F+15\,y_G$ :
+$$\text{total}\ge834+2\,y_A-3\,y_C+7\,y_H+5\,y_F .$$
+Le seul terme négatif est $-3\,y_C$, et $y_C\le3$. Donc le total est au moins $834-9=825$. **Aucun plan ne coûte moins de 825.**
+
+Les nombres 33 et 15 sont des **prix fictifs**. C'est la dualité : un bon partage de $h$ entre les chemins démontre que la solution est la meilleure.
+
+## Le piège du chapitre 5
+
+Dans le petit exemple P, Q, M, R, S, la méthode simple payait 50 pour finir en 8 jours. On met $h=0$ et on impose $z\le8$. Le programme linéaire donne directement P et S, pour **40**. Il ne construit pas la solution étape par étape. Il n'a donc rien à « rendre ».
+
+## Le prix d'une date
+
+On impose maintenant une date de fin $F$ à la crèche, avec $h=0$ et $z\le F$. Le coût trouvé est $g(F)$. Le **prix fictif** de la contrainte $z\le F$ dit combien on économise si l'on accepte de finir un peu plus tard. C'est la pente de la courbe des prix.
+
+| Fin imposée | Prix fictif d'une semaine |
+|:------------------------|--:|
+| entre 16 et 18 | 30 |
+| entre 15 et 16 | 45 |
+| entre 14 et 15 | 50 |
+| entre 13 et 14 | 60 |
+
+La règle d'arrêt a donc un second sens : on accélère tant que le prix fictif d'une semaine est plus petit que $h$.
+
+# Prime et pénalité {#contrat}
+
+La mairie propose un contrat. Il y a deux formes courantes.
+
+**Une pénalité.** Chaque semaine **après** 14 semaines coûte 40 de plus. Au-dessus de 14, une semaine gagnée économise donc $48+40=88$. Passer de 15 à 14 coûte 50, et 50 est plus petit que 88. En dessous de 14, il n'y a plus de pénalité : on compare 60 et 48. On s'arrête à **14 semaines**.
+
+**Une prime.** Chaque semaine gagnée **avant** 15 semaines rapporte 20. En dessous de 15, une semaine gagnée vaut $48+20=68$. Les prix 50 et 60 sont plus petits. On va jusqu'à **13 semaines**.
+
+| Durée | Sans contrat | Avec pénalité | Avec prime |
+|--:|--:|--:|--:|
+| 18 | 864 | 1 024 | 864 |
+| 17 | 846 | 966 | 846 |
+| 16 | 828 | 908 | 828 |
+| 15 | **825** | 865 | 825 |
+| 14 | 827 | **827** | 807 |
+| 13 | 839 | 839 | **799** |
+
+![Le coût total avec chaque contrat. Les points marquent les meilleures durées.](../figures/contrat.svg){#dessin-contrat}
+
+Le contrat change la décision de la directrice, et chacun peut y gagner. Avec la pénalité, elle finit une semaine plus tôt, et elle ne paie que 2 de plus.
+
+::: {.attention titre="Et le hasard ?"}
+Ici, les durées sont sûres. Avec les durées incertaines du chapitre 4, une pénalité devient un risque : on peut la payer même avec un bon plan. Il faut alors comparer des coûts **moyens**.
+:::
+
+::: {.reperes titre="Un problème aussi ancien que la méthode"}
+En 1961, Kelley donne la base mathématique de la méthode, avec les coûts des tâches [@kelley1961]. La même année, Fulkerson calcule toute la courbe des prix avec un réseau de flot [@fulkerson1961].
+:::
+
+::: {.content-visible when-format="html"}
+```{=html}
+<div class="essai" id="essai"><p class="essai-t">Essayez : changez le coût d’une semaine</p><p id="es-q">Quelle est la durée la moins chère ?</p><div class="arrivees"><label for="es-h">Coût d’une semaine : <output id="es-ho">48</output><input type="range" id="es-h" min="0" max="80" step="1" value="48"></label></div><svg id="es-svg" role="img" aria-label="Coût total pour chaque durée, de 13 à 18 semaines"></svg><p id="es-lu" aria-live="polite"></p></div>
+<script src="../../_commun/essai-loyer.js"></script>
+```
+:::
+
+# Vérifier par le calcul {#calcul}
+
+## Avec R
+
+On reprend les prix du chapitre 5, et l'on change le coût par semaine.
+
+```r
+# moindre prix d'acceleration, trouve au chapitre 5
+duree <- 18:13
+prix  <- c(0, 30, 60, 105, 155, 215)
+cout <- function(h) h * duree + prix
+print(data.frame(duree, prix, semaines = 48 * duree,
+                 total = cout(48)), row.names = FALSE)
+cat("prix de chaque semaine :", diff(prix), "\n")
+for (h in c(20, 35, 48, 55, 70)) {
+  k <- which.min(cout(h))
+  cat("cout par semaine", h, ": finir en", duree[k],
+      "semaines, total", cout(h)[k], "\n")
+}
+```
+
+::: {.sortie}
+```
+ duree prix semaines total
+    18    0      864   864
+    17   30      816   846
+    16   60      768   828
+    15  105      720   825
+    14  155      672   827
+    13  215      624   839
+prix de chaque semaine : 30 30 45 50 60
+cout par semaine 20 : finir en 18 semaines, total 360
+cout par semaine 35 : finir en 16 semaines, total 620
+cout par semaine 48 : finir en 15 semaines, total 825
+cout par semaine 55 : finir en 14 semaines, total 925
+cout par semaine 70 : finir en 13 semaines, total 1125
+```
+:::
+
+La première table est celle du cours. Les dernières lignes suivent le tableau des loyers.
+
+## Avec Python
+
+On écrit le programme linéaire. L'ordinateur ne connaît pas les prix du chapitre 5 : il part des tâches et des liens.
+
+```python
+from scipy.optimize import linprog
+def projet(duree, avant, gain, prix, h=0, fin=None):
+    """Durée, coût, achats et prix fictif de la fin."""
+    T = list(duree); n = len(T)          # débuts, gains, puis z
+    A, b = [], []
+    def ajoute(x, y):                    # y commence après x
+        ligne = [0] * (2 * n + 1)
+        ligne[T.index(x)] += 1
+        ligne[n + T.index(x)] -= 1
+        ligne[2 * n if y == "fin" else T.index(y)] -= 1
+        A.append(ligne); b.append(-duree[x])
+    for y in T:
+        for x in avant.get(y, ""):
+            ajoute(x, y)
+        ajoute(y, "fin")
+    bornes = [(0, None)] * n + [(0, gain.get(x, 0)) for x in T]
+    r = linprog([0] * n + [prix.get(x, 0) for x in T] + [h],
+                A, b, bounds=bornes + [(0, fin)])
+    y = {x: round(r.x[n + i], 2) for i, x in enumerate(T)}
+    return (round(r.x[-1], 2), round(r.fun, 2),
+            *[f"{x}-{k:g}" for x, k in y.items() if k > 0],
+            "prix fictif %g" % abs(round(r.upper.marginals[-1], 2)))
+creche = (dict(zip("ABCDEFGHIJ", (3, 4, 8, 2, 6, 5, 3, 2, 4, 1))),
+          dict(B="A", C="B", D="A", E="D", F="B", G="F", H="CE",
+               I="B", J="GH"),
+          dict(A=1, C=3, D=1, E=2, F=2, G=1, H=1, I=1),
+          dict(A=50, C=30, D=5, E=8, F=20, G=15, H=40, I=10))
+petit = (dict(P=3, Q=6, M=4, R=6, S=3), dict(M="P", R="P", S="QM"),
+         dict(P=1, M=3, S=1), dict(P=20, M=10, S=20))
+print("48 par semaine :", *projet(*creche, h=48)[:-1])
+for F in (17.5, 15.5, 14.5, 13.5):
+    print("finir en", F, ":", *projet(*creche, fin=F)[1:])
+print("petit exemple :", *projet(*petit, fin=8)[1:-1])
+```
+
+::: {.sortie}
+```
+48 par semaine : 15.0 825.0 C-3 G-1
+finir en 17.5 : 15.0 C-0.5 prix fictif 30
+finir en 15.5 : 82.5 C-2.5 G-0.5 prix fictif 45
+finir en 14.5 : 130.0 A-0.5 C-3 G-1 prix fictif 50
+finir en 13.5 : 185.0 A-1 C-3 F-0.5 G-1 H-0.5 prix fictif 60
+petit exemple : 40.0 P-1 S-1
+```
+:::
+
+On retrouve 15 semaines et 825, les quatre prix fictifs, et les 40 du petit exemple.
+
+# Synthèse {#synthese}
+
+::: {.retenir}
+- Le coût total est le coût des semaines, plus le coût d'accélération.
+- La courbe des prix est convexe : chaque semaine gagnée coûte au moins autant que la précédente.
+- On accélère tant que la semaine suivante coûte au plus ce qu'elle fait économiser.
+- Un programme linéaire donne la réponse exacte, en une seule fois.
+
+| Coût par semaine | Pénalité ou prime | Durée |
+|--:|:----------------------------|--:|
+| 48 | sans contrat | 15 |
+| 48 | pénalité de 40 après 14 | 14 |
+| 48 | prime de 20 avant 15 | 13 |
+:::
+
+Nous avons toujours supposé que plusieurs tâches peuvent avancer en même temps. Mais la crèche a-t-elle assez de personnes pour cela ? Deux tâches peuvent avoir besoin du **même** ouvrier. Le chapitre 7 ajoute cette limite, et tout devient plus difficile.
+
+# Questions et exercices {#exercices}
+
+## Questions de compréhension
+
+1. Pourquoi ne faut-il pas toujours choisir la durée normale ?
+2. Pourquoi peut-on oublier le coût normal des tâches ?
+3. À quoi sert la convexité dans la règle d'arrêt ?
+4. Que se passe-t-il quand le coût par semaine est exactement égal au prix de la semaine suivante ?
+5. Quel est l'avantage du programme linéaire sur la méthode étape par étape ?
+
+## Exercices
+
+{{< include ../exercices/_06-enonces.qmd >}}
+
+Les solutions détaillées sont dans un document séparé.
+
+# Références {.unnumbered}
+
+::: {#refs}
+:::
