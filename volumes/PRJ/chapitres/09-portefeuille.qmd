@@ -1,0 +1,371 @@
+---
+title: "Choisir un portefeuille de projets"
+chapitre: 9
+metadata-files: [../../../commun/latex/pdf.yml]
+include-before-body:
+  text: '\ouverture{Gestion de projet, chapitre 9}{Choisir un portefeuille\newline de projets}{Licence 3}{Gestion de projet, chapitre 9}'
+---
+
+::: {.objectifs}
+Après ce chapitre, vous saurez :
+
+- choisir des projets quand l'argent manque ;
+- expliquer pourquoi les règles simples se trompent ;
+- calculer une limite que personne ne peut dépasser ;
+- trouver le meilleur choix avec un tableau ;
+- tenir compte des liens entre projets, et d'une équipe limitée ;
+- dire ce que vaut un budget plus grand.
+
+Le chapitre se lit seul. Le chapitre 6 du volume *Introduction à la recherche opérationnelle* aide pour les variables 0 ou 1.
+:::
+
+# Six projets, un budget {#probleme}
+
+La crèche, l'école et la salle sont finies. L'année suivante, la mairie reçoit six nouvelles demandes. Elle a **100 millions de dinars**.
+
+| | Projet | Coût | Valeur | Valeur / coût |
+|:--|:----------|--:|--:|--:|
+| S | Santé | 40 | 58 | 1,45 |
+| P | Piscine | 50 | 69 | 1,38 |
+| T | Théâtre | 40 | 59 | 1,48 |
+| B | Bibliothèque | 20 | 25 | 1,25 |
+| M | Marché | 20 | 32 | 1,60 |
+| R | Route | 10 | 17 | 1,70 |
+
+Les coûts et les valeurs sont en millions de dinars. Tous ces nombres sont fictifs.
+
+La **valeur** est ce que le projet rapporte à la ville, une fois son coût payé. Nous la prenons comme donnée. La calculer est un vrai travail, qui relève de l'évaluation économique.
+
+Les six projets coûtent 180 à eux tous. La mairie doit en refuser. Un projet se fait **en entier, ou pas du tout** : la moitié d'une piscine ne sert à personne.
+
+::: {#defi-portefeuille .definition titre="Portefeuille"}
+Un **portefeuille** est un groupe de projets. Il est **possible** si son coût total ne dépasse pas le budget $B$. Sa valeur est la somme des valeurs de ses projets.
+:::
+
+Notons $c_i$ le coût du projet $i$, et $v_i$ sa valeur. On pose $x_i=1$ si l'on garde le projet $i$, et $x_i=0$ sinon. On cherche
+$$\max\ \sum_i v_ix_i\quad\text{avec}\quad \sum_i c_ix_i\le B .$$
+
+Quels projets faut-il garder ?
+
+# Deux idées naturelles {#idees}
+
+**Première idée : les meilleurs rapports d'abord.** Le rapport $v_i/c_i$ dit ce que rapporte chaque million dépensé. On prend la route, le marché, puis le théâtre. On a dépensé 70. La santé coûte 40, et la piscine 50 : elles ne tiennent plus. On prend la bibliothèque. La valeur est $17+32+59+25=133$.
+
+**Deuxième idée : les plus grandes valeurs d'abord.** On prend la piscine, le théâtre, puis la route. La valeur est $69+59+17=145$.
+
+![Trois portefeuilles pour un budget de 100. En rouge, l'argent qui reste.](../figures/trois-choix.svg){#dessin-trois-choix}
+
+Aucune des deux règles ne trouve le meilleur portefeuille. Il contient la santé, le théâtre et le marché, et il vaut **149**. Comment le trouver, et comment être sûr que c'est le meilleur ?
+
+# Une limite rapide {#limite}
+
+Changeons un peu le problème. Supposons que l'on puisse **couper** un projet : payer les trois quarts, et recevoir les trois quarts de la valeur.
+
+On range les projets par rapport. On prend la route, le marché et le théâtre. Il reste 30. On prend donc $\frac{30}{40}$ de la santé :
+$$17+32+59+\tfrac{30}{40}\times58=151{,}5 .$$
+
+![Chaque rectangle est un projet. Sa largeur est son coût, et sa surface est sa valeur. Le budget coupe la santé.](../figures/coupe.svg){#dessin-coupe}
+
+::: {#th-coupe .theoreme titre="Si l'on peut couper"}
+Si l'on peut couper les projets, le meilleur choix est de remplir le budget par rapports $v_i/c_i$, du plus grand au plus petit, et de couper le dernier.
+:::
+
+::: {.preuve}
+Soit $q$ le projet coupé, et $\rho=v_q/c_q$ son rapport. Prenons un choix possible quelconque : une part $y_i$ de chaque projet, entre 0 et 1, avec $\sum c_iy_i\le B$. On écrit
+$$\sum_i v_iy_i=\sum_i(v_i-\rho c_i)\,y_i+\rho\sum_i c_iy_i .$$
+*Le second terme* vaut au plus $\rho B$.
+
+*Le premier terme.* Le nombre $v_i-\rho c_i$ est positif ou nul pour les projets rangés avant $q$, nul pour $q$, et négatif ou nul après. La somme est donc au plus celle où $y_i=1$ avant $q$, et $y_i=0$ après.
+
+La valeur est donc au plus
+$$\sum_{i\text{ avant }q}(v_i-\rho c_i)+\rho B .$$
+Le remplissage par rapports atteint ce nombre : il prend en entier les projets avant $q$, rien après, et il dépense tout le budget. C'est donc le meilleur choix.
+:::
+
+Cette règle est étudiée par George Dantzig dans un article de 1957 [@dantzig1957].
+
+Un projet entier est un cas particulier de projet coupé. Le nombre 151,5 est donc une **limite** : aucun portefeuille ne peut valoir plus. Toutes les valeurs sont entières, donc aucun ne dépasse 151. Notre 149 est déjà très près.
+
+## Une garantie
+
+La règle des rapports peut-elle se tromper beaucoup ? Oui, si on l'utilise seule (exercice 8). Mais une petite précaution suffit.
+
+::: {#th-garantie .theoreme titre="Au moins la moitié"}
+On suppose que chaque projet tient seul dans le budget. On remplit par rapports, et l'on s'arrête au premier projet $q$ qui ne tient pas. On garde le meilleur des deux : le groupe déjà pris, ou $q$ tout seul. Ce choix vaut **au moins la moitié** du meilleur portefeuille.
+:::
+
+::: {.preuve}
+Soit $g$ la valeur du groupe déjà pris. La limite du théorème précédent est $g$, plus une partie de $v_q$. Le meilleur portefeuille vaut donc au plus $g+v_q$. Le plus grand des deux nombres $g$ et $v_q$ vaut au moins la moitié de leur somme.
+
+Si tous les projets tiennent, on les prend tous, et c'est le meilleur choix.
+:::
+
+Ici, le groupe route, marché, théâtre vaut 108. Le projet $q$ est la santé, qui vaut 58. On garde 108. C'est bien plus que la moitié de 149.
+
+# La méthode exacte : un tableau {#tableau}
+
+On pourrait essayer tous les portefeuilles. Il y en a $2^6=64$. Mais avec 40 projets, il y en aurait plus de mille milliards. Le volume *Introduction* montre une méthode qui coupe des branches. En voici une autre, qui remplit un tableau.
+
+L'idée est d'ajouter les projets **un par un**, et de garder la meilleure valeur pour **chaque budget**.
+
+::: {#defi-tableau .definition titre="Tableau des budgets"}
+On note $V_i(b)$ la meilleure valeur possible avec les $i$ premiers projets et un budget $b$. Sans aucun projet, $V_0(b)=0$.
+:::
+
+::: {#th-tableau .theoreme titre="Remplir le tableau"}
+Si le projet $i$ coûte plus que $b$, alors $V_i(b)=V_{i-1}(b)$. Sinon,
+$$V_i(b)=\max\begin{cases}V_{i-1}(b)\\v_i+V_{i-1}(b-c_i)\end{cases}$$
+:::
+
+::: {.preuve}
+Regardons le meilleur portefeuille pour les $i$ premiers projets et le budget $b$.
+
+*S'il ne contient pas $i$,* il utilise seulement les $i-1$ premiers projets. Sa valeur est au plus $V_{i-1}(b)$.
+
+*S'il contient $i$,* on paie $c_i$ et l'on gagne $v_i$. Les autres projets se partagent le budget $b-c_i$. Ils valent au plus $V_{i-1}(b-c_i)$.
+
+La valeur est donc au plus le plus grand des deux nombres. Et les deux sont possibles : on prend le meilleur portefeuille de chaque cas. On a donc l'égalité. Si $c_i>b$, seul le premier cas existe.
+:::
+
+Les coûts sont tous des multiples de 10. Il suffit donc de regarder les budgets 0, 10, 20, jusqu'à 100. On ajoute les projets dans l'ordre du premier tableau.
+
+| Budget | S | P | T | B | M | R |
+|--:|--:|--:|--:|--:|--:|--:|
+| 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| 10 | 0 | 0 | 0 | 0 | 0 | 17 |
+| 20 | 0 | 0 | 0 | 25 | 32 | 32 |
+| 30 | 0 | 0 | 0 | 25 | 32 | 49 |
+| 40 | 58 | 58 | 59 | 59 | 59 | 59 |
+| 50 | 58 | 69 | 69 | 69 | 69 | 76 |
+| 60 | 58 | 69 | 69 | 84 | 91 | 91 |
+| 70 | 58 | 69 | 69 | 94 | 101 | 108 |
+| 80 | 58 | 69 | 117 | 117 | 117 | 118 |
+| 90 | 58 | 127 | 128 | 128 | 128 | 134 |
+| 100 | 58 | 127 | 128 | 142 | 149 | 149 |
+
+Calculons trois cases.
+
+- **Colonne S.** À partir de 40, on peut payer la santé. La valeur est 58.
+- **Colonne P, budget 90.** Sans la piscine, on a 58. Avec elle, il reste $90-50=40$, et la case S de 40 vaut 58. On obtient $69+58=127$. On garde 127.
+- **Colonne M, budget 100.** Sans le marché, on a 142. Avec lui, il reste 80, et la case B de 80 vaut 117. On obtient $32+117=149$. On garde 149.
+
+La dernière case donne la réponse : **149**.
+
+## Retrouver les projets
+
+Le tableau donne la valeur. Pour trouver les projets, on le relit **depuis la fin**. Si la case est égale à celle de gauche, le projet n'est pas utile. Sinon, on le garde, et l'on descend de son coût.
+
+![Le tableau relu depuis la fin. Un trait plat veut dire « on refuse ». Un trait qui descend veut dire « on garde ».](../figures/relire.svg){#dessin-relire}
+
+- Route : $149=149$. On la refuse.
+- Marché : $149\ne142$. On le garde, et il reste 80.
+- Bibliothèque : $117=117$. On la refuse.
+- Théâtre : $117\ne69$. On le garde, et il reste 40.
+- Piscine : $58=58$. On la refuse.
+- Santé : $58\ne0$. On la garde, et il reste 0.
+
+::: {.attention titre="Le meilleur rapport est refusé"}
+La route a le meilleur rapport de tous. Pourtant, le meilleur portefeuille la refuse. Elle coûte 10, et ces 10 empêchent de payer un projet plus grand. **On ne juge pas un projet tout seul.** On juge le groupe.
+:::
+
+# Des projets liés {#liens}
+
+Dans la réalité, les projets dépendent les uns des autres. Les variables 0 ou 1 permettent d'écrire ces liens très simplement.
+
+| En mots | En symboles |
+|:--------------------------------|:-----------|
+| T a besoin de R | $x_T\le x_R$ |
+| S et P sont au même endroit : un seul des deux | $x_S+x_P\le1$ |
+| Au moins un projet entre B et M | $x_B+x_M\ge1$ |
+| P est déjà promis | $x_P=1$ |
+
+**Le théâtre a besoin de la route.** Sans route, personne n'y va. Le portefeuille santé, théâtre, marché n'est plus permis. Le meilleur devient piscine, théâtre et route : il vaut **145**. Le lien coûte 4.
+
+**La piscine est déjà promise.** Il reste 50 pour les autres. Le mieux est d'ajouter le théâtre et la route. On trouve encore 145. La promesse coûte 4, elle aussi.
+
+::: {.methode titre="Le prix d'une condition"}
+On calcule la meilleure valeur sans la condition, puis avec elle. La différence est le prix de la condition. Une condition ne peut jamais augmenter la meilleure valeur, car elle enlève des choix.
+:::
+
+# Une équipe limitée {#equipe}
+
+L'argent n'est pas la seule limite. Chaque projet occupe des personnes de la mairie.
+
+| Projet | S | P | T | B | M | R |
+|:------------|--:|--:|--:|--:|--:|--:|
+| Personnes | 2 | 5 | 4 | 2 | 4 | 2 |
+
+Santé, théâtre et marché occupent $2+4+4=10$ personnes. Si la mairie en a seulement 9, ce portefeuille n'est plus possible. On ajoute une deuxième règle, $\sum_i r_ix_i\le9$, où $r_i$ est le nombre de personnes du projet $i$.
+
+| Personnes | Portefeuille | Valeur |
+|--:|:---------------------|--:|
+| 10 ou plus | santé, théâtre, marché | 149 |
+| 9 | santé, piscine, route | 144 |
+| 8 | santé, théâtre, bibliothèque | 142 |
+| 7 | santé, piscine | 127 |
+| 6 | santé, théâtre | 117 |
+
+La règle des rapports ne sait plus quoi faire : faut-il diviser par le coût, ou par les personnes ? La méthode exacte, elle, marche encore. Le tableau a seulement une dimension de plus. Il faut une case pour chaque budget **et** chaque nombre de personnes.
+
+Le choix de projets sous plusieurs limites est un vieux problème de gestion. James Lorie et Leonard Savage l'étudient dès 1955 [@lorie1955].
+
+# Que vaut un budget plus grand ? {#budget}
+
+On prolonge le tableau jusqu'à 180. La dernière colonne donne la réponse pour **tous les budgets** à la fois.
+
+| Budget | Portefeuille | Valeur | Gain |
+|--:|:----------------|--:|--:|
+| 80 | P, M, R | 118 | |
+| 90 | S, T, R | 134 | 16 |
+| 100 | S, T, M | 149 | 15 |
+| 110 | S, T, M, R | 166 | 17 |
+| 120 | P, T, M, R | 177 | 11 |
+| 130 | S, T, B, M, R | 191 | 14 |
+
+![La meilleure valeur pour chaque budget. En pointillé, la limite du théorème, quand on peut couper.](../figures/budgets.svg){#dessin-budgets}
+
+Deux surprises apparaissent.
+
+- **Les gains sont irréguliers.** De 100 à 110, on gagne 17. De 110 à 120, on gagne 11, puis 14. Si l'on pouvait couper, les gains baisseraient toujours.
+- **Un budget plus grand peut faire refuser un projet.** À 80, on garde la piscine. À 90, on la refuse. À 120, elle revient, et c'est la santé qui sort.
+
+Il ne faut donc pas seulement ajouter un projet quand l'argent augmente. Il faut **refaire tout le choix**.
+
+::: {.content-visible when-format="html"}
+```{=html}
+<div class="essai" id="essai"><p class="essai-t">Essayez : composez votre portefeuille</p><p id="es-q">Choisissez des projets. Essayez de battre le calcul.</p><div class="arrivees" id="es-p" style="column-gap:.5rem"></div><div class="arrivees"><label for="es-b">Budget : <output id="es-bo">100</output><input type="range" id="es-b" min="10" max="180" step="10" value="100"></label></div><svg id="es-svg" role="img" aria-label="Coût des projets choisis, comparé au budget"></svg><p id="es-lu" aria-live="polite"></p></div>
+<script src="../../_commun/essai-portefeuille.js"></script>
+```
+:::
+
+# Vérifier par le calcul {#calcul}
+
+## Avec R
+
+On remplit le tableau, puis on le relit depuis la fin.
+
+```r
+cout   <- c(S = 40, P = 50, T = 40, B = 20, M = 20, R = 10)
+valeur <- c(S = 58, P = 69, T = 59, B = 25, M = 32, R = 17)
+budgets <- seq(0, 100, by = 10)
+# une ligne par budget, une colonne par projet ajoute
+colonnes <- c("rien", names(cout))
+tableau <- matrix(0, length(budgets), 7,
+                  dimnames = list(budgets, colonnes))
+for (i in 1:6) for (b in seq_along(budgets)) {
+  sans <- tableau[b, i]
+  k <- b - cout[i] / 10            # la ligne du budget qui reste
+  avec <- if (k >= 1) valeur[i] + tableau[k, i] else 0
+  tableau[b, i + 1] <- max(sans, avec)
+}
+print(tableau)
+# relire le tableau depuis la fin
+b <- length(budgets); garde <- c()
+for (i in 6:1) if (tableau[b, i + 1] > tableau[b, i]) {
+  garde <- c(names(cout)[i], garde); b <- b - cout[i] / 10
+}
+cat("on garde :", garde, " valeur", sum(valeur[garde]), "\n")
+```
+
+::: {.sortie}
+```
+    rien  S   P   T   B   M   R
+0      0  0   0   0   0   0   0
+10     0  0   0   0   0   0  17
+20     0  0   0   0  25  32  32
+30     0  0   0   0  25  32  49
+40     0 58  58  59  59  59  59
+50     0 58  69  69  69  69  76
+60     0 58  69  69  84  91  91
+70     0 58  69  69  94 101 108
+80     0 58  69 117 117 117 118
+90     0 58 127 128 128 128 134
+100    0 58 127 128 142 149 149
+on garde : S T M  valeur 149
+```
+:::
+
+C'est le tableau du cours.
+
+## Avec Python
+
+On écrit le problème avec des variables 0 ou 1. On peut alors ajouter les liens et la limite de personnes.
+
+```python
+import numpy as np
+from scipy.optimize import milp, LinearConstraint
+P = "SPTBMR"
+cout = np.array([40, 50, 40, 20, 20, 10])
+valeur = np.array([58, 69, 59, 25, 32, 17])
+pers = np.array([2, 5, 4, 2, 4, 2])
+def meilleur(budget=100, equipe=10, regles=()):
+    """regles : des couples (coefficients, maximum)."""
+    c = [LinearConstraint(cout, -np.inf, budget),
+         LinearConstraint(pers, -np.inf, equipe)]
+    c += [LinearConstraint(a, -np.inf, m) for a, m in regles]
+    r = milp(-valeur, constraints=c, integrality=np.ones(6),
+             bounds=(0, 1))
+    garde = "".join(p for p, x in zip(P, r.x) if x > 0.5)
+    return round(-r.fun), garde
+def coef(**k):                     # coef(T=1, R=-1) : x_T - x_R
+    return np.array([k.get(p, 0) for p in P])
+print("budget 100          :", *meilleur())
+print("le théâtre veut R   :",
+      *meilleur(equipe=99, regles=[(coef(T=1, R=-1), 0)]))
+print("9 personnes         :", *meilleur(equipe=9))
+print("budget 110          :", *meilleur(110, equipe=99))
+print("piscine obligatoire :",
+      *meilleur(equipe=99, regles=[(coef(P=-1), -1)]))
+```
+
+::: {.sortie}
+```
+budget 100          : 149 STM
+le théâtre veut R   : 145 PTR
+9 personnes         : 144 SPR
+budget 110          : 166 STMR
+piscine obligatoire : 145 PTR
+```
+:::
+
+Les cinq résultats sont ceux du cours. Quand on ne parle pas de l'équipe, on donne 99 personnes : la limite ne joue plus.
+
+# Synthèse {#synthese}
+
+::: {.retenir}
+- Un projet se fait en entier, ou pas du tout. C'est ce qui rend le choix difficile.
+- La règle des rapports donne une limite, mais pas toujours le meilleur choix.
+- Le tableau des budgets donne le meilleur choix, pour tous les budgets.
+- Un lien, une promesse ou une équipe trop petite a un prix. On le calcule.
+- Si le budget change, on refait tout le choix.
+
+| Façon de choisir | Valeur |
+|:---------------------------|--:|
+| Meilleurs rapports d'abord | 133 |
+| Plus grandes valeurs d'abord | 145 |
+| Meilleur portefeuille | 149 |
+| Limite, si l'on pouvait couper | 151,5 |
+:::
+
+Ce chapitre termine le volume. Nous avons appris à décrire un projet, à le dater, à l'accélérer, à le faire avec peu de personnes, et enfin à le choisir. Dans la vie, l'ordre est l'inverse : on choisit d'abord, on organise ensuite.
+
+# Questions et exercices {#exercices}
+
+## Questions de compréhension
+
+1. Pourquoi la règle des rapports marche-t-elle si l'on peut couper les projets, et pas sinon ?
+2. À quoi sert une limite, si l'on ne peut pas l'atteindre ?
+3. Pourquoi faut-il garder la meilleure valeur pour **chaque** budget, et pas seulement pour 100 ?
+4. Une condition de plus peut-elle améliorer le meilleur portefeuille ?
+5. Pourquoi un budget plus grand peut-il faire refuser un projet ?
+
+## Exercices
+
+{{< include ../exercices/_09-enonces.qmd >}}
+
+Les solutions détaillées sont dans un document séparé.
+
+# Références {.unnumbered}
+
+::: {#refs}
+:::
