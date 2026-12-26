@@ -1,0 +1,1647 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="fr" xml:lang="fr"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.11.10">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+<meta name="description" content="Programmation linéaire&nbsp;: méthodes et sensibilité, chapitre 9.">
+
+<title>Études de cas – OPTIM</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+/* CSS for citations */
+div.csl-bib-body { }
+div.csl-entry {
+  clear: both;
+  margin-bottom: 0em;
+}
+.hanging-indent div.csl-entry {
+  margin-left:2em;
+  text-indent:-2em;
+}
+div.csl-left-margin {
+  min-width:2em;
+  float:left;
+}
+div.csl-right-inline {
+  margin-left:2em;
+  padding-left:1em;
+}
+div.csl-indent {
+  margin-left: 2em;
+}</style>
+
+
+<script src="../../site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="../../site_libs/quarto-nav/headroom.min.js"></script>
+<script src="../../site_libs/clipboard/clipboard.min.js"></script>
+<script src="../../site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="../../site_libs/quarto-search/fuse.min.js"></script>
+<script src="../../site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="../../">
+<script src="../../site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="../../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="../../site_libs/quarto-html/scrollable-regions/scrollable-regions.js" type="module"></script>
+<script src="../../site_libs/quarto-html/popper.min.js"></script>
+<script src="../../site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="../../site_libs/quarto-html/anchor.min.js"></script>
+<link href="../../site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="../../site_libs/quarto-html/quarto-syntax-highlighting-f464d875ff700da5945df5f7ee5c383a.css" rel="stylesheet" class="quarto-color-scheme" id="quarto-text-highlighting-styles">
+<link href="../../site_libs/quarto-html/quarto-syntax-highlighting-dark-415d9d4835c8cb3f7f86b86795a7156b.css" rel="stylesheet" class="quarto-color-scheme quarto-color-alternate" id="quarto-text-highlighting-styles">
+<link href="../../site_libs/quarto-html/quarto-syntax-highlighting-f464d875ff700da5945df5f7ee5c383a.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
+<script src="../../site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="../../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="../../site_libs/bootstrap/bootstrap-3a33d8d969700d01769455d857638825.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="../../site_libs/bootstrap/bootstrap-dark-b1ff1ba9860619438314f42559710dbe.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<link href="../../site_libs/bootstrap/bootstrap-3a33d8d969700d01769455d857638825.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "navbar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "end",
+  "type": "overlay",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "language": {
+    "search-no-results-text": "Pas de résultats",
+    "search-matching-documents-text": "documents trouvés",
+    "search-copy-link-title": "Copier le lien vers la recherche",
+    "search-hide-matches-text": "Cacher les correspondances additionnelles",
+    "search-more-match-text": "correspondance de plus dans ce document",
+    "search-more-matches-text": "correspondances de plus dans ce document",
+    "search-clear-button-title": "Effacer",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Annuler",
+    "search-submit-button-title": "Envoyer",
+    "search-label": "Recherche"
+  }
+}</script>
+
+
+<link rel="stylesheet" href="../../_commun/jetons.css">
+<link rel="stylesheet" href="../../_commun/site.css">
+<link rel="canonical" href="https://kebhic.github.io/optim/lire/lin/09-etudes-de-cas.html">
+</head>
+
+<body class="nav-fixed chapitre lecture quarto-light"><a id="quarto-skip-link" class="visually-hidden-focusable" href="#quarto-document-content">Aller au contenu principal</a><script id="quarto-html-before-body" type="application/javascript">
+    const toggleBodyColorMode = (bsSheetEl) => {
+      const mode = bsSheetEl.getAttribute("data-mode");
+      const bodyEl = window.document.querySelector("body");
+      if (mode === "dark") {
+        bodyEl.classList.add("quarto-dark");
+        bodyEl.classList.remove("quarto-light");
+      } else {
+        bodyEl.classList.add("quarto-light");
+        bodyEl.classList.remove("quarto-dark");
+      }
+    }
+    const toggleBodyColorPrimary = () => {
+      const bsSheetEl = window.document.querySelector("link#quarto-bootstrap:not([rel=disabled-stylesheet])");
+      if (bsSheetEl) {
+        toggleBodyColorMode(bsSheetEl);
+      }
+    }
+    const setColorSchemeToggle = (alternate) => {
+      const toggles = window.document.querySelectorAll('.quarto-color-scheme-toggle');
+      for (let i=0; i < toggles.length; i++) {
+        const toggle = toggles[i];
+        if (toggle) {
+          toggle.setAttribute("aria-checked", alternate ? "true" : "false");
+          if (alternate) {
+            toggle.classList.add("alternate");
+          } else {
+            toggle.classList.remove("alternate");
+          }
+        }
+      }
+    };
+    const toggleColorMode = (alternate) => {
+      // Switch the stylesheets
+      const primaryStylesheets = window.document.querySelectorAll('link.quarto-color-scheme:not(.quarto-color-alternate)');
+      const alternateStylesheets = window.document.querySelectorAll('link.quarto-color-scheme.quarto-color-alternate');
+      manageTransitions('#quarto-margin-sidebar .nav-link', false);
+      if (alternate) {
+        // note: dark is layered on light, we don't disable primary!
+        enableStylesheet(alternateStylesheets);
+        for (const sheetNode of alternateStylesheets) {
+          if (sheetNode.id === "quarto-bootstrap") {
+            toggleBodyColorMode(sheetNode);
+          }
+        }
+      } else {
+        disableStylesheet(alternateStylesheets);
+        enableStylesheet(primaryStylesheets)
+        toggleBodyColorPrimary();
+      }
+      manageTransitions('#quarto-margin-sidebar .nav-link', true);
+      // Switch the toggles
+      setColorSchemeToggle(alternate)
+    }
+    // Hack to workaround the fact that safari doesn't
+    // properly recolor the scrollbar when toggling (#1455).
+    // Not run on load: stylesheets are set before first paint there, and
+    // scrolling would undo the scroll to a URL fragment (#14973).
+    // The one pixel nudge keeps the reader where they were.
+    const refreshSafariScrollbar = () => {
+      if (navigator.userAgent.indexOf('Safari') > 0 && navigator.userAgent.indexOf('Chrome') == -1) {
+        manageTransitions("body", false);
+        const scrollY = window.scrollY;
+        window.scrollTo(0, scrollY > 0 ? scrollY - 1 : 1);
+        setTimeout(() => {
+          window.scrollTo(0, scrollY);
+          manageTransitions("body", true);
+        }, 40);
+      }
+    }
+    const disableStylesheet = (stylesheets) => {
+      for (let i=0; i < stylesheets.length; i++) {
+        const stylesheet = stylesheets[i];
+        stylesheet.rel = 'disabled-stylesheet';
+      }
+    }
+    const enableStylesheet = (stylesheets) => {
+      for (let i=0; i < stylesheets.length; i++) {
+        const stylesheet = stylesheets[i];
+        if(stylesheet.rel !== 'stylesheet') { // for Chrome, which will still FOUC without this check
+          stylesheet.rel = 'stylesheet';
+        }
+      }
+    }
+    const manageTransitions = (selector, allowTransitions) => {
+      const els = window.document.querySelectorAll(selector);
+      for (let i=0; i < els.length; i++) {
+        const el = els[i];
+        if (allowTransitions) {
+          el.classList.remove('notransition');
+        } else {
+          el.classList.add('notransition');
+        }
+      }
+    }
+    const isFileUrl = () => {
+      return window.location.protocol === 'file:';
+    }
+    const hasAlternateSentinel = () => {
+      let styleSentinel = getColorSchemeSentinel();
+      if (styleSentinel !== null) {
+        return styleSentinel === "alternate";
+      } else {
+        return false;
+      }
+    }
+    const setStyleSentinel = (alternate) => {
+      const value = alternate ? "alternate" : "default";
+      if (!isFileUrl()) {
+        window.localStorage.setItem("quarto-color-scheme", value);
+      } else {
+        localAlternateSentinel = value;
+      }
+    }
+    const getColorSchemeSentinel = () => {
+      if (!isFileUrl()) {
+        const storageValue = window.localStorage.getItem("quarto-color-scheme");
+        return storageValue != null ? storageValue : localAlternateSentinel;
+      } else {
+        return localAlternateSentinel;
+      }
+    }
+    const toggleGiscusIfUsed = (isAlternate, darkModeDefault) => {
+      const baseTheme = document.querySelector('#giscus-base-theme')?.value ?? 'light';
+      const alternateTheme = document.querySelector('#giscus-alt-theme')?.value ?? 'dark';
+      let newTheme = '';
+      if(authorPrefersDark) {
+        newTheme = isAlternate ? baseTheme : alternateTheme;
+      } else {
+        newTheme = isAlternate ? alternateTheme : baseTheme;
+      }
+      const changeGiscusTheme = () => {
+        // From: https://github.com/giscus/giscus/issues/336
+        const sendMessage = (message) => {
+          const iframe = document.querySelector('iframe.giscus-frame');
+          if (!iframe) return;
+          iframe.contentWindow.postMessage({ giscus: message }, 'https://giscus.app');
+        }
+        sendMessage({
+          setConfig: {
+            theme: newTheme
+          }
+        });
+      }
+      const isGiscussLoaded = window.document.querySelector('iframe.giscus-frame') !== null;
+      if (isGiscussLoaded) {
+        changeGiscusTheme();
+      }
+    };
+    const authorPrefersDark = false;
+    const queryPrefersDark = window.matchMedia('(prefers-color-scheme: dark)');
+    const darkModeDefault = queryPrefersDark.matches;
+      document.querySelector('link#quarto-text-highlighting-styles.quarto-color-scheme-extra').rel = 'disabled-stylesheet';
+      document.querySelector('link#quarto-bootstrap.quarto-color-scheme-extra').rel = 'disabled-stylesheet';
+    let localAlternateSentinel = darkModeDefault ? 'alternate' : 'default';
+    // Dark / light mode switch
+    window.quartoToggleColorScheme = () => {
+      // Read the current dark / light value
+      let toAlternate = !hasAlternateSentinel();
+      toggleColorMode(toAlternate);
+      refreshSafariScrollbar();
+      setStyleSentinel(toAlternate);
+      toggleGiscusIfUsed(toAlternate, darkModeDefault);
+      window.dispatchEvent(new Event('resize'));
+    };
+    queryPrefersDark.addEventListener("change", e => {
+      if(window.localStorage.getItem("quarto-color-scheme") !== null)
+        return;
+      const alternate = e.matches
+      toggleColorMode(alternate);
+      refreshSafariScrollbar();
+      localAlternateSentinel = e.matches ? 'alternate' : 'default'; // this is used alongside local storage!
+      toggleGiscusIfUsed(alternate, darkModeDefault);
+    });
+    // Switch to dark mode if need be
+    if (hasAlternateSentinel()) {
+      toggleColorMode(true);
+    } else {
+      toggleColorMode(false);
+    }
+  </script>
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+    <nav class="navbar navbar-expand-lg " data-bs-theme="dark" aria-label="Site web">
+      <div class="navbar-container container-fluid">
+      <div class="navbar-brand-container mx-auto">
+    <a class="navbar-brand" href="../../index.html">
+    <span class="navbar-title">OPTIM</span>
+    </a>
+  </div>
+          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" aria-expanded="false" aria-label="Basculer la navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+  <span class="navbar-toggler-icon"></span>
+</button>
+          <div class="collapse navbar-collapse" id="navbarCollapse">
+            <ul class="navbar-nav navbar-nav-scroll me-auto">
+  <li class="nav-item">
+    <a class="nav-link" href="../../collections/index.html"> 
+<span class="menu-text">Collections</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../parcours.html"> 
+<span class="menu-text">Parcours</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../applications.html"> 
+<span class="menu-text">Applications</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../logiciels.html"> 
+<span class="menu-text">Logiciels</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../documents.html"> 
+<span class="menu-text">Documents</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../projet/index.html"> 
+<span class="menu-text">Le projet</span></a>
+  </li>  
+</ul>
+          </div> <!-- /navcollapse -->
+            <div class="quarto-navbar-tools">
+  <button type="button" role="switch" aria-checked="false" class="quarto-color-scheme-toggle quarto-navigation-tool  px-1" onclick="window.quartoToggleColorScheme(); return false;" title="Basculer le mode sombre" aria-label="Basculer le mode sombre"><i class="bi"></i></button>
+</div>
+            <div id="quarto-search" class="" title="Recherche"></div>
+      </div> <!-- /container-fluid -->
+    </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article page-navbar">
+<!-- sidebar -->
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" aria-labelledby="toc-title" class="toc-active">
+    <h2 id="toc-title">Dans ce chapitre</h2>
+   
+  <ul class="collapse">
+  <li><a href="#demarche" id="toc-demarche" class="nav-link active" data-scroll-target="#demarche">Une démarche en sept étapes</a></li>
+  <li><a href="#eleveur" id="toc-eleveur" class="nav-link" data-scroll-target="#eleveur">L’éleveur&nbsp;: nourrir au moindre coût</a>
+  <ul class="collapse">
+  <li><a href="#question-et-données" id="toc-question-et-données" class="nav-link" data-scroll-target="#question-et-données">Question et données</a></li>
+  <li><a href="#modèle" id="toc-modèle" class="nav-link" data-scroll-target="#modèle">Modèle</a></li>
+  <li><a href="#réponse" id="toc-réponse" class="nav-link" data-scroll-target="#réponse">Réponse</a></li>
+  <li><a href="#preuve" id="toc-preuve" class="nav-link" data-scroll-target="#preuve">Preuve</a></li>
+  <li><a href="#mais" id="toc-mais" class="nav-link" data-scroll-target="#mais">Un vendeur propose du maïs</a></li>
+  <li><a href="#fragilité" id="toc-fragilité" class="nav-link" data-scroll-target="#fragilité">Fragilité</a></li>
+  </ul></li>
+  <li><a href="#atelier" id="toc-atelier" class="nav-link" data-scroll-target="#atelier">L’atelier&nbsp;: produire avant la haute saison</a>
+  <ul class="collapse">
+  <li><a href="#question-et-données-1" id="toc-question-et-données-1" class="nav-link" data-scroll-target="#question-et-données-1">Question et données</a></li>
+  <li><a href="#modèle-1" id="toc-modèle-1" class="nav-link" data-scroll-target="#modèle-1">Modèle</a></li>
+  <li><a href="#réponse-1" id="toc-réponse-1" class="nav-link" data-scroll-target="#réponse-1">Réponse</a></li>
+  <li><a href="#preuve-1" id="toc-preuve-1" class="nav-link" data-scroll-target="#preuve-1">Preuve</a></li>
+  <li><a href="#fragilité-1" id="toc-fragilité-1" class="nav-link" data-scroll-target="#fragilité-1">Fragilité</a></li>
+  </ul></li>
+  <li><a href="#magasin" id="toc-magasin" class="nav-link" data-scroll-target="#magasin">Le magasin&nbsp;: combien d’employés&nbsp;?</a>
+  <ul class="collapse">
+  <li><a href="#question-et-données-2" id="toc-question-et-données-2" class="nav-link" data-scroll-target="#question-et-données-2">Question et données</a></li>
+  <li><a href="#modèle-2" id="toc-modèle-2" class="nav-link" data-scroll-target="#modèle-2">Modèle</a></li>
+  <li><a href="#une-réponse-étrange" id="toc-une-réponse-étrange" class="nav-link" data-scroll-target="#une-réponse-étrange">Une réponse étrange</a></li>
+  <li><a href="#preuve-2" id="toc-preuve-2" class="nav-link" data-scroll-target="#preuve-2">Preuve</a></li>
+  <li><a href="#fragilité-2" id="toc-fragilité-2" class="nav-link" data-scroll-target="#fragilité-2">Fragilité</a></li>
+  </ul></li>
+  <li><a href="#relire" id="toc-relire" class="nav-link" data-scroll-target="#relire">Relire un modèle</a></li>
+  <li><a href="#calcul" id="toc-calcul" class="nav-link" data-scroll-target="#calcul">Vérifier par le calcul</a>
+  <ul class="collapse">
+  <li><a href="#avec-r" id="toc-avec-r" class="nav-link" data-scroll-target="#avec-r">Avec R</a></li>
+  <li><a href="#avec-python" id="toc-avec-python" class="nav-link" data-scroll-target="#avec-python">Avec Python</a></li>
+  </ul></li>
+  <li><a href="#synthese" id="toc-synthese" class="nav-link" data-scroll-target="#synthese">Synthèse</a></li>
+  <li><a href="#exercices" id="toc-exercices" class="nav-link" data-scroll-target="#exercices">Questions et exercices</a>
+  <ul class="collapse">
+  <li><a href="#questions-de-compréhension" id="toc-questions-de-compréhension" class="nav-link" data-scroll-target="#questions-de-compréhension">Questions de compréhension</a></li>
+  <li><a href="#exercices-1" id="toc-exercices-1" class="nav-link" data-scroll-target="#exercices-1">Exercices</a></li>
+  </ul></li>
+  <li><a href="#références" id="toc-références" class="nav-link" data-scroll-target="#références">Références</a></li>
+  </ul>
+</nav>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content" tabindex="-1">
+
+
+<header id="title-block-header" class="quarto-title-block default">
+<div class="quarto-title">
+<h1 class="title">Études de cas</h1>
+</div>
+
+<div>
+  <div class="description">
+    Programmation linéaire&nbsp;: méthodes et sensibilité, chapitre 9.
+  </div>
+</div>
+
+
+<div class="quarto-title-meta">
+
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<nav class="langues" aria-label="Langue"><ul><li><span aria-current="true" lang="fr">FR</span></li><li><a href="../../en/index.html" lang="en" hreflang="en" title="English">EN</a></li></ul></nav><nav class="fil" aria-label="Fil d’Ariane"><ol><li><a href="../../volumes/lin.html">Programmation linéaire : méthodes et sensibilité</a></li><li aria-current="page">Études de cas</li></ol></nav><script defer="" src="../../_commun/site.js"></script>
+<div class="autour"><a class="bt bt-1" href="../../telechargements/LIN-09-NOT.pdf">Télécharger le PDF</a><a href="../../documents/lin-09-bea.html">Beamer</a><a href="../../documents/lin-09-ani.html">Animation</a><a href="../../documents/lin-09-exe.html">Exercices</a><a href="../../documents/lin-09-cor.html">Corrigés</a><a href="../../documents/lin-09-cod.html">Code</a></div>
+<div class="objectifs enonce">
+<p>Objectifs</p>
+<p>Après ce chapitre, vous saurez&nbsp;:</p>
+<ul>
+<li>passer d’une question en français à un modèle, puis à une décision&nbsp;;</li>
+<li>prouver une réponse à la main avec les prix fictifs&nbsp;;</li>
+<li>dire ce qui est solide et ce qui est fragile&nbsp;;</li>
+<li>reconnaître un cas où la programmation linéaire ne suffit plus&nbsp;;</li>
+<li>écrire une note d’une page pour celui qui décide.</li>
+</ul>
+<p>Il faut avoir lu les chapitres 1 à 8.</p>
+</div>
+<section id="demarche" class="level1">
+<h1>Une démarche en sept étapes</h1>
+<p>Un éleveur veut nourrir ses poules au moindre coût. Un atelier prépare la haute saison. Un magasin cherche combien d’employés il lui faut. Ces trois personnes ne parlent pas de programme linéaire. Elles posent une question, et elles attendent une décision.</p>
+<figure id="dessin-demarche" class="figure"><svg xmlns="http://www.w3.org/2000/svg" class="fig" viewbox="0 0 760 196" role="img" aria-label="Sept étapes, de la question à la note ; la fragilité renvoie au modèle"><rect x="20" y="24" width="150" height="52" fill="var(--domaine)" fill-opacity="0.9"></rect><text x="95.0" y="56.0" text-anchor="middle" style="font:600 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--fond)">1. Question</text><rect x="210" y="24" width="150" height="52" fill="var(--domaine)" fill-opacity="0.16"></rect><text x="285.0" y="56.0" text-anchor="middle" style="font:600 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">2. Données</text><rect x="400" y="24" width="150" height="52" fill="var(--domaine)" fill-opacity="0.16"></rect><text x="475.0" y="56.0" text-anchor="middle" style="font:600 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">3. Modèle</text><rect x="590" y="24" width="150" height="52" fill="var(--domaine)" fill-opacity="0.16"></rect><text x="665.0" y="56.0" text-anchor="middle" style="font:600 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">4. Réponse</text><rect x="590" y="124" width="150" height="52" fill="var(--domaine)" fill-opacity="0.16"></rect><text x="665.0" y="156.0" text-anchor="middle" style="font:600 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">5. Preuve</text><rect x="400" y="124" width="150" height="52" fill="var(--domaine)" fill-opacity="0.16"></rect><text x="475.0" y="156.0" text-anchor="middle" style="font:600 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">6. Fragilité</text><rect x="210" y="124" width="150" height="52" fill="var(--domaine)" fill-opacity="0.9"></rect><text x="285.0" y="156.0" text-anchor="middle" style="font:600 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--fond)">7. Note</text><polyline points="174.0,50.0 195.0,50.0" fill="none" stroke="var(--texte2)" stroke-width="3" stroke-linejoin="round"></polyline><polygon points="206.0,50.0 195.0,56.5 195.0,43.5" fill="var(--texte2)" fill-opacity="1"></polygon><polyline points="364.0,50.0 385.0,50.0" fill="none" stroke="var(--texte2)" stroke-width="3" stroke-linejoin="round"></polyline><polygon points="396.0,50.0 385.0,56.5 385.0,43.5" fill="var(--texte2)" fill-opacity="1"></polygon><polyline points="554.0,50.0 575.0,50.0" fill="none" stroke="var(--texte2)" stroke-width="3" stroke-linejoin="round"></polyline><polygon points="586.0,50.0 575.0,56.5 575.0,43.5" fill="var(--texte2)" fill-opacity="1"></polygon><polyline points="665.0,80.0 665.0,109.0" fill="none" stroke="var(--texte2)" stroke-width="3" stroke-linejoin="round"></polyline><polygon points="665.0,120.0 658.5,109.0 671.5,109.0" fill="var(--texte2)" fill-opacity="1"></polygon><polyline points="586.0,150.0 565.0,150.0" fill="none" stroke="var(--texte2)" stroke-width="3" stroke-linejoin="round"></polyline><polygon points="554.0,150.0 565.0,143.5 565.0,156.5" fill="var(--texte2)" fill-opacity="1"></polygon><polyline points="396.0,150.0 375.0,150.0" fill="none" stroke="var(--texte2)" stroke-width="3" stroke-linejoin="round"></polyline><polygon points="364.0,150.0 375.0,143.5 375.0,156.5" fill="var(--texte2)" fill-opacity="1"></polygon><polyline points="475.0,120.0 475.0,91.0" fill="none" stroke="var(--texte2)" stroke-width="3" stroke-linejoin="round"></polyline><polygon points="475.0,80.0 481.5,91.0 468.5,91.0" fill="var(--texte2)" fill-opacity="1"></polygon></svg><figcaption>
+<strong>Figure&nbsp;9.1.</strong> La démarche, de la question à la note.
+</figcaption></figure>
+<div class="methode enonce">
+<p>Méthode <em>De la question à la note</em></p>
+<ol type="1">
+<li><strong>Question.</strong> Qui décide&nbsp;? Que peut-il changer&nbsp;?</li>
+<li><strong>Données.</strong> Quels nombres&nbsp;? Dans quelles unités&nbsp;? Qui les donne&nbsp;?</li>
+<li><strong>Modèle.</strong> Les inconnues, le but, les contraintes.</li>
+<li><strong>Réponse.</strong> Un plan, à la main ou avec un logiciel.</li>
+<li><strong>Preuve.</strong> Les prix fictifs montrent qu’on ne peut pas faire mieux.</li>
+<li><strong>Fragilité.</strong> Quels nombres peuvent changer la décision&nbsp;?</li>
+<li><strong>Note.</strong> Une page, sans vocabulaire technique.</li>
+</ol>
+</div>
+<p>La flèche qui remonte est importante. Souvent, l’étude de la fragilité montre un oubli, et l’on corrige le modèle.</p>
+<p>Tous les nombres de ce chapitre sont fictifs. Les trois cas sont petits pour que tout se calcule à la main.</p>
+</section>
+<section id="eleveur" class="level1">
+<h1>L’éleveur&nbsp;: nourrir au moindre coût</h1>
+<section id="question-et-données" class="level2">
+<h2 class="anchored" data-anchor-id="question-et-données">Question et données</h2>
+<p>Un éleveur prépare 100 kilos d’aliment pour ses poules. Il mélange de l’orge, du soja et du son. L’aliment doit apporter au moins 18 kilos de protéines et 260&nbsp;000 kilocalories. Quelle est la recette la moins chère&nbsp;?</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th style="text-align: left;"></th>
+<th style="text-align: right;">Prix du kilo</th>
+<th style="text-align: right;">Protéines</th>
+<th style="text-align: right;">Énergie</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Orge</td>
+<td style="text-align: right;">40&nbsp;DA</td>
+<td style="text-align: right;">10&nbsp;%</td>
+<td style="text-align: right;">3&nbsp;000 kcal</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Soja</td>
+<td style="text-align: right;">100&nbsp;DA</td>
+<td style="text-align: right;">45&nbsp;%</td>
+<td style="text-align: right;">2&nbsp;500 kcal</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Son</td>
+<td style="text-align: right;">20&nbsp;DA</td>
+<td style="text-align: right;">15&nbsp;%</td>
+<td style="text-align: right;">1&nbsp;500 kcal</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="modèle" class="level2">
+<h2 class="anchored" data-anchor-id="modèle">Modèle</h2>
+<p>On note <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>x</mi><mn>1</mn></msub><annotation encoding="application/x-tex">x_1</annotation></semantics></math>, <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>x</mi><mn>2</mn></msub><annotation encoding="application/x-tex">x_2</annotation></semantics></math>, <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>x</mi><mn>3</mn></msub><annotation encoding="application/x-tex">x_3</annotation></semantics></math> les kilos d’orge, de soja et de son. On compte l’énergie en milliers de kilocalories. <math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mtable><mtr><mtd columnalign="right" style="text-align: right; padding-right: 0"><mtext mathvariant="normal">min.</mtext><mspace width="1.0em"></mspace></mtd><mtd columnalign="left" style="text-align: left; padding-left: 0"><mn>40</mn><msub><mi>x</mi><mn>1</mn></msub><mo>+</mo><mn>100</mn><msub><mi>x</mi><mn>2</mn></msub><mo>+</mo><mn>20</mn><msub><mi>x</mi><mn>3</mn></msub></mtd></mtr><mtr><mtd columnalign="right" style="text-align: right; padding-right: 0"><mtext mathvariant="normal">avec</mtext><mspace width="1.0em"></mspace></mtd><mtd columnalign="left" style="text-align: left; padding-left: 0"><mtext mathvariant="normal">0,10</mtext><msub><mi>x</mi><mn>1</mn></msub><mo>+</mo><mtext mathvariant="normal">0,45</mtext><msub><mi>x</mi><mn>2</mn></msub><mo>+</mo><mtext mathvariant="normal">0,15</mtext><msub><mi>x</mi><mn>3</mn></msub><mo>≥</mo><mn>18</mn></mtd></mtr><mtr><mtd columnalign="right" style="text-align: right; padding-right: 0"></mtd><mtd columnalign="left" style="text-align: left; padding-left: 0"><mn>3</mn><msub><mi>x</mi><mn>1</mn></msub><mo>+</mo><mtext mathvariant="normal">2,5</mtext><msub><mi>x</mi><mn>2</mn></msub><mo>+</mo><mtext mathvariant="normal">1,5</mtext><msub><mi>x</mi><mn>3</mn></msub><mo>≥</mo><mn>260</mn></mtd></mtr><mtr><mtd columnalign="right" style="text-align: right; padding-right: 0"></mtd><mtd columnalign="left" style="text-align: left; padding-left: 0"><msub><mi>x</mi><mn>1</mn></msub><mo>+</mo><msub><mi>x</mi><mn>2</mn></msub><mo>+</mo><msub><mi>x</mi><mn>3</mn></msub><mo>=</mo><mn>100</mn></mtd></mtr></mtable><annotation encoding="application/x-tex">\begin{aligned}\text{min.}\quad&amp;40x_1+100x_2+20x_3\\\text{avec}\quad&amp;\text{0,10}x_1+\text{0,45}x_2+\text{0,15}x_3\ge18\\&amp;3x_1+\text{2,5}x_2+\text{1,5}x_3\ge260\\&amp;x_1+x_2+x_3=100\end{aligned}</annotation></semantics></math></p>
+<p>Les trois lignes sont les protéines, l’énergie et le poids. Bien sûr, <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>x</mi><mn>1</mn></msub><mo>,</mo><msub><mi>x</mi><mn>2</mn></msub><mo>,</mo><msub><mi>x</mi><mn>3</mn></msub><mo>≥</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">x_1,x_2,x_3\ge0</annotation></semantics></math>.</p>
+</section>
+<section id="réponse" class="level2">
+<h2 class="anchored" data-anchor-id="réponse">Réponse</h2>
+<p>L’égalité donne <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>x</mi><mn>1</mn></msub><mo>=</mo><mn>100</mn><mo>−</mo><msub><mi>x</mi><mn>2</mn></msub><mo>−</mo><msub><mi>x</mi><mn>3</mn></msub></mrow><annotation encoding="application/x-tex">x_1=100-x_2-x_3</annotation></semantics></math>. On remplace dans les deux autres lignes&nbsp;: <math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mtable><mtr><mtd columnalign="right" style="text-align: right; padding-right: 0"><mtext mathvariant="normal">0,35</mtext><msub><mi>x</mi><mn>2</mn></msub><mo>+</mo><mtext mathvariant="normal">0,05</mtext><msub><mi>x</mi><mn>3</mn></msub></mtd><mtd columnalign="left" style="text-align: left; padding-left: 0"><mo>≥</mo><mn>8</mn></mtd></mtr><mtr><mtd columnalign="right" style="text-align: right; padding-right: 0"><mtext mathvariant="normal">0,5</mtext><msub><mi>x</mi><mn>2</mn></msub><mo>+</mo><mtext mathvariant="normal">1,5</mtext><msub><mi>x</mi><mn>3</mn></msub></mtd><mtd columnalign="left" style="text-align: left; padding-left: 0"><mo>≤</mo><mn>40</mn></mtd></mtr></mtable><annotation encoding="application/x-tex">\begin{aligned}\text{0,35}x_2+\text{0,05}x_3&amp;\ge8\\\text{0,5}x_2+\text{1,5}x_3&amp;\le40\end{aligned}</annotation></semantics></math></p>
+<p>On peut donc dessiner les recettes avec deux axes seulement.</p>
+<figure id="dessin-ration" class="figure"><svg xmlns="http://www.w3.org/2000/svg" class="fig" viewbox="0 0 760 298" role="img" aria-label="Un triangle de recettes possibles ; la moins chère est au coin, avec 20 kilos de soja et 20 de son"><polygon points="228.0,132.0 660.0,244.0 248.6,244.0" fill="var(--domaine)" fill-opacity="0.22"></polygon><polyline points="84.0,20.0 84.0,244.0 732.0,244.0" fill="none" stroke="var(--texte)" stroke-width="1.5" stroke-linejoin="round"></polyline><polyline points="207.4,20.0 248.6,244.0" fill="none" stroke="var(--domaine)" stroke-width="4" stroke-linejoin="round"></polyline><polyline points="84.0,94.7 660.0,244.0" fill="none" stroke="var(--texte2)" stroke-width="4" stroke-linejoin="round"></polyline><text x="220.8" y="48.0" text-anchor="start" style="font:400 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">à droite : assez de protéines</text><text x="379.2" y="154.4" text-anchor="start" style="font:400 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">en dessous : assez d'énergie</text><text x="357.6" y="221.6" text-anchor="middle" style="font:600 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">recettes possibles</text><rect x="122.8" y="118.0" width="86.4" height="28" fill="var(--optimum)"></rect><text x="166.0" y="137.0" text-anchor="middle" style="font:600 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--suropt)">20 et 20</text><circle cx="228.0" cy="132.0" r="7.5" fill="var(--optimum)" stroke="var(--suropt)" stroke-width="2"></circle><text x="228.0" y="264.0" text-anchor="middle" style="font:400 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">20</text><text x="372.0" y="264.0" text-anchor="middle" style="font:400 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">40</text><text x="516.0" y="264.0" text-anchor="middle" style="font:400 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">60</text><text x="660.0" y="264.0" text-anchor="middle" style="font:400 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">80</text><text x="76.0" y="137.0" text-anchor="end" style="font:400 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">20</text><text x="76.0" y="25.0" text-anchor="end" style="font:400 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">40</text><text x="732.0" y="288.0" text-anchor="end" style="font:400 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">kilos de soja</text><text x="94.0" y="26.0" text-anchor="start" style="font:400 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">kilos de son</text></svg><figcaption>
+<strong>Figure&nbsp;9.2.</strong> Les recettes possibles forment un triangle. Le reste des 100 kilos est de l’orge.
+</figcaption></figure>
+<p>Le coût devient <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>4000</mn><mo>+</mo><mn>60</mn><msub><mi>x</mi><mn>2</mn></msub><mo>−</mo><mn>20</mn><msub><mi>x</mi><mn>3</mn></msub></mrow><annotation encoding="application/x-tex">4000+60x_2-20x_3</annotation></semantics></math>. On veut peu de soja et beaucoup de son. On va donc au coin en haut à gauche, où les deux droites se croisent&nbsp;: <math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mtable><mtr><mtd columnalign="right" style="text-align: right; padding-right: 0"><mn>7</mn><msub><mi>x</mi><mn>2</mn></msub><mo>+</mo><msub><mi>x</mi><mn>3</mn></msub></mtd><mtd columnalign="left" style="text-align: left; padding-left: 0"><mo>=</mo><mn>160</mn></mtd></mtr><mtr><mtd columnalign="right" style="text-align: right; padding-right: 0"><msub><mi>x</mi><mn>2</mn></msub><mo>+</mo><mn>3</mn><msub><mi>x</mi><mn>3</mn></msub></mtd><mtd columnalign="left" style="text-align: left; padding-left: 0"><mo>=</mo><mn>80</mn></mtd></mtr></mtable><annotation encoding="application/x-tex">\begin{aligned}7x_2+x_3&amp;=160\\x_2+3x_3&amp;=80\end{aligned}</annotation></semantics></math> On trouve <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>x</mi><mn>2</mn></msub><mo>=</mo><mn>20</mn></mrow><annotation encoding="application/x-tex">x_2=20</annotation></semantics></math> et <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>x</mi><mn>3</mn></msub><mo>=</mo><mn>20</mn></mrow><annotation encoding="application/x-tex">x_3=20</annotation></semantics></math>.</p>
+<p>La recette est 60 kilos d’orge, 20 de soja et 20 de son. Elle coûte <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2400</mn><mo>+</mo><mn>2000</mn><mo>+</mo><mn>400</mn><mo>=</mo><mn>4800</mn></mrow><annotation encoding="application/x-tex">2400+2000+400=4800</annotation></semantics></math> DA.</p>
+</section>
+<section id="preuve" class="level2">
+<h2 class="anchored" data-anchor-id="preuve">Preuve</h2>
+<p>On cherche un prix <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>p</mi><annotation encoding="application/x-tex">p</annotation></semantics></math> pour un kilo de protéines, un prix <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>q</mi><annotation encoding="application/x-tex">q</annotation></semantics></math> pour mille kilocalories, et un prix <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>m</mi><annotation encoding="application/x-tex">m</annotation></semantics></math> pour un kilo de mélange. On demande que chaque aliment utilisé vaille exactement son prix&nbsp;: <math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mtable><mtr><mtd columnalign="right" style="text-align: right; padding-right: 0"><mtext mathvariant="normal">0,10</mtext><mi>p</mi><mo>+</mo><mn>3</mn><mi>q</mi><mo>+</mo><mi>m</mi></mtd><mtd columnalign="left" style="text-align: left; padding-left: 0"><mo>=</mo><mn>40</mn></mtd></mtr><mtr><mtd columnalign="right" style="text-align: right; padding-right: 0"><mtext mathvariant="normal">0,45</mtext><mi>p</mi><mo>+</mo><mtext mathvariant="normal">2,5</mtext><mi>q</mi><mo>+</mo><mi>m</mi></mtd><mtd columnalign="left" style="text-align: left; padding-left: 0"><mo>=</mo><mn>100</mn></mtd></mtr><mtr><mtd columnalign="right" style="text-align: right; padding-right: 0"><mtext mathvariant="normal">0,15</mtext><mi>p</mi><mo>+</mo><mtext mathvariant="normal">1,5</mtext><mi>q</mi><mo>+</mo><mi>m</mi></mtd><mtd columnalign="left" style="text-align: left; padding-left: 0"><mo>=</mo><mn>20</mn></mtd></mtr></mtable><annotation encoding="application/x-tex">\begin{aligned}\text{0,10}p+3q+m&amp;=40\\\text{0,45}p+\text{2,5}q+m&amp;=100\\\text{0,15}p+\text{1,5}q+m&amp;=20\end{aligned}</annotation></semantics></math> On trouve <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo>=</mo><mn>200</mn></mrow><annotation encoding="application/x-tex">p=200</annotation></semantics></math>, <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>q</mi><mo>=</mo><mn>20</mn></mrow><annotation encoding="application/x-tex">q=20</annotation></semantics></math> et <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>m</mi><mo>=</mo><mi>−</mi><mn>40</mn></mrow><annotation encoding="application/x-tex">m=-40</annotation></semantics></math>.</p>
+<p>Prenons maintenant <strong>n’importe quelle</strong> recette possible. Son coût est <math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mtable><mtr><mtd columnalign="right" style="text-align: right; padding-right: 0"></mtd><mtd columnalign="left" style="text-align: left; padding-left: 0"><mn>200</mn><mo>×</mo><mtext mathvariant="normal">protéines</mtext><mo>+</mo><mn>20</mn><mo>×</mo><mtext mathvariant="normal">énergie</mtext></mtd></mtr><mtr><mtd columnalign="right" style="text-align: right; padding-right: 0"></mtd><mtd columnalign="left" style="text-align: left; padding-left: 0"><mspace width="1.0em"></mspace><mo>−</mo><mn>40</mn><mo>×</mo><mtext mathvariant="normal">poids</mtext></mtd></mtr></mtable><annotation encoding="application/x-tex">\begin{aligned}&amp;200\times\text{protéines}+20\times\text{énergie}\\&amp;\quad-40\times\text{poids}\end{aligned}</annotation></semantics></math> Elle a au moins 18 de protéines et 260 d’énergie, et son poids est 100. Son coût est donc au moins <math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>3600</mn><mo>+</mo><mn>5200</mn><mo>−</mo><mn>4000</mn><mo>=</mo><mn>4800</mn><mi>.</mi></mrow><annotation encoding="application/x-tex">3600+5200-4000=4800 .</annotation></semantics></math> Aucune recette ne peut coûter moins. La preuve tient en deux lignes, et l’éleveur peut la vérifier avec une calculatrice.</p>
+<p>Ces prix ont un sens. Exiger un kilo de protéines en plus coûte 200&nbsp;DA. Le prix du poids est négatif, car la place est rare&nbsp;: un kilo de mélange en plus, sans autre exigence, ferait économiser 40&nbsp;DA.</p>
+</section>
+<section id="mais" class="level2">
+<h2 class="anchored" data-anchor-id="mais">Un vendeur propose du maïs</h2>
+<p>Le maïs contient 9&nbsp;% de protéines et 3&nbsp;300 kilocalories par kilo. Il coûte 43&nbsp;DA, donc plus que l’orge. Faut-il en acheter&nbsp;?</p>
+<p>On calcule ce qu’il <strong>vaut</strong> pour l’éleveur, avec les prix fictifs&nbsp;: <math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mtable><mtr><mtd columnalign="right" style="text-align: right; padding-right: 0"></mtd><mtd columnalign="left" style="text-align: left; padding-left: 0"><mtext mathvariant="normal">0,09</mtext><mo>×</mo><mn>200</mn><mo>+</mo><mtext mathvariant="normal">3,3</mtext><mo>×</mo><mn>20</mn><mo>−</mo><mn>40</mn></mtd></mtr><mtr><mtd columnalign="right" style="text-align: right; padding-right: 0"></mtd><mtd columnalign="left" style="text-align: left; padding-left: 0"><mspace width="1.0em"></mspace><mo>=</mo><mn>18</mn><mo>+</mo><mn>66</mn><mo>−</mo><mn>40</mn><mo>=</mo><mn>44</mn></mtd></mtr></mtable><annotation encoding="application/x-tex">\begin{aligned}&amp;\text{0,09}\times200+\text{3,3}\times20-40\\&amp;\quad=18+66-40=44\end{aligned}</annotation></semantics></math> Il vaut 44&nbsp;DA et coûte 43&nbsp;DA. Il faut en acheter.</p>
+<p>On recommence avec le maïs. La nouvelle recette est 50 kilos de maïs, 20 de soja et 30 de son, pour 4&nbsp;750&nbsp;DA. Elle ne contient <strong>plus d’orge</strong>. L’éleveur économise 50&nbsp;DA pour 100 kilos. Un aliment plus cher rend le mélange moins cher, parce qu’il laisse plus de place au son.</p>
+</section>
+<section id="fragilité" class="level2">
+<h2 class="anchored" data-anchor-id="fragilité">Fragilité</h2>
+<p>Seul, chaque prix peut beaucoup changer sans changer la recette de départ&nbsp;: l’orge entre 7 et 140&nbsp;DA environ, le soja au-dessus de 34, le son en dessous de 48. Il n’y a rien d’étonnant&nbsp;: avec trois aliments et trois contraintes serrées, il ne reste presque pas de choix.</p>
+<p>La vraie question est donc ailleurs&nbsp;: quels <strong>autres</strong> aliments peut-on acheter&nbsp;? Et que manque-t-il dans le modèle&nbsp;? Une vraie ration demande aussi du calcium, des vitamines, et un goût que les animaux acceptent.</p>
+<div class="exemple enonce">
+<p>Exemple 9.1 <em>La note pour l'éleveur</em></p>
+<p><strong>La recette.</strong> Pour 100 kilos, mélanger 50 kilos de maïs, 20 de soja et 30 de son. Coût&nbsp;: 4&nbsp;750&nbsp;DA, au lieu de 4&nbsp;800&nbsp;DA avec de l’orge.</p>
+<p><strong>La limite.</strong> Si le maïs dépasse 44&nbsp;DA le kilo, revenir à 60 kilos d’orge, 20 de soja et 20 de son.</p>
+<p><strong>Ce qui coûte cher.</strong> Chaque kilo de protéines exigé en plus coûte environ 200&nbsp;DA. Merci de vérifier que 18 kilos sont bien nécessaires.</p>
+<p><strong>Avant d’appliquer.</strong> Le calcul ne tient compte ni du calcium, ni des vitamines. Un vétérinaire doit valider la recette.</p>
+</div>
+<div class="reperes enonce">
+<p>Repères <em>Le premier problème d'alimentation</em></p>
+<p>En 1945, George Stigler cherche la nourriture la moins chère qui suffit à un adulte pendant un an <span class="citation" data-cites="stigler1945">(<a href="#ref-stigler1945" role="doc-biblioref">Stigler, 1945</a>)</span>. Il n’a pas de méthode exacte, et il trouve une très bonne réponse par essais. George Dantzig raconte ensuite comment ce problème a servi à essayer le simplexe, puis comment il a voulu l’utiliser pour son propre régime <span class="citation" data-cites="dantzig1990">(<a href="#ref-dantzig1990" role="doc-biblioref">Dantzig, 1990</a>)</span>. L’ordinateur lui a proposé des menus que personne ne voudrait manger&nbsp;: il manquait des contraintes.</p>
+</div>
+</section>
+</section>
+<section id="atelier" class="level1">
+<h1>L’atelier&nbsp;: produire avant la haute saison</h1>
+<section id="question-et-données-1" class="level2">
+<h2 class="anchored" data-anchor-id="question-et-données-1">Question et données</h2>
+<p>Un atelier fabrique des chauffages. Il doit livrer 80, 90, 130 puis 140 pièces, sur quatre mois. Il peut faire 100 pièces par mois en heures normales, et 30 de plus en heures supplémentaires.</p>
+<ul>
+<li>Une pièce coûte 10 en heures normales, et 14 en heures supplémentaires.</li>
+<li>Garder une pièce un mois de plus coûte 1.</li>
+</ul>
+<p>Les coûts sont en milliers de dinars. Quand faut-il produire&nbsp;?</p>
+</section>
+<section id="modèle-1" class="level2">
+<h2 class="anchored" data-anchor-id="modèle-1">Modèle</h2>
+<p>Pour le mois <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>t</mi><annotation encoding="application/x-tex">t</annotation></semantics></math>, on note <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>n</mi><mi>t</mi></msub><annotation encoding="application/x-tex">n_t</annotation></semantics></math> les pièces en heures normales, <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>s</mi><mi>t</mi></msub><annotation encoding="application/x-tex">s_t</annotation></semantics></math> les pièces en heures supplémentaires et <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>k</mi><mi>t</mi></msub><annotation encoding="application/x-tex">k_t</annotation></semantics></math> le stock à la fin du mois. Au départ, <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>k</mi><mn>0</mn></msub><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">k_0=0</annotation></semantics></math>. <math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mtable><mtr><mtd columnalign="right" style="text-align: right; padding-right: 0"><mtext mathvariant="normal">min.</mtext><mspace width="1.0em"></mspace></mtd><mtd columnalign="left" style="text-align: left; padding-left: 0"><munder><mo>∑</mo><mi>t</mi></munder><mo stretchy="false" form="prefix">(</mo><mn>10</mn><msub><mi>n</mi><mi>t</mi></msub><mo>+</mo><mn>14</mn><msub><mi>s</mi><mi>t</mi></msub><mo>+</mo><msub><mi>k</mi><mi>t</mi></msub><mo stretchy="false" form="postfix">)</mo></mtd></mtr><mtr><mtd columnalign="right" style="text-align: right; padding-right: 0"><mtext mathvariant="normal">avec</mtext><mspace width="1.0em"></mspace></mtd><mtd columnalign="left" style="text-align: left; padding-left: 0"><msub><mi>k</mi><mrow><mi>t</mi><mo>−</mo><mn>1</mn></mrow></msub><mo>+</mo><msub><mi>n</mi><mi>t</mi></msub><mo>+</mo><msub><mi>s</mi><mi>t</mi></msub><mo>−</mo><msub><mi>k</mi><mi>t</mi></msub><mo>=</mo><msub><mi>d</mi><mi>t</mi></msub></mtd></mtr><mtr><mtd columnalign="right" style="text-align: right; padding-right: 0"></mtd><mtd columnalign="left" style="text-align: left; padding-left: 0"><mn>0</mn><mo>≤</mo><msub><mi>n</mi><mi>t</mi></msub><mo>≤</mo><mn>100</mn><mo>,</mo><mspace width="1.0em"></mspace><mn>0</mn><mo>≤</mo><msub><mi>s</mi><mi>t</mi></msub><mo>≤</mo><mn>30</mn></mtd></mtr><mtr><mtd columnalign="right" style="text-align: right; padding-right: 0"></mtd><mtd columnalign="left" style="text-align: left; padding-left: 0"><msub><mi>k</mi><mi>t</mi></msub><mo>≥</mo><mn>0</mn></mtd></mtr></mtable><annotation encoding="application/x-tex">\begin{aligned}\text{min.}\quad&amp;\sum_t(10n_t+14s_t+k_t)\\\text{avec}\quad&amp;k_{t-1}+n_t+s_t-k_t=d_t\\&amp;0\le n_t\le100,\quad0\le s_t\le30\\&amp;k_t\ge0\end{aligned}</annotation></semantics></math></p>
+<p>L’égalité est la phrase «&nbsp;ce que j’avais, plus ce que je fabrique, moins ce que je garde, c’est ce que je livre&nbsp;».</p>
+</section>
+<section id="réponse-1" class="level2">
+<h2 class="anchored" data-anchor-id="réponse-1">Réponse</h2>
+<p>On peut raisonner sans tableau.</p>
+<p><em>Combien d’heures supplémentaires&nbsp;?</em> La demande totale est 440. Les heures normales donnent 400. Il faut donc 40 pièces en heures supplémentaires, au moins.</p>
+<p><em>Quand&nbsp;?</em> Le plus <strong>tard</strong> possible, pour ne pas payer de stock. Le quatrième mois en prend 30, sa limite. Les 10 autres se font au troisième mois.</p>
+<figure id="dessin-atelier" class="figure"><svg xmlns="http://www.w3.org/2000/svg" class="fig" viewbox="0 0 760 284" role="img" aria-label="Cent pièces en heures normales chaque mois ; 10 puis 30 en heures supplémentaires les deux derniers mois"><polyline points="60.0,226.0 740.0,226.0" fill="none" stroke="var(--texte)" stroke-width="1.5" stroke-linejoin="round"></polyline><rect x="92" y="90.0" width="86" height="136.0" fill="var(--domaine)"></rect><polyline points="76.0,117.2 194.0,117.2" fill="none" stroke="var(--texte)" stroke-width="4" stroke-linejoin="round"></polyline><text x="135.0" y="248.0" text-anchor="middle" style="font:600 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">mois 1</text><text x="135.0" y="272.0" text-anchor="middle" style="font:400 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">en stock : 20</text><text x="135.0" y="81.0" text-anchor="middle" style="font:400 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">demande 80</text><rect x="260" y="90.0" width="86" height="136.0" fill="var(--domaine)"></rect><polyline points="244.0,103.6 362.0,103.6" fill="none" stroke="var(--texte)" stroke-width="4" stroke-linejoin="round"></polyline><text x="303.0" y="248.0" text-anchor="middle" style="font:600 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">mois 2</text><text x="303.0" y="272.0" text-anchor="middle" style="font:400 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">en stock : 30</text><text x="303.0" y="81.0" text-anchor="middle" style="font:400 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">demande 90</text><rect x="428" y="90.0" width="86" height="136.0" fill="var(--domaine)"></rect><rect x="428" y="76.4" width="86" height="13.6" fill="var(--erreur)"></rect><polyline points="412.0,49.2 530.0,49.2" fill="none" stroke="var(--texte)" stroke-width="4" stroke-linejoin="round"></polyline><text x="471.0" y="248.0" text-anchor="middle" style="font:600 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">mois 3</text><text x="471.0" y="272.0" text-anchor="middle" style="font:400 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">en stock : 10</text><text x="471.0" y="40.2" text-anchor="middle" style="font:400 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">demande 130</text><text x="522.0" y="91.2" text-anchor="start" style="font:600 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--erreur)">+10</text><rect x="596" y="90.0" width="86" height="136.0" fill="var(--domaine)"></rect><rect x="596" y="49.2" width="86" height="40.8" fill="var(--erreur)"></rect><polyline points="580.0,35.6 698.0,35.6" fill="none" stroke="var(--texte)" stroke-width="4" stroke-linejoin="round"></polyline><text x="639.0" y="248.0" text-anchor="middle" style="font:600 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">mois 4</text><text x="639.0" y="272.0" text-anchor="middle" style="font:400 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">en stock : 0</text><text x="639.0" y="26.6" text-anchor="middle" style="font:400 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">demande 140</text><text x="690.0" y="75.6" text-anchor="start" style="font:600 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--erreur)">+30</text></svg><figcaption>
+<strong>Figure&nbsp;9.3.</strong> Le plan de l’atelier. Le trait noir est la demande du mois.
+</figcaption></figure>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th style="text-align: left;">Mois</th>
+<th style="text-align: right;">1</th>
+<th style="text-align: right;">2</th>
+<th style="text-align: right;">3</th>
+<th style="text-align: right;">4</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Demande</td>
+<td style="text-align: right;">80</td>
+<td style="text-align: right;">90</td>
+<td style="text-align: right;">130</td>
+<td style="text-align: right;">140</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Normales</td>
+<td style="text-align: right;">100</td>
+<td style="text-align: right;">100</td>
+<td style="text-align: right;">100</td>
+<td style="text-align: right;">100</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Supplémentaires</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">10</td>
+<td style="text-align: right;">30</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Stock final</td>
+<td style="text-align: right;">20</td>
+<td style="text-align: right;">30</td>
+<td style="text-align: right;">10</td>
+<td style="text-align: right;">0</td>
+</tr>
+</tbody>
+</table>
+<p>Le coût est <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>4000</mn><mo>+</mo><mn>560</mn><mo>+</mo><mn>60</mn><mo>=</mo><mn>4620</mn></mrow><annotation encoding="application/x-tex">4000+560+60=4620</annotation></semantics></math>.</p>
+</section>
+<section id="preuve-1" class="level2">
+<h2 class="anchored" data-anchor-id="preuve-1">Preuve</h2>
+<p>Ce raisonnement paraît bon. Mais est-il complet&nbsp;? Les prix fictifs vont le dire. On cherche ce que coûte une pièce de plus, mois par mois.</p>
+<ul>
+<li><strong>Mois 3.</strong> Les heures supplémentaires sont ouvertes, et il en reste&nbsp;: une pièce de plus coûte 14.</li>
+<li><strong>Mois 4.</strong> Les heures sont pleines. On fait la pièce au mois 3, et on la garde un mois&nbsp;: 15.</li>
+<li><strong>Mois 2.</strong> Une pièce livrée en plus au mois 2 manque au stock. On la refait au mois 3, mais on évite un mois de stock&nbsp;: <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>14</mn><mo>−</mo><mn>1</mn><mo>=</mo><mn>13</mn></mrow><annotation encoding="application/x-tex">14-1=13</annotation></semantics></math>.</li>
+<li><strong>Mois 1.</strong> De même&nbsp;: 12.</li>
+</ul>
+<p>Avec ces prix, la demande vaut <math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mtable><mtr><mtd columnalign="right" style="text-align: right; padding-right: 0"></mtd><mtd columnalign="left" style="text-align: left; padding-left: 0"><mn>12</mn><mo>×</mo><mn>80</mn><mo>+</mo><mn>13</mn><mo>×</mo><mn>90</mn></mtd></mtr><mtr><mtd columnalign="right" style="text-align: right; padding-right: 0"></mtd><mtd columnalign="left" style="text-align: left; padding-left: 0"><mspace width="1.0em"></mspace><mo>+</mo><mn>14</mn><mo>×</mo><mn>130</mn><mo>+</mo><mn>15</mn><mo>×</mo><mn>140</mn><mo>=</mo><mn>6050</mn></mtd></mtr></mtable><annotation encoding="application/x-tex">\begin{aligned}&amp;12\times80+13\times90\\&amp;\quad+14\times130+15\times140=6050\end{aligned}</annotation></semantics></math> Il faut enlever ce que rapportent les places limitées. Une place en heures normales rapporte <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>12</mn><mo>−</mo><mn>10</mn></mrow><annotation encoding="application/x-tex">12-10</annotation></semantics></math>, puis 3, 4 et 5. Cela fait <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>100</mn><mo>×</mo><mo stretchy="false" form="prefix">(</mo><mn>2</mn><mo>+</mo><mn>3</mn><mo>+</mo><mn>4</mn><mo>+</mo><mn>5</mn><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mn>1400</mn></mrow><annotation encoding="application/x-tex">100\times(2+3+4+5)=1400</annotation></semantics></math>. Une place en heures supplémentaires rapporte 0, 0, 0, puis <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>15</mn><mo>−</mo><mn>14</mn><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">15-14=1</annotation></semantics></math>. Cela fait 30. Au total, <math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>6050</mn><mo>−</mo><mn>1400</mn><mo>−</mo><mn>30</mn><mo>=</mo><mn>4620</mn><mi>.</mi></mrow><annotation encoding="application/x-tex">6050-1400-30=4620 .</annotation></semantics></math> C’est exactement le coût du plan. D’après la dualité (chapitre 6), aucun plan ne coûte moins.</p>
+<p>Les prix montent de 1 par mois&nbsp;: c’est le coût du stock. Ce n’est pas un hasard.</p>
+<div id="prop-mois" class="proposition enonce">
+<p>Proposition 9.2 <em>Le prix d'un mois au suivant</em></p>
+<p>Dans un problème de production avec stock, soit <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>p</mi><mi>t</mi></msub><annotation encoding="application/x-tex">p_t</annotation></semantics></math> le prix fictif d’une pièce livrée au mois <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>t</mi><annotation encoding="application/x-tex">t</annotation></semantics></math>, et <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>h</mi><annotation encoding="application/x-tex">h</annotation></semantics></math> le coût de garde d’un mois. Alors <math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>p</mi><mrow><mi>t</mi><mo>+</mo><mn>1</mn></mrow></msub><mo>≤</mo><msub><mi>p</mi><mi>t</mi></msub><mo>+</mo><mi>h</mi><mi>.</mi></mrow><annotation encoding="application/x-tex">p_{t+1}\le p_t+h .</annotation></semantics></math> Si le meilleur plan garde un stock à la fin du mois <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>t</mi><annotation encoding="application/x-tex">t</annotation></semantics></math>, alors <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>p</mi><mrow><mi>t</mi><mo>+</mo><mn>1</mn></mrow></msub><mo>=</mo><msub><mi>p</mi><mi>t</mi></msub><mo>+</mo><mi>h</mi></mrow><annotation encoding="application/x-tex">p_{t+1}=p_t+h</annotation></semantics></math>.</p>
+</div>
+<div class="preuve enonce">
+<p>Démonstration</p>
+<p>L’inconnue <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>k</mi><mi>t</mi></msub><annotation encoding="application/x-tex">k_t</annotation></semantics></math> apparaît dans deux égalités&nbsp;: avec <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><mn>1</mn></mrow><annotation encoding="application/x-tex">-1</annotation></semantics></math> au mois <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>t</mi><annotation encoding="application/x-tex">t</annotation></semantics></math>, et avec <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>+</mi><mn>1</mn></mrow><annotation encoding="application/x-tex">+1</annotation></semantics></math> au mois <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>t</mi><mo>+</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">t+1</annotation></semantics></math>. Dans un problème où l’on minimise, un prix fictif n’attribue jamais à une inconnue plus que son coût&nbsp;: <math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><msub><mi>p</mi><mi>t</mi></msub><mo>+</mo><msub><mi>p</mi><mrow><mi>t</mi><mo>+</mo><mn>1</mn></mrow></msub><mo>≤</mo><mi>h</mi><mi>.</mi></mrow><annotation encoding="application/x-tex">-p_t+p_{t+1}\le h .</annotation></semantics></math> C’est la première partie. Si <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>k</mi><mi>t</mi></msub><mo>&gt;</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">k_t&gt;0</annotation></semantics></math>, les écarts complémentaires (chapitre 6) donnent l’égalité.</p>
+</div>
+<p>L’idée est simple. Si une pièce valait beaucoup plus le mois prochain, on en fabriquerait une aujourd’hui, et on la garderait. Quand le stock est vide, le prix peut au contraire baisser d’un coup.</p>
+</section>
+<section id="fragilité-1" class="level2">
+<h2 class="anchored" data-anchor-id="fragilité-1">Fragilité</h2>
+<ul>
+<li><strong>Une commande de plus.</strong> Au quatrième mois, un client demande une pièce. Elle coûte 15. On refuse s’il paie moins. Ce prix est bon pour 20 pièces&nbsp;: après, les heures supplémentaires du troisième mois sont pleines, et le prix passe à 16.</li>
+<li><strong>Le coût de garde.</strong> Les pièces du premier mois attendent deux mois pour servir au troisième. Elles évitent une heure supplémentaire, qui coûte 4 de plus. Si garder coûte plus de 2 par mois, cela ne vaut plus la peine. On fait alors 80 pièces au premier mois, et 30 en heures supplémentaires au troisième.</li>
+<li><strong>La prévision.</strong> Le modèle suppose que l’on connaît la demande quatre mois à l’avance. C’est l’hypothèse la plus fragile.</li>
+</ul>
+<div class="exemple enonce">
+<p>Exemple 9.3 <em>La note pour le chef d'atelier</em></p>
+<p><strong>Le plan.</strong> Faire 100 pièces chaque mois en heures normales, dès maintenant. Prévoir 10 pièces en heures supplémentaires au troisième mois, et 30 au quatrième. Coût total&nbsp;: 4&nbsp;620 milliers de dinars.</p>
+<p><strong>Prix minimum.</strong> Pour une commande de plus au quatrième mois, ne pas accepter moins de 15 par pièce, jusqu’à 20 pièces.</p>
+<p><strong>À surveiller.</strong> Le stock monte à 30 pièces à la fin du deuxième mois. Y a-t-il la place&nbsp;? Si garder une pièce coûte plus de 2 par mois, il faut refaire le plan.</p>
+<p><strong>À refaire chaque mois.</strong> Les demandes des mois 3 et 4 sont des prévisions. On applique le premier mois, puis on recalcule.</p>
+</div>
+<div class="reperes enonce">
+<p>Repères <em>Un tableau pour planifier</em></p>
+<p>En 1956, Edward Bowman montre que ce problème s’écrit comme un problème de transport&nbsp;: on «&nbsp;transporte&nbsp;» des pièces d’un mois vers un autre <span class="citation" data-cites="bowman1956">(<a href="#ref-bowman1956" role="doc-biblioref">Bowman, 1956</a>)</span>. Un volume de cette bibliothèque reprendra cette idée avec les réseaux.</p>
+</div>
+</section>
+</section>
+<section id="magasin" class="level1">
+<h1>Le magasin&nbsp;: combien d’employés&nbsp;?</h1>
+<section id="question-et-données-2" class="level2">
+<h2 class="anchored" data-anchor-id="question-et-données-2">Question et données</h2>
+<p>Un magasin est ouvert tous les jours. Chaque employé travaille cinq jours de suite, puis se repose deux jours. Voici le nombre de personnes nécessaires&nbsp;:</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th style="text-align: right;">lun</th>
+<th style="text-align: right;">mar</th>
+<th style="text-align: right;">mer</th>
+<th style="text-align: right;">jeu</th>
+<th style="text-align: right;">ven</th>
+<th style="text-align: right;">sam</th>
+<th style="text-align: right;">dim</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: right;">13</td>
+<td style="text-align: right;">11</td>
+<td style="text-align: right;">8</td>
+<td style="text-align: right;">11</td>
+<td style="text-align: right;">7</td>
+<td style="text-align: right;">11</td>
+<td style="text-align: right;">12</td>
+</tr>
+</tbody>
+</table>
+<p>Combien faut-il d’employés, au moins&nbsp;?</p>
+</section>
+<section id="modèle-2" class="level2">
+<h2 class="anchored" data-anchor-id="modèle-2">Modèle</h2>
+<p>Une première idée serait de prendre pour inconnue le nombre de présents chaque jour. Mais ces sept nombres sont liés, et on ne saurait pas écrire les repos. La bonne inconnue est <strong>le jour où la semaine de travail commence</strong>.</p>
+<p>On note <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>x</mi><mi>j</mi></msub><annotation encoding="application/x-tex">x_j</annotation></semantics></math> le nombre d’employés qui commencent le jour <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>j</mi><annotation encoding="application/x-tex">j</annotation></semantics></math>. Le lundi, on voit ceux qui ont commencé le lundi, le dimanche, le samedi, le vendredi ou le jeudi&nbsp;: <math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>x</mi><mtext mathvariant="normal">lun</mtext></msub><mo>+</mo><msub><mi>x</mi><mtext mathvariant="normal">dim</mtext></msub><mo>+</mo><msub><mi>x</mi><mtext mathvariant="normal">sam</mtext></msub><mo>+</mo><msub><mi>x</mi><mtext mathvariant="normal">ven</mtext></msub><mo>+</mo><msub><mi>x</mi><mtext mathvariant="normal">jeu</mtext></msub><mo>≥</mo><mn>13</mn><mi>.</mi></mrow><annotation encoding="application/x-tex">x_{\text{lun}}+x_{\text{dim}}+x_{\text{sam}}+x_{\text{ven}}+x_{\text{jeu}}\ge13 .</annotation></semantics></math> On écrit une ligne de ce genre par jour, et on minimise la somme des sept inconnues.</p>
+</section>
+<section id="une-réponse-étrange" class="level2">
+<h2 class="anchored" data-anchor-id="une-réponse-étrange">Une réponse étrange</h2>
+<p>Le logiciel donne 15,33 employés&nbsp;:</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th style="text-align: right;">lun</th>
+<th style="text-align: right;">mar</th>
+<th style="text-align: right;">mer</th>
+<th style="text-align: right;">jeu</th>
+<th style="text-align: right;">ven</th>
+<th style="text-align: right;">sam</th>
+<th style="text-align: right;">dim</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">2,33</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">4,33</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">4,33</td>
+<td style="text-align: right;">3,33</td>
+</tr>
+</tbody>
+</table>
+<p>On ne peut pas embaucher un tiers de personne. Que faire&nbsp;?</p>
+<p><em>Arrondir vers le haut</em> donne <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mo>+</mo><mn>3</mn><mo>+</mo><mn>0</mn><mo>+</mo><mn>5</mn><mo>+</mo><mn>0</mn><mo>+</mo><mn>5</mn><mo>+</mo><mn>4</mn><mo>=</mo><mn>18</mn></mrow><annotation encoding="application/x-tex">1+3+0+5+0+5+4=18</annotation></semantics></math>. Ce planning est possible, car on n’a fait qu’ajouter des gens. Mais il est peut-être trop cher.</p>
+<p><em>Enlever une personne, tant que c’est possible.</em> Avec 18 personnes, on voit 15, 13, 13, 13, 9, 13 et 14 présents. Il y en a deux de trop chaque jour, au moins. On enlève deux personnes qui commencent le dimanche. Il en reste <strong>16</strong>, et tous les besoins sont couverts&nbsp;:</p>
+<figure id="dessin-planning" class="figure"><svg xmlns="http://www.w3.org/2000/svg" class="fig" viewbox="0 0 760 250" role="img" aria-label="Présents chaque jour avec 16 employés ; le trait indique le besoin, couvert tous les jours"><polyline points="40.0,214.0 740.0,214.0" fill="none" stroke="var(--texte)" stroke-width="1.5" stroke-linejoin="round"></polyline><rect x="58" y="64.5" width="62" height="149.5" fill="var(--domaine)" fill-opacity="1"></rect><polyline points="49.0,64.5 129.0,64.5" fill="none" stroke="var(--texte)" stroke-width="4" stroke-linejoin="round"></polyline><text x="89.0" y="54.5" text-anchor="middle" style="font:600 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">13</text><text x="89.0" y="236.0" text-anchor="middle" style="font:600 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">lun</text><rect x="156" y="87.5" width="62" height="126.5" fill="var(--domaine)" fill-opacity="1"></rect><polyline points="147.0,87.5 227.0,87.5" fill="none" stroke="var(--texte)" stroke-width="4" stroke-linejoin="round"></polyline><text x="187.0" y="77.5" text-anchor="middle" style="font:600 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">11</text><text x="187.0" y="236.0" text-anchor="middle" style="font:600 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">mar</text><rect x="254" y="87.5" width="62" height="126.5" fill="var(--domaine)" fill-opacity="0.3"></rect><polyline points="245.0,122.0 325.0,122.0" fill="none" stroke="var(--texte)" stroke-width="4" stroke-linejoin="round"></polyline><text x="285.0" y="77.5" text-anchor="middle" style="font:600 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">11</text><text x="285.0" y="236.0" text-anchor="middle" style="font:400 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">mer</text><rect x="352" y="87.5" width="62" height="126.5" fill="var(--domaine)" fill-opacity="1"></rect><polyline points="343.0,87.5 423.0,87.5" fill="none" stroke="var(--texte)" stroke-width="4" stroke-linejoin="round"></polyline><text x="383.0" y="77.5" text-anchor="middle" style="font:600 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">11</text><text x="383.0" y="236.0" text-anchor="middle" style="font:600 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">jeu</text><rect x="450" y="110.5" width="62" height="103.5" fill="var(--domaine)" fill-opacity="0.3"></rect><polyline points="441.0,133.5 521.0,133.5" fill="none" stroke="var(--texte)" stroke-width="4" stroke-linejoin="round"></polyline><text x="481.0" y="100.5" text-anchor="middle" style="font:600 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">9</text><text x="481.0" y="236.0" text-anchor="middle" style="font:400 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">ven</text><rect x="548" y="64.5" width="62" height="149.5" fill="var(--domaine)" fill-opacity="1"></rect><polyline points="539.0,87.5 619.0,87.5" fill="none" stroke="var(--texte)" stroke-width="4" stroke-linejoin="round"></polyline><text x="579.0" y="54.5" text-anchor="middle" style="font:600 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">13</text><text x="579.0" y="236.0" text-anchor="middle" style="font:600 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">sam</text><rect x="646" y="76.0" width="62" height="138.0" fill="var(--domaine)" fill-opacity="0.3"></rect><polyline points="637.0,76.0 717.0,76.0" fill="none" stroke="var(--texte)" stroke-width="4" stroke-linejoin="round"></polyline><text x="677.0" y="66.0" text-anchor="middle" style="font:600 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">12</text><text x="677.0" y="236.0" text-anchor="middle" style="font:400 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">dim</text></svg><figcaption>
+<strong>Figure&nbsp;9.4.</strong> Les présents, avec 16 employés. Le trait est le besoin du jour.
+</figcaption></figure>
+</section>
+<section id="preuve-2" class="level2">
+<h2 class="anchored" data-anchor-id="preuve-2">Preuve</h2>
+<p>Peut-on descendre à 15&nbsp;? Regardons seulement quatre jours&nbsp;: lundi, mardi, jeudi et samedi. Ils demandent <math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>13</mn><mo>+</mo><mn>11</mn><mo>+</mo><mn>11</mn><mo>+</mo><mn>11</mn><mo>=</mo><mn>46</mn><mspace width="0.222em"></mspace><mtext mathvariant="normal">présences</mtext><mi>.</mi></mrow><annotation encoding="application/x-tex">13+11+11+11=46\ \text{présences} .</annotation></semantics></math> Un employé se repose deux jours de suite. Or, parmi deux jours de suite, il y a toujours au moins un de ces quatre jours. Chaque employé en couvre donc <strong>trois au plus</strong>. Avec 15 employés, on a au plus 45 présences, et il en faut 46. C’est impossible. <strong>La réponse est 16.</strong></p>
+<p>Comment a-t-on choisi ces quatre jours&nbsp;? Ce sont ceux dont le prix fictif n’est pas nul. Ils valent <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mfrac><mn>1</mn><mn>3</mn></mfrac><annotation encoding="application/x-tex">\frac13</annotation></semantics></math> chacun, et <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mfrac><mn>46</mn><mn>3</mn></mfrac><mo>=</mo><mtext mathvariant="normal">15,33</mtext></mrow><annotation encoding="application/x-tex">\frac{46}3=\text{15,33}</annotation></semantics></math>. Le programme linéaire n’a pas donné le planning, mais il a donné la preuve.</p>
+<div id="prop-borne" class="proposition enonce">
+<p>Proposition 9.4 <em>Une limite sûre pour les nombres entiers</em></p>
+<p>Soit <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>z</mi><annotation encoding="application/x-tex">z</annotation></semantics></math> le plus petit total d’un programme linéaire. Si l’on exige en plus des nombres entiers, et si chaque unité compte pour 1 dans le total, alors le meilleur total entier est au moins <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>z</mi><annotation encoding="application/x-tex">z</annotation></semantics></math>, arrondi vers le haut.</p>
+</div>
+<div class="preuve enonce">
+<p>Démonstration</p>
+<p>Une solution entière est aussi une solution du programme linéaire. Son total est donc au moins <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>z</mi><annotation encoding="application/x-tex">z</annotation></semantics></math>. Mais ce total est un nombre entier. Il est donc au moins égal au premier entier qui n’est pas plus petit que <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>z</mi><annotation encoding="application/x-tex">z</annotation></semantics></math>.</p>
+</div>
+<p>Ici, <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>z</mi><mo>=</mo><mtext mathvariant="normal">15,33</mtext></mrow><annotation encoding="application/x-tex">z=\text{15,33}</annotation></semantics></math> et l’on a trouvé un planning avec 16 personnes. La limite est atteinte, donc 16 est le meilleur. Ce n’est pas toujours aussi facile&nbsp;: parfois, la limite n’est pas atteinte, et il faut d’autres méthodes. Ce sera l’objet du volume sur les nombres entiers.</p>
+<div class="attention enonce">
+<p>Attention <em>Arrondir n'est pas résoudre</em></p>
+<p>Arrondir vers le haut donne ici une réponse possible, mais trop chère. Dans d’autres problèmes, l’arrondi ne respecte même plus les contraintes. On le vérifie toujours, et on le compare à la limite.</p>
+</div>
+</section>
+<section id="fragilité-2" class="level2">
+<h2 class="anchored" data-anchor-id="fragilité-2">Fragilité</h2>
+<p>Le lundi décide. Si le magasin accepte 12 personnes le lundi, au lieu de 13, les quatre jours demandent 45 présences, et 15 employés peuvent suffire. L’exercice 9 le montre. Une personne de moins le mercredi, au contraire, ne change rien&nbsp;: son prix fictif est nul, et il y a déjà trois personnes de trop.</p>
+<div class="exemple enonce">
+<p>Exemple 9.5 <em>La note pour le gérant</em></p>
+<p><strong>Combien.</strong> Il faut 16 employés. Avec 15, c’est impossible, quel que soit le planning.</p>
+<p><strong>Qui commence quand.</strong> Un le lundi, trois le mardi, cinq le jeudi, cinq le samedi, deux le dimanche.</p>
+<p><strong>Une économie possible.</strong> Avec 12 personnes le lundi au lieu de 13, on passe à 15 employés. La treizième personne est-elle vraiment nécessaire&nbsp;?</p>
+<p><strong>À savoir.</strong> Il y a trois personnes de plus que nécessaire le mercredi, deux le vendredi et deux le samedi. Ces jours conviennent pour les congés ou la formation. Le calcul ne compte pas les absences.</p>
+</div>
+<div class="reperes enonce">
+<p>Repères <em>Des péages aux magasins</em></p>
+<p>En 1954, George Dantzig propose d’utiliser la programmation linéaire pour les horaires des employés d’un péage <span class="citation" data-cites="dantzig1954">(<a href="#ref-dantzig1954" role="doc-biblioref">Dantzig, 1954</a>)</span>. En 1976, Kenneth Baker fait le point sur les plannings qui se répètent <span class="citation" data-cites="baker1976">(<a href="#ref-baker1976" role="doc-biblioref">Baker, 1976</a>)</span>. En 1980, John Bartholdi, James Orlin et Donald Ratliff étudient les plannings où, comme ici, les jours de travail se suivent <span class="citation" data-cites="bartholdi1980">(<a href="#ref-bartholdi1980" role="doc-biblioref">Bartholdi et al., 1980</a>)</span>.</p>
+</div>
+<div class="essai" id="essai"><p class="essai-t">Essayez : faites le planning du magasin</p><p id="es-q">Combien d’employés commencent chaque jour ? Couvrez tous les besoins avec le moins de personnes possible.</p><div class="arrivees"><label for="es-0">Lundi : <output id="es-0o">1</output><input type="range" id="es-0" min="0" max="8" step="1" value="1"></label><label for="es-1">Mardi : <output id="es-1o">3</output><input type="range" id="es-1" min="0" max="8" step="1" value="3"></label><label for="es-2">Mercredi : <output id="es-2o">0</output><input type="range" id="es-2" min="0" max="8" step="1" value="0"></label><label for="es-3">Jeudi : <output id="es-3o">5</output><input type="range" id="es-3" min="0" max="8" step="1" value="5"></label><label for="es-4">Vendredi : <output id="es-4o">0</output><input type="range" id="es-4" min="0" max="8" step="1" value="0"></label><label for="es-5">Samedi : <output id="es-5o">5</output><input type="range" id="es-5" min="0" max="8" step="1" value="5"></label><label for="es-6">Dimanche : <output id="es-6o">4</output><input type="range" id="es-6" min="0" max="8" step="1" value="4"></label></div><svg id="es-svg" role="img" aria-label="Présents et besoins pour chaque jour de la semaine"></svg><p id="es-lu" aria-live="polite"></p></div>
+<script src="../../_commun/essai-planning.js"></script>
+</section>
+</section>
+<section id="relire" class="level1">
+<h1>Relire un modèle</h1>
+<p>Les trois cas ont appris trois choses différentes.</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th style="text-align: left;">Cas</th>
+<th style="text-align: left;">Ce que les prix ont donné</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">L’éleveur</td>
+<td style="text-align: left;">la valeur d’un aliment que l’on n’a pas encore</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">L’atelier</td>
+<td style="text-align: left;">le prix minimum d’une commande</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Le magasin</td>
+<td style="text-align: left;">la preuve, même quand la réponse n’est pas entière</td>
+</tr>
+</tbody>
+</table>
+<p>Avant d’envoyer une note, on relit son travail avec cette grille.</p>
+<div class="methode enonce">
+<p>Méthode <em>Dix questions avant d'envoyer</em></p>
+<ol type="1">
+<li>La question du décideur est-elle écrite en une phrase&nbsp;?</li>
+<li>Chaque inconnue est-elle une chose qu’il peut vraiment décider&nbsp;?</li>
+<li>Les unités sont-elles les mêmes des deux côtés de chaque ligne&nbsp;?</li>
+<li>D’où vient chaque nombre&nbsp;? Lesquels sont des prévisions&nbsp;?</li>
+<li>Le plan respecte-t-il toutes les contraintes&nbsp;? L’a-t-on vérifié à la main&nbsp;?</li>
+<li>Le coût du plan est-il égal au total donné par les prix fictifs&nbsp;?</li>
+<li>Les réponses doivent-elles être entières&nbsp;?</li>
+<li>Quel nombre changerait la décision, s’il bougeait un peu&nbsp;?</li>
+<li>Qu’est-ce que le modèle ne dit pas&nbsp;?</li>
+<li>Une personne qui n’a pas lu ce livre comprend-elle la note&nbsp;?</li>
+</ol>
+</div>
+</section>
+<section id="calcul" class="level1">
+<h1>Vérifier par le calcul</h1>
+<section id="avec-r" class="level2">
+<h2 class="anchored" data-anchor-id="avec-r">Avec R</h2>
+<p>Pour l’éleveur, trois équations suffisent. La même matrice donne la recette, puis, une fois retournée, les prix fictifs.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="co"># colonnes : orge, soja, son ; lignes : proteines, energie, poids</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>N    <span class="ot">&lt;-</span> <span class="fu">rbind</span>(<span class="fu">c</span>(<span class="fl">0.10</span>, <span class="fl">0.45</span>, <span class="fl">0.15</span>), <span class="fu">c</span>(<span class="dv">3</span>, <span class="fl">2.5</span>, <span class="fl">1.5</span>), <span class="fu">c</span>(<span class="dv">1</span>, <span class="dv">1</span>, <span class="dv">1</span>))</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>prix <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="dv">40</span>, <span class="dv">100</span>, <span class="dv">20</span>)</span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>b    <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="dv">18</span>, <span class="dv">260</span>, <span class="dv">100</span>)</span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>x <span class="ot">&lt;-</span> <span class="fu">solve</span>(N, b)</span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>y <span class="ot">&lt;-</span> <span class="fu">solve</span>(<span class="fu">t</span>(N), prix)</span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span>(<span class="st">"recette :"</span>, x, <span class="st">"</span><span class="sc">\n</span><span class="st">"</span>)</span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span>(<span class="st">"cout    :"</span>, <span class="fu">sum</span>(prix <span class="sc">*</span> x), <span class="st">"</span><span class="sc">\n</span><span class="st">"</span>)</span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span>(<span class="st">"prix fictifs :"</span>, y, <span class="st">"</span><span class="sc">\n</span><span class="st">"</span>)</span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span>(<span class="st">"preuve  :"</span>, <span class="fu">sum</span>(y <span class="sc">*</span> b), <span class="st">"</span><span class="sc">\n</span><span class="st">"</span>)</span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a>mais <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="fl">0.09</span>, <span class="fl">3.3</span>, <span class="dv">1</span>)</span>
+<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span>(<span class="st">"le mais vaut :"</span>, <span class="fu">sum</span>(y <span class="sc">*</span> mais), <span class="st">"</span><span class="sc">\n</span><span class="st">"</span>)</span>
+<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a><span class="co"># avec du mais a 43 : il remplace l'orge</span></span>
+<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a>N2 <span class="ot">&lt;-</span> <span class="fu">cbind</span>(N[, <span class="dv">2</span><span class="sc">:</span><span class="dv">3</span>], mais); p2 <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="dv">100</span>, <span class="dv">20</span>, <span class="dv">43</span>)</span>
+<span id="cb1-15"><a href="#cb1-15" aria-hidden="true" tabindex="-1"></a>x2 <span class="ot">&lt;-</span> <span class="fu">solve</span>(N2, b); y2 <span class="ot">&lt;-</span> <span class="fu">solve</span>(<span class="fu">t</span>(N2), p2)</span>
+<span id="cb1-16"><a href="#cb1-16" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span>(<span class="st">"recette :"</span>, x2, <span class="st">" cout :"</span>, <span class="fu">sum</span>(p2 <span class="sc">*</span> x2), <span class="st">"</span><span class="sc">\n</span><span class="st">"</span>)</span>
+<span id="cb1-17"><a href="#cb1-17" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span>(<span class="st">"l'orge vaut maintenant :"</span>, <span class="fu">round</span>(<span class="fu">sum</span>(y2 <span class="sc">*</span> N[, <span class="dv">1</span>]), <span class="dv">2</span>), <span class="st">"</span><span class="sc">\n</span><span class="st">"</span>)</span></code></pre></div><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></div>
+<pre class="sortie">recette : 60 20 20
+cout    : 4800
+prix fictifs : 200 20 -40
+preuve  : 4800
+le mais vaut : 44
+recette : 20 30 50  cout : 4750
+l'orge vaut maintenant : 39.17</pre>
+<p>Avec le maïs, l’orge vaut 39,17&nbsp;DA et coûte 40&nbsp;DA&nbsp;: on ne l’achète plus.</p>
+</section>
+<section id="avec-python" class="level2">
+<h2 class="anchored" data-anchor-id="avec-python">Avec Python</h2>
+<p>Pour l’atelier et le magasin, on utilise une bibliothèque. La fonction <code>linprog</code> résout le programme linéaire, et <code>milp</code> cherche des nombres entiers.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> scipy.optimize <span class="im">import</span> linprog, milp, LinearConstraint</span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a><span class="co"># l'atelier : 4 mois ; normales, supplementaires, stocks</span></span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a>d <span class="op">=</span> [<span class="dv">80</span>, <span class="dv">90</span>, <span class="dv">130</span>, <span class="dv">140</span>]</span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a>cout <span class="op">=</span> [<span class="dv">10</span>] <span class="op">*</span> <span class="dv">4</span> <span class="op">+</span> [<span class="dv">14</span>] <span class="op">*</span> <span class="dv">4</span> <span class="op">+</span> [<span class="dv">1</span>] <span class="op">*</span> <span class="dv">4</span></span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a>R <span class="op">=</span> np.hstack([np.eye(<span class="dv">4</span>), np.eye(<span class="dv">4</span>), np.eye(<span class="dv">4</span>, k<span class="op">=-</span><span class="dv">1</span>) <span class="op">-</span> np.eye(<span class="dv">4</span>)])</span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a>bornes <span class="op">=</span> [(<span class="dv">0</span>, <span class="dv">100</span>)] <span class="op">*</span> <span class="dv">4</span> <span class="op">+</span> [(<span class="dv">0</span>, <span class="dv">30</span>)] <span class="op">*</span> <span class="dv">4</span> <span class="op">+</span> [(<span class="dv">0</span>, <span class="va">None</span>)] <span class="op">*</span> <span class="dv">4</span></span>
+<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a>r <span class="op">=</span> linprog(cout, A_eq<span class="op">=</span>R, b_eq<span class="op">=</span>d, bounds<span class="op">=</span>bornes)</span>
+<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a>z <span class="op">=</span> np.<span class="bu">round</span>(r.x).astype(<span class="bu">int</span>)</span>
+<span id="cb2-10"><a href="#cb2-10" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"normales"</span>, z[:<span class="dv">4</span>], <span class="st">"suppl."</span>, z[<span class="dv">4</span>:<span class="dv">8</span>], <span class="st">"stocks"</span>, z[<span class="dv">8</span>:])</span>
+<span id="cb2-11"><a href="#cb2-11" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"cout"</span>, <span class="bu">round</span>(r.fun), <span class="st">" prix"</span>, np.<span class="bu">round</span>(r.eqlin.marginals))</span>
+<span id="cb2-12"><a href="#cb2-12" aria-hidden="true" tabindex="-1"></a><span class="co"># le magasin : un employe commence le jour j, pour 5 jours</span></span>
+<span id="cb2-13"><a href="#cb2-13" aria-hidden="true" tabindex="-1"></a>D <span class="op">=</span> np.array([<span class="dv">13</span>, <span class="dv">11</span>, <span class="dv">8</span>, <span class="dv">11</span>, <span class="dv">7</span>, <span class="dv">11</span>, <span class="dv">12</span>])</span>
+<span id="cb2-14"><a href="#cb2-14" aria-hidden="true" tabindex="-1"></a>A <span class="op">=</span> np.array([[(i <span class="op">-</span> j) <span class="op">%</span> <span class="dv">7</span> <span class="op">&lt;</span> <span class="dv">5</span> <span class="cf">for</span> j <span class="kw">in</span> <span class="bu">range</span>(<span class="dv">7</span>)]</span>
+<span id="cb2-15"><a href="#cb2-15" aria-hidden="true" tabindex="-1"></a>              <span class="cf">for</span> i <span class="kw">in</span> <span class="bu">range</span>(<span class="dv">7</span>)], <span class="bu">float</span>)</span>
+<span id="cb2-16"><a href="#cb2-16" aria-hidden="true" tabindex="-1"></a>r <span class="op">=</span> linprog(np.ones(<span class="dv">7</span>), <span class="op">-</span>A, <span class="op">-</span>D)</span>
+<span id="cb2-17"><a href="#cb2-17" aria-hidden="true" tabindex="-1"></a>haut <span class="op">=</span> np.ceil(r.x <span class="op">-</span> <span class="fl">1e-9</span>)</span>
+<span id="cb2-18"><a href="#cb2-18" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"lineaire"</span>, <span class="bu">round</span>(r.fun, <span class="dv">2</span>), <span class="st">" arrondi"</span>, <span class="bu">int</span>(haut.<span class="bu">sum</span>()))</span>
+<span id="cb2-19"><a href="#cb2-19" aria-hidden="true" tabindex="-1"></a>e <span class="op">=</span> milp(np.ones(<span class="dv">7</span>), integrality<span class="op">=</span>np.ones(<span class="dv">7</span>),</span>
+<span id="cb2-20"><a href="#cb2-20" aria-hidden="true" tabindex="-1"></a>         constraints<span class="op">=</span>LinearConstraint(A, D, np.inf))</span>
+<span id="cb2-21"><a href="#cb2-21" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"entier  "</span>, <span class="bu">round</span>(e.fun))</span>
+<span id="cb2-22"><a href="#cb2-22" aria-hidden="true" tabindex="-1"></a>x <span class="op">=</span> np.array([<span class="dv">1</span>, <span class="dv">3</span>, <span class="dv">0</span>, <span class="dv">5</span>, <span class="dv">0</span>, <span class="dv">5</span>, <span class="dv">2</span>])</span>
+<span id="cb2-23"><a href="#cb2-23" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"presents"</span>, (A <span class="op">@</span> x).astype(<span class="bu">int</span>), <span class="st">" total"</span>, x.<span class="bu">sum</span>())</span></code></pre></div><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></div>
+<pre class="sortie">normales [100 100 100 100] suppl. [ 0  0 10 30] stocks [20 30 10  0]
+cout 4620  prix [12. 13. 14. 15.]
+lineaire 15.33  arrondi 18
+entier   16
+presents [13 11 11 11  9 13 12]  total 16</pre>
+<p>On retrouve les deux plans du cours, les prix 12, 13, 14 et 15, et les trois totaux du magasin.</p>
+</section>
+</section>
+<section id="synthese" class="level1">
+<h1>Synthèse</h1>
+<div class="retenir enonce">
+<p>À retenir</p>
+<ul>
+<li>On part d’une question, et on revient à une décision.</li>
+<li>La bonne inconnue est celle qui rend les contraintes faciles à écrire.</li>
+<li>Un prix fictif sert à prouver, mais aussi à acheter, à vendre et à négocier.</li>
+<li>D’un mois au suivant, un prix monte au plus du coût de garde.</li>
+<li>Quand la réponse doit être entière, le programme linéaire donne une limite sûre.</li>
+<li>Une note dit quoi faire, jusqu’où, et ce qu’il faut vérifier.</li>
+</ul>
+</div>
+<p>Ce chapitre termine le volume. Vous savez maintenant formuler un programme linéaire, le résoudre, le prouver, le faire varier et l’expliquer. D’autres volumes suivent ces chemins&nbsp;: les réseaux, les nombres entiers et les décisions avec plusieurs buts.</p>
+</section>
+<section id="exercices" class="level1">
+<h1>Questions et exercices</h1>
+<section id="questions-de-compréhension" class="level2">
+<h2 class="anchored" data-anchor-id="questions-de-compréhension">Questions de compréhension</h2>
+<ol type="1">
+<li>Pourquoi le maïs, plus cher que l’orge, rend-il la recette moins chère&nbsp;?</li>
+<li>Pourquoi place-t-on les heures supplémentaires le plus tard possible&nbsp;?</li>
+<li>Pourquoi l’inconnue du magasin est-elle le jour du début, et non le nombre de présents&nbsp;?</li>
+<li>Que donne le programme linéaire quand sa réponse n’est pas entière&nbsp;?</li>
+<li>Pourquoi une note doit-elle dire ce que le modèle oublie&nbsp;?</li>
+</ol>
+</section>
+<section id="exercices-1" class="level2">
+<h2 class="anchored" data-anchor-id="exercices-1">Exercices</h2>
+<div class="exercice enonce">
+<p>Exercice 9.1 <em>Facile</em></p>
+<p>L’éleveur du cours essaie trois recettes&nbsp;: 70 kilos d’orge, 20 de soja et 10 de son&nbsp;; puis 62, 21 et 17&nbsp;; puis 50, 25 et 25.</p>
+<ol type="1">
+<li>Calculez les protéines, l’énergie et le coût de chaque recette.</li>
+<li>Quelles recettes sont possibles&nbsp;?</li>
+<li>Pour une recette possible, vérifiez que son coût est supérieur ou égal à 4&nbsp;800&nbsp;DA.</li>
+</ol>
+</div>
+<div class="exercice enonce">
+<p>Exercice 9.2 <em>Facile</em></p>
+<p>On propose à l’éleveur deux nouveaux aliments. Les pois ont 22&nbsp;% de protéines et 2&nbsp;800 kilocalories par kilo, et coûtent 55&nbsp;DA. L’avoine a 11&nbsp;% de protéines et 2&nbsp;600 kilocalories, et coûte 36&nbsp;DA.</p>
+<ol type="1">
+<li>Combien vaut un kilo de chaque aliment, avec les prix fictifs du cours&nbsp;?</li>
+<li>Lequel faut-il essayer&nbsp;?</li>
+<li>À quel prix l’avoine deviendrait-elle intéressante&nbsp;?</li>
+</ol>
+</div>
+<div class="exercice enonce">
+<p>Exercice 9.3 <em>Facile</em></p>
+<p>L’atelier du cours reçoit quatre propositions pour une pièce de plus&nbsp;: 12,5 au mois 2&nbsp;; 14,5 au mois 3&nbsp;; 15 au mois 4&nbsp;; 11 au mois 1.</p>
+<ol type="1">
+<li>Laquelle faut-il accepter&nbsp;?</li>
+<li>Laquelle ne change rien au résultat&nbsp;?</li>
+<li>Un client demande 30 pièces de plus au mois 4. Combien coûtent-elles en tout&nbsp;?</li>
+</ol>
+</div>
+<div class="exercice enonce">
+<p>Exercice 9.4 <em>Facile</em></p>
+<p>Un gérant propose ce planning pour le magasin du cours. Du lundi au dimanche, 2, 3, 1, 4, 0, 4 et 2 personnes commencent leur semaine.</p>
+<ol type="1">
+<li>Combien y a-t-il d’employés&nbsp;? Combien de présents chaque jour&nbsp;?</li>
+<li>Quels jours manque-t-il quelqu’un&nbsp;?</li>
+<li>Comparez avec le planning du cours. Qui faut-il déplacer&nbsp;?</li>
+</ol>
+</div>
+<div class="exercice enonce">
+<p>Exercice 9.5 <em>Moyen</em></p>
+<p>L’aliment doit maintenant contenir au moins <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>q</mi><annotation encoding="application/x-tex">q</annotation></semantics></math> kilos de protéines. L’énergie et le poids ne changent pas.</p>
+<ol type="1">
+<li>Écrivez les deux équations du coin, comme dans le cours, et trouvez <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>x</mi><mn>2</mn></msub><annotation encoding="application/x-tex">x_2</annotation></semantics></math> et <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>x</mi><mn>3</mn></msub><annotation encoding="application/x-tex">x_3</annotation></semantics></math> avec <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>q</mi><annotation encoding="application/x-tex">q</annotation></semantics></math>.</li>
+<li>Donnez la recette et le coût pour <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>q</mi><mo>=</mo><mn>19</mn></mrow><annotation encoding="application/x-tex">q=19</annotation></semantics></math>. Le prix de 200&nbsp;DA est-il confirmé&nbsp;?</li>
+<li>Entre quelles valeurs de <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>q</mi><annotation encoding="application/x-tex">q</annotation></semantics></math> cette recette a-t-elle un sens&nbsp;?</li>
+</ol>
+</div>
+<div class="exercice enonce">
+<p>Exercice 9.6 <em>Moyen</em></p>
+<p>Au mois 3, une machine est en réparation&nbsp;: l’atelier ne peut pas faire d’heures supplémentaires ce mois-là.</p>
+<ol type="1">
+<li>Raisonnez comme dans le cours, et donnez le nouveau plan.</li>
+<li>Combien coûte cette panne&nbsp;?</li>
+<li>Trouvez les quatre prix fictifs. Vérifiez votre coût avec eux.</li>
+</ol>
+</div>
+<div class="exercice enonce">
+<p>Exercice 9.7 <em>Moyen</em></p>
+<p>L’entrepôt de l’atelier ne peut pas contenir plus de 25 pièces à la fin d’un mois.</p>
+<ol type="1">
+<li>Quel mois pose problème dans le plan du cours&nbsp;?</li>
+<li>Corrigez le plan. Combien coûte ce manque de place&nbsp;?</li>
+<li>Que vaut une place de plus dans l’entrepôt&nbsp;? Expliquez ce nombre.</li>
+</ol>
+</div>
+<div class="exercice enonce">
+<p>Exercice 9.8 <em>Moyen</em></p>
+<p>Un service d’accueil est ouvert jour et nuit. La journée a six périodes de quatre heures. Un agent travaille deux périodes de suite. Il faut 6, 10, 8, 9, 12 et 5 agents, de la première à la sixième période.</p>
+<ol type="1">
+<li>Écrivez le modèle. L’inconnue <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>x</mi><mi>j</mi></msub><annotation encoding="application/x-tex">x_j</annotation></semantics></math> est le nombre d’agents qui commencent à la période <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>j</mi><annotation encoding="application/x-tex">j</annotation></semantics></math>.</li>
+<li>Montrez qu’il faut au moins 26 agents, en regardant seulement les périodes 1, 3 et 5.</li>
+<li>Trouvez un planning avec 26 agents. Que peut-on conclure&nbsp;?</li>
+</ol>
+</div>
+<div class="exercice enonce">
+<p>Exercice 9.9 <em>Moyen</em></p>
+<p>Le magasin accepte 12 personnes le lundi, au lieu de 13.</p>
+<ol type="1">
+<li>Quelle limite les quatre jours lundi, mardi, jeudi et samedi donnent-ils&nbsp;?</li>
+<li>Vérifiez que trois personnes le mardi, quatre le jeudi, quatre le samedi et quatre le dimanche forment un planning possible.</li>
+<li>Un employé coûte 60&nbsp;000&nbsp;DA par mois. Combien coûte la treizième personne du lundi&nbsp;?</li>
+</ol>
+</div>
+<div class="exercice enonce">
+<p>Exercice 9.10 <em>Avancé</em></p>
+<p>On reprend l’atelier, sans utiliser d’ordinateur. Soit <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>p</mi><mi>t</mi></msub><annotation encoding="application/x-tex">p_t</annotation></semantics></math> le prix fictif du mois <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>t</mi><annotation encoding="application/x-tex">t</annotation></semantics></math>.</p>
+<ol type="1">
+<li>Au mois 3, le nombre de pièces en heures supplémentaires est strictement entre 0 et 30. Montrez que <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>p</mi><mn>3</mn></msub><mo>=</mo><mn>14</mn></mrow><annotation encoding="application/x-tex">p_3=14</annotation></semantics></math>.</li>
+<li>Déduisez-en <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>p</mi><mn>1</mn></msub><annotation encoding="application/x-tex">p_1</annotation></semantics></math>, <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>p</mi><mn>2</mn></msub><annotation encoding="application/x-tex">p_2</annotation></semantics></math> et <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>p</mi><mn>4</mn></msub><annotation encoding="application/x-tex">p_4</annotation></semantics></math> avec la proposition du cours. Ces prix sont donc les seuls possibles.</li>
+<li>Le coût de garde passe à <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>h</mi><annotation encoding="application/x-tex">h</annotation></semantics></math>, avec <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0</mn><mo>≤</mo><mi>h</mi><mo>≤</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">0\le h\le2</annotation></semantics></math>. Donnez les quatre prix, et montrez que le plan du cours reste le meilleur. Que se passe-t-il quand <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>h</mi><mo>&gt;</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">h&gt;2</annotation></semantics></math>&nbsp;?</li>
+</ol>
+</div>
+<div class="exercice enonce">
+<p>Exercice 9.11 <em>Avancé</em></p>
+<p>Dans le magasin, on veut toutes les limites du type «&nbsp;quatre jours, et trois présences au plus par employé&nbsp;».</p>
+<ol type="1">
+<li>Montrez que cette limite est vraie pour quatre jours donnés si, et seulement si, les trois autres jours ne contiennent jamais deux jours qui se suivent. Le dimanche et le lundi se suivent.</li>
+<li>Combien y a-t-il de choix de ce type dans une semaine&nbsp;? Faites la liste.</li>
+<li>Calculez la limite pour chaque choix, avec les besoins du cours. Laquelle est la meilleure&nbsp;?</li>
+</ol>
+</div>
+<div class="exercice enonce">
+<p>Exercice 9.12 <em>Avancé</em></p>
+<p><strong>Mini-projet.</strong> Une ferme a 40 hectares, 120 unités d’eau et 100 journées de travail. Pour un hectare&nbsp;:</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th style="text-align: left;"></th>
+<th style="text-align: right;">Eau</th>
+<th style="text-align: right;">Travail</th>
+<th style="text-align: right;">Gain</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Blé</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">3</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Pomme de terre</td>
+<td style="text-align: right;">5</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">7</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Oignon</td>
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">6</td>
+</tr>
+</tbody>
+</table>
+<p>Le gain est en dizaines de milliers de dinars. Suivez les sept étapes du cours.</p>
+<ol type="1">
+<li>Écrivez le modèle, puis trouvez le meilleur plan.</li>
+<li>Prouvez votre réponse avec les prix fictifs. Que valent la terre, l’eau et le travail&nbsp;?</li>
+<li>Pour quels gains du blé le plan reste-t-il le même&nbsp;? Même question pour l’oignon.</li>
+<li>Écrivez la note pour l’agriculteur, en dix lignes au plus.</li>
+</ol>
+</div>
+<p>Les solutions détaillées sont dans <a href="../../documents/lin-09-cor.html">un document séparé</a>.</p>
+</section>
+</section>
+<section id="références" class="level1">
+<h1>Références</h1>
+<div id="refs" class="references csl-bib-body hanging-indent" data-entry-spacing="0" data-line-spacing="2" role="list">
+<div id="ref-baker1976" class="csl-entry" role="listitem">
+Baker, K. R. (1976). Workforce Allocation in Cyclical Scheduling Problems: A Survey. <em>Operational Research Quarterly</em>, <em>27</em>(1), 155‑167. <a href="https://doi.org/10.1057/jors.1976.30">https://doi.org/10.1057/jors.1976.30</a>
+</div>
+<div id="ref-bartholdi1980" class="csl-entry" role="listitem">
+Bartholdi, J. J., Orlin, J. B., et Ratliff, H. D. (1980). Cyclic Scheduling via Integer Programs with Circular Ones. <em>Operations Research</em>, <em>28</em>(5), 1074‑1085. <a href="https://doi.org/10.1287/opre.28.5.1074">https://doi.org/10.1287/opre.28.5.1074</a>
+</div>
+<div id="ref-bowman1956" class="csl-entry" role="listitem">
+Bowman, E. H. (1956). Production Scheduling by the Transportation Method of Linear Programming. <em>Operations Research</em>, <em>4</em>(1), 100‑103. <a href="https://doi.org/10.1287/opre.4.1.100">https://doi.org/10.1287/opre.4.1.100</a>
+</div>
+<div id="ref-dantzig1954" class="csl-entry" role="listitem">
+Dantzig, G. B. (1954). Letter to the Editor—A Comment on <span>Edie’s</span> <span>«&nbsp;Traffic Delays at Toll Booths&nbsp;»</span>. <em>Journal of the Operations Research Society of America</em>, <em>2</em>(3), 339‑341. <a href="https://doi.org/10.1287/opre.2.3.339">https://doi.org/10.1287/opre.2.3.339</a>
+</div>
+<div id="ref-dantzig1990" class="csl-entry" role="listitem">
+Dantzig, G. B. (1990). The Diet Problem. <em>Interfaces</em>, <em>20</em>(4), 43‑47. <a href="https://doi.org/10.1287/inte.20.4.43">https://doi.org/10.1287/inte.20.4.43</a>
+</div>
+<div id="ref-stigler1945" class="csl-entry" role="listitem">
+Stigler, G. J. (1945). The Cost of Subsistence. <em>Journal of Farm Economics</em>, <em>27</em>(2), 303‑314. <a href="https://doi.org/10.2307/1231810">https://doi.org/10.2307/1231810</a>
+</div>
+</div>
+<nav class="suite" aria-label="Chapitres voisins"><div><span>Chapitre précédent</span><a href="08-parametrique.html">Programmation paramétrique</a></div></nav>
+
+
+</section>
+
+</main> <!-- /main -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    // Ensure there is a toggle, if there isn't float one in the top right
+    if (window.document.querySelector('.quarto-color-scheme-toggle') === null) {
+      const toggle = window.document.createElement('button');
+      toggle.type = "button";
+      toggle.setAttribute("role", "switch");
+      toggle.setAttribute("aria-checked", "false");
+      toggle.classList.add('top-right');
+      toggle.classList.add('quarto-color-scheme-toggle');
+      toggle.setAttribute("aria-label", "Basculer le mode sombre");
+      toggle.onclick = function() { try { window.quartoToggleColorScheme(); } catch {} return false; };
+      const i = window.document.createElement("i");
+      i.classList.add('bi');
+      toggle.appendChild(i);
+      // Put the toggle in a landmark of its own, so that landmark navigation
+      // can reach it.
+      //
+      // The container is always a fresh direct child of body, and the toggle is
+      // never moved into page furniture that the theme or the author controls.
+      // The toggle is positioned against the page, so any ancestor that
+      // establishes a containing block captures it: a positioned element or a
+      // grid for position: absolute, and transform, filter, will-change or
+      // contain for position: fixed. A direct child of body has none of these
+      // to inherit, and the shift when one appears is silent and visual.
+      //
+      // ARIA says a document should have at most one banner, and axe reports a
+      // duplicate whether or not the banners carry distinct labels. So use a
+      // header when the page has no banner yet, and a named region otherwise.
+      //
+      // A header is a banner wherever it sits, unless it is inside sectioning
+      // content, so this cannot just look at the children of body: a custom
+      // page layout wraps the title block header in a plain div. An explicit
+      // role="banner" always counts.
+      const sectioning = 'article, aside, main, nav, section, [role="article"], [role="complementary"], [role="main"], [role="navigation"], [role="region"]';
+      const hasBanner = Array.from(
+        window.document.querySelectorAll('header:not([role]), [role="banner"]')
+      ).some(function(el) {
+        return el.hasAttribute("role") || el.closest(sectioning) === null;
+      });
+      const container = window.document.createElement(hasBanner ? "div" : "header");
+      if (hasBanner) {
+        container.setAttribute("role", "region");
+        container.setAttribute("aria-label", "Basculer le mode sombre");
+      }
+      container.classList.add('quarto-color-scheme-toggle-container');
+      container.appendChild(toggle);
+      window.document.body.appendChild(container);
+    }
+    setColorSchemeToggle(hasAlternateSentinel())
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copié");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copié");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp("https:\/\/kebhic\.github\.io\/optim\/");
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+      window.quartoDecorateExternalLinks = function (root) {
+     var links = (root || window.document).querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+          if (!link.classList.contains('no-external-icon')) {
+          }
+        }
+      }
+      };
+      window.quartoDecorateExternalLinks(window.document);
+    // Esc closes the popup (WCAG 1.4.13) and focus leaving both trigger and
+    // popup closes it (WCAG 2.4.11); tippy handles neither for interactive popups.
+    const hideOnEscAndFocusOut = {
+      name: 'hideOnEscAndFocusOut',
+      defaultValue: true,
+      fn(instance) {
+        const dismiss = () => {
+          // A show scheduled by the trigger delay would otherwise reopen it
+          instance.clearDelayTimeouts();
+          instance.hide();
+        };
+        const onKeyDown = (event) => {
+          if (event.key !== 'Escape') {
+            return;
+          }
+          // Keep Esc from also reaching page handlers (e.g. reveal.js overview),
+          // except an open reveal.js slide menu, which Esc should close too.
+          // The menu handles keys only when its keyboard option is on.
+          const menuHandlesEsc = window.Reveal?.getPlugin?.('menu')?.isOpen() &&
+            window.Reveal.getConfig().menu?.keyboard !== false;
+          if (!menuHandlesEsc) {
+            event.stopPropagation();
+          }
+          if (instance.popper.contains(window.document.activeElement)) {
+            // Disabled while refocusing so the focus trigger does not reopen it
+            instance.disable();
+            instance.reference.focus();
+            instance.enable();
+          }
+          dismiss();
+        };
+        const onFocusOut = (event) => {
+          const target = event.relatedTarget;
+          if (target && !instance.reference.contains(target) &&
+              !instance.popper.contains(target)) {
+            dismiss();
+          }
+        };
+        // On the trigger too: a click trigger (code-annotations: select) has no
+        // blur handling. Attached for the instance's lifetime so leaving the
+        // trigger also cancels a show still pending on the trigger delay.
+        instance.reference.addEventListener('focusout', onFocusOut);
+        return {
+          onShow() {
+            window.document.addEventListener('keydown', onKeyDown, true);
+            instance.popper.addEventListener('focusout', onFocusOut);
+          },
+          onHide() {
+            window.document.removeEventListener('keydown', onKeyDown, true);
+            instance.popper.removeEventListener('focusout', onFocusOut);
+          },
+          onDestroy() {
+            instance.reference.removeEventListener('focusout', onFocusOut);
+          },
+        };
+      },
+    };
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+        plugins: [hideOnEscAndFocusOut],
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          // Each band is positioned against its own containing block, which is
+          // not the offsetParent of the lines, so place it from client rects.
+          const placeBand = (band, firstEl, lastEl, codeBlock) => {
+            const container = band.offsetParent;
+            if (container === null) {
+              return;
+            }
+            const containerRect = container.getBoundingClientRect();
+            // Reveal.js scales slides with a transform, so convert client
+            // pixels back to the CSS pixels of the container.
+            const scale = containerRect.height / container.offsetHeight || 1;
+            const firstRect = firstEl.getBoundingClientRect();
+            const lastRect = lastEl.getBoundingClientRect();
+            const top = (firstRect.top - containerRect.top) / scale - container.clientTop + container.scrollTop;
+            const height = (lastRect.bottom - firstRect.top) / scale;
+            band.style.top = top - 2 + "px";
+            band.style.height = height + 4 + "px";
+            if (codeBlock) {
+              // Without the copy button wrapper, the containing block is wider
+              // than the code block, so span the code block explicitly.
+              const blockRect = codeBlock.getBoundingClientRect();
+              band.style.left = (blockRect.left - containerRect.left) / scale - container.clientLeft + container.scrollLeft + "px";
+              band.style.width = blockRect.width / scale + "px";
+            }
+          };
+          if (lineIds.length > 0) {
+            const el = window.document.getElementById(lineIds[0]);
+            const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+            const parent = el.parentElement.parentElement;
+            // cook up a div (if necessary) and position it
+            let div = window.document.getElementById("code-annotation-line-highlight");
+            if (div === null) {
+              div = window.document.createElement("div");
+              div.setAttribute("id", "code-annotation-line-highlight");
+              div.style.position = 'absolute';
+              parent.appendChild(div);
+            }
+            placeBand(div, el, lastEl, parent.closest("div.sourceCode") || parent);
+            let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+            if (gutterDiv === null) {
+              gutterDiv = window.document.createElement("div");
+              gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+              gutterDiv.style.position = 'absolute';
+              const codeCell = window.document.getElementById(targetCell);
+              const gutter = codeCell.querySelector('.code-annotation-gutter');
+              gutter.appendChild(gutterDiv);
+            }
+            placeBand(gutterDiv, el, lastEl);
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+  <script type="application/javascript">
+  window.quartoScrollableRegionsLabels = {"code":"Code défilable","output":"Sortie défilable"};
+  </script>
+</div> <!-- /content -->
+<footer class="footer">
+  <div class="nav-footer">
+    <div class="nav-footer-left">
+      &nbsp;
+    </div>   
+    <div class="nav-footer-center">
+<div class="pied">
+<div>
+<p>
+<strong>OPTIM</strong>
+</p>
+<p>
+Hicham Kebieche, Université Abderrahmane Mira de Béjaïa
+</p>
+<p>
+Textes&nbsp;: <a class="ligne" href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.fr">CC BY-NC-SA 4.0</a>. Programmes&nbsp;: MIT.
+</p>
+</div>
+<div>
+<a href="../../projet/index.html">Le projet</a><a href="../../projet/avancement.html">Avancement</a><a href="https://github.com/kebhic/optim">Sources du site</a>
+</div>
+<div>
+<a href="https://kebhic.github.io/mathematics/">Mathématiques</a><a href="https://kebhic.github.io/micro/">Microéconomie</a><a href="https://kebhic.github.io/macro/">Macroéconomie</a><a href="https://kebhic.github.io/stat_proba/">Statistique et probabilités</a><a href="https://kebhic.github.io/econometrics/">Econometrics</a>
+</div>
+</div>
+</div>
+    <div class="nav-footer-right">
+      &nbsp;
+    </div>
+  </div>
+</footer>
+
+
+
+
+</body></html>
