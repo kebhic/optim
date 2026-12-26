@@ -1,0 +1,1724 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="fr" xml:lang="fr"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.11.10">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+<meta name="description" content="Gestion de projet&nbsp;: PERT et CPM, chapitre 4.">
+
+<title>PERT et durées incertaines – OPTIM</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+/* CSS for citations */
+div.csl-bib-body { }
+div.csl-entry {
+  clear: both;
+  margin-bottom: 0em;
+}
+.hanging-indent div.csl-entry {
+  margin-left:2em;
+  text-indent:-2em;
+}
+div.csl-left-margin {
+  min-width:2em;
+  float:left;
+}
+div.csl-right-inline {
+  margin-left:2em;
+  padding-left:1em;
+}
+div.csl-indent {
+  margin-left: 2em;
+}</style>
+
+
+<script src="../../site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="../../site_libs/quarto-nav/headroom.min.js"></script>
+<script src="../../site_libs/clipboard/clipboard.min.js"></script>
+<script src="../../site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="../../site_libs/quarto-search/fuse.min.js"></script>
+<script src="../../site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="../../">
+<script src="../../site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="../../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="../../site_libs/quarto-html/scrollable-regions/scrollable-regions.js" type="module"></script>
+<script src="../../site_libs/quarto-html/popper.min.js"></script>
+<script src="../../site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="../../site_libs/quarto-html/anchor.min.js"></script>
+<link href="../../site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="../../site_libs/quarto-html/quarto-syntax-highlighting-f464d875ff700da5945df5f7ee5c383a.css" rel="stylesheet" class="quarto-color-scheme" id="quarto-text-highlighting-styles">
+<link href="../../site_libs/quarto-html/quarto-syntax-highlighting-dark-415d9d4835c8cb3f7f86b86795a7156b.css" rel="stylesheet" class="quarto-color-scheme quarto-color-alternate" id="quarto-text-highlighting-styles">
+<link href="../../site_libs/quarto-html/quarto-syntax-highlighting-f464d875ff700da5945df5f7ee5c383a.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
+<script src="../../site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="../../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="../../site_libs/bootstrap/bootstrap-3a33d8d969700d01769455d857638825.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="../../site_libs/bootstrap/bootstrap-dark-b1ff1ba9860619438314f42559710dbe.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<link href="../../site_libs/bootstrap/bootstrap-3a33d8d969700d01769455d857638825.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "navbar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "end",
+  "type": "overlay",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "language": {
+    "search-no-results-text": "Pas de résultats",
+    "search-matching-documents-text": "documents trouvés",
+    "search-copy-link-title": "Copier le lien vers la recherche",
+    "search-hide-matches-text": "Cacher les correspondances additionnelles",
+    "search-more-match-text": "correspondance de plus dans ce document",
+    "search-more-matches-text": "correspondances de plus dans ce document",
+    "search-clear-button-title": "Effacer",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Annuler",
+    "search-submit-button-title": "Envoyer",
+    "search-label": "Recherche"
+  }
+}</script>
+
+
+<link rel="stylesheet" href="../../_commun/jetons.css">
+<link rel="stylesheet" href="../../_commun/site.css">
+<link rel="canonical" href="https://kebhic.github.io/optim/lire/prj/04-pert.html">
+</head>
+
+<body class="nav-fixed chapitre lecture quarto-light"><a id="quarto-skip-link" class="visually-hidden-focusable" href="#quarto-document-content">Aller au contenu principal</a><script id="quarto-html-before-body" type="application/javascript">
+    const toggleBodyColorMode = (bsSheetEl) => {
+      const mode = bsSheetEl.getAttribute("data-mode");
+      const bodyEl = window.document.querySelector("body");
+      if (mode === "dark") {
+        bodyEl.classList.add("quarto-dark");
+        bodyEl.classList.remove("quarto-light");
+      } else {
+        bodyEl.classList.add("quarto-light");
+        bodyEl.classList.remove("quarto-dark");
+      }
+    }
+    const toggleBodyColorPrimary = () => {
+      const bsSheetEl = window.document.querySelector("link#quarto-bootstrap:not([rel=disabled-stylesheet])");
+      if (bsSheetEl) {
+        toggleBodyColorMode(bsSheetEl);
+      }
+    }
+    const setColorSchemeToggle = (alternate) => {
+      const toggles = window.document.querySelectorAll('.quarto-color-scheme-toggle');
+      for (let i=0; i < toggles.length; i++) {
+        const toggle = toggles[i];
+        if (toggle) {
+          toggle.setAttribute("aria-checked", alternate ? "true" : "false");
+          if (alternate) {
+            toggle.classList.add("alternate");
+          } else {
+            toggle.classList.remove("alternate");
+          }
+        }
+      }
+    };
+    const toggleColorMode = (alternate) => {
+      // Switch the stylesheets
+      const primaryStylesheets = window.document.querySelectorAll('link.quarto-color-scheme:not(.quarto-color-alternate)');
+      const alternateStylesheets = window.document.querySelectorAll('link.quarto-color-scheme.quarto-color-alternate');
+      manageTransitions('#quarto-margin-sidebar .nav-link', false);
+      if (alternate) {
+        // note: dark is layered on light, we don't disable primary!
+        enableStylesheet(alternateStylesheets);
+        for (const sheetNode of alternateStylesheets) {
+          if (sheetNode.id === "quarto-bootstrap") {
+            toggleBodyColorMode(sheetNode);
+          }
+        }
+      } else {
+        disableStylesheet(alternateStylesheets);
+        enableStylesheet(primaryStylesheets)
+        toggleBodyColorPrimary();
+      }
+      manageTransitions('#quarto-margin-sidebar .nav-link', true);
+      // Switch the toggles
+      setColorSchemeToggle(alternate)
+    }
+    // Hack to workaround the fact that safari doesn't
+    // properly recolor the scrollbar when toggling (#1455).
+    // Not run on load: stylesheets are set before first paint there, and
+    // scrolling would undo the scroll to a URL fragment (#14973).
+    // The one pixel nudge keeps the reader where they were.
+    const refreshSafariScrollbar = () => {
+      if (navigator.userAgent.indexOf('Safari') > 0 && navigator.userAgent.indexOf('Chrome') == -1) {
+        manageTransitions("body", false);
+        const scrollY = window.scrollY;
+        window.scrollTo(0, scrollY > 0 ? scrollY - 1 : 1);
+        setTimeout(() => {
+          window.scrollTo(0, scrollY);
+          manageTransitions("body", true);
+        }, 40);
+      }
+    }
+    const disableStylesheet = (stylesheets) => {
+      for (let i=0; i < stylesheets.length; i++) {
+        const stylesheet = stylesheets[i];
+        stylesheet.rel = 'disabled-stylesheet';
+      }
+    }
+    const enableStylesheet = (stylesheets) => {
+      for (let i=0; i < stylesheets.length; i++) {
+        const stylesheet = stylesheets[i];
+        if(stylesheet.rel !== 'stylesheet') { // for Chrome, which will still FOUC without this check
+          stylesheet.rel = 'stylesheet';
+        }
+      }
+    }
+    const manageTransitions = (selector, allowTransitions) => {
+      const els = window.document.querySelectorAll(selector);
+      for (let i=0; i < els.length; i++) {
+        const el = els[i];
+        if (allowTransitions) {
+          el.classList.remove('notransition');
+        } else {
+          el.classList.add('notransition');
+        }
+      }
+    }
+    const isFileUrl = () => {
+      return window.location.protocol === 'file:';
+    }
+    const hasAlternateSentinel = () => {
+      let styleSentinel = getColorSchemeSentinel();
+      if (styleSentinel !== null) {
+        return styleSentinel === "alternate";
+      } else {
+        return false;
+      }
+    }
+    const setStyleSentinel = (alternate) => {
+      const value = alternate ? "alternate" : "default";
+      if (!isFileUrl()) {
+        window.localStorage.setItem("quarto-color-scheme", value);
+      } else {
+        localAlternateSentinel = value;
+      }
+    }
+    const getColorSchemeSentinel = () => {
+      if (!isFileUrl()) {
+        const storageValue = window.localStorage.getItem("quarto-color-scheme");
+        return storageValue != null ? storageValue : localAlternateSentinel;
+      } else {
+        return localAlternateSentinel;
+      }
+    }
+    const toggleGiscusIfUsed = (isAlternate, darkModeDefault) => {
+      const baseTheme = document.querySelector('#giscus-base-theme')?.value ?? 'light';
+      const alternateTheme = document.querySelector('#giscus-alt-theme')?.value ?? 'dark';
+      let newTheme = '';
+      if(authorPrefersDark) {
+        newTheme = isAlternate ? baseTheme : alternateTheme;
+      } else {
+        newTheme = isAlternate ? alternateTheme : baseTheme;
+      }
+      const changeGiscusTheme = () => {
+        // From: https://github.com/giscus/giscus/issues/336
+        const sendMessage = (message) => {
+          const iframe = document.querySelector('iframe.giscus-frame');
+          if (!iframe) return;
+          iframe.contentWindow.postMessage({ giscus: message }, 'https://giscus.app');
+        }
+        sendMessage({
+          setConfig: {
+            theme: newTheme
+          }
+        });
+      }
+      const isGiscussLoaded = window.document.querySelector('iframe.giscus-frame') !== null;
+      if (isGiscussLoaded) {
+        changeGiscusTheme();
+      }
+    };
+    const authorPrefersDark = false;
+    const queryPrefersDark = window.matchMedia('(prefers-color-scheme: dark)');
+    const darkModeDefault = queryPrefersDark.matches;
+      document.querySelector('link#quarto-text-highlighting-styles.quarto-color-scheme-extra').rel = 'disabled-stylesheet';
+      document.querySelector('link#quarto-bootstrap.quarto-color-scheme-extra').rel = 'disabled-stylesheet';
+    let localAlternateSentinel = darkModeDefault ? 'alternate' : 'default';
+    // Dark / light mode switch
+    window.quartoToggleColorScheme = () => {
+      // Read the current dark / light value
+      let toAlternate = !hasAlternateSentinel();
+      toggleColorMode(toAlternate);
+      refreshSafariScrollbar();
+      setStyleSentinel(toAlternate);
+      toggleGiscusIfUsed(toAlternate, darkModeDefault);
+      window.dispatchEvent(new Event('resize'));
+    };
+    queryPrefersDark.addEventListener("change", e => {
+      if(window.localStorage.getItem("quarto-color-scheme") !== null)
+        return;
+      const alternate = e.matches
+      toggleColorMode(alternate);
+      refreshSafariScrollbar();
+      localAlternateSentinel = e.matches ? 'alternate' : 'default'; // this is used alongside local storage!
+      toggleGiscusIfUsed(alternate, darkModeDefault);
+    });
+    // Switch to dark mode if need be
+    if (hasAlternateSentinel()) {
+      toggleColorMode(true);
+    } else {
+      toggleColorMode(false);
+    }
+  </script>
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+    <nav class="navbar navbar-expand-lg " data-bs-theme="dark" aria-label="Site web">
+      <div class="navbar-container container-fluid">
+      <div class="navbar-brand-container mx-auto">
+    <a class="navbar-brand" href="../../index.html">
+    <span class="navbar-title">OPTIM</span>
+    </a>
+  </div>
+          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" aria-expanded="false" aria-label="Basculer la navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+  <span class="navbar-toggler-icon"></span>
+</button>
+          <div class="collapse navbar-collapse" id="navbarCollapse">
+            <ul class="navbar-nav navbar-nav-scroll me-auto">
+  <li class="nav-item">
+    <a class="nav-link" href="../../collections/index.html"> 
+<span class="menu-text">Collections</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../parcours.html"> 
+<span class="menu-text">Parcours</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../applications.html"> 
+<span class="menu-text">Applications</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../logiciels.html"> 
+<span class="menu-text">Logiciels</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../documents.html"> 
+<span class="menu-text">Documents</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../projet/index.html"> 
+<span class="menu-text">Le projet</span></a>
+  </li>  
+</ul>
+          </div> <!-- /navcollapse -->
+            <div class="quarto-navbar-tools">
+  <button type="button" role="switch" aria-checked="false" class="quarto-color-scheme-toggle quarto-navigation-tool  px-1" onclick="window.quartoToggleColorScheme(); return false;" title="Basculer le mode sombre" aria-label="Basculer le mode sombre"><i class="bi"></i></button>
+</div>
+            <div id="quarto-search" class="" title="Recherche"></div>
+      </div> <!-- /container-fluid -->
+    </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article page-navbar">
+<!-- sidebar -->
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" aria-labelledby="toc-title" class="toc-active">
+    <h2 id="toc-title">Dans ce chapitre</h2>
+   
+  <ul class="collapse">
+  <li><a href="#probleme" id="toc-probleme" class="nav-link active" data-scroll-target="#probleme">Peut-on promettre 18 semaines&nbsp;?</a></li>
+  <li><a href="#trois" id="toc-trois" class="nav-link" data-scroll-target="#trois">Trois durées au lieu d’une</a></li>
+  <li><a href="#tache" id="toc-tache" class="nav-link" data-scroll-target="#tache">La moyenne et l’écart-type d’une tâche</a></li>
+  <li><a href="#chemin" id="toc-chemin" class="nav-link" data-scroll-target="#chemin">La durée d’un chemin</a></li>
+  <li><a href="#chance" id="toc-chance" class="nav-link" data-scroll-target="#chance">La chance de tenir une date</a></li>
+  <li><a href="#oubli" id="toc-oubli" class="nav-link" data-scroll-target="#oubli">Ce que PERT oublie</a></li>
+  <li><a href="#simulation" id="toc-simulation" class="nav-link" data-scroll-target="#simulation">Simuler le projet</a>
+  <ul class="collapse">
+  <li><a href="#le-chemin-critique-est-incertain-aussi" id="toc-le-chemin-critique-est-incertain-aussi" class="nav-link" data-scroll-target="#le-chemin-critique-est-incertain-aussi">Le chemin critique est incertain aussi</a></li>
+  </ul></li>
+  <li><a href="#annoncer" id="toc-annoncer" class="nav-link" data-scroll-target="#annoncer">Quelle date annoncer&nbsp;?</a></li>
+  <li><a href="#calcul" id="toc-calcul" class="nav-link" data-scroll-target="#calcul">Vérifier par le calcul</a>
+  <ul class="collapse">
+  <li><a href="#avec-r" id="toc-avec-r" class="nav-link" data-scroll-target="#avec-r">Avec R</a></li>
+  <li><a href="#avec-python" id="toc-avec-python" class="nav-link" data-scroll-target="#avec-python">Avec Python</a></li>
+  </ul></li>
+  <li><a href="#synthese" id="toc-synthese" class="nav-link" data-scroll-target="#synthese">Synthèse</a></li>
+  <li><a href="#exercices" id="toc-exercices" class="nav-link" data-scroll-target="#exercices">Questions et exercices</a>
+  <ul class="collapse">
+  <li><a href="#questions-de-compréhension" id="toc-questions-de-compréhension" class="nav-link" data-scroll-target="#questions-de-compréhension">Questions de compréhension</a></li>
+  <li><a href="#exercices-1" id="toc-exercices-1" class="nav-link" data-scroll-target="#exercices-1">Exercices</a></li>
+  </ul></li>
+  <li><a href="#références" id="toc-références" class="nav-link" data-scroll-target="#références">Références</a></li>
+  </ul>
+</nav>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content" tabindex="-1">
+
+
+<header id="title-block-header" class="quarto-title-block default">
+<div class="quarto-title">
+<h1 class="title">PERT et durées incertaines</h1>
+</div>
+
+<div>
+  <div class="description">
+    Gestion de projet&nbsp;: PERT et CPM, chapitre 4.
+  </div>
+</div>
+
+
+<div class="quarto-title-meta">
+
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<nav class="langues" aria-label="Langue"><ul><li><span aria-current="true" lang="fr">FR</span></li><li><a href="../../en/index.html" lang="en" hreflang="en" title="English">EN</a></li></ul></nav><nav class="fil" aria-label="Fil d’Ariane"><ol><li><a href="../../volumes/prj.html">Gestion de projet : PERT et CPM</a></li><li aria-current="page">PERT et durées incertaines</li></ol></nav><script defer="" src="../../_commun/site.js"></script>
+<div class="autour"><a class="bt bt-1" href="../../telechargements/PRJ-04-NOT.pdf">Télécharger le PDF</a><a href="../../documents/prj-04-bea.html">Beamer</a><a href="../../documents/prj-04-ani.html">Animation</a><a href="../../documents/prj-04-exe.html">Exercices</a><a href="../../documents/prj-04-cor.html">Corrigés</a><a href="../../documents/prj-04-cod.html">Code</a></div>
+<div class="objectifs enonce">
+<p>Objectifs</p>
+<p>Après ce chapitre, vous saurez&nbsp;:</p>
+<ul>
+<li>décrire une durée incertaine avec trois nombres&nbsp;;</li>
+<li>calculer la moyenne et l’écart-type de la durée d’un chemin&nbsp;;</li>
+<li>estimer la chance de tenir une date&nbsp;;</li>
+<li>expliquer pourquoi le calcul PERT est souvent trop optimiste&nbsp;;</li>
+<li>simuler un projet, et choisir une date à annoncer.</li>
+</ul>
+<p>Il faut avoir lu les chapitres 1 à 3, et connaître la moyenne, la variance et la loi normale.</p>
+</div>
+<section id="probleme" class="level1">
+<h1>Peut-on promettre 18 semaines&nbsp;?</h1>
+<p>La directrice a promis d’ouvrir la crèche après 18 semaines. Un parent demande&nbsp;: «&nbsp;Vous en êtes sûre&nbsp;?&nbsp;»</p>
+<p>Non. Le chiffre de 4 semaines pour l’autorisation est une <strong>prévision</strong>. Si le dossier est parfait, 3 semaines suffisent. S’il manque un papier, il en faut 8. Et l’autorisation est sur le chemin critique.</p>
+<p>Il y a donc deux nouvelles questions.</p>
+<ol type="1">
+<li>Quelle est la <strong>chance</strong> d’ouvrir après 18 semaines&nbsp;?</li>
+<li>Quelle date peut-on annoncer sans prendre trop de risque&nbsp;?</li>
+</ol>
+</section>
+<section id="trois" class="level1">
+<h1>Trois durées au lieu d’une</h1>
+<p>La directrice demande trois nombres à chaque responsable.</p>
+<ul>
+<li>La durée <strong>optimiste</strong> <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>a</mi><annotation encoding="application/x-tex">a</annotation></semantics></math>&nbsp;: tout va bien.</li>
+<li>La durée <strong>la plus probable</strong> <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>m</mi><annotation encoding="application/x-tex">m</annotation></semantics></math>&nbsp;: le cas le plus courant.</li>
+<li>La durée <strong>pessimiste</strong> <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>b</mi><annotation encoding="application/x-tex">b</annotation></semantics></math>&nbsp;: les ennuis s’accumulent.</li>
+</ul>
+<p>Voici ses réponses, en semaines. Les durées les plus probables sont celles des chapitres 1 à 3. Tous ces nombres sont fictifs.</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th style="text-align: left;"></th>
+<th style="text-align: left;">Tâche</th>
+<th style="text-align: right;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>a</mi><annotation encoding="application/x-tex">a</annotation></semantics></math></th>
+<th style="text-align: right;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>m</mi><annotation encoding="application/x-tex">m</annotation></semantics></math></th>
+<th style="text-align: right;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>b</mi><annotation encoding="application/x-tex">b</annotation></semantics></math></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">A</td>
+<td style="text-align: left;">Dessiner les plans</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">4</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">B</td>
+<td style="text-align: left;">Obtenir l’autorisation</td>
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">8</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">C</td>
+<td style="text-align: left;">Faire les travaux</td>
+<td style="text-align: right;">7</td>
+<td style="text-align: right;">8</td>
+<td style="text-align: right;">12</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">D</td>
+<td style="text-align: left;">Commander les meubles</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">3</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">E</td>
+<td style="text-align: left;">Attendre la livraison</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">6</td>
+<td style="text-align: right;">11</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">F</td>
+<td style="text-align: left;">Recruter l’équipe</td>
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">5</td>
+<td style="text-align: right;">10</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">G</td>
+<td style="text-align: left;">Former l’équipe</td>
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">3</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">H</td>
+<td style="text-align: left;">Installer les meubles</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">3</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">I</td>
+<td style="text-align: left;">Inscrire les enfants</td>
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">5</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">J</td>
+<td style="text-align: left;">Passer la visite de sécurité</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">1</td>
+</tr>
+</tbody>
+</table>
+<p>La formation G et la visite J ont une durée sûre. Pour B, C, E et F, le mauvais côté est plus long que le bon. C’est courant&nbsp;: un retard peut être très grand, une avance est toujours petite.</p>
+<p>Avec toutes les durées optimistes, le projet dure 14 semaines. Avec toutes les durées pessimistes, il en dure 28. Mais ces deux cas sont presque impossibles&nbsp;: il faudrait que <strong>toutes</strong> les tâches aient de la chance, ou de la malchance, en même temps.</p>
+<div class="attention enonce">
+<p>Attention <em>Une lettre, deux sens</em></p>
+<p>Au chapitre 3, <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>m</mi><mi>j</mi></msub><annotation encoding="application/x-tex">m_j</annotation></semantics></math> était la marge. Ici, <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>m</mi><annotation encoding="application/x-tex">m</annotation></semantics></math> est la durée la plus probable. C’est l’usage dans les livres. Les marges ne servent pas dans ce chapitre.</p>
+</div>
+</section>
+<section id="tache" class="level1">
+<h1>La moyenne et l’écart-type d’une tâche</h1>
+<div id="defi-pert" class="definition enonce">
+<p>Définition 4.1 <em>Règles de PERT</em></p>
+<p>Pour une tâche de durées <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>a</mi><annotation encoding="application/x-tex">a</annotation></semantics></math>, <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>m</mi><annotation encoding="application/x-tex">m</annotation></semantics></math> et <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>b</mi><annotation encoding="application/x-tex">b</annotation></semantics></math>, on prend comme moyenne et comme variance&nbsp;: <math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>μ</mi><mo>=</mo><mfrac><mrow><mi>a</mi><mo>+</mo><mn>4</mn><mi>m</mi><mo>+</mo><mi>b</mi></mrow><mn>6</mn></mfrac><mo>,</mo><mspace width="2.0em"></mspace><msup><mi>σ</mi><mn>2</mn></msup><mo>=</mo><msup><mrow><mo stretchy="true" form="prefix">(</mo><mfrac><mrow><mi>b</mi><mo>−</mo><mi>a</mi></mrow><mn>6</mn></mfrac><mo stretchy="true" form="postfix">)</mo></mrow><mn>2</mn></msup><mi>.</mi></mrow><annotation encoding="application/x-tex">\mu=\frac{a+4m+b}{6},\qquad \sigma^2=\left(\frac{b-a}{6}\right)^2 .</annotation></semantics></math></p>
+</div>
+<p>La première règle donne un poids 4 à la durée la plus probable, et un poids 1 à chaque extrême. La seconde dit que l’écart entre <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>a</mi><annotation encoding="application/x-tex">a</annotation></semantics></math> et <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>b</mi><annotation encoding="application/x-tex">b</annotation></semantics></math> vaut six écarts-types.</p>
+<p>Pour l’autorisation&nbsp;: <math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>μ</mi><mi>B</mi></msub><mo>=</mo><mfrac><mrow><mn>3</mn><mo>+</mo><mn>4</mn><mo>×</mo><mn>4</mn><mo>+</mo><mn>8</mn></mrow><mn>6</mn></mfrac><mo>=</mo><mtext mathvariant="normal">4,5</mtext><mspace width="0.167em"></mspace><mo>,</mo><mspace width="2.0em"></mspace><msubsup><mi>σ</mi><mi>B</mi><mn>2</mn></msubsup><mo>=</mo><msup><mrow><mo stretchy="true" form="prefix">(</mo><mfrac><mrow><mn>8</mn><mo>−</mo><mn>3</mn></mrow><mn>6</mn></mfrac><mo stretchy="true" form="postfix">)</mo></mrow><mn>2</mn></msup><mo>=</mo><mfrac><mn>25</mn><mn>36</mn></mfrac><mo>≈</mo><mtext mathvariant="normal">0,69</mtext><mspace width="0.167em"></mspace><mi>.</mi></mrow><annotation encoding="application/x-tex">\mu_B=\frac{3+4\times4+8}{6}=\text{4,5}\,,\qquad \sigma_B^2=\left(\frac{8-3}{6}\right)^2=\frac{25}{36}\approx\text{0,69}\,.</annotation></semantics></math></p>
+<figure id="dessin-trois" class="figure"><svg xmlns="http://www.w3.org/2000/svg" class="fig" viewbox="0 0 760 296" role="img" aria-label="Courbe des durées possibles de l’autorisation, entre 3 et 8 semaines, la plus probable 4, la moyenne 4,5"><polygon points="113.3,236.0 116.0,216.2 118.7,202.1 121.3,189.8 124.0,178.8 126.7,168.7 129.3,159.4 132.0,150.8 134.7,142.8 137.3,135.3 140.0,128.2 142.7,121.6 145.3,115.4 148.0,109.6 150.7,104.2 153.3,99.1 156.0,94.3 158.7,89.9 161.3,85.7 164.0,81.8 166.7,78.2 169.3,74.8 172.0,71.6 174.7,68.7 177.3,66.0 180.0,63.6 182.7,61.3 185.3,59.2 188.0,57.4 190.7,55.7 193.3,54.2 196.0,52.8 198.7,51.6 201.3,50.6 204.0,49.8 206.7,49.0 209.3,48.5 212.0,48.0 214.7,47.7 217.3,47.5 220.0,47.5 222.7,47.5 225.3,47.7 228.0,48.0 230.7,48.4 233.3,48.9 236.0,49.4 238.7,50.1 241.3,50.9 244.0,51.7 246.7,52.7 249.3,53.7 252.0,54.8 254.7,56.0 257.3,57.2 260.0,58.5 262.7,59.9 265.3,61.3 268.0,62.8 270.7,64.3 273.3,65.9 276.0,67.6 278.7,69.3 281.3,71.0 284.0,72.8 286.7,74.6 289.3,76.4 292.0,78.3 294.7,80.3 297.3,82.2 300.0,84.2 302.7,86.2 305.3,88.3 308.0,90.3 310.7,92.4 313.3,94.5 316.0,96.6 318.7,98.8 321.3,100.9 324.0,103.1 326.7,105.3 329.3,107.4 332.0,109.6 334.7,111.8 337.3,114.0 340.0,116.2 342.7,118.4 345.3,120.7 348.0,122.9 350.7,125.1 353.3,127.3 356.0,129.5 358.7,131.6 361.3,133.8 364.0,136.0 366.7,138.2 369.3,140.3 372.0,142.5 374.7,144.6 377.3,146.7 380.0,148.8 382.7,150.9 385.3,153.0 388.0,155.0 390.7,157.0 393.3,159.1 396.0,161.0 398.7,163.0 401.3,165.0 404.0,166.9 406.7,168.8 409.3,170.7 412.0,172.6 414.7,174.4 417.3,176.2 420.0,178.0 422.7,179.8 425.3,181.5 428.0,183.2 430.7,184.9 433.3,186.6 436.0,188.2 438.7,189.8 441.3,191.4 444.0,193.0 446.7,194.5 449.3,196.0 452.0,197.4 454.7,198.9 457.3,200.3 460.0,201.6 462.7,203.0 465.3,204.3 468.0,205.6 470.7,206.8 473.3,208.1 476.0,209.3 478.7,210.4 481.3,211.6 484.0,212.7 486.7,213.7 489.3,214.8 492.0,215.8 494.7,216.8 497.3,217.7 500.0,218.7 502.7,219.6 505.3,220.4 508.0,221.3 510.7,222.1 513.3,222.9 516.0,223.6 518.7,224.4 521.3,225.1 524.0,225.7 526.7,226.4 529.3,227.0 532.0,227.6 534.7,228.2 537.3,228.7 540.0,229.2 542.7,229.7 545.3,230.2 548.0,230.6 550.7,231.1 553.3,231.5 556.0,231.9 558.7,232.2 561.3,232.6 564.0,232.9 566.7,233.2 569.3,233.4 572.0,233.7 574.7,234.0 577.3,234.2 580.0,234.4 582.7,234.6 585.3,234.8 588.0,234.9 590.7,235.1 593.3,235.2 596.0,235.3 598.7,235.4 601.3,235.5 604.0,235.6 606.7,235.7 609.3,235.7 612.0,235.8 614.7,235.8 617.3,235.9 620.0,235.9 622.7,235.9 625.3,236.0 628.0,236.0 630.7,236.0 633.3,236.0 636.0,236.0 638.7,236.0 641.3,236.0 644.0,236.0 646.7,236.0" fill="var(--domaine)" fill-opacity="0.25"></polygon><polyline points="113.3,236.0 116.0,216.2 118.7,202.1 121.3,189.8 124.0,178.8 126.7,168.7 129.3,159.4 132.0,150.8 134.7,142.8 137.3,135.3 140.0,128.2 142.7,121.6 145.3,115.4 148.0,109.6 150.7,104.2 153.3,99.1 156.0,94.3 158.7,89.9 161.3,85.7 164.0,81.8 166.7,78.2 169.3,74.8 172.0,71.6 174.7,68.7 177.3,66.0 180.0,63.6 182.7,61.3 185.3,59.2 188.0,57.4 190.7,55.7 193.3,54.2 196.0,52.8 198.7,51.6 201.3,50.6 204.0,49.8 206.7,49.0 209.3,48.5 212.0,48.0 214.7,47.7 217.3,47.5 220.0,47.5 222.7,47.5 225.3,47.7 228.0,48.0 230.7,48.4 233.3,48.9 236.0,49.4 238.7,50.1 241.3,50.9 244.0,51.7 246.7,52.7 249.3,53.7 252.0,54.8 254.7,56.0 257.3,57.2 260.0,58.5 262.7,59.9 265.3,61.3 268.0,62.8 270.7,64.3 273.3,65.9 276.0,67.6 278.7,69.3 281.3,71.0 284.0,72.8 286.7,74.6 289.3,76.4 292.0,78.3 294.7,80.3 297.3,82.2 300.0,84.2 302.7,86.2 305.3,88.3 308.0,90.3 310.7,92.4 313.3,94.5 316.0,96.6 318.7,98.8 321.3,100.9 324.0,103.1 326.7,105.3 329.3,107.4 332.0,109.6 334.7,111.8 337.3,114.0 340.0,116.2 342.7,118.4 345.3,120.7 348.0,122.9 350.7,125.1 353.3,127.3 356.0,129.5 358.7,131.6 361.3,133.8 364.0,136.0 366.7,138.2 369.3,140.3 372.0,142.5 374.7,144.6 377.3,146.7 380.0,148.8 382.7,150.9 385.3,153.0 388.0,155.0 390.7,157.0 393.3,159.1 396.0,161.0 398.7,163.0 401.3,165.0 404.0,166.9 406.7,168.8 409.3,170.7 412.0,172.6 414.7,174.4 417.3,176.2 420.0,178.0 422.7,179.8 425.3,181.5 428.0,183.2 430.7,184.9 433.3,186.6 436.0,188.2 438.7,189.8 441.3,191.4 444.0,193.0 446.7,194.5 449.3,196.0 452.0,197.4 454.7,198.9 457.3,200.3 460.0,201.6 462.7,203.0 465.3,204.3 468.0,205.6 470.7,206.8 473.3,208.1 476.0,209.3 478.7,210.4 481.3,211.6 484.0,212.7 486.7,213.7 489.3,214.8 492.0,215.8 494.7,216.8 497.3,217.7 500.0,218.7 502.7,219.6 505.3,220.4 508.0,221.3 510.7,222.1 513.3,222.9 516.0,223.6 518.7,224.4 521.3,225.1 524.0,225.7 526.7,226.4 529.3,227.0 532.0,227.6 534.7,228.2 537.3,228.7 540.0,229.2 542.7,229.7 545.3,230.2 548.0,230.6 550.7,231.1 553.3,231.5 556.0,231.9 558.7,232.2 561.3,232.6 564.0,232.9 566.7,233.2 569.3,233.4 572.0,233.7 574.7,234.0 577.3,234.2 580.0,234.4 582.7,234.6 585.3,234.8 588.0,234.9 590.7,235.1 593.3,235.2 596.0,235.3 598.7,235.4 601.3,235.5 604.0,235.6 606.7,235.7 609.3,235.7 612.0,235.8 614.7,235.8 617.3,235.9 620.0,235.9 622.7,235.9 625.3,236.0 628.0,236.0 630.7,236.0 633.3,236.0 636.0,236.0 638.7,236.0 641.3,236.0 644.0,236.0 646.7,236.0" fill="none" stroke="var(--domaine)" stroke-width="3" stroke-linejoin="round"></polyline><polyline points="60.0,236.0 700.0,236.0" fill="none" stroke="var(--texte2)" stroke-width="1.5" stroke-linejoin="round"></polyline><text x="113.3" y="258.0" text-anchor="middle" style="font:400 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">3</text><text x="220.0" y="258.0" text-anchor="middle" style="font:400 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">4</text><text x="326.7" y="258.0" text-anchor="middle" style="font:400 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">5</text><text x="433.3" y="258.0" text-anchor="middle" style="font:400 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">6</text><text x="540.0" y="258.0" text-anchor="middle" style="font:400 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">7</text><text x="646.7" y="258.0" text-anchor="middle" style="font:400 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">8</text><text x="113.3" y="284.0" text-anchor="middle" style="font:600 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">optimiste</text><text x="646.7" y="284.0" text-anchor="middle" style="font:600 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">pessimiste</text><polyline points="220.0,47.5 220.0,236.0" fill="none" stroke="var(--texte)" stroke-width="2" stroke-linejoin="round"></polyline><text x="210.0" y="30.0" text-anchor="end" style="font:600 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">la plus probable : 4</text><polyline points="214.0,34.0 220.0,47.5" fill="none" stroke="var(--texte2)" stroke-width="1.2" stroke-linejoin="round"></polyline><polyline points="273.3,65.9 273.3,236.0" fill="none" stroke="var(--erreur)" stroke-width="2.5" stroke-dasharray="6 4" stroke-linejoin="round"></polyline><text x="307.3" y="56.0" text-anchor="start" style="font:600 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--erreur)">moyenne : 4,5</text><polyline points="303.3,58.0 275.3,65.9" fill="none" stroke="var(--erreur)" stroke-width="1.2" stroke-linejoin="round"></polyline></svg><figcaption>
+<strong>Figure&nbsp;4.1.</strong> Une courbe possible pour la durée de l’autorisation. La moyenne est à droite de la valeur la plus probable.
+</figcaption></figure>
+<p>La moyenne, 4,5, est plus grande que la durée la plus probable, 4. Le risque de grand retard la tire vers la droite.</p>
+<div class="attention enonce">
+<p>Attention <em>Ce sont des règles pratiques, pas des théorèmes</em></p>
+<p>Trois nombres ne suffisent pas pour connaître une loi de probabilité. Les règles de PERT sont un <strong>choix</strong> simple. Elles viennent de l’équipe qui a créé la méthode <span class="citation" data-cites="malcolm1959">(<a href="#ref-malcolm1959" role="doc-biblioref">Malcolm et al., 1959</a>)</span>. La courbe du dessin est une loi bêta. L’exercice 10 montre qu’elle a exactement la moyenne <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>μ</mi><annotation encoding="application/x-tex">\mu</annotation></semantics></math>, mais pas exactement la variance <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>σ</mi><mn>2</mn></msup><annotation encoding="application/x-tex">\sigma^2</annotation></semantics></math>.</p>
+</div>
+<p>Voici les résultats pour toutes les tâches. Les variances sont en trente-sixièmes, pour garder des nombres exacts.</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th style="text-align: left;">Tâche</th>
+<th style="text-align: right;">A</th>
+<th style="text-align: right;">B</th>
+<th style="text-align: right;">C</th>
+<th style="text-align: right;">D</th>
+<th style="text-align: right;">E</th>
+<th style="text-align: right;">F</th>
+<th style="text-align: right;">G</th>
+<th style="text-align: right;">H</th>
+<th style="text-align: right;">I</th>
+<th style="text-align: right;">J</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>μ</mi><annotation encoding="application/x-tex">\mu</annotation></semantics></math></td>
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">4,5</td>
+<td style="text-align: right;">8,5</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">6,5</td>
+<td style="text-align: right;">5,5</td>
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">1</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>36</mn><mspace width="0.167em"></mspace><msup><mi>σ</mi><mn>2</mn></msup></mrow><annotation encoding="application/x-tex">36\,\sigma^2</annotation></semantics></math></td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">25</td>
+<td style="text-align: right;">25</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">49</td>
+<td style="text-align: right;">49</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">0</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="chemin" class="level1">
+<h1>La durée d’un chemin</h1>
+<p>Un chemin est une suite de tâches. Sa durée est la <strong>somme</strong> de leurs durées.</p>
+<div id="prop-somme" class="proposition enonce">
+<p>Proposition 4.2 <em>Moyenne et variance d'une somme</em></p>
+<p>La moyenne d’une somme est la somme des moyennes. Si les durées sont <strong>indépendantes</strong>, la variance de la somme est la somme des variances.</p>
+</div>
+<div class="preuve enonce">
+<p>Démonstration</p>
+<p>On le montre pour deux durées <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>X</mi><annotation encoding="application/x-tex">X</annotation></semantics></math> et <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>Y</mi><annotation encoding="application/x-tex">Y</annotation></semantics></math> de moyennes <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>μ</mi><mi>X</mi></msub><annotation encoding="application/x-tex">\mu_X</annotation></semantics></math> et <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>μ</mi><mi>Y</mi></msub><annotation encoding="application/x-tex">\mu_Y</annotation></semantics></math>. On ajoute ensuite les tâches une par une.</p>
+<p><em>La moyenne</em> est une somme, ou une intégrale, et l’on peut séparer les deux termes&nbsp;: <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>E</mi><mo stretchy="false" form="prefix">(</mo><mi>X</mi><mo>+</mo><mi>Y</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><msub><mi>μ</mi><mi>X</mi></msub><mo>+</mo><msub><mi>μ</mi><mi>Y</mi></msub></mrow><annotation encoding="application/x-tex">E(X+Y)=\mu_X+\mu_Y</annotation></semantics></math>.</p>
+<p><em>La variance.</em> L’écart à la moyenne de <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>X</mi><mo>+</mo><mi>Y</mi></mrow><annotation encoding="application/x-tex">X+Y</annotation></semantics></math> est <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mi>X</mi><mo>−</mo><msub><mi>μ</mi><mi>X</mi></msub><mo stretchy="false" form="postfix">)</mo><mo>+</mo><mo stretchy="false" form="prefix">(</mo><mi>Y</mi><mo>−</mo><msub><mi>μ</mi><mi>Y</mi></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(X-\mu_X)+(Y-\mu_Y)</annotation></semantics></math>. Son carré a pour moyenne <math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mtable><mtr><mtd columnalign="right" style="text-align: right; padding-right: 0"><mrow><mi mathvariant="normal">var</mi><mo>⁡</mo></mrow><mo stretchy="false" form="prefix">(</mo><mi>X</mi><mo>+</mo><mi>Y</mi><mo stretchy="false" form="postfix">)</mo></mtd><mtd columnalign="left" style="text-align: left; padding-left: 0"><mo>=</mo><mrow><mi mathvariant="normal">var</mi><mo>⁡</mo></mrow><mo stretchy="false" form="prefix">(</mo><mi>X</mi><mo stretchy="false" form="postfix">)</mo><mo>+</mo><mrow><mi mathvariant="normal">var</mi><mo>⁡</mo></mrow><mo stretchy="false" form="prefix">(</mo><mi>Y</mi><mo stretchy="false" form="postfix">)</mo></mtd></mtr><mtr><mtd columnalign="right" style="text-align: right; padding-right: 0"></mtd><mtd columnalign="left" style="text-align: left; padding-left: 0"><mspace width="1.0em"></mspace><mo>+</mo><mn>2</mn><mspace width="0.167em"></mspace><mi>E</mi><mo minsize="120%" maxsize="120%" stretchy="true" form="prefix">[</mo><mo stretchy="false" form="prefix">(</mo><mi>X</mi><mo>−</mo><msub><mi>μ</mi><mi>X</mi></msub><mo stretchy="false" form="postfix">)</mo><mo stretchy="false" form="prefix">(</mo><mi>Y</mi><mo>−</mo><msub><mi>μ</mi><mi>Y</mi></msub><mo stretchy="false" form="postfix">)</mo><mo minsize="120%" maxsize="120%" stretchy="true" form="postfix">]</mo><mi>.</mi></mtd></mtr></mtable><annotation encoding="application/x-tex">\begin{aligned}\operatorname{var}(X+Y)&amp;=\operatorname{var}(X)+\operatorname{var}(Y)\\&amp;\quad+2\,E\big[(X-\mu_X)(Y-\mu_Y)\big].\end{aligned}</annotation></semantics></math> Si <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>X</mi><annotation encoding="application/x-tex">X</annotation></semantics></math> et <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>Y</mi><annotation encoding="application/x-tex">Y</annotation></semantics></math> sont indépendantes, la moyenne du produit est le produit des moyennes. Or <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>E</mi><mo stretchy="false" form="prefix">(</mo><mi>X</mi><mo>−</mo><msub><mi>μ</mi><mi>X</mi></msub><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">E(X-\mu_X)=0</annotation></semantics></math>. Le dernier terme est nul.</p>
+</div>
+<p>On ajoute les variances, <strong>jamais</strong> les écarts-types.</p>
+<p>Calculons pour le chemin A, B, C, H, J&nbsp;: <math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mtable><mtr><mtd columnalign="right" style="text-align: right; padding-right: 0"><mi>μ</mi></mtd><mtd columnalign="left" style="text-align: left; padding-left: 0"><mo>=</mo><mn>3</mn><mo>+</mo><mtext mathvariant="normal">4,5</mtext><mo>+</mo><mtext mathvariant="normal">8,5</mtext><mo>+</mo><mn>2</mn><mo>+</mo><mn>1</mn><mo>=</mo><mn>19</mn><mo>,</mo></mtd></mtr><mtr><mtd columnalign="right" style="text-align: right; padding-right: 0"><msup><mi>σ</mi><mn>2</mn></msup></mtd><mtd columnalign="left" style="text-align: left; padding-left: 0"><mo>=</mo><mfrac><mrow><mn>4</mn><mo>+</mo><mn>25</mn><mo>+</mo><mn>25</mn><mo>+</mo><mn>4</mn><mo>+</mo><mn>0</mn></mrow><mn>36</mn></mfrac><mo>=</mo><mfrac><mn>58</mn><mn>36</mn></mfrac><mo>≈</mo><mtext mathvariant="normal">1,61</mtext><mo>,</mo></mtd></mtr><mtr><mtd columnalign="right" style="text-align: right; padding-right: 0"><mi>σ</mi></mtd><mtd columnalign="left" style="text-align: left; padding-left: 0"><mo>≈</mo><mtext mathvariant="normal">1,27</mtext><mi>.</mi></mtd></mtr></mtable><annotation encoding="application/x-tex">\begin{aligned}\mu&amp;=3+\text{4,5}+\text{8,5}+2+1=19,\\\sigma^2&amp;=\frac{4+25+25+4+0}{36}=\frac{58}{36}\approx\text{1,61},\\\sigma&amp;\approx\text{1,27} .\end{aligned}</annotation></semantics></math></p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th style="text-align: left;">Chemin</th>
+<th style="text-align: right;">Durée du chapitre 2</th>
+<th style="text-align: right;">Moyenne</th>
+<th style="text-align: right;">Écart-type</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">A, B, C, H, J</td>
+<td style="text-align: right;">18</td>
+<td style="text-align: right;">19</td>
+<td style="text-align: right;">1,27</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">A, B, F, G, J</td>
+<td style="text-align: right;">16</td>
+<td style="text-align: right;">17</td>
+<td style="text-align: right;">1,47</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">A, D, E, H, J</td>
+<td style="text-align: right;">14</td>
+<td style="text-align: right;">14,5</td>
+<td style="text-align: right;">1,30</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">A, B, I</td>
+<td style="text-align: right;">11</td>
+<td style="text-align: right;">11,5</td>
+<td style="text-align: right;">0,96</td>
+</tr>
+</tbody>
+</table>
+<p>Première surprise&nbsp;: avec les durées moyennes, le projet dure <strong>19</strong> semaines, et non 18. Les durées «&nbsp;les plus probables&nbsp;» ne donnent pas la durée moyenne du projet.</p>
+</section>
+<section id="chance" class="level1">
+<h1>La chance de tenir une date</h1>
+<p>La durée du chemin critique est une somme de plusieurs durées. PERT suppose qu’elle suit à peu près une <strong>loi normale</strong>. C’est l’idée du théorème central limite&nbsp;: une somme de nombreuses quantités indépendantes ressemble à une loi normale. Avec cinq tâches seulement, c’est une approximation.</p>
+<p>Pour une date <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>x</mi><annotation encoding="application/x-tex">x</annotation></semantics></math>, on calcule le nombre d’écarts-types entre la moyenne et <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>x</mi><annotation encoding="application/x-tex">x</annotation></semantics></math>&nbsp;: <math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>z</mi><mo>=</mo><mfrac><mrow><mi>x</mi><mo>−</mo><mi>μ</mi></mrow><mi>σ</mi></mfrac><mspace width="0.167em"></mspace><mi>.</mi></mrow><annotation encoding="application/x-tex">z=\frac{x-\mu}{\sigma}\,.</annotation></semantics></math></p>
+<p>Puis on lit la chance, en pour cent, dans la table de la loi normale.</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th style="text-align: right;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>z</mi><annotation encoding="application/x-tex">z</annotation></semantics></math></th>
+<th style="text-align: right;">%</th>
+<th style="text-align: right;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>z</mi><annotation encoding="application/x-tex">z</annotation></semantics></math></th>
+<th style="text-align: right;">%</th>
+<th style="text-align: right;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>z</mi><annotation encoding="application/x-tex">z</annotation></semantics></math></th>
+<th style="text-align: right;">%</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">50</td>
+<td style="text-align: right;">0,75</td>
+<td style="text-align: right;">77</td>
+<td style="text-align: right;">1,5</td>
+<td style="text-align: right;">93</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">0,25</td>
+<td style="text-align: right;">60</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">84</td>
+<td style="text-align: right;">1,64</td>
+<td style="text-align: right;">95</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">0,5</td>
+<td style="text-align: right;">69</td>
+<td style="text-align: right;">1,28</td>
+<td style="text-align: right;">90</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">98</td>
+</tr>
+</tbody>
+</table>
+<p>Pour un <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>z</mi><annotation encoding="application/x-tex">z</annotation></semantics></math> négatif, on prend 100 moins la chance de <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><mi>z</mi></mrow><annotation encoding="application/x-tex">-z</annotation></semantics></math>.</p>
+<p><em>Pour 20 semaines&nbsp;:</em> <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>z</mi><mo>=</mo><mo stretchy="false" form="prefix">(</mo><mn>20</mn><mo>−</mo><mn>19</mn><mo stretchy="false" form="postfix">)</mo><mi>/</mi><mtext mathvariant="normal">1,27</mtext><mo>≈</mo><mtext mathvariant="normal">0,79</mtext></mrow><annotation encoding="application/x-tex">z=(20-19)/\text{1,27}\approx\text{0,79}</annotation></semantics></math>. La chance est de 78&nbsp;%.</p>
+<p><em>Pour 18 semaines&nbsp;:</em> <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>z</mi><mo>≈</mo><mi>−</mi><mtext mathvariant="normal">0,79</mtext></mrow><annotation encoding="application/x-tex">z\approx-\text{0,79}</annotation></semantics></math>. La chance est de <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>100</mn><mo>−</mo><mn>78</mn><mo>=</mo><mn>22</mn></mrow><annotation encoding="application/x-tex">100-78=22</annotation></semantics></math> %.</p>
+<figure id="dessin-cloche" class="figure"><svg xmlns="http://www.w3.org/2000/svg" class="fig" viewbox="0 0 760 300" role="img" aria-label="Loi normale de moyenne 19 et d’écart-type 1,27 ; l’aire à gauche de 20 vaut 78 %"><polygon points="60.0,240.0 60.0,239.6 63.6,239.6 67.1,239.5 70.7,239.5 74.2,239.4 77.8,239.3 81.3,239.2 84.9,239.1 88.4,238.9 92.0,238.8 95.6,238.6 99.1,238.5 102.7,238.3 106.2,238.0 109.8,237.8 113.3,237.5 116.9,237.2 120.4,236.9 124.0,236.5 127.6,236.1 131.1,235.6 134.7,235.2 138.2,234.6 141.8,234.0 145.3,233.4 148.9,232.7 152.4,231.9 156.0,231.0 159.6,230.1 163.1,229.1 166.7,228.1 170.2,226.9 173.8,225.7 177.3,224.3 180.9,222.9 184.4,221.4 188.0,219.7 191.6,218.0 195.1,216.1 198.7,214.1 202.2,212.0 205.8,209.8 209.3,207.4 212.9,204.9 216.4,202.3 220.0,199.5 223.6,196.6 227.1,193.6 230.7,190.4 234.2,187.1 237.8,183.7 241.3,180.1 244.9,176.4 248.4,172.6 252.0,168.7 255.6,164.7 259.1,160.5 262.7,156.3 266.2,152.0 269.8,147.5 273.3,143.1 276.9,138.5 280.4,133.9 284.0,129.3 287.6,124.7 291.1,120.0 294.7,115.4 298.2,110.7 301.8,106.1 305.3,101.6 308.9,97.1 312.4,92.7 316.0,88.4 319.6,84.3 323.1,80.2 326.7,76.3 330.2,72.6 333.8,69.1 337.3,65.7 340.9,62.6 344.4,59.7 348.0,57.0 351.6,54.6 355.1,52.4 358.7,50.5 362.2,48.9 365.8,47.5 369.3,46.5 372.9,45.7 376.4,45.3 380.0,45.1 383.6,45.3 387.1,45.7 390.7,46.5 394.2,47.5 397.8,48.9 401.3,50.5 404.9,52.4 408.4,54.6 412.0,57.0 415.6,59.7 419.1,62.6 422.7,65.7 426.2,69.1 429.8,72.6 433.3,76.3 436.9,80.2 440.4,84.3 444.0,88.4 447.6,92.7 451.1,97.1 451.1,240.0" fill="var(--domaine)" fill-opacity="0.3"></polygon><polyline points="60.0,239.6 63.6,239.6 67.1,239.5 70.7,239.5 74.2,239.4 77.8,239.3 81.3,239.2 84.9,239.1 88.4,238.9 92.0,238.8 95.6,238.6 99.1,238.5 102.7,238.3 106.2,238.0 109.8,237.8 113.3,237.5 116.9,237.2 120.4,236.9 124.0,236.5 127.6,236.1 131.1,235.6 134.7,235.2 138.2,234.6 141.8,234.0 145.3,233.4 148.9,232.7 152.4,231.9 156.0,231.0 159.6,230.1 163.1,229.1 166.7,228.1 170.2,226.9 173.8,225.7 177.3,224.3 180.9,222.9 184.4,221.4 188.0,219.7 191.6,218.0 195.1,216.1 198.7,214.1 202.2,212.0 205.8,209.8 209.3,207.4 212.9,204.9 216.4,202.3 220.0,199.5 223.6,196.6 227.1,193.6 230.7,190.4 234.2,187.1 237.8,183.7 241.3,180.1 244.9,176.4 248.4,172.6 252.0,168.7 255.6,164.7 259.1,160.5 262.7,156.3 266.2,152.0 269.8,147.5 273.3,143.1 276.9,138.5 280.4,133.9 284.0,129.3 287.6,124.7 291.1,120.0 294.7,115.4 298.2,110.7 301.8,106.1 305.3,101.6 308.9,97.1 312.4,92.7 316.0,88.4 319.6,84.3 323.1,80.2 326.7,76.3 330.2,72.6 333.8,69.1 337.3,65.7 340.9,62.6 344.4,59.7 348.0,57.0 351.6,54.6 355.1,52.4 358.7,50.5 362.2,48.9 365.8,47.5 369.3,46.5 372.9,45.7 376.4,45.3 380.0,45.1 383.6,45.3 387.1,45.7 390.7,46.5 394.2,47.5 397.8,48.9 401.3,50.5 404.9,52.4 408.4,54.6 412.0,57.0 415.6,59.7 419.1,62.6 422.7,65.7 426.2,69.1 429.8,72.6 433.3,76.3 436.9,80.2 440.4,84.3 444.0,88.4 447.6,92.7 451.1,97.1 454.7,101.6 458.2,106.1 461.8,110.7 465.3,115.4 468.9,120.0 472.4,124.7 476.0,129.3 479.6,133.9 483.1,138.5 486.7,143.1 490.2,147.5 493.8,152.0 497.3,156.3 500.9,160.5 504.4,164.7 508.0,168.7 511.6,172.6 515.1,176.4 518.7,180.1 522.2,183.7 525.8,187.1 529.3,190.4 532.9,193.6 536.4,196.6 540.0,199.5 543.6,202.3 547.1,204.9 550.7,207.4 554.2,209.8 557.8,212.0 561.3,214.1 564.9,216.1 568.4,218.0 572.0,219.7 575.6,221.4 579.1,222.9 582.7,224.3 586.2,225.7 589.8,226.9 593.3,228.1 596.9,229.1 600.4,230.1 604.0,231.0 607.6,231.9 611.1,232.7 614.7,233.4 618.2,234.0 621.8,234.6 625.3,235.2 628.9,235.6 632.4,236.1 636.0,236.5 639.6,236.9 643.1,237.2 646.7,237.5 650.2,237.8 653.8,238.0 657.3,238.3 660.9,238.5 664.4,238.6 668.0,238.8 671.6,238.9 675.1,239.1 678.7,239.2 682.2,239.3 685.8,239.4 689.3,239.5 692.9,239.5 696.4,239.6 700.0,239.6" fill="none" stroke="var(--domaine)" stroke-width="3" stroke-linejoin="round"></polyline><polyline points="60.0,240.0 700.0,240.0" fill="none" stroke="var(--texte2)" stroke-width="1.5" stroke-linejoin="round"></polyline><text x="95.6" y="262.0" text-anchor="middle" style="font:400 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">15</text><text x="166.7" y="262.0" text-anchor="middle" style="font:400 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">16</text><text x="237.8" y="262.0" text-anchor="middle" style="font:400 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">17</text><text x="308.9" y="262.0" text-anchor="middle" style="font:400 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">18</text><text x="380.0" y="262.0" text-anchor="middle" style="font:400 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">19</text><text x="451.1" y="262.0" text-anchor="middle" style="font:400 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">20</text><text x="522.2" y="262.0" text-anchor="middle" style="font:400 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">21</text><text x="593.3" y="262.0" text-anchor="middle" style="font:400 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">22</text><text x="664.4" y="262.0" text-anchor="middle" style="font:400 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">23</text><polyline points="380.0,45.1 380.0,240.0" fill="none" stroke="var(--texte)" stroke-width="2" stroke-dasharray="6 4" stroke-linejoin="round"></polyline><polyline points="451.1,97.1 451.1,240.0" fill="none" stroke="var(--erreur)" stroke-width="3" stroke-linejoin="round"></polyline><text x="380.0" y="36.0" text-anchor="middle" style="font:600 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">moyenne : 19</text><text x="333.8" y="180.0" text-anchor="middle" style="font:600 24px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">78 %</text><text x="486.7" y="116.0" text-anchor="start" style="font:600 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--erreur)">date promise : 20</text><text x="380.0" y="288.0" text-anchor="middle" style="font:400 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte2)">durée du chemin critique, en semaines</text></svg><figcaption>
+<strong>Figure&nbsp;4.2.</strong> La surface à gauche de 20 est la chance de finir en 20 semaines ou moins, selon PERT.
+</figcaption></figure>
+<p>La promesse de 18 semaines n’a donc qu’<strong>une chance sur cinq environ</strong> d’être tenue. Pourtant, chaque durée utilisée était la plus probable.</p>
+<p>Pour 21 semaines, le même calcul donne 94&nbsp;%.</p>
+</section>
+<section id="oubli" class="level1">
+<h1>Ce que PERT oublie</h1>
+<p>Le calcul précédent regarde <strong>un seul</strong> chemin. Mais le recrutement F peut durer 10 semaines. Dans ce cas, c’est le chemin de l’équipe qui décide. PERT ne le voit pas.</p>
+<div id="th-optimiste" class="theoreme enonce">
+<p>Théorème 4.3 <em>PERT est trop optimiste, ou exact</em></p>
+<p>Soit <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>D</mi><annotation encoding="application/x-tex">D</annotation></semantics></math> la durée du projet, avec des durées de tâches au hasard.</p>
+<ol type="1">
+<li>La moyenne de <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>D</mi><annotation encoding="application/x-tex">D</annotation></semantics></math> est au moins égale à la moyenne de chaque chemin.</li>
+<li>Pour toute date <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>x</mi><annotation encoding="application/x-tex">x</annotation></semantics></math>, la chance de finir le projet avant <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>x</mi><annotation encoding="application/x-tex">x</annotation></semantics></math> est au plus égale à celle de chaque chemin.</li>
+</ol>
+</div>
+<div class="preuve enonce">
+<p>Démonstration</p>
+<p>À chaque tirage, <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>D</mi><annotation encoding="application/x-tex">D</annotation></semantics></math> est la longueur du plus long chemin. Donc <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>D</mi><mo>≥</mo><mi>L</mi></mrow><annotation encoding="application/x-tex">D\ge L</annotation></semantics></math>, où <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>L</mi><annotation encoding="application/x-tex">L</annotation></semantics></math> est la longueur d’un chemin quelconque.</p>
+<p><em>1.</em> L’inégalité est vraie à chaque tirage, donc elle est vraie pour les moyennes&nbsp;: <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>E</mi><mo stretchy="false" form="prefix">(</mo><mi>D</mi><mo stretchy="false" form="postfix">)</mo><mo>≥</mo><mi>E</mi><mo stretchy="false" form="prefix">(</mo><mi>L</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">E(D)\ge E(L)</annotation></semantics></math>.</p>
+<p><em>2.</em> Si <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>D</mi><mo>≤</mo><mi>x</mi></mrow><annotation encoding="application/x-tex">D\le x</annotation></semantics></math>, alors <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>L</mi><mo>≤</mo><mi>x</mi></mrow><annotation encoding="application/x-tex">L\le x</annotation></semantics></math>. Le premier événement est contenu dans le second. Sa probabilité est donc au plus égale&nbsp;: <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mo stretchy="false" form="prefix">(</mo><mi>D</mi><mo>≤</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo><mo>≤</mo><mi>P</mi><mo stretchy="false" form="prefix">(</mo><mi>L</mi><mo>≤</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">P(D\le x)\le P(L\le x)</annotation></semantics></math>.</p>
+</div>
+<p>L’égalité est possible&nbsp;: c’est le cas quand le même chemin est toujours le plus long.</p>
+<p>Ce théorème suppose que l’on connaît les vraies lois des durées. Il ne corrige pas les autres faiblesses de PERT&nbsp;: les trois nombres peuvent être mal estimés, et la loi normale est une approximation.</p>
+<div class="reperes enonce">
+<p>Repères <em>Une critique ancienne</em></p>
+<p>Dès 1964, Kenneth MacCrimmon et Charles Ryavec ont étudié les hypothèses de PERT <span class="citation" data-cites="maccrimmon1964">(<a href="#ref-maccrimmon1964" role="doc-biblioref">MacCrimmon et Ryavec, 1964</a>)</span>. Ils cherchaient la taille et le sens des erreurs que ces hypothèses produisent.</p>
+</div>
+</section>
+<section id="simulation" class="level1">
+<h1>Simuler le projet</h1>
+<p>Pour tenir compte de tous les chemins, on peut <strong>jouer</strong> le projet un grand nombre de fois.</p>
+<div class="methode enonce">
+<p>Méthode <em>La simulation d'un projet</em></p>
+<ol type="1">
+<li>On tire une durée au hasard pour chaque tâche, entre <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>a</mi><annotation encoding="application/x-tex">a</annotation></semantics></math> et <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>b</mi><annotation encoding="application/x-tex">b</annotation></semantics></math>.</li>
+<li>On calcule la durée du projet, comme au chapitre 2.</li>
+<li>On recommence un grand nombre de fois.</li>
+<li>On compte&nbsp;: combien de projets finissent à temps&nbsp;?</li>
+</ol>
+</div>
+<p>Voici trois tirages, arrondis, pour comprendre. Dans les trois, G dure 3 semaines, H en dure 2 et J en dure 1. Les autres tâches ne changent pas le résultat.</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th style="text-align: right;">Tirage</th>
+<th style="text-align: right;">A</th>
+<th style="text-align: right;">B</th>
+<th style="text-align: right;">C</th>
+<th style="text-align: right;">F</th>
+<th style="text-align: right;">Travaux</th>
+<th style="text-align: right;">Équipe</th>
+<th style="text-align: right;">Projet</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">9</td>
+<td style="text-align: right;">5</td>
+<td style="text-align: right;">19</td>
+<td style="text-align: right;">16</td>
+<td style="text-align: right;">19</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">6</td>
+<td style="text-align: right;">8</td>
+<td style="text-align: right;">6</td>
+<td style="text-align: right;">20</td>
+<td style="text-align: right;">19</td>
+<td style="text-align: right;">20</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">8</td>
+<td style="text-align: right;">9</td>
+<td style="text-align: right;">18</td>
+<td style="text-align: right;">20</td>
+<td style="text-align: right;">20</td>
+</tr>
+</tbody>
+</table>
+<p>Au troisième tirage, les travaux sont rapides, mais le recrutement est long. Le projet dure 20 semaines à cause de l’équipe.</p>
+<p>L’ordinateur joue un million de projets. Il tire les durées selon la loi bêta du premier dessin.</p>
+<figure id="dessin-simulation" class="figure"><svg xmlns="http://www.w3.org/2000/svg" class="fig" viewbox="0 0 760 300" role="img" aria-label="Histogramme d’un million de projets simulés, un peu décalé à droite de la loi normale de PERT"><rect x="111.2" y="239.6" width="15.4" height="0.4" fill="var(--domaine)" fill-opacity=".55"></rect><rect x="128.1" y="238.6" width="15.4" height="1.4" fill="var(--domaine)" fill-opacity=".55"></rect><rect x="144.9" y="236.2" width="15.4" height="3.8" fill="var(--domaine)" fill-opacity=".55"></rect><rect x="161.8" y="230.8" width="15.4" height="9.2" fill="var(--domaine)" fill-opacity=".55"></rect><rect x="178.6" y="222.6" width="15.4" height="17.4" fill="var(--domaine)" fill-opacity=".55"></rect><rect x="195.4" y="209.6" width="15.4" height="30.4" fill="var(--domaine)" fill-opacity=".55"></rect><rect x="212.3" y="192.7" width="15.4" height="47.3" fill="var(--domaine)" fill-opacity=".55"></rect><rect x="229.1" y="170.5" width="15.4" height="69.5" fill="var(--domaine)" fill-opacity=".55"></rect><rect x="246.0" y="146.1" width="15.4" height="93.9" fill="var(--domaine)" fill-opacity=".55"></rect><rect x="262.8" y="121.2" width="15.4" height="118.8" fill="var(--domaine)" fill-opacity=".55"></rect><rect x="279.6" y="99.2" width="15.4" height="140.8" fill="var(--domaine)" fill-opacity=".55"></rect><rect x="296.5" y="80.9" width="15.4" height="159.1" fill="var(--domaine)" fill-opacity=".55"></rect><rect x="313.3" y="66.2" width="15.4" height="173.8" fill="var(--domaine)" fill-opacity=".55"></rect><rect x="330.2" y="57.4" width="15.4" height="182.6" fill="var(--domaine)" fill-opacity=".55"></rect><rect x="347.0" y="55.6" width="15.4" height="184.4" fill="var(--domaine)" fill-opacity=".55"></rect><rect x="363.9" y="59.9" width="15.4" height="180.1" fill="var(--domaine)" fill-opacity=".55"></rect><rect x="380.7" y="68.1" width="15.4" height="171.9" fill="var(--domaine)" fill-opacity=".55"></rect><rect x="397.5" y="81.7" width="15.4" height="158.3" fill="var(--domaine)" fill-opacity=".55"></rect><rect x="414.4" y="96.9" width="15.4" height="143.1" fill="var(--domaine)" fill-opacity=".55"></rect><rect x="431.2" y="114.4" width="15.4" height="125.6" fill="var(--domaine)" fill-opacity=".55"></rect><rect x="448.1" y="133.3" width="15.4" height="106.7" fill="var(--domaine)" fill-opacity=".55"></rect><rect x="464.9" y="152.0" width="15.4" height="88.0" fill="var(--domaine)" fill-opacity=".55"></rect><rect x="481.8" y="168.8" width="15.4" height="71.2" fill="var(--domaine)" fill-opacity=".55"></rect><rect x="498.6" y="184.1" width="15.4" height="55.9" fill="var(--domaine)" fill-opacity=".55"></rect><rect x="515.4" y="196.4" width="15.4" height="43.6" fill="var(--domaine)" fill-opacity=".55"></rect><rect x="532.3" y="207.9" width="15.4" height="32.1" fill="var(--domaine)" fill-opacity=".55"></rect><rect x="549.1" y="216.4" width="15.4" height="23.6" fill="var(--domaine)" fill-opacity=".55"></rect><rect x="566.0" y="223.2" width="15.4" height="16.8" fill="var(--domaine)" fill-opacity=".55"></rect><rect x="582.8" y="228.6" width="15.4" height="11.4" fill="var(--domaine)" fill-opacity=".55"></rect><rect x="599.6" y="232.6" width="15.4" height="7.4" fill="var(--domaine)" fill-opacity=".55"></rect><rect x="616.5" y="235.0" width="15.4" height="5.0" fill="var(--domaine)" fill-opacity=".55"></rect><rect x="633.3" y="236.9" width="15.4" height="3.1" fill="var(--domaine)" fill-opacity=".55"></rect><rect x="650.2" y="238.2" width="15.4" height="1.8" fill="var(--domaine)" fill-opacity=".55"></rect><rect x="667.0" y="239.0" width="15.4" height="1.0" fill="var(--domaine)" fill-opacity=".55"></rect><rect x="683.9" y="239.4" width="15.4" height="0.6" fill="var(--domaine)" fill-opacity=".55"></rect><polyline points="60.0,239.6 63.4,239.6 66.7,239.5 70.1,239.5 73.5,239.4 76.8,239.3 80.2,239.2 83.6,239.1 86.9,238.9 90.3,238.8 93.7,238.6 97.1,238.5 100.4,238.3 103.8,238.0 107.2,237.8 110.5,237.5 113.9,237.2 117.3,236.9 120.6,236.5 124.0,236.1 127.4,235.6 130.7,235.2 134.1,234.6 137.5,234.0 140.8,233.4 144.2,232.7 147.6,231.9 150.9,231.0 154.3,230.1 157.7,229.1 161.1,228.1 164.4,226.9 167.8,225.7 171.2,224.3 174.5,222.9 177.9,221.4 181.3,219.7 184.6,218.0 188.0,216.1 191.4,214.1 194.7,212.0 198.1,209.8 201.5,207.4 204.8,204.9 208.2,202.3 211.6,199.5 214.9,196.6 218.3,193.6 221.7,190.4 225.1,187.1 228.4,183.7 231.8,180.1 235.2,176.4 238.5,172.6 241.9,168.7 245.3,164.7 248.6,160.5 252.0,156.3 255.4,152.0 258.7,147.5 262.1,143.1 265.5,138.5 268.8,133.9 272.2,129.3 275.6,124.7 278.9,120.0 282.3,115.4 285.7,110.7 289.1,106.1 292.4,101.6 295.8,97.1 299.2,92.7 302.5,88.4 305.9,84.3 309.3,80.2 312.6,76.3 316.0,72.6 319.4,69.1 322.7,65.7 326.1,62.6 329.5,59.7 332.8,57.0 336.2,54.6 339.6,52.4 342.9,50.5 346.3,48.9 349.7,47.5 353.1,46.5 356.4,45.7 359.8,45.3 363.2,45.1 366.5,45.3 369.9,45.7 373.3,46.5 376.6,47.5 380.0,48.9 383.4,50.5 386.7,52.4 390.1,54.6 393.5,57.0 396.8,59.7 400.2,62.6 403.6,65.7 406.9,69.1 410.3,72.6 413.7,76.3 417.1,80.2 420.4,84.3 423.8,88.4 427.2,92.7 430.5,97.1 433.9,101.6 437.3,106.1 440.6,110.7 444.0,115.4 447.4,120.0 450.7,124.7 454.1,129.3 457.5,133.9 460.8,138.5 464.2,143.1 467.6,147.5 470.9,152.0 474.3,156.3 477.7,160.5 481.1,164.7 484.4,168.7 487.8,172.6 491.2,176.4 494.5,180.1 497.9,183.7 501.3,187.1 504.6,190.4 508.0,193.6 511.4,196.6 514.7,199.5 518.1,202.3 521.5,204.9 524.8,207.4 528.2,209.8 531.6,212.0 534.9,214.1 538.3,216.1 541.7,218.0 545.1,219.7 548.4,221.4 551.8,222.9 555.2,224.3 558.5,225.7 561.9,226.9 565.3,228.1 568.6,229.1 572.0,230.1 575.4,231.0 578.7,231.9 582.1,232.7 585.5,233.4 588.8,234.0 592.2,234.6 595.6,235.2 598.9,235.6 602.3,236.1 605.7,236.5 609.1,236.9 612.4,237.2 615.8,237.5 619.2,237.8 622.5,238.0 625.9,238.3 629.3,238.5 632.6,238.6 636.0,238.8 639.4,238.9 642.7,239.1 646.1,239.2 649.5,239.3 652.8,239.4 656.2,239.5 659.6,239.5 662.9,239.6 666.3,239.6 669.7,239.7 673.1,239.7 676.4,239.8 679.8,239.8 683.2,239.8 686.5,239.8 689.9,239.9 693.3,239.9 696.6,239.9 700.0,239.9" fill="none" stroke="var(--erreur)" stroke-width="3" stroke-linejoin="round"></polyline><polyline points="60.0,240.0 700.0,240.0" fill="none" stroke="var(--texte2)" stroke-width="1.5" stroke-linejoin="round"></polyline><text x="93.7" y="262.0" text-anchor="middle" style="font:400 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">15</text><text x="161.1" y="262.0" text-anchor="middle" style="font:400 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">16</text><text x="228.4" y="262.0" text-anchor="middle" style="font:400 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">17</text><text x="295.8" y="262.0" text-anchor="middle" style="font:400 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">18</text><text x="363.2" y="262.0" text-anchor="middle" style="font:400 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">19</text><text x="430.5" y="262.0" text-anchor="middle" style="font:400 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">20</text><text x="497.9" y="262.0" text-anchor="middle" style="font:400 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">21</text><text x="565.3" y="262.0" text-anchor="middle" style="font:400 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">22</text><text x="632.6" y="262.0" text-anchor="middle" style="font:400 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">23</text><text x="700.0" y="262.0" text-anchor="middle" style="font:400 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">24</text><text x="457.5" y="60.0" text-anchor="start" style="font:600 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--erreur)">courbe : calcul PERT</text><text x="457.5" y="84.0" text-anchor="start" style="font:600 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--domaine)">barres : simulation</text><text x="380.0" y="288.0" text-anchor="middle" style="font:400 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte2)">durée du projet, en semaines</text></svg><figcaption>
+<strong>Figure&nbsp;4.3.</strong> Un million de projets simulés. La courbe est la loi normale de PERT.
+</figcaption></figure>
+<p>La moyenne simulée est de <strong>19,1</strong> semaines, un peu plus que 19. La chance de finir en 20 semaines est de <strong>76&nbsp;%</strong>, au lieu de 78&nbsp;%. Ici, l’écart est petit, car le chemin des travaux est presque toujours le plus long. Quand plusieurs chemins se valent, l’écart devient grand. L’exercice 5 le montre.</p>
+<section id="le-chemin-critique-est-incertain-aussi" class="level2">
+<h2 class="anchored" data-anchor-id="le-chemin-critique-est-incertain-aussi">Le chemin critique est incertain aussi</h2>
+<p>À chaque tirage, on note le plus long chemin. Il n’est pas toujours le même.</p>
+<figure id="dessin-souvent" class="figure"><svg xmlns="http://www.w3.org/2000/svg" class="fig" viewbox="0 0 760 312" role="img" aria-label="Part des tirages où chaque tâche est critique : A et J toujours, B presque toujours, C et H 89 %, F et G 11 %"><text x="44.0" y="30.0" text-anchor="end" style="font:600 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">A</text><rect x="60" y="14" width="560.0" height="22" fill="var(--domaine)" fill-opacity="1"></rect><text x="628.0" y="30.0" text-anchor="start" style="font:600 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">100 %</text><text x="44.0" y="59.0" text-anchor="end" style="font:600 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">B</text><rect x="60" y="43" width="557.5" height="22" fill="var(--domaine)" fill-opacity="1"></rect><text x="625.5" y="59.0" text-anchor="start" style="font:600 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">plus de 99 %</text><text x="44.0" y="88.0" text-anchor="end" style="font:600 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">C</text><rect x="60" y="72" width="495.7" height="22" fill="var(--domaine)" fill-opacity="1"></rect><text x="563.7" y="88.0" text-anchor="start" style="font:600 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">89 %</text><text x="44.0" y="117.0" text-anchor="end" style="font:600 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">D</text><rect x="60" y="101" width="2.5" height="22" fill="var(--domaine)" fill-opacity="0.55"></rect><text x="70.5" y="117.0" text-anchor="start" style="font:600 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">moins de 1 %</text><text x="44.0" y="146.0" text-anchor="end" style="font:600 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">E</text><rect x="60" y="130" width="2.5" height="22" fill="var(--domaine)" fill-opacity="0.55"></rect><text x="70.5" y="146.0" text-anchor="start" style="font:600 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">moins de 1 %</text><text x="44.0" y="175.0" text-anchor="end" style="font:600 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">F</text><rect x="60" y="159" width="61.7" height="22" fill="var(--domaine)" fill-opacity="0.55"></rect><text x="129.7" y="175.0" text-anchor="start" style="font:600 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">11 %</text><text x="44.0" y="204.0" text-anchor="end" style="font:600 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">G</text><rect x="60" y="188" width="61.7" height="22" fill="var(--domaine)" fill-opacity="0.55"></rect><text x="129.7" y="204.0" text-anchor="start" style="font:600 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">11 %</text><text x="44.0" y="233.0" text-anchor="end" style="font:600 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">H</text><rect x="60" y="217" width="498.3" height="22" fill="var(--domaine)" fill-opacity="1"></rect><text x="566.3" y="233.0" text-anchor="start" style="font:600 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">89 %</text><text x="44.0" y="262.0" text-anchor="end" style="font:600 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">I</text><rect x="60" y="246" width="1.5" height="22" fill="var(--domaine)" fill-opacity="0.55"></rect><text x="68.0" y="262.0" text-anchor="start" style="font:600 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">0 %</text><text x="44.0" y="291.0" text-anchor="end" style="font:600 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">J</text><rect x="60" y="275" width="560.0" height="22" fill="var(--domaine)" fill-opacity="1"></rect><text x="628.0" y="291.0" text-anchor="start" style="font:600 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">100 %</text></svg><figcaption>
+<strong>Figure&nbsp;4.4.</strong> La part des tirages où chaque tâche est sur le plus long chemin.
+</figcaption></figure>
+<p>Les travaux C sont critiques dans 89&nbsp;% des tirages. Le recrutement F l’est dans 11&nbsp;%. Au chapitre 3, F avait une marge, et l’on pouvait croire que ce n’était pas une tâche dangereuse. Il faut quand même la surveiller.</p>
+</section>
+</section>
+<section id="annoncer" class="level1">
+<h1>Quelle date annoncer&nbsp;?</h1>
+<p>La directrice choisit la chance qu’elle accepte. Puis elle cherche la date.</p>
+<p><em>Avec PERT.</em> Pour 90&nbsp;%, la table donne <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>z</mi><mo>=</mo><mtext mathvariant="normal">1,28</mtext></mrow><annotation encoding="application/x-tex">z=\text{1,28}</annotation></semantics></math>. La date est <math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi><mo>=</mo><mi>μ</mi><mo>+</mo><mi>z</mi><mspace width="0.167em"></mspace><mi>σ</mi><mo>=</mo><mn>19</mn><mo>+</mo><mtext mathvariant="normal">1,28</mtext><mo>×</mo><mtext mathvariant="normal">1,27</mtext><mo>≈</mo><mtext mathvariant="normal">20,6</mtext><mi>.</mi></mrow><annotation encoding="application/x-tex">x=\mu+z\,\sigma=19+\text{1,28}\times\text{1,27}\approx\text{20,6} .</annotation></semantics></math></p>
+<p><em>Avec la simulation.</em> On range les durées simulées, et l’on prend celle qui est dépassée une fois sur dix&nbsp;: 20,8 semaines.</p>
+<figure id="dessin-annoncer" class="figure"><svg xmlns="http://www.w3.org/2000/svg" class="fig" viewbox="0 0 760 322" role="img" aria-label="Chance de tenir la date selon la date annoncée ; 90 % à presque 21 semaines"><polyline points="90.0,260.0 706.0,260.0" fill="none" stroke="var(--filet)" stroke-width="1.2" stroke-linejoin="round"></polyline><polyline points="90.0,214.0 706.0,214.0" fill="none" stroke="var(--filet)" stroke-width="1.2" stroke-linejoin="round"></polyline><polyline points="90.0,168.0 706.0,168.0" fill="none" stroke="var(--filet)" stroke-width="1.2" stroke-linejoin="round"></polyline><polyline points="90.0,122.0 706.0,122.0" fill="none" stroke="var(--filet)" stroke-width="1.2" stroke-linejoin="round"></polyline><polyline points="90.0,76.0 706.0,76.0" fill="none" stroke="var(--filet)" stroke-width="1.2" stroke-linejoin="round"></polyline><polyline points="90.0,30.0 706.0,30.0" fill="none" stroke="var(--filet)" stroke-width="1.2" stroke-linejoin="round"></polyline><text x="80.0" y="265.0" text-anchor="end" style="font:400 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">0 %</text><text x="80.0" y="219.0" text-anchor="end" style="font:400 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">20 %</text><text x="80.0" y="173.0" text-anchor="end" style="font:400 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">40 %</text><text x="80.0" y="127.0" text-anchor="end" style="font:400 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">60 %</text><text x="80.0" y="81.0" text-anchor="end" style="font:400 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">80 %</text><text x="80.0" y="35.0" text-anchor="end" style="font:400 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">100 %</text><text x="90.0" y="284.0" text-anchor="middle" style="font:400 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">17</text><text x="178.0" y="284.0" text-anchor="middle" style="font:400 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">18</text><text x="266.0" y="284.0" text-anchor="middle" style="font:400 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">19</text><text x="354.0" y="284.0" text-anchor="middle" style="font:400 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">20</text><text x="442.0" y="284.0" text-anchor="middle" style="font:400 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">21</text><text x="530.0" y="284.0" text-anchor="middle" style="font:400 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">22</text><text x="618.0" y="284.0" text-anchor="middle" style="font:400 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">23</text><text x="706.0" y="284.0" text-anchor="middle" style="font:400 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">24</text><polyline points="90.0,246.8 94.4,245.7 98.8,244.5 103.2,243.3 107.6,242.0 112.0,240.7 116.4,239.2 120.8,237.7 125.2,236.1 129.6,234.5 134.0,232.7 138.4,230.9 142.8,228.9 147.2,226.9 151.6,224.8 156.0,222.7 160.4,220.4 164.8,218.0 169.2,215.6 173.6,213.1 178.0,210.5 182.4,207.8 186.8,205.0 191.2,202.1 195.6,199.2 200.0,196.2 204.4,193.2 208.8,190.0 213.2,186.8 217.6,183.5 222.0,180.2 226.4,176.9 230.8,173.4 235.2,170.0 239.6,166.5 244.0,163.0 248.4,159.4 252.8,155.8 257.2,152.2 261.6,148.6 266.0,145.0 270.4,141.4 274.8,137.8 279.2,134.2 283.6,130.6 288.0,127.0 292.4,123.5 296.8,120.0 301.2,116.6 305.6,113.1 310.0,109.8 314.4,106.5 318.8,103.2 323.2,100.0 327.6,96.8 332.0,93.8 336.4,90.8 340.8,87.9 345.2,85.0 349.6,82.2 354.0,79.5 358.4,76.9 362.8,74.4 367.2,72.0 371.6,69.6 376.0,67.3 380.4,65.2 384.8,63.1 389.2,61.1 393.6,59.1 398.0,57.3 402.4,55.5 406.8,53.9 411.2,52.3 415.6,50.8 420.0,49.3 424.4,48.0 428.8,46.7 433.2,45.5 437.6,44.3 442.0,43.2 446.4,42.2 450.8,41.3 455.2,40.4 459.6,39.6 464.0,38.8 468.4,38.0 472.8,37.4 477.2,36.7 481.6,36.2 486.0,35.6 490.4,35.1 494.8,34.7 499.2,34.2 503.6,33.8 508.0,33.5 512.4,33.1 516.8,32.8 521.2,32.6 525.6,32.3 530.0,32.1 534.4,31.9 538.8,31.7 543.2,31.5 547.6,31.3 552.0,31.2 556.4,31.1 560.8,31.0 565.2,30.9 569.6,30.8 574.0,30.7 578.4,30.6 582.8,30.5 587.2,30.5 591.6,30.4 596.0,30.4 600.4,30.3 604.8,30.3 609.2,30.2 613.6,30.2 618.0,30.2 622.4,30.2 626.8,30.1 631.2,30.1 635.6,30.1 640.0,30.1 644.4,30.1 648.8,30.1 653.2,30.1 657.6,30.1 662.0,30.0 666.4,30.0 670.8,30.0 675.2,30.0 679.6,30.0 684.0,30.0 688.4,30.0 692.8,30.0 697.2,30.0 701.6,30.0 706.0,30.0" fill="none" stroke="var(--erreur)" stroke-width="2.5" stroke-dasharray="7 5" stroke-linejoin="round"></polyline><polyline points="90.0,249.8 94.4,248.7 98.8,247.5 103.2,246.2 107.6,244.8 112.0,243.4 116.4,241.8 120.8,240.1 125.2,238.4 129.6,236.6 134.0,234.7 138.4,232.6 142.8,230.5 147.2,228.3 151.6,226.0 156.0,223.6 160.4,221.2 164.8,218.6 169.2,216.0 173.6,213.3 178.0,210.6 182.4,207.8 186.8,204.9 191.2,201.9 195.6,198.9 200.0,195.8 204.4,192.7 208.8,189.5 213.2,186.2 217.6,183.0 222.0,179.7 226.4,176.3 230.8,173.0 235.2,169.5 239.6,166.2 244.0,162.8 248.4,159.3 252.8,155.9 257.2,152.5 261.6,149.1 266.0,145.7 270.4,142.2 274.8,138.9 279.2,135.5 283.6,132.2 288.0,129.0 292.4,125.7 296.8,122.5 301.2,119.3 305.6,116.1 310.0,113.0 314.4,110.0 318.8,107.0 323.2,104.0 327.6,101.2 332.0,98.4 336.4,95.6 340.8,92.9 345.2,90.2 349.6,87.6 354.0,85.1 358.4,82.6 362.8,80.2 367.2,77.9 371.6,75.6 376.0,73.5 380.4,71.3 384.8,69.3 389.2,67.3 393.6,65.4 398.0,63.6 402.4,61.8 406.8,60.1 411.2,58.4 415.6,56.9 420.0,55.4 424.4,54.0 428.8,52.6 433.2,51.3 437.6,50.0 442.0,48.8 446.4,47.7 450.8,46.6 455.2,45.5 459.6,44.5 464.0,43.6 468.4,42.7 472.8,41.9 477.2,41.1 481.6,40.3 486.0,39.6 490.4,38.9 494.8,38.3 499.2,37.7 503.6,37.1 508.0,36.6 512.4,36.1 516.8,35.6 521.2,35.2 525.6,34.8 530.0,34.4 534.4,34.1 538.8,33.7 543.2,33.4 547.6,33.1 552.0,32.9 556.4,32.6 560.8,32.4 565.2,32.2 569.6,32.0 574.0,31.8 578.4,31.6 582.8,31.5 587.2,31.4 591.6,31.2 596.0,31.1 600.4,31.0 604.8,30.9 609.2,30.8 613.6,30.7 618.0,30.7 622.4,30.6 626.8,30.5 631.2,30.5 635.6,30.4 640.0,30.4 644.4,30.3 648.8,30.3 653.2,30.3 657.6,30.2 662.0,30.2 666.4,30.2 670.8,30.2 675.2,30.1 679.6,30.1 684.0,30.1 688.4,30.1 692.8,30.1 697.2,30.1 701.6,30.1 706.0,30.1" fill="none" stroke="var(--domaine)" stroke-width="3.5" stroke-linejoin="round"></polyline><polyline points="90.0,53.0 427.4,53.0 427.4,260.0" fill="none" stroke="var(--texte)" stroke-width="1.8" stroke-linejoin="round"></polyline><circle cx="427.4" cy="53.0" r="6" fill="var(--texte)"></circle><text x="98.0" y="45.0" text-anchor="start" style="font:600 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">90 %</text><text x="437.4" y="232.4" text-anchor="start" style="font:600 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">presque 21</text><text x="503.6" y="117.4" text-anchor="start" style="font:600 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--domaine)">trait plein : simulation</text><text x="503.6" y="145.0" text-anchor="start" style="font:600 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--erreur)">pointillé : PERT</text><text x="398.0" y="310.0" text-anchor="middle" style="font:400 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte2)">date annoncée, en semaines</text></svg><figcaption>
+<strong>Figure&nbsp;4.5.</strong> La chance de tenir la date, selon la date annoncée.
+</figcaption></figure>
+<p>Annoncer <strong>21 semaines</strong> donne donc un peu plus de 90&nbsp;% de chances. Cela fait trois semaines de plus que la première promesse. C’est le prix de la prudence.</p>
+<div class="attention enonce">
+<p>Attention <em>Des durées indépendantes ?</em></p>
+<p>Nous avons supposé que les retards n’ont pas de cause commune. Mais un hiver difficile, ou une hausse des prix, peut ralentir plusieurs tâches à la fois. Alors les retards s’ajoutent plus souvent, et le risque est plus grand. L’exercice 9 mesure cet effet.</p>
+</div>
+<div class="essai" id="essai"><p class="essai-t">Essayez : choisissez la date à annoncer</p><p id="es-q">Déplacez la date. Quelle est la chance de la tenir ?</p><div class="arrivees"><label for="es-d">Date annoncée : <output id="es-do">18</output> semaines<input type="range" id="es-d" min="15" max="24" step="0.5" value="18"></label></div><svg id="es-svg" role="img" aria-label="Histogramme des projets simulés, avec la date annoncée"></svg><p id="es-lu" aria-live="polite"></p></div>
+<script src="../../_commun/essai-promesse.js"></script>
+</section>
+<section id="calcul" class="level1">
+<h1>Vérifier par le calcul</h1>
+<section id="avec-r" class="level2">
+<h2 class="anchored" data-anchor-id="avec-r">Avec R</h2>
+<p>On refait le calcul PERT pour les quatre chemins.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a>a <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="at">A=</span><span class="dv">2</span>, <span class="at">B=</span><span class="dv">3</span>, <span class="at">C=</span><span class="dv">7</span>,  <span class="at">D=</span><span class="dv">1</span>, <span class="at">E=</span><span class="dv">4</span>,  <span class="at">F=</span><span class="dv">3</span>,  <span class="at">G=</span><span class="dv">3</span>, <span class="at">H=</span><span class="dv">1</span>, <span class="at">I=</span><span class="dv">3</span>, <span class="at">J=</span><span class="dv">1</span>)</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>m <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="at">A=</span><span class="dv">3</span>, <span class="at">B=</span><span class="dv">4</span>, <span class="at">C=</span><span class="dv">8</span>,  <span class="at">D=</span><span class="dv">2</span>, <span class="at">E=</span><span class="dv">6</span>,  <span class="at">F=</span><span class="dv">5</span>,  <span class="at">G=</span><span class="dv">3</span>, <span class="at">H=</span><span class="dv">2</span>, <span class="at">I=</span><span class="dv">4</span>, <span class="at">J=</span><span class="dv">1</span>)</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>b <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="at">A=</span><span class="dv">4</span>, <span class="at">B=</span><span class="dv">8</span>, <span class="at">C=</span><span class="dv">12</span>, <span class="at">D=</span><span class="dv">3</span>, <span class="at">E=</span><span class="dv">11</span>, <span class="at">F=</span><span class="dv">10</span>, <span class="at">G=</span><span class="dv">3</span>, <span class="at">H=</span><span class="dv">3</span>, <span class="at">I=</span><span class="dv">5</span>, <span class="at">J=</span><span class="dv">1</span>)</span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>mu <span class="ot">&lt;-</span> (a <span class="sc">+</span> <span class="dv">4</span> <span class="sc">*</span> m <span class="sc">+</span> b) <span class="sc">/</span> <span class="dv">6</span></span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>v  <span class="ot">&lt;-</span> ((b <span class="sc">-</span> a) <span class="sc">/</span> <span class="dv">6</span>)<span class="sc">^</span><span class="dv">2</span></span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>chemins <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="st">"ABCHJ"</span>, <span class="st">"ABFGJ"</span>, <span class="st">"ADEHJ"</span>, <span class="st">"ABI"</span>)</span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>x <span class="ot">&lt;-</span> <span class="fu">strsplit</span>(chemins, <span class="st">""</span>)</span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>moyenne <span class="ot">&lt;-</span> <span class="fu">sapply</span>(x, <span class="cf">function</span>(k) <span class="fu">sum</span>(mu[k]))</span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a>ecart   <span class="ot">&lt;-</span> <span class="fu">sapply</span>(x, <span class="cf">function</span>(k) <span class="fu">sqrt</span>(<span class="fu">sum</span>(v[k])))</span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a><span class="fu">names</span>(moyenne) <span class="ot">&lt;-</span> chemins</span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a><span class="fu">print</span>(<span class="fu">round</span>(<span class="fu">rbind</span>(moyenne, ecart,</span>
+<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a>  <span class="at">p18 =</span> <span class="fu">pnorm</span>(<span class="dv">18</span>, moyenne, ecart),</span>
+<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a>  <span class="at">p20 =</span> <span class="fu">pnorm</span>(<span class="dv">20</span>, moyenne, ecart)), <span class="dv">3</span>))</span>
+<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span>(<span class="st">"date a 90 % :"</span>, <span class="fu">round</span>(<span class="fu">qnorm</span>(<span class="fl">0.9</span>, <span class="dv">19</span>, ecart[<span class="dv">1</span>]), <span class="dv">1</span>), <span class="st">"</span><span class="sc">\n</span><span class="st">"</span>)</span></code></pre></div><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></div>
+<pre class="sortie">         ABCHJ  ABFGJ  ADEHJ    ABI
+moyenne 19.000 17.000 14.500 11.500
+ecart    1.269  1.472  1.302  0.957
+p18      0.215  0.752  0.996  1.000
+p20      0.785  0.979  1.000  1.000
+date a 90 % : 20.6</pre>
+<p>Les lignes <code>p18</code> et <code>p20</code> donnent la chance de chaque chemin. La plus petite est celle du chemin des travaux.</p>
+</section>
+<section id="avec-python" class="level2">
+<h2 class="anchored" data-anchor-id="avec-python">Avec Python</h2>
+<p>On joue le projet 200&nbsp;000 fois. Chaque durée suit la loi bêta de PERT, que l’on étudie dans l’exercice 10.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> random</span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>trois <span class="op">=</span> <span class="bu">dict</span>(A<span class="op">=</span>(<span class="dv">2</span>, <span class="dv">3</span>, <span class="dv">4</span>), B<span class="op">=</span>(<span class="dv">3</span>, <span class="dv">4</span>, <span class="dv">8</span>), C<span class="op">=</span>(<span class="dv">7</span>, <span class="dv">8</span>, <span class="dv">12</span>), D<span class="op">=</span>(<span class="dv">1</span>, <span class="dv">2</span>, <span class="dv">3</span>),</span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>             E<span class="op">=</span>(<span class="dv">4</span>, <span class="dv">6</span>, <span class="dv">11</span>), F<span class="op">=</span>(<span class="dv">3</span>, <span class="dv">5</span>, <span class="dv">10</span>), G<span class="op">=</span>(<span class="dv">3</span>, <span class="dv">3</span>, <span class="dv">3</span>), H<span class="op">=</span>(<span class="dv">1</span>, <span class="dv">2</span>, <span class="dv">3</span>),</span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a>             I<span class="op">=</span>(<span class="dv">3</span>, <span class="dv">4</span>, <span class="dv">5</span>), J<span class="op">=</span>(<span class="dv">1</span>, <span class="dv">1</span>, <span class="dv">1</span>))</span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a>chemins <span class="op">=</span> [<span class="st">"ABCHJ"</span>, <span class="st">"ABFGJ"</span>, <span class="st">"ADEHJ"</span>, <span class="st">"ABI"</span>]</span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> tirer(a, m, b):</span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a>    <span class="co">"""Une durée au hasard, selon la loi bêta de PERT."""</span></span>
+<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> a <span class="op">==</span> b:</span>
+<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> a</span>
+<span id="cb2-10"><a href="#cb2-10" aria-hidden="true" tabindex="-1"></a>    p, q <span class="op">=</span> <span class="dv">1</span> <span class="op">+</span> <span class="dv">4</span> <span class="op">*</span> (m <span class="op">-</span> a) <span class="op">/</span> (b <span class="op">-</span> a), <span class="dv">1</span> <span class="op">+</span> <span class="dv">4</span> <span class="op">*</span> (b <span class="op">-</span> m) <span class="op">/</span> (b <span class="op">-</span> a)</span>
+<span id="cb2-11"><a href="#cb2-11" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> a <span class="op">+</span> (b <span class="op">-</span> a) <span class="op">*</span> random.betavariate(p, q)</span>
+<span id="cb2-12"><a href="#cb2-12" aria-hidden="true" tabindex="-1"></a>random.seed(<span class="dv">1</span>)</span>
+<span id="cb2-13"><a href="#cb2-13" aria-hidden="true" tabindex="-1"></a>n, fins, critique <span class="op">=</span> <span class="dv">200_000</span>, [], <span class="bu">dict</span>.fromkeys(chemins, <span class="dv">0</span>)</span>
+<span id="cb2-14"><a href="#cb2-14" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> _ <span class="kw">in</span> <span class="bu">range</span>(n):</span>
+<span id="cb2-15"><a href="#cb2-15" aria-hidden="true" tabindex="-1"></a>    d <span class="op">=</span> {x: tirer(<span class="op">*</span>trois[x]) <span class="cf">for</span> x <span class="kw">in</span> trois}</span>
+<span id="cb2-16"><a href="#cb2-16" aria-hidden="true" tabindex="-1"></a>    <span class="bu">long</span> <span class="op">=</span> {c: <span class="bu">sum</span>(d[x] <span class="cf">for</span> x <span class="kw">in</span> c) <span class="cf">for</span> c <span class="kw">in</span> chemins}</span>
+<span id="cb2-17"><a href="#cb2-17" aria-hidden="true" tabindex="-1"></a>    pire <span class="op">=</span> <span class="bu">max</span>(<span class="bu">long</span>, key<span class="op">=</span><span class="bu">long</span>.get)</span>
+<span id="cb2-18"><a href="#cb2-18" aria-hidden="true" tabindex="-1"></a>    fins.append(<span class="bu">long</span>[pire])</span>
+<span id="cb2-19"><a href="#cb2-19" aria-hidden="true" tabindex="-1"></a>    critique[pire] <span class="op">+=</span> <span class="dv">1</span></span>
+<span id="cb2-20"><a href="#cb2-20" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"durée moyenne"</span>, <span class="bu">round</span>(<span class="bu">sum</span>(fins) <span class="op">/</span> n, <span class="dv">1</span>))</span>
+<span id="cb2-21"><a href="#cb2-21" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> k <span class="kw">in</span> (<span class="dv">18</span>, <span class="dv">20</span>, <span class="dv">21</span>):</span>
+<span id="cb2-22"><a href="#cb2-22" aria-hidden="true" tabindex="-1"></a>    part <span class="op">=</span> <span class="bu">sum</span>(f <span class="op">&lt;=</span> k <span class="cf">for</span> f <span class="kw">in</span> fins) <span class="op">/</span> n</span>
+<span id="cb2-23"><a href="#cb2-23" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="st">"finir en"</span>, k, <span class="st">":"</span>, <span class="bu">round</span>(part, <span class="dv">2</span>))</span>
+<span id="cb2-24"><a href="#cb2-24" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"date à 90 % :"</span>, <span class="bu">round</span>(<span class="bu">sorted</span>(fins)[<span class="bu">int</span>(<span class="fl">0.9</span> <span class="op">*</span> n)], <span class="dv">1</span>))</span>
+<span id="cb2-25"><a href="#cb2-25" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> c <span class="kw">in</span> chemins:</span>
+<span id="cb2-26"><a href="#cb2-26" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(c.ljust(<span class="dv">5</span>), <span class="st">"le plus long :"</span>, <span class="bu">round</span>(critique[c] <span class="op">/</span> n, <span class="dv">3</span>))</span></code></pre></div><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></div>
+<pre class="sortie">durée moyenne 19.1
+finir en 18 : 0.21
+finir en 20 : 0.76
+finir en 21 : 0.92
+date à 90 % : 20.8
+ABCHJ le plus long : 0.885
+ABFGJ le plus long : 0.111
+ADEHJ le plus long : 0.004
+ABI   le plus long : 0.0</pre>
+<p>On retrouve les résultats du cours. Avec un autre tirage, le dernier chiffre peut changer un peu.</p>
+</section>
+</section>
+<section id="synthese" class="level1">
+<h1>Synthèse</h1>
+<div class="retenir enonce">
+<p>À retenir</p>
+<ul>
+<li>Moyenne&nbsp;: <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>μ</mi><mo>=</mo><mo stretchy="false" form="prefix">(</mo><mi>a</mi><mo>+</mo><mn>4</mn><mi>m</mi><mo>+</mo><mi>b</mi><mo stretchy="false" form="postfix">)</mo><mi>/</mi><mn>6</mn></mrow><annotation encoding="application/x-tex">\mu=(a+4m+b)/6</annotation></semantics></math>.</li>
+<li>Variance&nbsp;: <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>σ</mi><mn>2</mn></msup><mo>=</mo><mo stretchy="false" form="prefix">(</mo><mi>b</mi><mo>−</mo><mi>a</mi><msup><mo stretchy="false" form="postfix">)</mo><mn>2</mn></msup><mi>/</mi><mn>36</mn></mrow><annotation encoding="application/x-tex">\sigma^2=(b-a)^2/36</annotation></semantics></math>.</li>
+<li>On additionne les moyennes et les variances.</li>
+<li>PERT oublie les autres chemins&nbsp;: il est trop optimiste, ou exact.</li>
+<li>On n’annonce pas une durée seule, mais une date et une chance.</li>
+</ul>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th style="text-align: left;"></th>
+<th style="text-align: left;">Calcul PERT</th>
+<th style="text-align: left;">Simulation</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Regarde</td>
+<td style="text-align: left;">un chemin</td>
+<td style="text-align: left;">tous les chemins</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Demande</td>
+<td style="text-align: left;">une table</td>
+<td style="text-align: left;">un ordinateur</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Moyenne</td>
+<td style="text-align: left;">19</td>
+<td style="text-align: left;">19,1</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">En 20 semaines</td>
+<td style="text-align: left;">78&nbsp;%</td>
+<td style="text-align: left;">76&nbsp;%</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>La directrice sait maintenant que 18 semaines est une promesse risquée. Mais elle a de l’argent. Peut-elle <strong>payer</strong> pour aller plus vite&nbsp;? Quelle tâche faut-il accélérer en premier&nbsp;? C’est le sujet du chapitre 5.</p>
+</section>
+<section id="exercices" class="level1">
+<h1>Questions et exercices</h1>
+<section id="questions-de-compréhension" class="level2">
+<h2 class="anchored" data-anchor-id="questions-de-compréhension">Questions de compréhension</h2>
+<ol type="1">
+<li>Pourquoi la moyenne de l’autorisation est-elle plus grande que sa durée la plus probable&nbsp;?</li>
+<li>Pourquoi additionne-t-on les variances, et non les écarts-types&nbsp;?</li>
+<li>Pourquoi la promesse de 18 semaines est-elle risquée, alors que chaque durée est la plus probable&nbsp;?</li>
+<li>Que voit la simulation, et que PERT ne voit pas&nbsp;?</li>
+<li>Une tâche avec une marge peut-elle devenir critique&nbsp;?</li>
+</ol>
+</section>
+<section id="exercices-1" class="level2">
+<h2 class="anchored" data-anchor-id="exercices-1">Exercices</h2>
+<div class="exercice enonce">
+<p>Exercice 4.1 <em>Facile</em></p>
+<p>Trois tâches se suivent. Leurs durées <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mi>a</mi><mo>,</mo><mi>m</mi><mo>,</mo><mi>b</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(a,m,b)</annotation></semantics></math>, en jours, sont&nbsp;: P (4, 6, 14), Q (2, 5, 8) et R (3, 3, 3).</p>
+<ol type="1">
+<li>Calculez la moyenne et la variance de chaque tâche.</li>
+<li>Calculez la moyenne et l’écart-type de la durée totale.</li>
+<li>Un élève additionne les écarts-types. Que trouve-t-il&nbsp;? Pourquoi est-ce faux&nbsp;?</li>
+</ol>
+</div>
+<div class="exercice enonce">
+<p>Exercice 4.2 <em>Facile</em></p>
+<p>Dans la crèche, le chemin de l’équipe A, B, F, G, J a une moyenne de 17 semaines et un écart-type de 1,47.</p>
+<ol type="1">
+<li>Retrouvez ces deux nombres.</li>
+<li>Quelle est la chance que ce chemin finisse en 18 semaines&nbsp;? En 20 semaines&nbsp;? <em>Indication&nbsp;: prenez les valeurs les plus proches dans la table.</em></li>
+<li>Ce chemin a une moyenne plus petite que celui des travaux. Est-il sans danger&nbsp;?</li>
+</ol>
+</div>
+<div class="exercice enonce">
+<p>Exercice 4.3 <em>Facile</em></p>
+<p>La durée d’un projet suit une loi normale de moyenne 30 semaines et d’écart-type 2.</p>
+<ol type="1">
+<li>Quelle est la chance de finir en 32 semaines&nbsp;? En 28 semaines&nbsp;?</li>
+<li>Quelle est la chance de finir entre 28 et 32 semaines&nbsp;?</li>
+<li>Quelle date annoncer pour avoir 95&nbsp;% de chances&nbsp;?</li>
+</ol>
+</div>
+<div class="exercice enonce">
+<p>Exercice 4.4 <em>Facile</em></p>
+<p>Un lycée prépare sa journée portes ouvertes. Les durées sont en semaines.</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th style="text-align: left;"></th>
+<th style="text-align: left;">Tâche</th>
+<th style="text-align: left;">Après</th>
+<th style="text-align: right;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>a</mi><annotation encoding="application/x-tex">a</annotation></semantics></math></th>
+<th style="text-align: right;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>m</mi><annotation encoding="application/x-tex">m</annotation></semantics></math></th>
+<th style="text-align: right;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>b</mi><annotation encoding="application/x-tex">b</annotation></semantics></math></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">P</td>
+<td style="text-align: left;">Choisir la date</td>
+<td style="text-align: left;"></td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">1</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Q</td>
+<td style="text-align: left;">Réserver la salle</td>
+<td style="text-align: left;">P</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">3</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">R</td>
+<td style="text-align: left;">Imprimer les affiches</td>
+<td style="text-align: left;">Q</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">10</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">S</td>
+<td style="text-align: left;">Coller les affiches</td>
+<td style="text-align: left;">R</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">1</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">U</td>
+<td style="text-align: left;">Inviter les collèges</td>
+<td style="text-align: left;">P</td>
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">5</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">T</td>
+<td style="text-align: left;">Accueillir les visiteurs</td>
+<td style="text-align: left;">S, U</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">1</td>
+</tr>
+</tbody>
+</table>
+<ol type="1">
+<li>Quelle est la durée du projet avec les durées les plus probables&nbsp;? Avec les durées moyennes&nbsp;?</li>
+<li>Calculez l’écart-type du plus long chemin.</li>
+<li>Quelle est la chance de finir en 8 semaines, selon PERT&nbsp;? En 9 semaines&nbsp;?</li>
+</ol>
+</div>
+<div class="exercice enonce">
+<p>Exercice 4.5 <em>Moyen</em></p>
+<p><strong>Deux chemins qui se valent.</strong> Une université refait une salle. Deux chemins indépendants, sauf pour des tâches à durée sûre, mènent à la fin. Le chemin de la peinture a une moyenne de 9 jours et un écart-type de 0,58. Le chemin des tables a une moyenne de 9 jours et un écart-type de 1,67. Les deux suivent à peu près une loi normale.</p>
+<ol type="1">
+<li>Que dit PERT, si l’on choisit seulement le premier chemin, pour la chance de finir en 9 jours&nbsp;?</li>
+<li>Quelle est la vraie chance de finir en 9 jours, avec les deux chemins&nbsp;?</li>
+<li>Recommencez pour 10 jours. <em>On donne les chances de chaque chemin&nbsp;: 96&nbsp;% et 73&nbsp;%.</em></li>
+<li>Que faut-il en penser&nbsp;?</li>
+</ol>
+</div>
+<div class="exercice enonce">
+<p>Exercice 4.6 <em>Moyen</em></p>
+<p><strong>Où agir&nbsp;?</strong> La directrice veut augmenter la chance de finir en 20 semaines. Elle peut choisir une seule action.</p>
+<ul>
+<li>Préparer un dossier parfait&nbsp;: B passe à (3, 4, 5).</li>
+<li>Louer un camion&nbsp;: H passe à (1, 1, 1).</li>
+<li>Changer de fournisseur&nbsp;: E passe à (4, 6, 7).</li>
+</ul>
+<ol type="1">
+<li>Calculez la nouvelle moyenne et le nouvel écart-type du chemin des travaux pour chaque action.</li>
+<li>Calculez <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>z</mi><annotation encoding="application/x-tex">z</annotation></semantics></math> pour 20 semaines. Classez les actions selon PERT.</li>
+<li>La première action ne change pas la durée la plus probable de l’autorisation. Pourquoi est-elle utile&nbsp;?</li>
+</ol>
+</div>
+<div class="exercice enonce">
+<p>Exercice 4.7 <em>Moyen</em></p>
+<p><strong>Le prix d’une promesse.</strong> La directrice annonce une date <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>x</mi><annotation encoding="application/x-tex">x</annotation></semantics></math>. Si le projet finit plus tard, elle paie 100 milliers de dinars de pénalité. Chaque semaine annoncée au-delà de 20 lui coûte 15 milliers de dinars de loyer. Ces nombres sont fictifs. Selon PERT, la chance de finir <strong>en retard</strong> est de 21,5&nbsp;% pour 20 semaines, de 5,8&nbsp;% pour 21 et de 0,9&nbsp;% pour 22.</p>
+<ol type="1">
+<li>Calculez le coût moyen pour chacune des trois dates.</li>
+<li>Quelle date choisir&nbsp;?</li>
+<li>La pénalité passe à 80. Le choix change-t-il&nbsp;?</li>
+</ol>
+</div>
+<div class="exercice enonce">
+<p>Exercice 4.8 <em>Moyen</em></p>
+<p><strong>Le plus long de plusieurs.</strong> Une tâche dure 4 jours ou 8 jours, avec la même chance.</p>
+<ol type="1">
+<li>Quelle est sa durée moyenne&nbsp;?</li>
+<li>Deux tâches de ce type, indépendantes, commencent ensemble. Le projet finit quand les deux sont finies. Quelle est sa durée moyenne&nbsp;?</li>
+<li>Même question avec trois tâches, puis avec <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>n</mi><annotation encoding="application/x-tex">n</annotation></semantics></math> tâches.</li>
+<li>Quel théorème du cours cet exemple illustre-t-il&nbsp;?</li>
+</ol>
+</div>
+<div class="exercice enonce">
+<p>Exercice 4.9 <em>Moyen</em></p>
+<p><strong>Des retards qui vont ensemble.</strong> Un hiver difficile retarde l’autorisation B et les travaux C en même temps. On suppose le cas extrême&nbsp;: <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>C</mi><mo>−</mo><msub><mi>μ</mi><mi>C</mi></msub><mo>=</mo><mi>B</mi><mo>−</mo><msub><mi>μ</mi><mi>B</mi></msub></mrow><annotation encoding="application/x-tex">C-\mu_C=B-\mu_B</annotation></semantics></math>, toujours. Les deux durées ont la même variance, <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>25</mn><mi>/</mi><mn>36</mn></mrow><annotation encoding="application/x-tex">25/36</annotation></semantics></math>.</p>
+<ol type="1">
+<li>Montrez que la variance de <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>B</mi><mo>+</mo><mi>C</mi></mrow><annotation encoding="application/x-tex">B+C</annotation></semantics></math> est <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>4</mn><mo>×</mo><mn>25</mn><mi>/</mi><mn>36</mn></mrow><annotation encoding="application/x-tex">4\times25/36</annotation></semantics></math>, au lieu de <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><mo>×</mo><mn>25</mn><mi>/</mi><mn>36</mn></mrow><annotation encoding="application/x-tex">2\times25/36</annotation></semantics></math>.</li>
+<li>Calculez le nouvel écart-type du chemin des travaux.</li>
+<li>Que devient la chance de finir en 20 semaines&nbsp;? <em>La table donne environ 72&nbsp;% pour <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>z</mi><mo>=</mo><mtext mathvariant="normal">0,58</mtext></mrow><annotation encoding="application/x-tex">z=\text{0,58}</annotation></semantics></math>.</em></li>
+<li>La moyenne du chemin a-t-elle changé&nbsp;?</li>
+</ol>
+</div>
+<div class="exercice enonce">
+<p>Exercice 4.10 <em>Avancé</em></p>
+<p><strong>La loi bêta de PERT.</strong> Une variable <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>Y</mi><annotation encoding="application/x-tex">Y</annotation></semantics></math> entre 0 et 1 suit une loi bêta de paramètres <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>p</mi><annotation encoding="application/x-tex">p</annotation></semantics></math> et <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>q</mi><annotation encoding="application/x-tex">q</annotation></semantics></math>. On admet que sa moyenne est <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mstyle displaystyle="true"><mfrac><mi>p</mi><mrow><mi>p</mi><mo>+</mo><mi>q</mi></mrow></mfrac></mstyle><annotation encoding="application/x-tex">\dfrac{p}{p+q}</annotation></semantics></math> et que sa variance est <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mstyle displaystyle="true"><mfrac><mrow><mi>p</mi><mi>q</mi></mrow><mrow><mo stretchy="false" form="prefix">(</mo><mi>p</mi><mo>+</mo><mi>q</mi><msup><mo stretchy="false" form="postfix">)</mo><mn>2</mn></msup><mo stretchy="false" form="prefix">(</mo><mi>p</mi><mo>+</mo><mi>q</mi><mo>+</mo><mn>1</mn><mo stretchy="false" form="postfix">)</mo></mrow></mfrac></mstyle><annotation encoding="application/x-tex">\dfrac{pq}{(p+q)^2(p+q+1)}</annotation></semantics></math>. On prend <math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo>=</mo><mn>1</mn><mo>+</mo><mn>4</mn><mspace width="0.167em"></mspace><mfrac><mrow><mi>m</mi><mo>−</mo><mi>a</mi></mrow><mrow><mi>b</mi><mo>−</mo><mi>a</mi></mrow></mfrac><mo>,</mo><mspace width="2.0em"></mspace><mi>q</mi><mo>=</mo><mn>1</mn><mo>+</mo><mn>4</mn><mspace width="0.167em"></mspace><mfrac><mrow><mi>b</mi><mo>−</mo><mi>m</mi></mrow><mrow><mi>b</mi><mo>−</mo><mi>a</mi></mrow></mfrac><mo>,</mo></mrow><annotation encoding="application/x-tex">p=1+4\,\frac{m-a}{b-a},\qquad q=1+4\,\frac{b-m}{b-a},</annotation></semantics></math> et la durée est <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>X</mi><mo>=</mo><mi>a</mi><mo>+</mo><mo stretchy="false" form="prefix">(</mo><mi>b</mi><mo>−</mo><mi>a</mi><mo stretchy="false" form="postfix">)</mo><mspace width="0.167em"></mspace><mi>Y</mi></mrow><annotation encoding="application/x-tex">X=a+(b-a)\,Y</annotation></semantics></math>.</p>
+<ol type="1">
+<li>Calculez <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo>+</mo><mi>q</mi></mrow><annotation encoding="application/x-tex">p+q</annotation></semantics></math>. Montrez que la moyenne de <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>X</mi><annotation encoding="application/x-tex">X</annotation></semantics></math> est exactement <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mi>a</mi><mo>+</mo><mn>4</mn><mi>m</mi><mo>+</mo><mi>b</mi><mo stretchy="false" form="postfix">)</mo><mi>/</mi><mn>6</mn></mrow><annotation encoding="application/x-tex">(a+4m+b)/6</annotation></semantics></math>.</li>
+<li>Montrez que la variance de <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>X</mi><annotation encoding="application/x-tex">X</annotation></semantics></math> est <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mrow><mo stretchy="true" form="prefix">(</mo><mstyle displaystyle="true"><mfrac><mrow><mi>b</mi><mo>−</mo><mi>a</mi></mrow><mn>6</mn></mfrac></mstyle><mo stretchy="true" form="postfix">)</mo></mrow><mn>2</mn></msup><mo>×</mo><mstyle displaystyle="true"><mfrac><mrow><mi>p</mi><mi>q</mi></mrow><mn>7</mn></mfrac></mstyle></mrow><annotation encoding="application/x-tex">\left(\dfrac{b-a}{6}\right)^2\times\dfrac{pq}{7}</annotation></semantics></math>.</li>
+<li>Calculez cette variance pour B, puis pour une tâche où <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>m</mi><annotation encoding="application/x-tex">m</annotation></semantics></math> est au milieu, et pour une tâche où <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>m</mi><mo>=</mo><mi>a</mi></mrow><annotation encoding="application/x-tex">m=a</annotation></semantics></math>. Comparez avec la règle de PERT.</li>
+</ol>
+</div>
+<div class="exercice enonce">
+<p>Exercice 4.11 <em>Avancé</em></p>
+<p><strong>Encadrer la chance.</strong> Un projet a les chemins <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>c</mi><mn>1</mn></msub><mo>,</mo><mi>…</mi><mo>,</mo><msub><mi>c</mi><mi>k</mi></msub></mrow><annotation encoding="application/x-tex">c_1,\dots,c_k</annotation></semantics></math>. On note <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>r</mi><mi>i</mi></msub><annotation encoding="application/x-tex">r_i</annotation></semantics></math> la chance que le chemin <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>c</mi><mi>i</mi></msub><annotation encoding="application/x-tex">c_i</annotation></semantics></math> dépasse la date <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>x</mi><annotation encoding="application/x-tex">x</annotation></semantics></math>.</p>
+<ol type="1">
+<li>Montrez que la chance de finir avant <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>x</mi><annotation encoding="application/x-tex">x</annotation></semantics></math> est au moins <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mo>−</mo><mo stretchy="false" form="prefix">(</mo><msub><mi>r</mi><mn>1</mn></msub><mo>+</mo><mi>…</mi><mo>+</mo><msub><mi>r</mi><mi>k</mi></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">1-(r_1+\dots+r_k)</annotation></semantics></math>.</li>
+<li>Pour la crèche et <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi><mo>=</mo><mn>20</mn></mrow><annotation encoding="application/x-tex">x=20</annotation></semantics></math>, PERT donne <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>r</mi><mo>=</mo><mtext mathvariant="normal">21,5</mtext></mrow><annotation encoding="application/x-tex">r=\text{21,5}</annotation></semantics></math> % pour les travaux et 2,1&nbsp;% pour l’équipe. Les deux autres sont presque nuls. Encadrez la chance de finir en 20 semaines.</li>
+<li>La simulation donne 76,0&nbsp;%. Ce nombre est un peu en dehors de l’encadrement. Pourquoi n’est-ce pas une contradiction&nbsp;?</li>
+</ol>
+</div>
+<div class="exercice enonce">
+<p>Exercice 4.12 <em>Avancé</em></p>
+<p><strong>Le chemin le plus long n’est pas toujours le plus dangereux.</strong> Le recrutement devient très incertain&nbsp;: F passe à (3, 5, 20).</p>
+<ol type="1">
+<li>Calculez la nouvelle moyenne et le nouvel écart-type du chemin de l’équipe.</li>
+<li>Quel chemin a la plus grande moyenne&nbsp;? Lequel a la plus petite chance de finir en 20 semaines&nbsp;? <em>La table donne environ 67&nbsp;% pour <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>z</mi><mo>=</mo><mtext mathvariant="normal">0,45</mtext></mrow><annotation encoding="application/x-tex">z=\text{0,45}</annotation></semantics></math>.</em></li>
+<li>Deux chemins ont les moyennes <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>μ</mi><mn>1</mn></msub><mo>&gt;</mo><msub><mi>μ</mi><mn>2</mn></msub></mrow><annotation encoding="application/x-tex">\mu_1&gt;\mu_2</annotation></semantics></math> et les écarts-types <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>σ</mi><mn>1</mn></msub><mo>&lt;</mo><msub><mi>σ</mi><mn>2</mn></msub></mrow><annotation encoding="application/x-tex">\sigma_1&lt;\sigma_2</annotation></semantics></math>. Trouvez la date <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>x</mi><mo>*</mo></msup><annotation encoding="application/x-tex">x^*</annotation></semantics></math> à partir de laquelle le second devient le plus dangereux, selon la loi normale. Calculez-la ici.</li>
+</ol>
+</div>
+<p>Les solutions détaillées sont dans <a href="../../documents/prj-04-cor.html">un document séparé</a>.</p>
+</section>
+</section>
+<section id="références" class="level1">
+<h1>Références</h1>
+<div id="refs" class="references csl-bib-body hanging-indent" data-entry-spacing="0" data-line-spacing="2" role="list">
+<div id="ref-maccrimmon1964" class="csl-entry" role="listitem">
+MacCrimmon, K. R., et Ryavec, C. A. (1964). An Analytical Study of the PERT Assumptions. <em>Operations Research</em>, <em>12</em>(1), 16‑37. <a href="https://doi.org/10.1287/opre.12.1.16">https://doi.org/10.1287/opre.12.1.16</a>
+</div>
+<div id="ref-malcolm1959" class="csl-entry" role="listitem">
+Malcolm, D. G., Roseboom, J. H., Clark, C. E., et Fazar, W. (1959). Application of a Technique for Research and Development Program Evaluation. <em>Operations Research</em>, <em>7</em>(5), 646‑669. <a href="https://doi.org/10.1287/opre.7.5.646">https://doi.org/10.1287/opre.7.5.646</a>
+</div>
+</div>
+<nav class="suite" aria-label="Chapitres voisins"><div><span>Chapitre précédent</span><a href="03-marges.html">Marges et chemin critique</a></div><div><span>Chapitre suivant</span>Accélérer un projet, prévu</div></nav>
+
+
+</section>
+
+</main> <!-- /main -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    // Ensure there is a toggle, if there isn't float one in the top right
+    if (window.document.querySelector('.quarto-color-scheme-toggle') === null) {
+      const toggle = window.document.createElement('button');
+      toggle.type = "button";
+      toggle.setAttribute("role", "switch");
+      toggle.setAttribute("aria-checked", "false");
+      toggle.classList.add('top-right');
+      toggle.classList.add('quarto-color-scheme-toggle');
+      toggle.setAttribute("aria-label", "Basculer le mode sombre");
+      toggle.onclick = function() { try { window.quartoToggleColorScheme(); } catch {} return false; };
+      const i = window.document.createElement("i");
+      i.classList.add('bi');
+      toggle.appendChild(i);
+      // Put the toggle in a landmark of its own, so that landmark navigation
+      // can reach it.
+      //
+      // The container is always a fresh direct child of body, and the toggle is
+      // never moved into page furniture that the theme or the author controls.
+      // The toggle is positioned against the page, so any ancestor that
+      // establishes a containing block captures it: a positioned element or a
+      // grid for position: absolute, and transform, filter, will-change or
+      // contain for position: fixed. A direct child of body has none of these
+      // to inherit, and the shift when one appears is silent and visual.
+      //
+      // ARIA says a document should have at most one banner, and axe reports a
+      // duplicate whether or not the banners carry distinct labels. So use a
+      // header when the page has no banner yet, and a named region otherwise.
+      //
+      // A header is a banner wherever it sits, unless it is inside sectioning
+      // content, so this cannot just look at the children of body: a custom
+      // page layout wraps the title block header in a plain div. An explicit
+      // role="banner" always counts.
+      const sectioning = 'article, aside, main, nav, section, [role="article"], [role="complementary"], [role="main"], [role="navigation"], [role="region"]';
+      const hasBanner = Array.from(
+        window.document.querySelectorAll('header:not([role]), [role="banner"]')
+      ).some(function(el) {
+        return el.hasAttribute("role") || el.closest(sectioning) === null;
+      });
+      const container = window.document.createElement(hasBanner ? "div" : "header");
+      if (hasBanner) {
+        container.setAttribute("role", "region");
+        container.setAttribute("aria-label", "Basculer le mode sombre");
+      }
+      container.classList.add('quarto-color-scheme-toggle-container');
+      container.appendChild(toggle);
+      window.document.body.appendChild(container);
+    }
+    setColorSchemeToggle(hasAlternateSentinel())
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copié");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copié");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp("https:\/\/kebhic\.github\.io\/optim\/");
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+      window.quartoDecorateExternalLinks = function (root) {
+     var links = (root || window.document).querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+          if (!link.classList.contains('no-external-icon')) {
+          }
+        }
+      }
+      };
+      window.quartoDecorateExternalLinks(window.document);
+    // Esc closes the popup (WCAG 1.4.13) and focus leaving both trigger and
+    // popup closes it (WCAG 2.4.11); tippy handles neither for interactive popups.
+    const hideOnEscAndFocusOut = {
+      name: 'hideOnEscAndFocusOut',
+      defaultValue: true,
+      fn(instance) {
+        const dismiss = () => {
+          // A show scheduled by the trigger delay would otherwise reopen it
+          instance.clearDelayTimeouts();
+          instance.hide();
+        };
+        const onKeyDown = (event) => {
+          if (event.key !== 'Escape') {
+            return;
+          }
+          // Keep Esc from also reaching page handlers (e.g. reveal.js overview),
+          // except an open reveal.js slide menu, which Esc should close too.
+          // The menu handles keys only when its keyboard option is on.
+          const menuHandlesEsc = window.Reveal?.getPlugin?.('menu')?.isOpen() &&
+            window.Reveal.getConfig().menu?.keyboard !== false;
+          if (!menuHandlesEsc) {
+            event.stopPropagation();
+          }
+          if (instance.popper.contains(window.document.activeElement)) {
+            // Disabled while refocusing so the focus trigger does not reopen it
+            instance.disable();
+            instance.reference.focus();
+            instance.enable();
+          }
+          dismiss();
+        };
+        const onFocusOut = (event) => {
+          const target = event.relatedTarget;
+          if (target && !instance.reference.contains(target) &&
+              !instance.popper.contains(target)) {
+            dismiss();
+          }
+        };
+        // On the trigger too: a click trigger (code-annotations: select) has no
+        // blur handling. Attached for the instance's lifetime so leaving the
+        // trigger also cancels a show still pending on the trigger delay.
+        instance.reference.addEventListener('focusout', onFocusOut);
+        return {
+          onShow() {
+            window.document.addEventListener('keydown', onKeyDown, true);
+            instance.popper.addEventListener('focusout', onFocusOut);
+          },
+          onHide() {
+            window.document.removeEventListener('keydown', onKeyDown, true);
+            instance.popper.removeEventListener('focusout', onFocusOut);
+          },
+          onDestroy() {
+            instance.reference.removeEventListener('focusout', onFocusOut);
+          },
+        };
+      },
+    };
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+        plugins: [hideOnEscAndFocusOut],
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          // Each band is positioned against its own containing block, which is
+          // not the offsetParent of the lines, so place it from client rects.
+          const placeBand = (band, firstEl, lastEl, codeBlock) => {
+            const container = band.offsetParent;
+            if (container === null) {
+              return;
+            }
+            const containerRect = container.getBoundingClientRect();
+            // Reveal.js scales slides with a transform, so convert client
+            // pixels back to the CSS pixels of the container.
+            const scale = containerRect.height / container.offsetHeight || 1;
+            const firstRect = firstEl.getBoundingClientRect();
+            const lastRect = lastEl.getBoundingClientRect();
+            const top = (firstRect.top - containerRect.top) / scale - container.clientTop + container.scrollTop;
+            const height = (lastRect.bottom - firstRect.top) / scale;
+            band.style.top = top - 2 + "px";
+            band.style.height = height + 4 + "px";
+            if (codeBlock) {
+              // Without the copy button wrapper, the containing block is wider
+              // than the code block, so span the code block explicitly.
+              const blockRect = codeBlock.getBoundingClientRect();
+              band.style.left = (blockRect.left - containerRect.left) / scale - container.clientLeft + container.scrollLeft + "px";
+              band.style.width = blockRect.width / scale + "px";
+            }
+          };
+          if (lineIds.length > 0) {
+            const el = window.document.getElementById(lineIds[0]);
+            const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+            const parent = el.parentElement.parentElement;
+            // cook up a div (if necessary) and position it
+            let div = window.document.getElementById("code-annotation-line-highlight");
+            if (div === null) {
+              div = window.document.createElement("div");
+              div.setAttribute("id", "code-annotation-line-highlight");
+              div.style.position = 'absolute';
+              parent.appendChild(div);
+            }
+            placeBand(div, el, lastEl, parent.closest("div.sourceCode") || parent);
+            let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+            if (gutterDiv === null) {
+              gutterDiv = window.document.createElement("div");
+              gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+              gutterDiv.style.position = 'absolute';
+              const codeCell = window.document.getElementById(targetCell);
+              const gutter = codeCell.querySelector('.code-annotation-gutter');
+              gutter.appendChild(gutterDiv);
+            }
+            placeBand(gutterDiv, el, lastEl);
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+  <script type="application/javascript">
+  window.quartoScrollableRegionsLabels = {"code":"Code défilable","output":"Sortie défilable"};
+  </script>
+</div> <!-- /content -->
+<footer class="footer">
+  <div class="nav-footer">
+    <div class="nav-footer-left">
+      &nbsp;
+    </div>   
+    <div class="nav-footer-center">
+<div class="pied">
+<div>
+<p>
+<strong>OPTIM</strong>
+</p>
+<p>
+Hicham Kebieche, Université Abderrahmane Mira de Béjaïa
+</p>
+<p>
+Textes&nbsp;: <a class="ligne" href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.fr">CC BY-NC-SA 4.0</a>. Programmes&nbsp;: MIT.
+</p>
+</div>
+<div>
+<a href="../../projet/index.html">Le projet</a><a href="../../projet/avancement.html">Avancement</a><a href="https://github.com/kebhic/optim">Sources du site</a>
+</div>
+<div>
+<a href="https://kebhic.github.io/mathematics/">Mathématiques</a><a href="https://kebhic.github.io/micro/">Microéconomie</a><a href="https://kebhic.github.io/macro/">Macroéconomie</a><a href="https://kebhic.github.io/stat_proba/">Statistique et probabilités</a><a href="https://kebhic.github.io/econometrics/">Econometrics</a>
+</div>
+</div>
+</div>
+    <div class="nav-footer-right">
+      &nbsp;
+    </div>
+  </div>
+</footer>
+
+
+
+
+</body></html>
