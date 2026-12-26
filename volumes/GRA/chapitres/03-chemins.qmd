@@ -1,0 +1,414 @@
+---
+title: "Plus courts chemins"
+chapitre: 3
+metadata-files: [../../../commun/latex/pdf.yml]
+include-before-body:
+  text: '\ouverture{Graphes, flots et réseaux, chapitre 3}{Plus courts\newline chemins}{Licence 3}{Graphes, flots et réseaux, chapitre 3}'
+---
+
+::: {.objectifs}
+Après ce chapitre, vous saurez :
+
+- trouver le trajet le plus court entre deux lieux ;
+- prouver qu'il est le plus court ;
+- traiter le cas où une valeur est négative ;
+- calculer toutes les distances d'un réseau ;
+- choisir où placer une ambulance.
+
+Il faut connaître les mots du chapitre 1. Le chapitre 2 aide, mais il n'est pas nécessaire.
+:::
+
+# Une ambulance part {#probleme}
+
+Voici le plan des deux premiers chapitres. Une ambulance part de R, et elle doit arriver à l'hôpital H.
+
+![Les sept lieux et les dix routes. Les longueurs sont en kilomètres. Les nombres sont fictifs.](../figures/carte.svg){#dessin-ambulance}
+
+**Quel est le trajet le plus court ?**
+
+Une première idée est de prendre, chaque fois, la route la plus courte vers un lieu nouveau. On passe par R, B, C, A, D, H :
+$$6+3+1+8+2=20\ \text{km}.$$
+Ce n'est pas le meilleur trajet. La petite route CA semblait bonne, mais elle mène au mauvais endroit.
+
+Une deuxième idée est d'essayer tous les trajets. Ici, il y en a 12, si l'on ne repasse pas par un lieu. Ils mesurent de 16 à 38 km. Mais dans une ville, leur nombre est énorme. Il faut une méthode.
+
+# L'idée de base {#idee}
+
+On appelle **distance** entre deux lieux la longueur du trajet le plus court. On la note $\delta(x)$ quand on part de R et que l'on arrive en $x$.
+
+::: {#prop-morceau .proposition titre="Un morceau d'un meilleur trajet"}
+Un morceau d'un plus court trajet est aussi un plus court trajet.
+:::
+
+::: {.preuve}
+Un plus court trajet de R à H passe par $x$, puis par $y$. Supposons qu'il existe un trajet plus court entre $x$ et $y$. On remplace le morceau par ce trajet. On obtient un trajet plus court de R à H. C'est impossible.
+:::
+
+Cette remarque est très utile. **Pour bien arriver en H, il faut d'abord bien arriver dans le lieu d'avant.** On va donc calculer les distances du lieu le plus proche au lieu le plus éloigné.
+
+# La méthode de Dijkstra {#dijkstra}
+
+Chaque lieu $x$ porte une **étiquette** $d(x)$. C'est la longueur du meilleur trajet trouvé jusqu'à maintenant. Une étiquette peut baisser. Quand on est sûr, on la **fixe**.
+
+::: {.methode titre="La méthode de Dijkstra"}
+1. Mettre l'étiquette 0 au départ, et $\infty$ partout ailleurs.
+2. Parmi les lieux qui ne sont pas fixés, prendre celui qui a la plus petite étiquette. Le fixer. On l'appelle $x$.
+3. Pour chaque voisin $y$ de $x$, comparer $d(y)$ avec $d(x)$ plus la longueur de la route $xy$. Garder le plus petit des deux. Si c'est le nouveau, noter que l'on vient de $x$.
+4. Recommencer à l'étape 2, jusqu'à ce que tout soit fixé.
+:::
+
+Partons de R. Chaque ligne donne le lieu que l'on fixe, puis les étiquettes qui changent.
+
+| On fixe | Distance | Étiquettes qui changent |
+|:----|--:|:-----------------|
+| R | 0 | A 9, B 6 |
+| B | 6 | C 9, E 9 |
+| A | 9 | D 17 |
+| C | 9 | D 14 |
+| E | 9 | H 18 |
+| D | 14 | H 16 |
+| H | 16 | |
+
+Regardons deux moments importants.
+
+- **On fixe C.** Pour D, l'étiquette était 17, par A. Par C, on trouve $9+5=14$. C'est mieux : on remplace 17 par 14.
+- **On fixe D.** Pour H, l'étiquette était 18, par E. Par D, on trouve $14+2=16$. On remplace 18 par 16.
+
+![Les six premières étapes. En vert, les distances fixées. En gris, les étiquettes qui peuvent encore baisser.](../figures/dijkstra.svg){#dessin-dijkstra}
+
+A, C et E ont la même étiquette, 9. On peut les fixer dans l'ordre que l'on veut. Les distances sont les mêmes.
+
+## Retrouver le trajet
+
+La distance de H est 16 km. Mais par où passer ? On **remonte** depuis l'arrivée. On est venu en H par D, en D par C, en C par B, et en B par R. Le trajet est donc **R, B, C, D, H** :
+$$6+3+5+2=\mathbf{16}\ \text{km}.$$
+
+![Le trajet le plus court de R à H. Chaque lieu porte sa distance depuis R.](../figures/chemin.svg){#dessin-chemin}
+
+La méthode a donné plus que la question : elle donne la distance de R à **tous** les lieux.
+
+## Pourquoi c'est juste
+
+::: {#th-dijkstra .theoreme titre="La méthode de Dijkstra est juste"}
+Si aucune longueur n'est négative, chaque étiquette fixée est la vraie distance depuis le départ.
+:::
+
+::: {.preuve}
+Au début, on fixe le départ avec 0, et c'est juste. Supposons que tous les lieux déjà fixés aient la bonne distance. On fixe maintenant $x$, qui a la plus petite étiquette. L'étiquette est la longueur d'un vrai trajet. Il faut montrer que personne ne fait mieux.
+
+Prenons un trajet quelconque du départ à $x$. Il commence dans les lieux fixés, et il doit en sortir. Soit $y$ le premier lieu non fixé de ce trajet, et $u$ le lieu juste avant. Le lieu $u$ est fixé. Quand on l'a fixé, on a regardé son voisin $y$. L'étiquette $d(y)$ est donc au plus $\delta(u)$ plus la longueur de $uy$. C'est au plus la longueur du début du trajet, jusqu'à $y$.
+
+Le reste du trajet n'est pas négatif. Le trajet complet mesure donc au moins $d(y)$. Or $x$ a la plus petite étiquette : $d(y)\ge d(x)$. Le trajet mesure donc au moins $d(x)$.
+:::
+
+La preuve utilise une seule condition : **le reste du trajet n'est pas négatif**. Sans elle, la méthode peut se tromper.
+
+::: {.reperes titre="Trois articles très courts"}
+Edsger Dijkstra publie sa méthode en 1959, dans un article de trois pages [@dijkstra1959]. Le même article donne aussi une règle pour l'arbre du chapitre 2. Un an plus tôt, Richard Bellman étudie des villes reliées par des routes, avec un temps pour chaque route [@bellman1958]. En 1962, Robert Floyd publie un petit programme, sur une seule page, qui calcule toutes les distances [@floyd1962].
+:::
+
+# Compter autre chose que des kilomètres {#autres}
+
+La méthode ne connaît pas les kilomètres. Elle additionne des nombres. On peut donc mettre sur chaque route :
+
+- un **temps**, en minutes ;
+- un **prix**, en dinars ;
+- le nombre 1, pour compter les routes.
+
+Le trajet le plus court et le trajet le plus rapide peuvent être différents. Il faut choisir le bon nombre avant de calculer. Pour une ambulance, c'est le temps. Ici, nous supposons qu'elle roule partout à la même vitesse. Le plus court est donc aussi le plus rapide.
+
+## Quand une valeur est négative
+
+Une route n'a jamais une longueur négative. Mais un **coût** peut être négatif : c'est un gain.
+
+Voici un petit exemple fictif. Une camionnette va de P à T. Les flèches donnent le sens. Les coûts sont en centaines de dinars. De S à Q, elle transporte un colis payé : elle gagne 3.
+
+![Quatre lieux et quatre flèches. De S à Q, le coût est négatif : c'est un gain.](../figures/negatif.svg){#dessin-negatif}
+
+::: {#defi-chemin .definition titre="Chemin et circuit"}
+Dans un graphe orienté, un **chemin** est une suite d'arcs qui se suivent, dans le sens des flèches. Un **circuit** est un chemin qui revient à son départ.
+:::
+
+La méthode de Dijkstra fixe P à 0, puis Q à 4. Elle fixe ensuite S et T à 6, et elle annonce **6** pour T. Mais le chemin P, S, Q, T coûte
+$$6-3+2=\mathbf{5}.$$
+La méthode s'est trompée. Elle a fixé Q trop tôt : en passant par S, Q coûte seulement 3.
+
+## La méthode de Bellman-Ford
+
+Cette méthode ne fixe rien. Elle recommence, et elle laisse les étiquettes baisser.
+
+::: {.methode titre="La méthode de Bellman-Ford"}
+1. Mettre l'étiquette 0 au départ, et $\infty$ partout ailleurs.
+2. Pour chaque arc de $x$ vers $y$, comparer $d(y)$ avec $d(x)$ plus le coût de l'arc. Garder le plus petit. Utiliser les étiquettes du passage précédent.
+3. Répéter l'étape 2. Avec $n$ sommets, $n-1$ passages suffisent.
+:::
+
+| Passage | P | Q | S | T |
+|:-----|--:|--:|--:|--:|
+| Début | 0 | $\infty$ | $\infty$ | $\infty$ |
+| 1 | 0 | 4 | 6 | $\infty$ |
+| 2 | 0 | 3 | 6 | 6 |
+| 3 | 0 | 3 | 6 | **5** |
+
+Au passage 2, Q baisse de 4 à 3. Au passage 3, T profite de cette baisse. Le bon résultat est 5.
+
+::: {#th-bellman .theoreme titre="La méthode de Bellman-Ford est juste"}
+Dans un graphe orienté de $n$ sommets, sans circuit de coût négatif, les étiquettes sont les vraies distances après $n-1$ passages au plus.
+:::
+
+::: {.preuve}
+Montrons d'abord ceci : après $k$ passages, $d(y)$ est le plus petit coût des chemins de $k$ arcs au plus, du départ à $y$. C'est vrai pour $k=0$. Supposons que ce soit vrai pour $k-1$. Un chemin de $k$ arcs au plus a déjà $k-1$ arcs au plus, ou bien il se termine par un arc de $x$ vers $y$. Dans le second cas, son début a $k-1$ arcs au plus, et il coûte au moins $d(x)$. Le passage $k$ compare justement toutes ces possibilités.
+
+Il reste à montrer que $n-1$ arcs suffisent. Un chemin de $n$ arcs ou plus passe deux fois par le même sommet, donc il contient un circuit. On enlève ce circuit : le coût n'augmente pas, car le circuit n'est pas négatif. On recommence, jusqu'à avoir $n-1$ arcs au plus.
+:::
+
+::: {.attention titre="Un circuit négatif"}
+Ajoutons un arc de Q vers S, de coût 1. Le tour Q, S, Q coûte $1-3=-2$. À chaque tour, on gagne 2. On peut tourner sans fin : il n'y a **pas** de plus court chemin. La méthode le voit. Si une étiquette baisse encore au passage $n$, il existe un circuit négatif.
+:::
+
+Il faut donc choisir. Dijkstra est plus rapide, mais il demande des valeurs positives ou nulles. Bellman-Ford accepte les valeurs négatives, mais il fait plus de calculs.
+
+# Toutes les distances {#floyd}
+
+Maintenant, l'ambulance peut partir de n'importe quel lieu. On veut la distance entre **tous** les lieux. On peut utiliser Dijkstra sept fois. La méthode de Floyd est plus courte à écrire.
+
+L'idée est de permettre un nouveau lieu de passage à chaque étape. Au début, $D_{xy}$ est la longueur de la route $xy$, ou $\infty$ s'il n'y a pas de route directe. Puis on prend chaque lieu $k$, l'un après l'autre, et l'on demande : « Est-il plus court de passer par $k$ ? »
+$$D_{xy}\leftarrow\min\left(D_{xy},\ D_{xk}+D_{ky}\right).$$
+
+Par exemple, il n'y a pas de route entre A et B. En passant par R, on trouve $9+6=15$. En passant par C, on trouve $1+3=4$. On garde 4.
+
+::: {#th-floyd .theoreme titre="La méthode de Floyd est juste"}
+S'il n'y a pas de circuit négatif, $D_{xy}$ est la distance de $x$ à $y$ quand tous les lieux ont été utilisés comme passage.
+:::
+
+::: {.preuve}
+Après avoir utilisé certains lieux de passage, $D_{xy}$ est la longueur du plus court trajet qui passe seulement par ces lieux, entre $x$ et $y$. C'est vrai au début, car seules les routes directes sont permises.
+
+On ajoute un lieu $k$. Un plus court trajet n'a pas besoin de passer deux fois par $k$, car un circuit n'est pas négatif. S'il évite $k$, l'ancienne valeur est bonne. S'il passe par $k$, il est formé d'un trajet de $x$ à $k$, puis d'un trajet de $k$ à $y$. Ces deux morceaux passent seulement par les anciens lieux. Leurs longueurs sont $D_{xk}$ et $D_{ky}$. On garde le plus petit des deux cas.
+
+À la fin, tous les lieux sont permis.
+:::
+
+Voici les distances entre nos sept lieux, en kilomètres.
+
+| | R | A | B | C | D | E | H |
+|:--|--:|--:|--:|--:|--:|--:|--:|
+| R | 0 | 9 | 6 | 9 | 14 | 9 | 16 |
+| A | 9 | 0 | 4 | 1 | 6 | 7 | 8 |
+| B | 6 | 4 | 0 | 3 | 8 | 3 | 10 |
+| C | 9 | 1 | 3 | 0 | 5 | 6 | 7 |
+| D | 14 | 6 | 8 | 5 | 0 | 11 | 2 |
+| E | 9 | 7 | 3 | 6 | 11 | 0 | 9 |
+| H | 16 | 8 | 10 | 7 | 2 | 9 | 0 |
+
+La première ligne redonne le résultat de Dijkstra.
+
+# Deux décisions {#decisions}
+
+## Une route est fermée
+
+La neige ferme une route. L'ambulance arrive-t-elle encore vite ? On ferme chaque route, et l'on recommence le calcul de R à H.
+
+| Route fermée | Nouveau trajet | km |
+|:------|:--------------|--:|
+| RB | R, A, C, D, H | 17 |
+| BC | R, A, C, D, H | 17 |
+| CD | R, B, E, H | 18 |
+| DH | R, B, E, H | 18 |
+| une autre | R, B, C, D, H | 16 |
+
+Une seule fermeture ajoute 2 km au plus. Le réseau est donc bon pour l'hôpital. Il faut déneiger d'abord CD et DH, car ce sont les plus gênantes à perdre.
+
+![Si la route CD est fermée, l'ambulance passe par E et fait 18 km.](../figures/fermee.svg){#dessin-fermee}
+
+::: {.content-visible when-format="html"}
+```{=html}
+<div class="essai" id="essai"><p class="essai-t">Essayez : fermez une route</p><p id="es-q">Choisissez un départ, une arrivée et une route fermée. Quel est le nouveau trajet ?</p><div class="arrivees"><label for="es-x">Départ : <select id="es-x"><option selected>R</option><option>A</option><option>B</option><option>C</option><option>D</option><option>E</option><option>H</option></select></label><label for="es-y">Arrivée : <select id="es-y"><option>R</option><option>A</option><option>B</option><option>C</option><option>D</option><option>E</option><option selected>H</option></select></label><label for="es-f">Route fermée : <select id="es-f"><option value="">aucune</option><option>RA</option><option>RB</option><option>AC</option><option>BC</option><option>AD</option><option>BE</option><option>CD</option><option>CE</option><option>DH</option><option>EH</option></select></label></div><svg id="es-svg" role="img" aria-label="Plan des dix routes, avec le trajet le plus court en trait épais"></svg><p id="es-lu" aria-live="polite"></p></div>
+<script src="../../_commun/essai-trajet.js"></script>
+```
+:::
+
+## Où placer l'ambulance ?
+
+L'ambulance attend dans l'un des sept lieux. Où la mettre ? Cela dépend de ce que l'on veut.
+
+- **Personne ne doit être trop loin.** On regarde le lieu le plus éloigné. On veut que cette distance soit petite. Ce lieu s'appelle un **centre**.
+- **La distance moyenne doit être petite.** On additionne les distances. On veut une petite somme. Ce lieu s'appelle une **médiane**.
+
+| Place | Le plus loin | Somme |
+|:----|--:|--:|
+| R | 16 | 63 |
+| A | **9** | 35 |
+| B | 10 | 34 |
+| C | **9** | **31** |
+| D | 14 | 46 |
+| E | 11 | 45 |
+| H | 16 | 52 |
+
+C'est **C** qui gagne. Aucun lieu n'est à plus de 9 km, et la somme est la plus petite. A fait aussi bien pour le plus loin, mais sa somme est plus grande.
+
+L'hôpital semble une place naturelle. Pourtant, il est à 16 km de R. En C, l'ambulance est à 9 km au plus de tout le monde.
+
+![Les distances depuis C. Aucune ne dépasse 9 km.](../figures/centre.svg){#dessin-centre}
+
+::: {.attention titre="Deux buts, deux réponses possibles"}
+Ici, C est à la fois un centre et une médiane. Ce n'est pas toujours vrai. Avec un village très éloigné, le centre se rapproche de lui, mais la médiane reste près du plus grand nombre. De plus, notre somme compte chaque lieu une fois. Si un village a plus d'habitants, il faut lui donner plus de poids.
+:::
+
+# Un autre arbre que celui du chapitre 2 {#deux-arbres}
+
+Dessinons tous les plus courts trajets depuis R. On obtient aussi un arbre : RA, RB, BC, BE, CD et DH. Il mesure
+$$9+6+3+3+5+2=28\ \text{km}.$$
+L'arbre minimal du chapitre 2 mesure 20 km. Les deux arbres sont différents, car ils répondent à deux questions différentes.
+
+![À gauche, le moins de routes au total. À droite, le plus court trajet vers chaque lieu.](../figures/deux-arbres.svg){#dessin-deux-arbres}
+
+| | Arbre minimal | Arbre des trajets |
+|:------------|--:|--:|
+| Total des routes | **20** | 28 |
+| De R à A | 10 | **9** |
+| De R aux autres lieux | pareil | pareil |
+
+Pour gagner 1 km vers A, il faut 8 km de routes en plus. Celui qui **construit** préfère l'arbre de gauche. Celui qui **roule** préfère l'arbre de droite.
+
+# Vérifier par le calcul {#calcul}
+
+## Avec R
+
+On écrit la méthode de Dijkstra. Puis on ferme chaque route, et l'on affiche les trajets plus longs.
+
+```r
+km <- c(RA=9, RB=6, AC=1, BC=3, AD=8, BE=3, CD=5, CE=7,
+        DH=2, EH=9)
+lieux <- c("R","A","B","C","D","E","H")
+trajet <- function(km, depart, arrivee) {   # Dijkstra
+  a <- substr(names(km), 1, 1); b <- substr(names(km), 2, 2)
+  d <- setNames(rep(Inf, 7), lieux); d[depart] <- 0
+  avant <- setNames(rep("", 7), lieux)
+  libres <- lieux
+  while (length(libres) > 0) {
+    x <- libres[which.min(d[libres])]       # le plus proche
+    libres <- setdiff(libres, x)            # on le fixe
+    for (k in which(a == x | b == x)) {     # ses voisins
+      y <- if (a[k] == x) b[k] else a[k]
+      if (d[x] + km[k] < d[y]) {
+        d[y] <- d[x] + km[k]; avant[y] <- x
+      }
+    }
+  }
+  t <- arrivee                              # on remonte
+  while (t[1] != depart) t <- c(avant[t[1]], t)
+  list(d = d, t = paste(t, collapse = " "))
+}
+r <- trajet(km, "R", "H")
+print(r$d)
+cat("Trajet :", r$t, "\n")
+for (f in names(km)) {                      # une route fermee
+  s <- trajet(km[names(km) != f], "R", "H")
+  if (s$d["H"] > 16)
+    cat("Sans", f, ":", s$d["H"], "km,", s$t, "\n")
+}
+```
+
+::: {.sortie}
+```
+ R  A  B  C  D  E  H
+ 0  9  6  9 14  9 16
+Trajet : R B C D H
+Sans RB : 17 km, R A C D H
+Sans BC : 17 km, R A C D H
+Sans CD : 18 km, R B E H
+Sans DH : 18 km, R B E H
+```
+:::
+
+## Avec Python
+
+On écrit Bellman-Ford pour la camionnette, puis Floyd pour les sept lieux.
+
+```python
+from math import inf
+# Bellman-Ford, sur l'exemple avec une valeur négative
+arcs = {"PQ": 4, "PS": 6, "SQ": -3, "QT": 2}
+d = dict(P=0, Q=inf, S=inf, T=inf)
+for tour in (1, 2, 3):
+    n = dict(d)
+    for (x, y), c in arcs.items():
+        n[y] = min(n[y], d[x] + c)
+    d = n
+    print("passage", tour, ":", *d.values())
+# Floyd, sur le plan des dix routes
+routes = dict(RA=9, RB=6, AC=1, BC=3, AD=8, BE=3, CD=5, CE=7,
+              DH=2, EH=9)
+lieux = "RABCDEH"
+D = {(x, y): 0 if x == y else inf for x in lieux for y in lieux}
+for (x, y), km in routes.items():
+    D[x, y] = D[y, x] = km
+for k in lieux:                    # passer par k aide-t-il ?
+    for x in lieux:
+        for y in lieux:
+            D[x, y] = min(D[x, y], D[x, k] + D[k, y])
+print("lieu, distances, plus loin, somme")
+for x in lieux:
+    ligne = [D[x, y] for y in lieux]
+    print(x, *(f"{v:3d}" for v in ligne), " ",
+          max(ligne), sum(ligne))
+```
+
+::: {.sortie}
+```
+passage 1 : 0 4 6 inf
+passage 2 : 0 3 6 6
+passage 3 : 0 3 6 5
+lieu, distances, plus loin, somme
+R   0   9   6   9  14   9  16   16 63
+A   9   0   4   1   6   7   8   9 35
+B   6   4   0   3   8   3  10   10 34
+C   9   1   3   0   5   6   7   9 31
+D  14   6   8   5   0  11   2   14 46
+E   9   7   3   6  11   0   9   11 45
+H  16   8  10   7   2   9   0   16 52
+```
+:::
+
+On retrouve le tableau des distances, et la meilleure place, en C.
+
+# Synthèse {#synthese}
+
+::: {.retenir}
+- Un morceau d'un plus court trajet est aussi un plus court trajet.
+- Dijkstra : on fixe le lieu le plus proche, puis on améliore ses voisins.
+- On retrouve le trajet en remontant depuis l'arrivée.
+- Dijkstra demande des longueurs positives ou nulles.
+- Bellman-Ford accepte les valeurs négatives. Un circuit négatif n'a pas de solution.
+- Floyd donne toutes les distances, avec une seule formule.
+
+| Méthode | Elle donne | Valeurs négatives |
+|:---------|:--------------|:------|
+| Dijkstra | un départ, toutes les arrivées | non |
+| Bellman-Ford | un départ, toutes les arrivées | oui |
+| Floyd | tous les départs et toutes les arrivées | oui |
+:::
+
+L'ambulance a trouvé sa route. Mais l'eau, elle, ne prend pas un seul trajet. Elle peut se partager entre plusieurs tuyaux, et chaque tuyau a une limite. Combien de litres peuvent arriver à l'hôpital en une heure ? C'est la question du chapitre 4.
+
+# Questions et exercices {#exercices}
+
+## Questions de compréhension
+
+1. Pourquoi prendre chaque fois la route la plus courte peut-il donner un mauvais trajet ?
+2. Que veut dire « fixer » une étiquette ?
+3. Où la preuve de Dijkstra utilise-t-elle des longueurs positives ou nulles ?
+4. Comment Bellman-Ford voit-il un circuit négatif ?
+5. Quelle est la différence entre un centre et une médiane ?
+
+## Exercices
+
+{{< include ../exercices/_03-enonces.qmd >}}
+
+Les solutions détaillées sont dans un document séparé.
+
+# Références {.unnumbered}
+
+::: {#refs}
+:::
