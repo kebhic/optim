@@ -1,0 +1,1625 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="fr" xml:lang="fr"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.11.10">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+<meta name="description" content="Graphes, flots et réseaux, chapitre 8.">
+
+<title>Couplages – OPTIM</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+/* CSS for citations */
+div.csl-bib-body { }
+div.csl-entry {
+  clear: both;
+  margin-bottom: 0em;
+}
+.hanging-indent div.csl-entry {
+  margin-left:2em;
+  text-indent:-2em;
+}
+div.csl-left-margin {
+  min-width:2em;
+  float:left;
+}
+div.csl-right-inline {
+  margin-left:2em;
+  padding-left:1em;
+}
+div.csl-indent {
+  margin-left: 2em;
+}</style>
+
+
+<script src="../../site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="../../site_libs/quarto-nav/headroom.min.js"></script>
+<script src="../../site_libs/clipboard/clipboard.min.js"></script>
+<script src="../../site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="../../site_libs/quarto-search/fuse.min.js"></script>
+<script src="../../site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="../../">
+<script src="../../site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="../../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="../../site_libs/quarto-html/scrollable-regions/scrollable-regions.js" type="module"></script>
+<script src="../../site_libs/quarto-html/popper.min.js"></script>
+<script src="../../site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="../../site_libs/quarto-html/anchor.min.js"></script>
+<link href="../../site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="../../site_libs/quarto-html/quarto-syntax-highlighting-f464d875ff700da5945df5f7ee5c383a.css" rel="stylesheet" class="quarto-color-scheme" id="quarto-text-highlighting-styles">
+<link href="../../site_libs/quarto-html/quarto-syntax-highlighting-dark-415d9d4835c8cb3f7f86b86795a7156b.css" rel="stylesheet" class="quarto-color-scheme quarto-color-alternate" id="quarto-text-highlighting-styles">
+<link href="../../site_libs/quarto-html/quarto-syntax-highlighting-f464d875ff700da5945df5f7ee5c383a.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
+<script src="../../site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="../../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="../../site_libs/bootstrap/bootstrap-3a33d8d969700d01769455d857638825.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="../../site_libs/bootstrap/bootstrap-dark-b1ff1ba9860619438314f42559710dbe.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<link href="../../site_libs/bootstrap/bootstrap-3a33d8d969700d01769455d857638825.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "navbar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "end",
+  "type": "overlay",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "language": {
+    "search-no-results-text": "Pas de résultats",
+    "search-matching-documents-text": "documents trouvés",
+    "search-copy-link-title": "Copier le lien vers la recherche",
+    "search-hide-matches-text": "Cacher les correspondances additionnelles",
+    "search-more-match-text": "correspondance de plus dans ce document",
+    "search-more-matches-text": "correspondances de plus dans ce document",
+    "search-clear-button-title": "Effacer",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Annuler",
+    "search-submit-button-title": "Envoyer",
+    "search-label": "Recherche"
+  }
+}</script>
+
+
+<link rel="stylesheet" href="../../_commun/jetons.css">
+<link rel="stylesheet" href="../../_commun/site.css">
+<link rel="canonical" href="https://kebhic.github.io/optim/lire/gra/08-couplages.html">
+</head>
+
+<body class="nav-fixed chapitre lecture quarto-light"><a id="quarto-skip-link" class="visually-hidden-focusable" href="#quarto-document-content">Aller au contenu principal</a><script id="quarto-html-before-body" type="application/javascript">
+    const toggleBodyColorMode = (bsSheetEl) => {
+      const mode = bsSheetEl.getAttribute("data-mode");
+      const bodyEl = window.document.querySelector("body");
+      if (mode === "dark") {
+        bodyEl.classList.add("quarto-dark");
+        bodyEl.classList.remove("quarto-light");
+      } else {
+        bodyEl.classList.add("quarto-light");
+        bodyEl.classList.remove("quarto-dark");
+      }
+    }
+    const toggleBodyColorPrimary = () => {
+      const bsSheetEl = window.document.querySelector("link#quarto-bootstrap:not([rel=disabled-stylesheet])");
+      if (bsSheetEl) {
+        toggleBodyColorMode(bsSheetEl);
+      }
+    }
+    const setColorSchemeToggle = (alternate) => {
+      const toggles = window.document.querySelectorAll('.quarto-color-scheme-toggle');
+      for (let i=0; i < toggles.length; i++) {
+        const toggle = toggles[i];
+        if (toggle) {
+          toggle.setAttribute("aria-checked", alternate ? "true" : "false");
+          if (alternate) {
+            toggle.classList.add("alternate");
+          } else {
+            toggle.classList.remove("alternate");
+          }
+        }
+      }
+    };
+    const toggleColorMode = (alternate) => {
+      // Switch the stylesheets
+      const primaryStylesheets = window.document.querySelectorAll('link.quarto-color-scheme:not(.quarto-color-alternate)');
+      const alternateStylesheets = window.document.querySelectorAll('link.quarto-color-scheme.quarto-color-alternate');
+      manageTransitions('#quarto-margin-sidebar .nav-link', false);
+      if (alternate) {
+        // note: dark is layered on light, we don't disable primary!
+        enableStylesheet(alternateStylesheets);
+        for (const sheetNode of alternateStylesheets) {
+          if (sheetNode.id === "quarto-bootstrap") {
+            toggleBodyColorMode(sheetNode);
+          }
+        }
+      } else {
+        disableStylesheet(alternateStylesheets);
+        enableStylesheet(primaryStylesheets)
+        toggleBodyColorPrimary();
+      }
+      manageTransitions('#quarto-margin-sidebar .nav-link', true);
+      // Switch the toggles
+      setColorSchemeToggle(alternate)
+    }
+    // Hack to workaround the fact that safari doesn't
+    // properly recolor the scrollbar when toggling (#1455).
+    // Not run on load: stylesheets are set before first paint there, and
+    // scrolling would undo the scroll to a URL fragment (#14973).
+    // The one pixel nudge keeps the reader where they were.
+    const refreshSafariScrollbar = () => {
+      if (navigator.userAgent.indexOf('Safari') > 0 && navigator.userAgent.indexOf('Chrome') == -1) {
+        manageTransitions("body", false);
+        const scrollY = window.scrollY;
+        window.scrollTo(0, scrollY > 0 ? scrollY - 1 : 1);
+        setTimeout(() => {
+          window.scrollTo(0, scrollY);
+          manageTransitions("body", true);
+        }, 40);
+      }
+    }
+    const disableStylesheet = (stylesheets) => {
+      for (let i=0; i < stylesheets.length; i++) {
+        const stylesheet = stylesheets[i];
+        stylesheet.rel = 'disabled-stylesheet';
+      }
+    }
+    const enableStylesheet = (stylesheets) => {
+      for (let i=0; i < stylesheets.length; i++) {
+        const stylesheet = stylesheets[i];
+        if(stylesheet.rel !== 'stylesheet') { // for Chrome, which will still FOUC without this check
+          stylesheet.rel = 'stylesheet';
+        }
+      }
+    }
+    const manageTransitions = (selector, allowTransitions) => {
+      const els = window.document.querySelectorAll(selector);
+      for (let i=0; i < els.length; i++) {
+        const el = els[i];
+        if (allowTransitions) {
+          el.classList.remove('notransition');
+        } else {
+          el.classList.add('notransition');
+        }
+      }
+    }
+    const isFileUrl = () => {
+      return window.location.protocol === 'file:';
+    }
+    const hasAlternateSentinel = () => {
+      let styleSentinel = getColorSchemeSentinel();
+      if (styleSentinel !== null) {
+        return styleSentinel === "alternate";
+      } else {
+        return false;
+      }
+    }
+    const setStyleSentinel = (alternate) => {
+      const value = alternate ? "alternate" : "default";
+      if (!isFileUrl()) {
+        window.localStorage.setItem("quarto-color-scheme", value);
+      } else {
+        localAlternateSentinel = value;
+      }
+    }
+    const getColorSchemeSentinel = () => {
+      if (!isFileUrl()) {
+        const storageValue = window.localStorage.getItem("quarto-color-scheme");
+        return storageValue != null ? storageValue : localAlternateSentinel;
+      } else {
+        return localAlternateSentinel;
+      }
+    }
+    const toggleGiscusIfUsed = (isAlternate, darkModeDefault) => {
+      const baseTheme = document.querySelector('#giscus-base-theme')?.value ?? 'light';
+      const alternateTheme = document.querySelector('#giscus-alt-theme')?.value ?? 'dark';
+      let newTheme = '';
+      if(authorPrefersDark) {
+        newTheme = isAlternate ? baseTheme : alternateTheme;
+      } else {
+        newTheme = isAlternate ? alternateTheme : baseTheme;
+      }
+      const changeGiscusTheme = () => {
+        // From: https://github.com/giscus/giscus/issues/336
+        const sendMessage = (message) => {
+          const iframe = document.querySelector('iframe.giscus-frame');
+          if (!iframe) return;
+          iframe.contentWindow.postMessage({ giscus: message }, 'https://giscus.app');
+        }
+        sendMessage({
+          setConfig: {
+            theme: newTheme
+          }
+        });
+      }
+      const isGiscussLoaded = window.document.querySelector('iframe.giscus-frame') !== null;
+      if (isGiscussLoaded) {
+        changeGiscusTheme();
+      }
+    };
+    const authorPrefersDark = false;
+    const queryPrefersDark = window.matchMedia('(prefers-color-scheme: dark)');
+    const darkModeDefault = queryPrefersDark.matches;
+      document.querySelector('link#quarto-text-highlighting-styles.quarto-color-scheme-extra').rel = 'disabled-stylesheet';
+      document.querySelector('link#quarto-bootstrap.quarto-color-scheme-extra').rel = 'disabled-stylesheet';
+    let localAlternateSentinel = darkModeDefault ? 'alternate' : 'default';
+    // Dark / light mode switch
+    window.quartoToggleColorScheme = () => {
+      // Read the current dark / light value
+      let toAlternate = !hasAlternateSentinel();
+      toggleColorMode(toAlternate);
+      refreshSafariScrollbar();
+      setStyleSentinel(toAlternate);
+      toggleGiscusIfUsed(toAlternate, darkModeDefault);
+      window.dispatchEvent(new Event('resize'));
+    };
+    queryPrefersDark.addEventListener("change", e => {
+      if(window.localStorage.getItem("quarto-color-scheme") !== null)
+        return;
+      const alternate = e.matches
+      toggleColorMode(alternate);
+      refreshSafariScrollbar();
+      localAlternateSentinel = e.matches ? 'alternate' : 'default'; // this is used alongside local storage!
+      toggleGiscusIfUsed(alternate, darkModeDefault);
+    });
+    // Switch to dark mode if need be
+    if (hasAlternateSentinel()) {
+      toggleColorMode(true);
+    } else {
+      toggleColorMode(false);
+    }
+  </script>
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+    <nav class="navbar navbar-expand-lg " data-bs-theme="dark" aria-label="Site web">
+      <div class="navbar-container container-fluid">
+      <div class="navbar-brand-container mx-auto">
+    <a class="navbar-brand" href="../../index.html">
+    <span class="navbar-title">OPTIM</span>
+    </a>
+  </div>
+          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" aria-expanded="false" aria-label="Basculer la navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+  <span class="navbar-toggler-icon"></span>
+</button>
+          <div class="collapse navbar-collapse" id="navbarCollapse">
+            <ul class="navbar-nav navbar-nav-scroll me-auto">
+  <li class="nav-item">
+    <a class="nav-link" href="../../collections/index.html"> 
+<span class="menu-text">Collections</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../parcours.html"> 
+<span class="menu-text">Parcours</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../applications.html"> 
+<span class="menu-text">Applications</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../logiciels.html"> 
+<span class="menu-text">Logiciels</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../documents.html"> 
+<span class="menu-text">Documents</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../projet/index.html"> 
+<span class="menu-text">Le projet</span></a>
+  </li>  
+</ul>
+          </div> <!-- /navcollapse -->
+            <div class="quarto-navbar-tools">
+  <button type="button" role="switch" aria-checked="false" class="quarto-color-scheme-toggle quarto-navigation-tool  px-1" onclick="window.quartoToggleColorScheme(); return false;" title="Basculer le mode sombre" aria-label="Basculer le mode sombre"><i class="bi"></i></button>
+</div>
+            <div id="quarto-search" class="" title="Recherche"></div>
+      </div> <!-- /container-fluid -->
+    </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article page-navbar">
+<!-- sidebar -->
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" aria-labelledby="toc-title" class="toc-active">
+    <h2 id="toc-title">Dans ce chapitre</h2>
+   
+  <ul class="collapse">
+  <li><a href="#probleme" id="toc-probleme" class="nav-link active" data-scroll-target="#probleme">Cinq étudiants, cinq stages</a></li>
+  <li><a href="#premier" id="toc-premier" class="nav-link" data-scroll-target="#premier">Le premier arrivé</a></li>
+  <li><a href="#chemin" id="toc-chemin" class="nav-link" data-scroll-target="#chemin">Un chemin qui améliore</a></li>
+  <li><a href="#hall" id="toc-hall" class="nav-link" data-scroll-target="#hall">Pourquoi pas cinq&nbsp;?</a></li>
+  <li><a href="#konig" id="toc-konig" class="nav-link" data-scroll-target="#konig">Le théorème de Kőnig</a></li>
+  <li><a href="#decision" id="toc-decision" class="nav-link" data-scroll-target="#decision">Une décision&nbsp;: quel accord chercher&nbsp;?</a></li>
+  <li><a href="#general" id="toc-general" class="nav-link" data-scroll-target="#general">Quand il n’y a pas deux côtés</a></li>
+  <li><a href="#stable" id="toc-stable" class="nav-link" data-scroll-target="#stable">Et les préférences&nbsp;?</a></li>
+  <li><a href="#calcul" id="toc-calcul" class="nav-link" data-scroll-target="#calcul">Vérifier par le calcul</a>
+  <ul class="collapse">
+  <li><a href="#avec-r" id="toc-avec-r" class="nav-link" data-scroll-target="#avec-r">Avec R</a></li>
+  <li><a href="#avec-python" id="toc-avec-python" class="nav-link" data-scroll-target="#avec-python">Avec Python</a></li>
+  </ul></li>
+  <li><a href="#synthese" id="toc-synthese" class="nav-link" data-scroll-target="#synthese">Synthèse</a></li>
+  <li><a href="#exercices" id="toc-exercices" class="nav-link" data-scroll-target="#exercices">Questions et exercices</a>
+  <ul class="collapse">
+  <li><a href="#questions-de-compréhension" id="toc-questions-de-compréhension" class="nav-link" data-scroll-target="#questions-de-compréhension">Questions de compréhension</a></li>
+  <li><a href="#exercices-1" id="toc-exercices-1" class="nav-link" data-scroll-target="#exercices-1">Exercices</a></li>
+  </ul></li>
+  <li><a href="#références" id="toc-références" class="nav-link" data-scroll-target="#références">Références</a></li>
+  </ul>
+</nav>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content" tabindex="-1">
+
+
+<header id="title-block-header" class="quarto-title-block default">
+<div class="quarto-title">
+<h1 class="title">Couplages</h1>
+</div>
+
+<div>
+  <div class="description">
+    Graphes, flots et réseaux, chapitre 8.
+  </div>
+</div>
+
+
+<div class="quarto-title-meta">
+
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<nav class="langues" aria-label="Langue"><ul><li><span aria-current="true" lang="fr">FR</span></li><li><a href="../../en/index.html" lang="en" hreflang="en" title="English">EN</a></li></ul></nav><nav class="fil" aria-label="Fil d’Ariane"><ol><li><a href="../../volumes/gra.html">Graphes, flots et réseaux</a></li><li aria-current="page">Couplages</li></ol></nav><script defer="" src="../../_commun/site.js"></script>
+<div class="autour"><a class="bt bt-1" href="../../telechargements/GRA-08-NOT.pdf">Télécharger le PDF</a><a href="../../documents/gra-08-bea.html">Beamer</a><a href="../../documents/gra-08-ani.html">Animation</a><a href="../../documents/gra-08-exe.html">Exercices</a><a href="../../documents/gra-08-cor.html">Corrigés</a><a href="../../documents/gra-08-cod.html">Code</a></div>
+<div class="objectifs enonce">
+<p>Objectifs</p>
+<p>Après ce chapitre, vous saurez&nbsp;:</p>
+<ul>
+<li>dire ce qu’est un couplage&nbsp;;</li>
+<li>améliorer un couplage avec un chemin&nbsp;;</li>
+<li>prouver qu’on ne peut pas placer tout le monde&nbsp;;</li>
+<li>utiliser les théorèmes de Berge, de Hall et de Kőnig&nbsp;;</li>
+<li>choisir l’accord qui débloque la situation&nbsp;;</li>
+<li>tenir compte des préférences, avec un couplage stable.</li>
+</ul>
+<p>Le chapitre 7 aide beaucoup&nbsp;: ici, nous démontrons le résultat sur les zéros et les traits.</p>
+</div>
+<section id="probleme" class="level1">
+<h1>Cinq étudiants, cinq stages</h1>
+<p>Une faculté a cinq stages, S1 à S5. Cinq étudiants, A à E, cherchent un stage. Chaque étudiant a trouvé un accord avec certaines entreprises. Chaque stage prend <strong>un seul</strong> étudiant.</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th style="text-align: left;">Étudiant</th>
+<th style="text-align: left;">Stages avec un accord</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">A</td>
+<td style="text-align: left;">S1, S2</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">B</td>
+<td style="text-align: left;">S1, S4, S5</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">C</td>
+<td style="text-align: left;">S3</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">D</td>
+<td style="text-align: left;">S3, S4</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">E</td>
+<td style="text-align: left;">S3, S4</td>
+</tr>
+</tbody>
+</table>
+<p>Les données sont fictives. <strong>Combien d’étudiants peut-on placer&nbsp;?</strong></p>
+<p>Au chapitre 7, chaque couple avait un temps. Ici, un couple est possible, ou il ne l’est pas. On dessine un graphe&nbsp;: les étudiants à gauche, les stages à droite, et une arête pour chaque accord. C’est un graphe <strong>biparti</strong>&nbsp;: chaque arête va d’un côté à l’autre.</p>
+<figure id="dessin-accords" class="figure"><svg xmlns="http://www.w3.org/2000/svg" class="fig" viewbox="0 0 760 320" role="img" aria-label="Cinq étudiants A à E à gauche, cinq stages S1 à S5 à droite ; dix accords"><text x="210.0" y="20.0" text-anchor="middle" style="font:600 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">Étudiants</text><text x="550.0" y="20.0" text-anchor="middle" style="font:600 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">Stages</text><polyline points="210.0,56.8 550.0,56.8" fill="none" stroke="var(--texte2)" stroke-width="1.6" stroke-linejoin="round"></polyline><polyline points="210.0,56.8 550.0,114.4" fill="none" stroke="var(--texte2)" stroke-width="1.6" stroke-linejoin="round"></polyline><polyline points="210.0,114.4 550.0,56.8" fill="none" stroke="var(--texte2)" stroke-width="1.6" stroke-linejoin="round"></polyline><polyline points="210.0,114.4 550.0,229.6" fill="none" stroke="var(--texte2)" stroke-width="1.6" stroke-linejoin="round"></polyline><polyline points="210.0,114.4 550.0,287.2" fill="none" stroke="var(--texte2)" stroke-width="1.6" stroke-linejoin="round"></polyline><polyline points="210.0,172.0 550.0,172.0" fill="none" stroke="var(--texte2)" stroke-width="1.6" stroke-linejoin="round"></polyline><polyline points="210.0,229.6 550.0,172.0" fill="none" stroke="var(--texte2)" stroke-width="1.6" stroke-linejoin="round"></polyline><polyline points="210.0,229.6 550.0,229.6" fill="none" stroke="var(--texte2)" stroke-width="1.6" stroke-linejoin="round"></polyline><polyline points="210.0,287.2 550.0,172.0" fill="none" stroke="var(--texte2)" stroke-width="1.6" stroke-linejoin="round"></polyline><polyline points="210.0,287.2 550.0,229.6" fill="none" stroke="var(--texte2)" stroke-width="1.6" stroke-linejoin="round"></polyline><circle cx="210.0" cy="56.8" r="22" fill="var(--texte)"></circle><text x="210.0" y="62.8" text-anchor="middle" style="font:600 17px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--fond)">A</text><circle cx="210.0" cy="114.4" r="22" fill="var(--texte)"></circle><text x="210.0" y="120.4" text-anchor="middle" style="font:600 17px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--fond)">B</text><circle cx="210.0" cy="172.0" r="22" fill="var(--texte)"></circle><text x="210.0" y="177.9" text-anchor="middle" style="font:600 17px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--fond)">C</text><circle cx="210.0" cy="229.6" r="22" fill="var(--texte)"></circle><text x="210.0" y="235.5" text-anchor="middle" style="font:600 17px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--fond)">D</text><circle cx="210.0" cy="287.2" r="22" fill="var(--texte)"></circle><text x="210.0" y="293.1" text-anchor="middle" style="font:600 17px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--fond)">E</text><circle cx="550.0" cy="56.8" r="22" fill="var(--domaine)"></circle><text x="550.0" y="62.0" text-anchor="middle" style="font:600 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--fond)">S1</text><circle cx="550.0" cy="114.4" r="22" fill="var(--domaine)"></circle><text x="550.0" y="119.7" text-anchor="middle" style="font:600 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--fond)">S2</text><circle cx="550.0" cy="172.0" r="22" fill="var(--domaine)"></circle><text x="550.0" y="177.2" text-anchor="middle" style="font:600 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--fond)">S3</text><circle cx="550.0" cy="229.6" r="22" fill="var(--domaine)"></circle><text x="550.0" y="234.8" text-anchor="middle" style="font:600 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--fond)">S4</text><circle cx="550.0" cy="287.2" r="22" fill="var(--domaine)"></circle><text x="550.0" y="292.4" text-anchor="middle" style="font:600 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--fond)">S5</text></svg><figcaption>
+<strong>Figure&nbsp;8.1.</strong> Dix accords entre cinq étudiants et cinq stages.
+</figcaption></figure>
+<p>Un <strong>couplage</strong> est un ensemble d’arêtes qui n’ont aucun sommet en commun. Ici, un étudiant a au plus un stage, et un stage a au plus un étudiant. On cherche le couplage qui a le plus d’arêtes.</p>
+</section>
+<section id="premier" class="level1">
+<h1>Le premier arrivé</h1>
+<p>Une idée simple&nbsp;: chacun prend, à son tour, le premier stage libre de sa liste.</p>
+<ul>
+<li>A prend S1.</li>
+<li>B veut S1, mais il est pris. B prend S4.</li>
+<li>C prend S3.</li>
+<li>D veut S3 ou S4. Ils sont pris.</li>
+<li>E veut S3 ou S4. Ils sont pris.</li>
+</ul>
+<p>Trois étudiants sont placés. Deux n’ont rien, et pourtant S2 et S5 sont libres. Peut-on faire mieux sans chercher un nouvel accord&nbsp;?</p>
+</section>
+<section id="chemin" class="level1">
+<h1>Un chemin qui améliore</h1>
+<p>D veut S4. B occupe S4, mais B peut aller en S5, qui est libre. On demande à B de changer. D prend S4, et B prend S5. <strong>Quatre</strong> étudiants sont placés, et personne n’a perdu son stage.</p>
+<figure id="dessin-ameliorer" class="figure"><svg xmlns="http://www.w3.org/2000/svg" class="fig" viewbox="0 0 760 330" role="img" aria-label="À gauche, trois étudiants placés et un chemin de D vers S4, B, puis S5 ; à droite, quatre étudiants placés"><text x="170.0" y="28.0" text-anchor="middle" style="font:600 18px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">3 placés, et un chemin</text><polyline points="60.0,65.0 280.0,65.0" fill="none" stroke="var(--domaine)" stroke-width="5" stroke-linejoin="round"></polyline><polyline points="60.0,65.0 280.0,123.0" fill="none" stroke="var(--texte2)" stroke-width="1.6" stroke-linejoin="round"></polyline><polyline points="60.0,123.0 280.0,65.0" fill="none" stroke="var(--texte2)" stroke-width="1.6" stroke-linejoin="round"></polyline><polyline points="60.0,123.0 280.0,239.0" fill="none" stroke="var(--erreur)" stroke-width="5" stroke-linejoin="round"></polyline><polyline points="60.0,123.0 280.0,297.0" fill="none" stroke="var(--domaine)" stroke-width="5" stroke-dasharray="10 6" stroke-linejoin="round"></polyline><polyline points="60.0,181.0 280.0,181.0" fill="none" stroke="var(--domaine)" stroke-width="5" stroke-linejoin="round"></polyline><polyline points="60.0,239.0 280.0,181.0" fill="none" stroke="var(--texte2)" stroke-width="1.6" stroke-linejoin="round"></polyline><polyline points="60.0,239.0 280.0,239.0" fill="none" stroke="var(--domaine)" stroke-width="5" stroke-dasharray="10 6" stroke-linejoin="round"></polyline><polyline points="60.0,297.0 280.0,181.0" fill="none" stroke="var(--texte2)" stroke-width="1.6" stroke-linejoin="round"></polyline><polyline points="60.0,297.0 280.0,239.0" fill="none" stroke="var(--texte2)" stroke-width="1.6" stroke-linejoin="round"></polyline><circle cx="60.0" cy="65.0" r="20" fill="var(--texte)"></circle><text x="60.0" y="71.0" text-anchor="middle" style="font:600 17px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--fond)">A</text><circle cx="60.0" cy="123.0" r="20" fill="var(--texte)"></circle><text x="60.0" y="128.9" text-anchor="middle" style="font:600 17px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--fond)">B</text><circle cx="60.0" cy="181.0" r="20" fill="var(--texte)"></circle><text x="60.0" y="186.9" text-anchor="middle" style="font:600 17px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--fond)">C</text><circle cx="60.0" cy="239.0" r="20" fill="var(--texte)"></circle><text x="60.0" y="244.9" text-anchor="middle" style="font:600 17px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--fond)">D</text><circle cx="60.0" cy="297.0" r="20" fill="var(--texte)"></circle><text x="60.0" y="302.9" text-anchor="middle" style="font:600 17px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--fond)">E</text><circle cx="280.0" cy="65.0" r="20" fill="var(--domaine)"></circle><text x="280.0" y="70.2" text-anchor="middle" style="font:600 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--fond)">S1</text><circle cx="280.0" cy="123.0" r="20" fill="var(--domaine)"></circle><text x="280.0" y="128.2" text-anchor="middle" style="font:600 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--fond)">S2</text><circle cx="280.0" cy="181.0" r="20" fill="var(--domaine)"></circle><text x="280.0" y="186.2" text-anchor="middle" style="font:600 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--fond)">S3</text><circle cx="280.0" cy="239.0" r="20" fill="var(--domaine)"></circle><text x="280.0" y="244.2" text-anchor="middle" style="font:600 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--fond)">S4</text><circle cx="280.0" cy="297.0" r="20" fill="var(--domaine)"></circle><text x="280.0" y="302.2" text-anchor="middle" style="font:600 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--fond)">S5</text><text x="590.0" y="28.0" text-anchor="middle" style="font:600 18px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">4 placés</text><polyline points="480.0,65.0 700.0,65.0" fill="none" stroke="var(--domaine)" stroke-width="5" stroke-linejoin="round"></polyline><polyline points="480.0,65.0 700.0,123.0" fill="none" stroke="var(--texte2)" stroke-width="1.6" stroke-linejoin="round"></polyline><polyline points="480.0,123.0 700.0,65.0" fill="none" stroke="var(--texte2)" stroke-width="1.6" stroke-linejoin="round"></polyline><polyline points="480.0,123.0 700.0,239.0" fill="none" stroke="var(--texte2)" stroke-width="1.6" stroke-linejoin="round"></polyline><polyline points="480.0,123.0 700.0,297.0" fill="none" stroke="var(--domaine)" stroke-width="5" stroke-linejoin="round"></polyline><polyline points="480.0,181.0 700.0,181.0" fill="none" stroke="var(--domaine)" stroke-width="5" stroke-linejoin="round"></polyline><polyline points="480.0,239.0 700.0,181.0" fill="none" stroke="var(--texte2)" stroke-width="1.6" stroke-linejoin="round"></polyline><polyline points="480.0,239.0 700.0,239.0" fill="none" stroke="var(--domaine)" stroke-width="5" stroke-linejoin="round"></polyline><polyline points="480.0,297.0 700.0,181.0" fill="none" stroke="var(--texte2)" stroke-width="1.6" stroke-linejoin="round"></polyline><polyline points="480.0,297.0 700.0,239.0" fill="none" stroke="var(--texte2)" stroke-width="1.6" stroke-linejoin="round"></polyline><circle cx="480.0" cy="65.0" r="20" fill="var(--texte)"></circle><text x="480.0" y="71.0" text-anchor="middle" style="font:600 17px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--fond)">A</text><circle cx="480.0" cy="123.0" r="20" fill="var(--texte)"></circle><text x="480.0" y="128.9" text-anchor="middle" style="font:600 17px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--fond)">B</text><circle cx="480.0" cy="181.0" r="20" fill="var(--texte)"></circle><text x="480.0" y="186.9" text-anchor="middle" style="font:600 17px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--fond)">C</text><circle cx="480.0" cy="239.0" r="20" fill="var(--texte)"></circle><text x="480.0" y="244.9" text-anchor="middle" style="font:600 17px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--fond)">D</text><circle cx="480.0" cy="297.0" r="20" fill="var(--texte)"></circle><text x="480.0" y="302.9" text-anchor="middle" style="font:600 17px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--fond)">E</text><circle cx="700.0" cy="65.0" r="20" fill="var(--domaine)"></circle><text x="700.0" y="70.2" text-anchor="middle" style="font:600 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--fond)">S1</text><circle cx="700.0" cy="123.0" r="20" fill="var(--domaine)"></circle><text x="700.0" y="128.2" text-anchor="middle" style="font:600 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--fond)">S2</text><circle cx="700.0" cy="181.0" r="20" fill="var(--domaine)"></circle><text x="700.0" y="186.2" text-anchor="middle" style="font:600 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--fond)">S3</text><circle cx="700.0" cy="239.0" r="20" fill="var(--domaine)"></circle><text x="700.0" y="244.2" text-anchor="middle" style="font:600 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--fond)">S4</text><circle cx="700.0" cy="297.0" r="20" fill="var(--domaine)"></circle><text x="700.0" y="302.2" text-anchor="middle" style="font:600 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--fond)">S5</text></svg><figcaption>
+<strong>Figure&nbsp;8.2.</strong> À gauche, le chemin part de D et finit en S5. En pointillé, on ajoute. En rouge, on retire. À droite, le résultat.
+</figcaption></figure>
+<p>Regardons ce chemin&nbsp;: D, S4, B, S5. Il part d’un sommet libre et finit sur un sommet libre. Ses arêtes sont, tour à tour, hors du couplage et dans le couplage. On l’appelle un <strong>chemin améliorant</strong>. On échange ses arêtes&nbsp;: on en ajoute deux, on en retire une. On gagne donc toujours <strong>une</strong> arête.</p>
+<div id="th-berge" class="theoreme enonce">
+<p>Théorème 8.1 <em>Berge : quand s'arrêter ?</em></p>
+<p>Un couplage est le plus grand possible si, et seulement si, il n’a aucun chemin améliorant.</p>
+</div>
+<div class="preuve enonce">
+<p>Démonstration</p>
+<p>S’il y a un chemin améliorant, on échange, et l’on gagne une arête. Le couplage n’était donc pas le plus grand.</p>
+<p>Dans l’autre sens, supposons qu’un couplage <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>N</mi><annotation encoding="application/x-tex">N</annotation></semantics></math> ait plus d’arêtes que notre couplage <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>M</mi><annotation encoding="application/x-tex">M</annotation></semantics></math>. On garde seulement les arêtes qui sont dans <strong>un seul</strong> des deux. Chaque sommet touche au plus une arête de <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>M</mi><annotation encoding="application/x-tex">M</annotation></semantics></math> et une arête de <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>N</mi><annotation encoding="application/x-tex">N</annotation></semantics></math>. Le dessin est donc fait de chemins et de cycles, où les arêtes de <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>M</mi><annotation encoding="application/x-tex">M</annotation></semantics></math> et de <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>N</mi><annotation encoding="application/x-tex">N</annotation></semantics></math> alternent.</p>
+<p>Un cycle a autant d’arêtes de <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>M</mi><annotation encoding="application/x-tex">M</annotation></semantics></math> que de <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>N</mi><annotation encoding="application/x-tex">N</annotation></semantics></math>. Comme <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>N</mi><annotation encoding="application/x-tex">N</annotation></semantics></math> a plus d’arêtes, un des chemins a plus d’arêtes de <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>N</mi><annotation encoding="application/x-tex">N</annotation></semantics></math>. Il commence et il finit alors par une arête de <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>N</mi><annotation encoding="application/x-tex">N</annotation></semantics></math>. Ses deux bouts sont libres dans <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>M</mi><annotation encoding="application/x-tex">M</annotation></semantics></math>. C’est un chemin améliorant.</p>
+</div>
+<p>Pour chercher un chemin, on part d’une personne sans stage.</p>
+<div class="methode enonce">
+<p>Méthode <em>Chercher un chemin améliorant</em></p>
+<ol type="1">
+<li>Marquer une personne sans stage.</li>
+<li>Marquer tous les stages qu’elle peut prendre.</li>
+<li>Si un de ces stages est libre, on a trouvé un chemin. Échanger, en revenant en arrière.</li>
+<li>Sinon, chaque stage marqué est occupé. Marquer les personnes qui les occupent.</li>
+<li>Recommencer à l’étape 2 avec ces personnes. S’il n’y a rien de nouveau à marquer, la personne de départ est bloquée.</li>
+</ol>
+</div>
+</section>
+<section id="hall" class="level1">
+<h1>Pourquoi pas cinq&nbsp;?</h1>
+<p>Il reste E. On marque E, puis S3 et S4. C occupe S3, et D occupe S4&nbsp;: on marque C et D. C veut S3. D veut S3 et S4. Il n’y a rien de nouveau. E est <strong>bloqué</strong>.</p>
+<p>Mais la recherche nous apprend plus. C, D et E ont des accords avec S3 et S4 seulement. <strong>Trois étudiants pour deux stages&nbsp;: on ne peut pas tous les placer.</strong> Cela ne dépend pas de l’ordre, ni de la méthode.</p>
+<div id="th-hall" class="theoreme enonce">
+<p>Théorème 8.2 <em>Hall : peut-on placer tout le monde ?</em></p>
+<p>On peut placer toutes les personnes si, et seulement si, chaque groupe de <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>k</mi><annotation encoding="application/x-tex">k</annotation></semantics></math> personnes a des accords avec au moins <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>k</mi><annotation encoding="application/x-tex">k</annotation></semantics></math> stages différents.</p>
+</div>
+<div class="preuve enonce">
+<p>Démonstration</p>
+<p>Si tout le monde est placé, un groupe de <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>k</mi><annotation encoding="application/x-tex">k</annotation></semantics></math> personnes occupe <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>k</mi><annotation encoding="application/x-tex">k</annotation></semantics></math> stages différents. Il a donc des accords avec au moins <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>k</mi><annotation encoding="application/x-tex">k</annotation></semantics></math> stages.</p>
+<p>Dans l’autre sens, supposons qu’on ne puisse pas placer tout le monde. Prenons un couplage le plus grand possible. Une personne <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>x</mi><annotation encoding="application/x-tex">x</annotation></semantics></math> n’a pas de stage. On part de <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>x</mi><annotation encoding="application/x-tex">x</annotation></semantics></math>, et l’on marque comme dans la méthode. Il n’y a pas de chemin améliorant&nbsp;: tous les stages marqués sont donc occupés.</p>
+<p>Soit <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>k</mi><annotation encoding="application/x-tex">k</annotation></semantics></math> le nombre de stages marqués. Les <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>k</mi><annotation encoding="application/x-tex">k</annotation></semantics></math> personnes qui les occupent sont marquées. Avec <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>x</mi><annotation encoding="application/x-tex">x</annotation></semantics></math>, cela fait <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>k</mi><mo>+</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">k+1</annotation></semantics></math> personnes marquées. Elles ont des accords avec les <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>k</mi><annotation encoding="application/x-tex">k</annotation></semantics></math> stages marqués seulement. Ce groupe est donc trop grand&nbsp;: il a <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>k</mi><mo>+</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">k+1</annotation></semantics></math> personnes pour <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>k</mi><annotation encoding="application/x-tex">k</annotation></semantics></math> stages.</p>
+</div>
+<p>La réponse est utile dans les deux cas. Soit on place tout le monde. Soit on montre <strong>le groupe qui pose problème</strong>. Ici, ce groupe est C, D et E.</p>
+</section>
+<section id="konig" class="level1">
+<h1>Le théorème de Kőnig</h1>
+<p>Voici une autre preuve que 4 est le maximum. Regardons les sommets A, B, S3 et S4. Chaque accord touche au moins un de ces quatre sommets. On dit qu’ils forment une <strong>couverture</strong>.</p>
+<figure id="dessin-obstacle" class="figure"><svg xmlns="http://www.w3.org/2000/svg" class="fig" viewbox="0 0 760 330" role="img" aria-label="À gauche, C, D et E n'ont que S3 et S4 ; à droite, les quatre sommets A, B, S3 et S4 touchent toutes les arêtes"><text x="170.0" y="28.0" text-anchor="middle" style="font:600 18px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">Trois étudiants, deux stages</text><polyline points="60.0,65.0 280.0,65.0" fill="none" stroke="var(--texte2)" stroke-width="1.6" stroke-linejoin="round"></polyline><polyline points="60.0,65.0 280.0,123.0" fill="none" stroke="var(--texte2)" stroke-width="1.6" stroke-linejoin="round"></polyline><polyline points="60.0,123.0 280.0,65.0" fill="none" stroke="var(--texte2)" stroke-width="1.6" stroke-linejoin="round"></polyline><polyline points="60.0,123.0 280.0,239.0" fill="none" stroke="var(--texte2)" stroke-width="1.6" stroke-linejoin="round"></polyline><polyline points="60.0,123.0 280.0,297.0" fill="none" stroke="var(--texte2)" stroke-width="1.6" stroke-linejoin="round"></polyline><polyline points="60.0,181.0 280.0,181.0" fill="none" stroke="var(--domaine)" stroke-width="5" stroke-linejoin="round"></polyline><polyline points="60.0,239.0 280.0,181.0" fill="none" stroke="var(--domaine)" stroke-width="5" stroke-linejoin="round"></polyline><polyline points="60.0,239.0 280.0,239.0" fill="none" stroke="var(--domaine)" stroke-width="5" stroke-linejoin="round"></polyline><polyline points="60.0,297.0 280.0,181.0" fill="none" stroke="var(--domaine)" stroke-width="5" stroke-linejoin="round"></polyline><polyline points="60.0,297.0 280.0,239.0" fill="none" stroke="var(--domaine)" stroke-width="5" stroke-linejoin="round"></polyline><circle cx="60.0" cy="65.0" r="20" fill="var(--texte2)"></circle><text x="60.0" y="71.0" text-anchor="middle" style="font:600 17px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--fond)">A</text><circle cx="60.0" cy="123.0" r="20" fill="var(--texte2)"></circle><text x="60.0" y="128.9" text-anchor="middle" style="font:600 17px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--fond)">B</text><circle cx="60.0" cy="181.0" r="20" fill="var(--texte)"></circle><text x="60.0" y="186.9" text-anchor="middle" style="font:600 17px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--fond)">C</text><circle cx="60.0" cy="239.0" r="20" fill="var(--texte)"></circle><text x="60.0" y="244.9" text-anchor="middle" style="font:600 17px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--fond)">D</text><circle cx="60.0" cy="297.0" r="20" fill="var(--texte)"></circle><text x="60.0" y="302.9" text-anchor="middle" style="font:600 17px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--fond)">E</text><circle cx="280.0" cy="65.0" r="20" fill="var(--texte2)"></circle><text x="280.0" y="70.2" text-anchor="middle" style="font:600 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--fond)">S1</text><circle cx="280.0" cy="123.0" r="20" fill="var(--texte2)"></circle><text x="280.0" y="128.2" text-anchor="middle" style="font:600 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--fond)">S2</text><circle cx="280.0" cy="181.0" r="20" fill="var(--domaine)"></circle><text x="280.0" y="186.2" text-anchor="middle" style="font:600 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--fond)">S3</text><circle cx="280.0" cy="239.0" r="20" fill="var(--domaine)"></circle><text x="280.0" y="244.2" text-anchor="middle" style="font:600 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--fond)">S4</text><circle cx="280.0" cy="297.0" r="20" fill="var(--texte2)"></circle><text x="280.0" y="302.2" text-anchor="middle" style="font:600 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--fond)">S5</text><text x="590.0" y="28.0" text-anchor="middle" style="font:600 18px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">Quatre sommets suffisent</text><polyline points="480.0,65.0 700.0,65.0" fill="none" stroke="var(--domaine)" stroke-width="5" stroke-linejoin="round"></polyline><polyline points="480.0,65.0 700.0,123.0" fill="none" stroke="var(--texte2)" stroke-width="1.6" stroke-linejoin="round"></polyline><polyline points="480.0,123.0 700.0,65.0" fill="none" stroke="var(--texte2)" stroke-width="1.6" stroke-linejoin="round"></polyline><polyline points="480.0,123.0 700.0,239.0" fill="none" stroke="var(--texte2)" stroke-width="1.6" stroke-linejoin="round"></polyline><polyline points="480.0,123.0 700.0,297.0" fill="none" stroke="var(--domaine)" stroke-width="5" stroke-linejoin="round"></polyline><polyline points="480.0,181.0 700.0,181.0" fill="none" stroke="var(--domaine)" stroke-width="5" stroke-linejoin="round"></polyline><polyline points="480.0,239.0 700.0,181.0" fill="none" stroke="var(--texte2)" stroke-width="1.6" stroke-linejoin="round"></polyline><polyline points="480.0,239.0 700.0,239.0" fill="none" stroke="var(--domaine)" stroke-width="5" stroke-linejoin="round"></polyline><polyline points="480.0,297.0 700.0,181.0" fill="none" stroke="var(--texte2)" stroke-width="1.6" stroke-linejoin="round"></polyline><polyline points="480.0,297.0 700.0,239.0" fill="none" stroke="var(--texte2)" stroke-width="1.6" stroke-linejoin="round"></polyline><circle cx="480.0" cy="65.0" r="26" fill="var(--fond)" stroke="var(--erreur)" stroke-width="4"></circle><circle cx="480.0" cy="123.0" r="26" fill="var(--fond)" stroke="var(--erreur)" stroke-width="4"></circle><circle cx="700.0" cy="181.0" r="26" fill="var(--fond)" stroke="var(--erreur)" stroke-width="4"></circle><circle cx="700.0" cy="239.0" r="26" fill="var(--fond)" stroke="var(--erreur)" stroke-width="4"></circle><circle cx="480.0" cy="65.0" r="20" fill="var(--texte)"></circle><text x="480.0" y="71.0" text-anchor="middle" style="font:600 17px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--fond)">A</text><circle cx="480.0" cy="123.0" r="20" fill="var(--texte)"></circle><text x="480.0" y="128.9" text-anchor="middle" style="font:600 17px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--fond)">B</text><circle cx="480.0" cy="181.0" r="20" fill="var(--texte)"></circle><text x="480.0" y="186.9" text-anchor="middle" style="font:600 17px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--fond)">C</text><circle cx="480.0" cy="239.0" r="20" fill="var(--texte)"></circle><text x="480.0" y="244.9" text-anchor="middle" style="font:600 17px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--fond)">D</text><circle cx="480.0" cy="297.0" r="20" fill="var(--texte)"></circle><text x="480.0" y="302.9" text-anchor="middle" style="font:600 17px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--fond)">E</text><circle cx="700.0" cy="65.0" r="20" fill="var(--domaine)"></circle><text x="700.0" y="70.2" text-anchor="middle" style="font:600 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--fond)">S1</text><circle cx="700.0" cy="123.0" r="20" fill="var(--domaine)"></circle><text x="700.0" y="128.2" text-anchor="middle" style="font:600 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--fond)">S2</text><circle cx="700.0" cy="181.0" r="20" fill="var(--domaine)"></circle><text x="700.0" y="186.2" text-anchor="middle" style="font:600 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--fond)">S3</text><circle cx="700.0" cy="239.0" r="20" fill="var(--domaine)"></circle><text x="700.0" y="244.2" text-anchor="middle" style="font:600 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--fond)">S4</text><circle cx="700.0" cy="297.0" r="20" fill="var(--domaine)"></circle><text x="700.0" y="302.2" text-anchor="middle" style="font:600 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--fond)">S5</text></svg><figcaption>
+<strong>Figure&nbsp;8.3.</strong> À gauche, le groupe qui pose problème. À droite, quatre sommets, dans un cercle rouge, touchent toutes les arêtes.
+</figcaption></figure>
+<p>Un couplage de 5 arêtes a besoin de 5 sommets différents pour être couvert, car ses arêtes n’ont aucun sommet en commun. Avec 4 sommets, on couvre au plus 4 de ses arêtes. Donc aucun couplage n’a 5 arêtes.</p>
+<div id="th-konig" class="theoreme enonce">
+<p>Théorème 8.3 <em>Kőnig</em></p>
+<p>Dans un graphe biparti, le plus grand couplage a autant d’arêtes que la plus petite couverture a de sommets.</p>
+</div>
+<div class="preuve enonce">
+<p>Démonstration</p>
+<p>Une couverture a toujours au moins autant de sommets qu’un couplage a d’arêtes&nbsp;: il faut un sommet différent pour chaque arête. Il suffit donc de trouver une couverture qui a exactement la taille du plus grand couplage.</p>
+<p>Prenons un couplage le plus grand possible. On marque <strong>toutes</strong> les personnes sans stage, puis on continue comme dans la méthode. Il n’y a pas de chemin améliorant, donc tous les stages marqués sont occupés. Prenons les personnes <strong>non marquées</strong> et les stages <strong>marqués</strong>.</p>
+<p><em>Ils couvrent tout.</em> Si une arête part d’une personne marquée, son stage est marqué. Sinon, la personne est non marquée. Dans les deux cas, l’arête est couverte.</p>
+<p><em>Ils ne sont pas trop nombreux.</em> Une personne non marquée a un stage, car les personnes sans stage sont marquées. Ce stage n’est pas marqué&nbsp;: sinon, elle le serait aussi. Un stage marqué est occupé par une personne marquée. Chaque sommet choisi correspond donc à une arête différente du couplage. Leur nombre ne dépasse pas le nombre d’arêtes.</p>
+</div>
+<p><strong>Le lien avec le chapitre 7.</strong> Remplaçons les personnes par des lignes, les stages par des colonnes, et les accords par des zéros. Un couplage est un choix de zéros bien placés. Une couverture est un ensemble de traits. Le théorème de Kőnig dit&nbsp;: si l’on place au plus <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>k</mi><annotation encoding="application/x-tex">k</annotation></semantics></math> zéros, <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>k</mi><annotation encoding="application/x-tex">k</annotation></semantics></math> traits suffisent. C’est exactement le résultat que nous avions utilisé. Et la méthode pour placer les traits est la même&nbsp;: lignes non marquées, colonnes marquées.</p>
+<p><strong>Le lien avec le chapitre 4.</strong> On ajoute une source, avec un arc de capacité 1 vers chaque étudiant. On ajoute une sortie, avec un arc de capacité 1 depuis chaque stage. Les arcs du milieu n’ont pas de limite. Un couplage est un flot en nombres entiers. Un chemin améliorant est un chemin du réseau restant. La plus petite couverture donne la coupe minimale. Le théorème de Kőnig est donc un cas du théorème «&nbsp;flot maximal et coupe minimale&nbsp;».</p>
+<div class="reperes enonce">
+<p>Repères <em>Une idée, plusieurs noms</em></p>
+<p>Dénes Kőnig étudie ces graphes dès 1916 <span class="citation" data-cites="konig1916">(<a href="#ref-konig1916" role="doc-biblioref">Kőnig, 1916</a>)</span>. Philip Hall publie son théorème en 1935 <span class="citation" data-cites="hall1935">(<a href="#ref-hall1935" role="doc-biblioref">Hall, 1935</a>)</span>. Claude Berge publie le sien en 1957 <span class="citation" data-cites="berge1957">(<a href="#ref-berge1957" role="doc-biblioref">Berge, 1957</a>)</span>. Avec le flot maximal, ces résultats disent tous la même chose&nbsp;: si l’on est bloqué, on peut montrer <strong>où</strong>.</p>
+</div>
+<div class="essai" id="essai"><p class="essai-t">Essayez : placez les étudiants</p><p id="es-q">Touchez une case pour donner un stage. Une croix veut dire «&nbsp;pas d'accord&nbsp;». Peut-on placer plus de trois étudiants&nbsp;?</p><div id="es-t" style="overflow-x:auto"></div><div id="es-b" style="display:flex;flex-wrap:wrap;gap:.5rem;margin-top:.7rem"></div><p id="es-lu" aria-live="polite"></p></div>
+<script src="../../_commun/essai-couplage.js"></script>
+</section>
+<section id="decision" class="level1">
+<h1>Une décision&nbsp;: quel accord chercher&nbsp;?</h1>
+<p>Le responsable des stages veut placer les cinq étudiants. Il a le temps de négocier <strong>un seul</strong> nouvel accord. Il y a 25 couples possibles, et 10 accords. Il manque donc 15 accords. Lequel faut-il chercher&nbsp;?</p>
+<p>On pense peut-être à A, qui est le premier de la liste, ou à S2, qui est libre. La couverture donne une meilleure réponse.</p>
+<ul>
+<li>Si le nouvel accord touche A, B, S3 ou S4, la couverture de 4 sommets marche encore. Le maximum reste 4. L’accord <strong>ne sert à rien</strong>.</li>
+<li>Il faut donc un accord entre C, D ou E d’un côté, et S1, S2 ou S5 de l’autre. Cela fait <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>3</mn><mo>×</mo><mn>3</mn><mo>=</mo><mn>9</mn></mrow><annotation encoding="application/x-tex">3\times3=9</annotation></semantics></math> accords.</li>
+</ul>
+<p>Ces neuf accords sont-ils tous utiles&nbsp;? Oui. Par exemple, avec un accord entre C et S1&nbsp;: C prend S1, A va en S2, et S3 est libre pour E. Les cinq étudiants sont placés. On vérifie les huit autres de la même façon.</p>
+<p>Sur 15 accords, 9 débloquent tout et 6 ne changent rien. <strong>Aider A ne sert à rien, même si S2 reste vide.</strong> Il faut aider le groupe qui pose problème.</p>
+<div class="attention enonce">
+<p>Attention <em>Le bon conseil</em></p>
+<p>Un étudiant sans stage n’est pas toujours celui qu’il faut aider. Ici, E n’a rien. Mais un nouvel accord pour C ou pour D suffit aussi&nbsp;: il libère une place pour E.</p>
+</div>
+</section>
+<section id="general" class="level1">
+<h1>Quand il n’y a pas deux côtés</h1>
+<p>On veut former des équipes de deux personnes. Une arête relie deux personnes qui peuvent travailler ensemble. Il n’y a plus de côté gauche, ni de côté droit.</p>
+<figure id="dessin-triangle" class="figure"><svg xmlns="http://www.w3.org/2000/svg" class="fig" viewbox="0 0 760 230" role="img" aria-label="Trois personnes P, Q et R, qui peuvent toutes travailler ensemble ; une seule équipe est possible"><polyline points="380.0,40.0 270.0,190.0" fill="none" stroke="var(--domaine)" stroke-width="6" stroke-linejoin="round"></polyline><polyline points="270.0,190.0 490.0,190.0" fill="none" stroke="var(--texte2)" stroke-width="2" stroke-linejoin="round"></polyline><polyline points="380.0,40.0 490.0,190.0" fill="none" stroke="var(--texte2)" stroke-width="2" stroke-linejoin="round"></polyline><circle cx="380.0" cy="40.0" r="24" fill="var(--texte)"></circle><text x="380.0" y="46.6" text-anchor="middle" style="font:600 19px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--fond)">P</text><circle cx="270.0" cy="190.0" r="24" fill="var(--texte)"></circle><text x="270.0" y="196.7" text-anchor="middle" style="font:600 19px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--fond)">Q</text><circle cx="490.0" cy="190.0" r="24" fill="var(--texte)"></circle><text x="490.0" y="196.7" text-anchor="middle" style="font:600 19px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--fond)">R</text></svg><figcaption>
+<strong>Figure&nbsp;8.4.</strong> Trois personnes peuvent toutes travailler ensemble. On forme une seule équipe.
+</figcaption></figure>
+<p>Avec P, Q et R, on forme une seule équipe&nbsp;: le plus grand couplage a 1 arête. Mais un seul sommet ne couvre pas les trois arêtes. Il en faut 2. <strong>Le théorème de Kőnig est faux ici</strong>, car le graphe a un cycle de longueur impaire. Il est garanti seulement pour les graphes bipartis.</p>
+<p>Le théorème de Berge reste vrai&nbsp;: notre preuve n’utilise pas les deux côtés. Mais chercher un chemin est plus difficile. Jack Edmonds a donné une méthode efficace en 1965 <span class="citation" data-cites="edmonds1965">(<a href="#ref-edmonds1965" role="doc-biblioref">Edmonds, 1965</a>)</span>. Nous ne la détaillons pas ici.</p>
+</section>
+<section id="stable" class="level1">
+<h1>Et les préférences&nbsp;?</h1>
+<p>Jusqu’ici, un accord vaut un autre. Dans la vie, chacun a des préférences. Trois étudiants, P, Q et R, et trois entreprises, X, Y et Z, donnent leur classement.</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th style="text-align: left;">Étudiant</th>
+<th style="text-align: left;">1er</th>
+<th style="text-align: left;">2e</th>
+<th style="text-align: left;">3e</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">P</td>
+<td style="text-align: left;">X</td>
+<td style="text-align: left;">Y</td>
+<td style="text-align: left;">Z</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Q</td>
+<td style="text-align: left;">X</td>
+<td style="text-align: left;">Y</td>
+<td style="text-align: left;">Z</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">R</td>
+<td style="text-align: left;">Y</td>
+<td style="text-align: left;">X</td>
+<td style="text-align: left;">Z</td>
+</tr>
+</tbody>
+</table>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th style="text-align: left;">Entreprise</th>
+<th style="text-align: left;">1er</th>
+<th style="text-align: left;">2e</th>
+<th style="text-align: left;">3e</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">X</td>
+<td style="text-align: left;">R</td>
+<td style="text-align: left;">Q</td>
+<td style="text-align: left;">P</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Y</td>
+<td style="text-align: left;">P</td>
+<td style="text-align: left;">Q</td>
+<td style="text-align: left;">R</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Z</td>
+<td style="text-align: left;">P</td>
+<td style="text-align: left;">Q</td>
+<td style="text-align: left;">R</td>
+</tr>
+</tbody>
+</table>
+<p>On propose&nbsp;: P en X, Q en Y et R en Z. Tout le monde est placé. Mais R préfère X à Z. Et X préfère R à P. R et X vont donc s’entendre, et quitter le plan. Ce plan est <strong>instable</strong>.</p>
+<p>Un couplage est <strong>stable</strong> si aucune personne et aucune entreprise ne se préfèrent, toutes les deux, à ce qu’elles ont.</p>
+<div class="methode enonce">
+<p>Méthode <em>La méthode de Gale et Shapley</em></p>
+<ol type="1">
+<li>Chaque étudiant libre demande l’entreprise qu’il préfère, parmi celles qui ne l’ont pas encore refusé.</li>
+<li>Chaque entreprise garde la meilleure demande qu’elle a reçue. Elle refuse les autres.</li>
+<li>Recommencer, tant qu’un étudiant est libre.</li>
+</ol>
+</div>
+<p>Une entreprise peut changer d’avis&nbsp;: elle garde un étudiant, puis elle le refuse si un meilleur arrive. Dans le tableau, les colonnes X, Y et Z disent qui l’entreprise garde.</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th style="text-align: left;">Tour</th>
+<th style="text-align: left;">Demandes</th>
+<th style="text-align: left;">X</th>
+<th style="text-align: left;">Y</th>
+<th style="text-align: left;">Z</th>
+<th style="text-align: left;">Refus</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">1</td>
+<td style="text-align: left;">P et Q → X, R → Y</td>
+<td style="text-align: left;">Q</td>
+<td style="text-align: left;">R</td>
+<td style="text-align: left;"></td>
+<td style="text-align: left;">P</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">2</td>
+<td style="text-align: left;">P → Y</td>
+<td style="text-align: left;">Q</td>
+<td style="text-align: left;">P</td>
+<td style="text-align: left;"></td>
+<td style="text-align: left;">R</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">3</td>
+<td style="text-align: left;">R → X</td>
+<td style="text-align: left;">R</td>
+<td style="text-align: left;">P</td>
+<td style="text-align: left;"></td>
+<td style="text-align: left;">Q</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">4</td>
+<td style="text-align: left;">Q → Y</td>
+<td style="text-align: left;">R</td>
+<td style="text-align: left;">P</td>
+<td style="text-align: left;"></td>
+<td style="text-align: left;">Q</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">5</td>
+<td style="text-align: left;">Q → Z</td>
+<td style="text-align: left;">R</td>
+<td style="text-align: left;">P</td>
+<td style="text-align: left;">Q</td>
+<td style="text-align: left;"></td>
+</tr>
+</tbody>
+</table>
+<p>Le résultat est R en X, P en Y et Q en Z. Q a son dernier choix, mais X et Y préfèrent ceux qu’elles ont. Il ne peut pas obtenir mieux par un accord.</p>
+<div id="th-stable" class="theoreme enonce">
+<p>Théorème 8.4 <em>Gale et Shapley</em></p>
+<p>Avec autant d’étudiants que d’entreprises, et des classements complets, cette méthode s’arrête toujours. Tout le monde est placé, et le couplage est stable.</p>
+</div>
+<div class="preuve enonce">
+<p>Démonstration</p>
+<p><em>Elle s’arrête.</em> Un étudiant ne demande jamais deux fois la même entreprise. Avec <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>n</mi><annotation encoding="application/x-tex">n</annotation></semantics></math> étudiants, il y a au plus <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>n</mi><mn>2</mn></msup><annotation encoding="application/x-tex">n^2</annotation></semantics></math> demandes.</p>
+<p><em>Tout le monde est placé.</em> Une entreprise qui a reçu une demande n’est plus jamais vide. Si un étudiant était refusé partout, les <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>n</mi><annotation encoding="application/x-tex">n</annotation></semantics></math> entreprises seraient occupées par <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>n</mi><annotation encoding="application/x-tex">n</annotation></semantics></math> autres étudiants. Mais il n’y en a que <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mo>−</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">n-1</annotation></semantics></math>. C’est impossible.</p>
+<p><em>Le couplage est stable.</em> Supposons qu’un étudiant préfère l’entreprise <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>s</mi><annotation encoding="application/x-tex">s</annotation></semantics></math> à la sienne. Il a donc demandé <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>s</mi><annotation encoding="application/x-tex">s</annotation></semantics></math> avant, et <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>s</mi><annotation encoding="application/x-tex">s</annotation></semantics></math> l’a refusé pour quelqu’un de mieux classé. Ensuite, <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>s</mi><annotation encoding="application/x-tex">s</annotation></semantics></math> ne change que pour mieux. Donc <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>s</mi><annotation encoding="application/x-tex">s</annotation></semantics></math> préfère l’étudiant qu’elle a. Ils ne partent pas ensemble.</p>
+</div>
+<p>David Gale et Lloyd Shapley publient cette idée en 1962 <span class="citation" data-cites="gale1962">(<a href="#ref-gale1962" role="doc-biblioref">Gale et Shapley, 1962</a>)</span>. Elle sert à placer des élèves dans des écoles et des médecins dans des hôpitaux. En 2012, Lloyd Shapley et Alvin Roth reçoivent le prix Nobel d’économie, en partie pour ces travaux.</p>
+<div class="attention enonce">
+<p>Attention <em>Stable ne veut pas dire juste</em></p>
+<p>Quand les étudiants demandent, le résultat leur est favorable. Quand les entreprises demandent, il peut être différent. L’exercice 11 donne un exemple. Celui qui choisit la règle doit le savoir.</p>
+</div>
+</section>
+<section id="calcul" class="level1">
+<h1>Vérifier par le calcul</h1>
+<section id="avec-r" class="level2">
+<h2 class="anchored" data-anchor-id="avec-r">Avec R</h2>
+<p>On vérifie la preuve&nbsp;: un couplage de 4, et une couverture de 4 sommets. On n’a pas besoin de refaire la recherche.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a>accords <span class="ot">&lt;-</span> <span class="fu">matrix</span>(<span class="fu">c</span>(<span class="dv">1</span>, <span class="dv">1</span>, <span class="dv">0</span>, <span class="dv">0</span>, <span class="dv">0</span>,</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>                    <span class="dv">1</span>, <span class="dv">0</span>, <span class="dv">0</span>, <span class="dv">1</span>, <span class="dv">1</span>,</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>                    <span class="dv">0</span>, <span class="dv">0</span>, <span class="dv">1</span>, <span class="dv">0</span>, <span class="dv">0</span>,</span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>                    <span class="dv">0</span>, <span class="dv">0</span>, <span class="dv">1</span>, <span class="dv">1</span>, <span class="dv">0</span>,</span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>                    <span class="dv">0</span>, <span class="dv">0</span>, <span class="dv">1</span>, <span class="dv">1</span>, <span class="dv">0</span>), <span class="dv">5</span>, <span class="at">byrow =</span> <span class="cn">TRUE</span>,</span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>  <span class="at">dimnames =</span> <span class="fu">list</span>(LETTERS[<span class="dv">1</span><span class="sc">:</span><span class="dv">5</span>], <span class="fu">paste0</span>(<span class="st">"S"</span>, <span class="dv">1</span><span class="sc">:</span><span class="dv">5</span>)))</span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>place <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="at">A =</span> <span class="dv">1</span>, <span class="at">B =</span> <span class="dv">5</span>, <span class="at">C =</span> <span class="dv">3</span>, <span class="at">D =</span> <span class="dv">4</span>)       <span class="co"># E sans stage</span></span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>cases <span class="ot">&lt;-</span> <span class="fu">cbind</span>(<span class="fu">match</span>(<span class="fu">names</span>(place), LETTERS), place)</span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span>(<span class="st">"Accords respectes :"</span>, <span class="fu">all</span>(accords[cases] <span class="sc">==</span> <span class="dv">1</span>), <span class="st">"</span><span class="sc">\n</span><span class="st">"</span>)</span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span>(<span class="st">"Un seul etudiant par stage :"</span>,</span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a>    <span class="sc">!</span><span class="fu">any</span>(<span class="fu">duplicated</span>(place)), <span class="st">"</span><span class="sc">\n</span><span class="st">"</span>)</span>
+<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a>touche_e <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="st">"A"</span>, <span class="st">"B"</span>); touche_s <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="st">"S3"</span>, <span class="st">"S4"</span>)</span>
+<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a>reste <span class="ot">&lt;-</span> accords</span>
+<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a>reste[touche_e, ] <span class="ot">&lt;-</span> <span class="dv">0</span>                 <span class="co"># on efface</span></span>
+<span id="cb1-15"><a href="#cb1-15" aria-hidden="true" tabindex="-1"></a>reste[, touche_s] <span class="ot">&lt;-</span> <span class="dv">0</span></span>
+<span id="cb1-16"><a href="#cb1-16" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span>(<span class="st">"Accords non touches :"</span>, <span class="fu">sum</span>(reste), <span class="st">"</span><span class="sc">\n</span><span class="st">"</span>)</span>
+<span id="cb1-17"><a href="#cb1-17" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span>(<span class="st">"Places :"</span>, <span class="fu">length</span>(place), <span class="st">"</span><span class="sc">\n</span><span class="st">"</span>)</span>
+<span id="cb1-18"><a href="#cb1-18" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span>(<span class="st">"Sommets choisis :"</span>,</span>
+<span id="cb1-19"><a href="#cb1-19" aria-hidden="true" tabindex="-1"></a>    <span class="fu">length</span>(touche_e) <span class="sc">+</span> <span class="fu">length</span>(touche_s), <span class="st">"</span><span class="sc">\n</span><span class="st">"</span>)</span></code></pre></div><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></div>
+<pre class="sortie">Accords respectes : TRUE
+Un seul etudiant par stage : TRUE
+Accords non touches : 0
+Places : 4
+Sommets choisis : 4</pre>
+<p>Quatre arêtes, quatre sommets, et rien n’est oublié&nbsp;: 4 est le maximum.</p>
+</section>
+<section id="avec-python" class="level2">
+<h2 class="anchored" data-anchor-id="avec-python">Avec Python</h2>
+<p>La fonction <code>explorer</code> marque les stages et les personnes. La fonction <code>echanger</code> suit le chemin en arrière. La fonction <code>stable</code> applique la méthode de Gale et Shapley.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>accords <span class="op">=</span> {<span class="st">"A"</span>: [<span class="dv">1</span>, <span class="dv">2</span>], <span class="st">"B"</span>: [<span class="dv">1</span>, <span class="dv">4</span>, <span class="dv">5</span>], <span class="st">"C"</span>: [<span class="dv">3</span>],</span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>           <span class="st">"D"</span>: [<span class="dv">3</span>, <span class="dv">4</span>], <span class="st">"E"</span>: [<span class="dv">3</span>, <span class="dv">4</span>]}</span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> explorer(x, qui):        <span class="co"># qui : stage -&gt; étudiant</span></span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a>    vient, vus <span class="op">=</span> {}, [x]     <span class="co"># d'où l'on vient</span></span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> e <span class="kw">in</span> vus:            <span class="co"># la liste grandit</span></span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a>        <span class="cf">for</span> s <span class="kw">in</span> accords[e]:</span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a>            <span class="cf">if</span> s <span class="kw">not</span> <span class="kw">in</span> vient:</span>
+<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a>                vient[s] <span class="op">=</span> e</span>
+<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a>                <span class="cf">if</span> s <span class="kw">not</span> <span class="kw">in</span> qui:</span>
+<span id="cb2-10"><a href="#cb2-10" aria-hidden="true" tabindex="-1"></a>                    <span class="cf">return</span> s, vient, vus</span>
+<span id="cb2-11"><a href="#cb2-11" aria-hidden="true" tabindex="-1"></a>                vus.append(qui[s])</span>
+<span id="cb2-12"><a href="#cb2-12" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="va">None</span>, vient, vus</span>
+<span id="cb2-13"><a href="#cb2-13" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> echanger(x, s, vient, qui):</span>
+<span id="cb2-14"><a href="#cb2-14" aria-hidden="true" tabindex="-1"></a>    texte <span class="op">=</span> []</span>
+<span id="cb2-15"><a href="#cb2-15" aria-hidden="true" tabindex="-1"></a>    <span class="cf">while</span> <span class="va">True</span>:</span>
+<span id="cb2-16"><a href="#cb2-16" aria-hidden="true" tabindex="-1"></a>        e <span class="op">=</span> vient[s]</span>
+<span id="cb2-17"><a href="#cb2-17" aria-hidden="true" tabindex="-1"></a>        avant <span class="op">=</span> [k <span class="cf">for</span> k <span class="kw">in</span> qui <span class="cf">if</span> qui[k] <span class="op">==</span> e]</span>
+<span id="cb2-18"><a href="#cb2-18" aria-hidden="true" tabindex="-1"></a>        qui[s] <span class="op">=</span> e</span>
+<span id="cb2-19"><a href="#cb2-19" aria-hidden="true" tabindex="-1"></a>        texte <span class="op">=</span> [<span class="ss">f"</span><span class="sc">{</span>e<span class="sc">}</span><span class="ss"> prend S</span><span class="sc">{</span>s<span class="sc">}</span><span class="ss">"</span>] <span class="op">+</span> texte</span>
+<span id="cb2-20"><a href="#cb2-20" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> e <span class="op">==</span> x:</span>
+<span id="cb2-21"><a href="#cb2-21" aria-hidden="true" tabindex="-1"></a>            <span class="cf">return</span> <span class="st">", "</span>.join(texte)</span>
+<span id="cb2-22"><a href="#cb2-22" aria-hidden="true" tabindex="-1"></a>        s <span class="op">=</span> avant[<span class="dv">0</span>]</span>
+<span id="cb2-23"><a href="#cb2-23" aria-hidden="true" tabindex="-1"></a>qui <span class="op">=</span> {}</span>
+<span id="cb2-24"><a href="#cb2-24" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> x <span class="kw">in</span> accords:</span>
+<span id="cb2-25"><a href="#cb2-25" aria-hidden="true" tabindex="-1"></a>    s, vient, vus <span class="op">=</span> explorer(x, qui)</span>
+<span id="cb2-26"><a href="#cb2-26" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> s:</span>
+<span id="cb2-27"><a href="#cb2-27" aria-hidden="true" tabindex="-1"></a>        <span class="bu">print</span>(echanger(x, s, vient, qui))</span>
+<span id="cb2-28"><a href="#cb2-28" aria-hidden="true" tabindex="-1"></a>    <span class="cf">else</span>:</span>
+<span id="cb2-29"><a href="#cb2-29" aria-hidden="true" tabindex="-1"></a>        <span class="bu">print</span>(x, <span class="st">"bloqué :"</span>, <span class="bu">sorted</span>(vus), <span class="st">"veulent"</span>,</span>
+<span id="cb2-30"><a href="#cb2-30" aria-hidden="true" tabindex="-1"></a>              <span class="bu">sorted</span>(vient))</span>
+<span id="cb2-31"><a href="#cb2-31" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"placés :"</span>, <span class="bu">len</span>(qui))</span>
+<span id="cb2-32"><a href="#cb2-32" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> stable(choix, stages):   <span class="co"># les étudiants demandent</span></span>
+<span id="cb2-33"><a href="#cb2-33" aria-hidden="true" tabindex="-1"></a>    qui, rang, libres <span class="op">=</span> {}, <span class="bu">dict</span>.fromkeys(choix, <span class="dv">0</span>), <span class="bu">list</span>(choix)</span>
+<span id="cb2-34"><a href="#cb2-34" aria-hidden="true" tabindex="-1"></a>    n <span class="op">=</span> <span class="dv">0</span>                    <span class="co"># nombre de demandes</span></span>
+<span id="cb2-35"><a href="#cb2-35" aria-hidden="true" tabindex="-1"></a>    <span class="cf">while</span> libres:</span>
+<span id="cb2-36"><a href="#cb2-36" aria-hidden="true" tabindex="-1"></a>        x <span class="op">=</span> libres.pop(<span class="dv">0</span>)</span>
+<span id="cb2-37"><a href="#cb2-37" aria-hidden="true" tabindex="-1"></a>        s <span class="op">=</span> choix[x][rang[x]]</span>
+<span id="cb2-38"><a href="#cb2-38" aria-hidden="true" tabindex="-1"></a>        rang[x] <span class="op">+=</span> <span class="dv">1</span></span>
+<span id="cb2-39"><a href="#cb2-39" aria-hidden="true" tabindex="-1"></a>        n <span class="op">+=</span> <span class="dv">1</span></span>
+<span id="cb2-40"><a href="#cb2-40" aria-hidden="true" tabindex="-1"></a>        y <span class="op">=</span> qui.get(s)</span>
+<span id="cb2-41"><a href="#cb2-41" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> y <span class="kw">is</span> <span class="va">None</span>:</span>
+<span id="cb2-42"><a href="#cb2-42" aria-hidden="true" tabindex="-1"></a>            qui[s] <span class="op">=</span> x</span>
+<span id="cb2-43"><a href="#cb2-43" aria-hidden="true" tabindex="-1"></a>        <span class="cf">elif</span> stages[s].index(x) <span class="op">&lt;</span> stages[s].index(y):</span>
+<span id="cb2-44"><a href="#cb2-44" aria-hidden="true" tabindex="-1"></a>            qui[s] <span class="op">=</span> x</span>
+<span id="cb2-45"><a href="#cb2-45" aria-hidden="true" tabindex="-1"></a>            libres.append(y)      <span class="co"># y est refusé</span></span>
+<span id="cb2-46"><a href="#cb2-46" aria-hidden="true" tabindex="-1"></a>        <span class="cf">else</span>:</span>
+<span id="cb2-47"><a href="#cb2-47" aria-hidden="true" tabindex="-1"></a>            libres.append(x)      <span class="co"># x est refusé</span></span>
+<span id="cb2-48"><a href="#cb2-48" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> qui, n</span>
+<span id="cb2-49"><a href="#cb2-49" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(stable({<span class="st">"P"</span>: <span class="st">"XYZ"</span>, <span class="st">"Q"</span>: <span class="st">"XYZ"</span>, <span class="st">"R"</span>: <span class="st">"YXZ"</span>},</span>
+<span id="cb2-50"><a href="#cb2-50" aria-hidden="true" tabindex="-1"></a>             {<span class="st">"X"</span>: <span class="st">"RQP"</span>, <span class="st">"Y"</span>: <span class="st">"PQR"</span>, <span class="st">"Z"</span>: <span class="st">"PQR"</span>}))</span></code></pre></div><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></div>
+<pre class="sortie">A prend S1
+B prend S4
+C prend S3
+D prend S4, B prend S5
+E bloqué : ['C', 'D', 'E'] veulent [3, 4]
+placés : 4
+({'X': 'R', 'Y': 'P', 'Z': 'Q'}, 7)</pre>
+<p>On retrouve le chemin de D, le groupe C, D et E, puis le couplage stable en 7 demandes.</p>
+</section>
+</section>
+<section id="synthese" class="level1">
+<h1>Synthèse</h1>
+<div class="retenir enonce">
+<p>À retenir</p>
+<ul>
+<li>Un couplage est un ensemble d’arêtes sans sommet commun.</li>
+<li>S’il y a un chemin améliorant, on gagne une arête. Sinon, on a le maximum.</li>
+<li>On place tout le monde si aucun groupe de <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>k</mi><annotation encoding="application/x-tex">k</annotation></semantics></math> personnes n’a moins de <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>k</mi><annotation encoding="application/x-tex">k</annotation></semantics></math> stages.</li>
+<li>Dans un graphe biparti, le plus grand couplage a la même taille que la plus petite couverture.</li>
+<li>Un nouvel accord doit aider le groupe qui pose problème.</li>
+<li>Avec des préférences, on cherche un couplage stable.</li>
+</ul>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th style="text-align: left;">Résultat</th>
+<th style="text-align: right;">Étudiants placés</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Le premier arrivé</td>
+<td style="text-align: right;">3</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Avec un chemin améliorant</td>
+<td style="text-align: right;">4</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Avec un accord de plus, bien choisi</td>
+<td style="text-align: right;">5</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Avec un accord de plus, mal choisi</td>
+<td style="text-align: right;">4</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>Ce chapitre finit le volume. Une idée revient dans presque tous les chapitres&nbsp;: on améliore une solution avec un chemin ou un cycle, puis on s’arrête avec une preuve. Un arbre, un flot, un transport ou une affectation se vérifient ainsi en quelques lignes, même par une personne qui n’a pas fait le calcul.</p>
+</section>
+<section id="exercices" class="level1">
+<h1>Questions et exercices</h1>
+<section id="questions-de-compréhension" class="level2">
+<h2 class="anchored" data-anchor-id="questions-de-compréhension">Questions de compréhension</h2>
+<ol type="1">
+<li>Pourquoi un chemin améliorant fait-il gagner exactement une arête&nbsp;?</li>
+<li>Que montre la recherche, quand une personne est bloquée&nbsp;?</li>
+<li>Pourquoi une couverture de 4 sommets interdit-elle un couplage de 5 arêtes&nbsp;?</li>
+<li>Pourquoi un accord entre A et S5 ne sert-il à rien&nbsp;?</li>
+<li>Que veut dire «&nbsp;stable&nbsp;»&nbsp;?</li>
+</ol>
+</section>
+<section id="exercices-1" class="level2">
+<h2 class="anchored" data-anchor-id="exercices-1">Exercices</h2>
+<div class="exercice enonce">
+<p>Exercice 8.1 <em>Facile</em></p>
+<p><strong>Quatre bénévoles.</strong> Quatre bénévoles se partagent quatre tâches, 1 à 4. P peut faire 1 et 2. Q peut faire 1. R peut faire 2 et 3. T peut faire 3 et 4.</p>
+<ol type="1">
+<li>Dessinez le graphe.</li>
+<li>P prend 1, R prend 2 et T prend 3. Qui n’a rien&nbsp;?</li>
+<li>Trouvez un chemin améliorant. Donnez le nouveau partage.</li>
+</ol>
+</div>
+<div class="exercice enonce">
+<p>Exercice 8.2 <em>Facile</em></p>
+<p>On reprend les cinq étudiants du chapitre.</p>
+<ol type="1">
+<li>Avec combien de stages le groupe {A, B} a-t-il des accords&nbsp;? Et les groupes {D, E} et {B, C, D, E}&nbsp;?</li>
+<li>Lequel de ces groupes empêche de placer tout le monde&nbsp;?</li>
+<li>Trouvez le groupe qui pose problème.</li>
+</ol>
+</div>
+<div class="exercice enonce">
+<p>Exercice 8.3 <em>Facile</em></p>
+<p><strong>Des caméras.</strong> Un musée a six carrefours, 1 à 6. Cinq couloirs relient 1 et 4, 2 et 4, 3 et 4, 3 et 5, 3 et 6. Une caméra dans un carrefour voit tous ses couloirs.</p>
+<ol type="1">
+<li>Où mettre deux caméras pour voir tous les couloirs&nbsp;?</li>
+<li>Donnez deux couloirs sans carrefour commun.</li>
+<li>Une seule caméra peut-elle suffire&nbsp;? Pourquoi&nbsp;?</li>
+</ol>
+</div>
+<div class="exercice enonce">
+<p>Exercice 8.4 <em>Facile</em></p>
+<p><strong>Un accord de plus.</strong> On reprend les cinq étudiants.</p>
+<ol type="1">
+<li>B trouve un accord avec S2. Peut-on placer cinq étudiants&nbsp;?</li>
+<li>À la place, E trouve un accord avec S5. Donnez un couplage de 5 arêtes.</li>
+</ol>
+</div>
+<div class="exercice enonce">
+<p>Exercice 8.5 <em>Moyen</em></p>
+<p><strong>Des zéros et des traits.</strong> Voici le premier tableau simplifié du chapitre 7.</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th style="text-align: left;"></th>
+<th style="text-align: right;">R1</th>
+<th style="text-align: right;">R2</th>
+<th style="text-align: right;">R3</th>
+<th style="text-align: right;">R4</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">A</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">B</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">5</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">2</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">C</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">5</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">D</td>
+<td style="text-align: right;">6</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">2</td>
+</tr>
+</tbody>
+</table>
+<ol type="1">
+<li>Dessinez le graphe&nbsp;: une arête pour chaque zéro.</li>
+<li>Trouvez le plus grand couplage.</li>
+<li>Trouvez une couverture avec le marquage. Quels traits retrouve-t-on&nbsp;?</li>
+</ol>
+</div>
+<div class="exercice enonce">
+<p>Exercice 8.6 <em>Moyen</em></p>
+<p><strong>Un stage pour deux.</strong> L’entreprise S3 accepte maintenant deux étudiants.</p>
+<ol type="1">
+<li>Que faut-il changer dans le réseau de flot du chapitre&nbsp;?</li>
+<li>Combien d’étudiants peut-on placer&nbsp;? Donnez le plan.</li>
+<li>S2 propose aussi deux places, mais S3 revient à une seule. Que devient le résultat&nbsp;?</li>
+</ol>
+</div>
+<div class="exercice enonce">
+<p>Exercice 8.7 <em>Moyen</em></p>
+<p><strong>Des dominos.</strong> Un carré a <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>4</mn><mo>×</mo><mn>4</mn></mrow><annotation encoding="application/x-tex">4\times4</annotation></semantics></math> cases, blanches et noires, comme un jeu d’échecs. On enlève deux coins opposés. Il reste 14 cases. Un domino couvre deux cases voisines.</p>
+<ol type="1">
+<li>De quelle couleur sont les deux coins opposés&nbsp;?</li>
+<li>Écrivez le problème comme un couplage. Quels sont les deux côtés&nbsp;?</li>
+<li>Peut-on couvrir les 14 cases avec 7 dominos&nbsp;?</li>
+</ol>
+</div>
+<div class="exercice enonce">
+<p>Exercice 8.8 <em>Moyen</em></p>
+<p><strong>Une ronde.</strong> Cinq personnes sont assises en rond. Chacune peut travailler seulement avec ses deux voisins.</p>
+<ol type="1">
+<li>Combien d’équipes de deux peut-on former, au plus&nbsp;?</li>
+<li>Combien de sommets faut-il pour couvrir les cinq arêtes&nbsp;?</li>
+<li>Mêmes questions avec six personnes. Que remarquez-vous&nbsp;?</li>
+</ol>
+</div>
+<div class="exercice enonce">
+<p>Exercice 8.9 <em>Moyen</em></p>
+<p><strong>Les entreprises demandent.</strong> On reprend les classements de P, Q, R et de X, Y, Z. Cette fois, les entreprises demandent, et les étudiants gardent ou refusent.</p>
+<ol type="1">
+<li>Faites le premier tour.</li>
+<li>Continuez jusqu’à la fin. Combien de demandes faut-il&nbsp;?</li>
+<li>Comparez avec le résultat du chapitre.</li>
+</ol>
+</div>
+<div class="exercice enonce">
+<p>Exercice 8.10 <em>Avancé</em></p>
+<p><strong>Autant de chaque côté.</strong> Chaque étudiant a un accord avec exactement <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>k</mi><annotation encoding="application/x-tex">k</annotation></semantics></math> stages, et chaque stage a un accord avec exactement <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>k</mi><annotation encoding="application/x-tex">k</annotation></semantics></math> étudiants, avec <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>k</mi><mo>≥</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">k\ge1</annotation></semantics></math>.</p>
+<ol type="1">
+<li>Montrez qu’il y a autant d’étudiants que de stages.</li>
+<li>Prenez un groupe de <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>g</mi><annotation encoding="application/x-tex">g</annotation></semantics></math> étudiants. Comptez les accords, et montrez que le groupe touche au moins <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>g</mi><annotation encoding="application/x-tex">g</annotation></semantics></math> stages.</li>
+<li>Que peut-on conclure&nbsp;?</li>
+</ol>
+</div>
+<div class="exercice enonce">
+<p>Exercice 8.11 <em>Avancé</em></p>
+<p><strong>Deux résultats stables.</strong> P préfère X à Y, et Q préfère Y à X. Mais X préfère Q à P, et Y préfère P à Q.</p>
+<ol type="1">
+<li>Que donne la méthode quand les étudiants demandent&nbsp;?</li>
+<li>Et quand les entreprises demandent&nbsp;?</li>
+<li>Montrez que les deux couplages sont stables. Qui est content dans chaque cas&nbsp;?</li>
+</ol>
+</div>
+<div class="exercice enonce">
+<p>Exercice 8.12 <em>Avancé</em></p>
+<p><strong>Combien de personnes restent&nbsp;?</strong> Pour un groupe <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>G</mi><annotation encoding="application/x-tex">G</annotation></semantics></math> de personnes, notons <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">|</mo><mi>G</mi><mo stretchy="false" form="prefix">|</mo></mrow><annotation encoding="application/x-tex">|G|</annotation></semantics></math> sa taille, et <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>a</mi><mo stretchy="false" form="prefix">(</mo><mi>G</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">a(G)</annotation></semantics></math> le nombre de stages avec un accord. On pose <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>d</mi><mo stretchy="false" form="prefix">(</mo><mi>G</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mo stretchy="false" form="prefix">|</mo><mi>G</mi><mo stretchy="false" form="prefix">|</mo><mi>−</mi><mi>a</mi><mo stretchy="false" form="prefix">(</mo><mi>G</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">d(G)=|G|-a(G)</annotation></semantics></math>.</p>
+<ol type="1">
+<li>Montrez qu’au moins <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>d</mi><mo stretchy="false" form="prefix">(</mo><mi>G</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">d(G)</annotation></semantics></math> personnes du groupe restent sans stage.</li>
+<li>Prenez un couplage le plus grand possible, et marquez à partir de <strong>toutes</strong> les personnes sans stage. Soit <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>L</mi><annotation encoding="application/x-tex">L</annotation></semantics></math> le groupe des personnes marquées. Montrez que <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>d</mi><mo stretchy="false" form="prefix">(</mo><mi>L</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">d(L)</annotation></semantics></math> est le nombre de personnes sans stage.</li>
+<li>Donnez une formule pour le plus grand nombre de personnes placées. Vérifiez-la avec le chapitre.</li>
+</ol>
+</div>
+<p>Les solutions détaillées sont dans <a href="../../documents/gra-08-cor.html">un document séparé</a>.</p>
+</section>
+</section>
+<section id="références" class="level1">
+<h1>Références</h1>
+<div id="refs" class="references csl-bib-body hanging-indent" data-entry-spacing="0" data-line-spacing="2" role="list">
+<div id="ref-berge1957" class="csl-entry" role="listitem">
+Berge, C. (1957). Two Theorems in Graph Theory. <em>Proceedings of the National Academy of Sciences</em>, <em>43</em>(9), 842‑844. <a href="https://doi.org/10.1073/pnas.43.9.842">https://doi.org/10.1073/pnas.43.9.842</a>
+</div>
+<div id="ref-edmonds1965" class="csl-entry" role="listitem">
+Edmonds, J. (1965). Paths, Trees, and Flowers. <em>Canadian Journal of Mathematics</em>, <em>17</em>, 449‑467. <a href="https://doi.org/10.4153/CJM-1965-045-4">https://doi.org/10.4153/CJM-1965-045-4</a>
+</div>
+<div id="ref-gale1962" class="csl-entry" role="listitem">
+Gale, D., et Shapley, L. S. (1962). College Admissions and the Stability of Marriage. <em>The American Mathematical Monthly</em>, <em>69</em>(1), 9‑15. <a href="https://doi.org/10.1080/00029890.1962.11989827">https://doi.org/10.1080/00029890.1962.11989827</a>
+</div>
+<div id="ref-hall1935" class="csl-entry" role="listitem">
+Hall, P. (1935). On Representatives of Subsets. <em>Journal of the London Mathematical Society</em>, <em>s1-10</em>(1), 26‑30. <a href="https://doi.org/10.1112/jlms/s1-10.37.26">https://doi.org/10.1112/jlms/s1-10.37.26</a>
+</div>
+<div id="ref-konig1916" class="csl-entry" role="listitem">
+Kőnig, D. (1916). <span>Ü</span>ber Graphen und ihre Anwendung auf Determinantentheorie und Mengenlehre. <em>Mathematische Annalen</em>, <em>77</em>(4), 453‑465. <a href="https://doi.org/10.1007/BF01456961">https://doi.org/10.1007/BF01456961</a>
+</div>
+</div>
+<nav class="suite" aria-label="Chapitres voisins"><div><span>Chapitre précédent</span><a href="07-affectation.html">Le problème d'affectation</a></div></nav>
+
+
+</section>
+
+</main> <!-- /main -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    // Ensure there is a toggle, if there isn't float one in the top right
+    if (window.document.querySelector('.quarto-color-scheme-toggle') === null) {
+      const toggle = window.document.createElement('button');
+      toggle.type = "button";
+      toggle.setAttribute("role", "switch");
+      toggle.setAttribute("aria-checked", "false");
+      toggle.classList.add('top-right');
+      toggle.classList.add('quarto-color-scheme-toggle');
+      toggle.setAttribute("aria-label", "Basculer le mode sombre");
+      toggle.onclick = function() { try { window.quartoToggleColorScheme(); } catch {} return false; };
+      const i = window.document.createElement("i");
+      i.classList.add('bi');
+      toggle.appendChild(i);
+      // Put the toggle in a landmark of its own, so that landmark navigation
+      // can reach it.
+      //
+      // The container is always a fresh direct child of body, and the toggle is
+      // never moved into page furniture that the theme or the author controls.
+      // The toggle is positioned against the page, so any ancestor that
+      // establishes a containing block captures it: a positioned element or a
+      // grid for position: absolute, and transform, filter, will-change or
+      // contain for position: fixed. A direct child of body has none of these
+      // to inherit, and the shift when one appears is silent and visual.
+      //
+      // ARIA says a document should have at most one banner, and axe reports a
+      // duplicate whether or not the banners carry distinct labels. So use a
+      // header when the page has no banner yet, and a named region otherwise.
+      //
+      // A header is a banner wherever it sits, unless it is inside sectioning
+      // content, so this cannot just look at the children of body: a custom
+      // page layout wraps the title block header in a plain div. An explicit
+      // role="banner" always counts.
+      const sectioning = 'article, aside, main, nav, section, [role="article"], [role="complementary"], [role="main"], [role="navigation"], [role="region"]';
+      const hasBanner = Array.from(
+        window.document.querySelectorAll('header:not([role]), [role="banner"]')
+      ).some(function(el) {
+        return el.hasAttribute("role") || el.closest(sectioning) === null;
+      });
+      const container = window.document.createElement(hasBanner ? "div" : "header");
+      if (hasBanner) {
+        container.setAttribute("role", "region");
+        container.setAttribute("aria-label", "Basculer le mode sombre");
+      }
+      container.classList.add('quarto-color-scheme-toggle-container');
+      container.appendChild(toggle);
+      window.document.body.appendChild(container);
+    }
+    setColorSchemeToggle(hasAlternateSentinel())
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copié");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copié");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp("https:\/\/kebhic\.github\.io\/optim\/");
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+      window.quartoDecorateExternalLinks = function (root) {
+     var links = (root || window.document).querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+          if (!link.classList.contains('no-external-icon')) {
+          }
+        }
+      }
+      };
+      window.quartoDecorateExternalLinks(window.document);
+    // Esc closes the popup (WCAG 1.4.13) and focus leaving both trigger and
+    // popup closes it (WCAG 2.4.11); tippy handles neither for interactive popups.
+    const hideOnEscAndFocusOut = {
+      name: 'hideOnEscAndFocusOut',
+      defaultValue: true,
+      fn(instance) {
+        const dismiss = () => {
+          // A show scheduled by the trigger delay would otherwise reopen it
+          instance.clearDelayTimeouts();
+          instance.hide();
+        };
+        const onKeyDown = (event) => {
+          if (event.key !== 'Escape') {
+            return;
+          }
+          // Keep Esc from also reaching page handlers (e.g. reveal.js overview),
+          // except an open reveal.js slide menu, which Esc should close too.
+          // The menu handles keys only when its keyboard option is on.
+          const menuHandlesEsc = window.Reveal?.getPlugin?.('menu')?.isOpen() &&
+            window.Reveal.getConfig().menu?.keyboard !== false;
+          if (!menuHandlesEsc) {
+            event.stopPropagation();
+          }
+          if (instance.popper.contains(window.document.activeElement)) {
+            // Disabled while refocusing so the focus trigger does not reopen it
+            instance.disable();
+            instance.reference.focus();
+            instance.enable();
+          }
+          dismiss();
+        };
+        const onFocusOut = (event) => {
+          const target = event.relatedTarget;
+          if (target && !instance.reference.contains(target) &&
+              !instance.popper.contains(target)) {
+            dismiss();
+          }
+        };
+        // On the trigger too: a click trigger (code-annotations: select) has no
+        // blur handling. Attached for the instance's lifetime so leaving the
+        // trigger also cancels a show still pending on the trigger delay.
+        instance.reference.addEventListener('focusout', onFocusOut);
+        return {
+          onShow() {
+            window.document.addEventListener('keydown', onKeyDown, true);
+            instance.popper.addEventListener('focusout', onFocusOut);
+          },
+          onHide() {
+            window.document.removeEventListener('keydown', onKeyDown, true);
+            instance.popper.removeEventListener('focusout', onFocusOut);
+          },
+          onDestroy() {
+            instance.reference.removeEventListener('focusout', onFocusOut);
+          },
+        };
+      },
+    };
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+        plugins: [hideOnEscAndFocusOut],
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          // Each band is positioned against its own containing block, which is
+          // not the offsetParent of the lines, so place it from client rects.
+          const placeBand = (band, firstEl, lastEl, codeBlock) => {
+            const container = band.offsetParent;
+            if (container === null) {
+              return;
+            }
+            const containerRect = container.getBoundingClientRect();
+            // Reveal.js scales slides with a transform, so convert client
+            // pixels back to the CSS pixels of the container.
+            const scale = containerRect.height / container.offsetHeight || 1;
+            const firstRect = firstEl.getBoundingClientRect();
+            const lastRect = lastEl.getBoundingClientRect();
+            const top = (firstRect.top - containerRect.top) / scale - container.clientTop + container.scrollTop;
+            const height = (lastRect.bottom - firstRect.top) / scale;
+            band.style.top = top - 2 + "px";
+            band.style.height = height + 4 + "px";
+            if (codeBlock) {
+              // Without the copy button wrapper, the containing block is wider
+              // than the code block, so span the code block explicitly.
+              const blockRect = codeBlock.getBoundingClientRect();
+              band.style.left = (blockRect.left - containerRect.left) / scale - container.clientLeft + container.scrollLeft + "px";
+              band.style.width = blockRect.width / scale + "px";
+            }
+          };
+          if (lineIds.length > 0) {
+            const el = window.document.getElementById(lineIds[0]);
+            const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+            const parent = el.parentElement.parentElement;
+            // cook up a div (if necessary) and position it
+            let div = window.document.getElementById("code-annotation-line-highlight");
+            if (div === null) {
+              div = window.document.createElement("div");
+              div.setAttribute("id", "code-annotation-line-highlight");
+              div.style.position = 'absolute';
+              parent.appendChild(div);
+            }
+            placeBand(div, el, lastEl, parent.closest("div.sourceCode") || parent);
+            let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+            if (gutterDiv === null) {
+              gutterDiv = window.document.createElement("div");
+              gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+              gutterDiv.style.position = 'absolute';
+              const codeCell = window.document.getElementById(targetCell);
+              const gutter = codeCell.querySelector('.code-annotation-gutter');
+              gutter.appendChild(gutterDiv);
+            }
+            placeBand(gutterDiv, el, lastEl);
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+  <script type="application/javascript">
+  window.quartoScrollableRegionsLabels = {"code":"Code défilable","output":"Sortie défilable"};
+  </script>
+</div> <!-- /content -->
+<footer class="footer">
+  <div class="nav-footer">
+    <div class="nav-footer-left">
+      &nbsp;
+    </div>   
+    <div class="nav-footer-center">
+<div class="pied">
+<div>
+<p>
+<strong>OPTIM</strong>
+</p>
+<p>
+Hicham Kebieche, Université Abderrahmane Mira de Béjaïa
+</p>
+<p>
+Textes&nbsp;: <a class="ligne" href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.fr">CC BY-NC-SA 4.0</a>. Programmes&nbsp;: MIT.
+</p>
+</div>
+<div>
+<a href="../../projet/index.html">Le projet</a><a href="../../projet/avancement.html">Avancement</a><a href="https://github.com/kebhic/optim">Sources du site</a>
+</div>
+<div>
+<a href="https://kebhic.github.io/mathematics/">Mathématiques</a><a href="https://kebhic.github.io/micro/">Microéconomie</a><a href="https://kebhic.github.io/macro/">Macroéconomie</a><a href="https://kebhic.github.io/stat_proba/">Statistique et probabilités</a><a href="https://kebhic.github.io/econometrics/">Econometrics</a>
+</div>
+</div>
+</div>
+    <div class="nav-footer-right">
+      &nbsp;
+    </div>
+  </div>
+</footer>
+
+
+
+
+</body></html>
