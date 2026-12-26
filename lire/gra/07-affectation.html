@@ -1,0 +1,1571 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="fr" xml:lang="fr"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.11.10">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+<meta name="description" content="Graphes, flots et réseaux, chapitre 7.">
+
+<title>Le problème d’affectation – OPTIM</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+/* CSS for citations */
+div.csl-bib-body { }
+div.csl-entry {
+  clear: both;
+  margin-bottom: 0em;
+}
+.hanging-indent div.csl-entry {
+  margin-left:2em;
+  text-indent:-2em;
+}
+div.csl-left-margin {
+  min-width:2em;
+  float:left;
+}
+div.csl-right-inline {
+  margin-left:2em;
+  padding-left:1em;
+}
+div.csl-indent {
+  margin-left: 2em;
+}</style>
+
+
+<script src="../../site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="../../site_libs/quarto-nav/headroom.min.js"></script>
+<script src="../../site_libs/clipboard/clipboard.min.js"></script>
+<script src="../../site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="../../site_libs/quarto-search/fuse.min.js"></script>
+<script src="../../site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="../../">
+<script src="../../site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="../../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="../../site_libs/quarto-html/scrollable-regions/scrollable-regions.js" type="module"></script>
+<script src="../../site_libs/quarto-html/popper.min.js"></script>
+<script src="../../site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="../../site_libs/quarto-html/anchor.min.js"></script>
+<link href="../../site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="../../site_libs/quarto-html/quarto-syntax-highlighting-f464d875ff700da5945df5f7ee5c383a.css" rel="stylesheet" class="quarto-color-scheme" id="quarto-text-highlighting-styles">
+<link href="../../site_libs/quarto-html/quarto-syntax-highlighting-dark-415d9d4835c8cb3f7f86b86795a7156b.css" rel="stylesheet" class="quarto-color-scheme quarto-color-alternate" id="quarto-text-highlighting-styles">
+<link href="../../site_libs/quarto-html/quarto-syntax-highlighting-f464d875ff700da5945df5f7ee5c383a.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
+<script src="../../site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="../../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="../../site_libs/bootstrap/bootstrap-3a33d8d969700d01769455d857638825.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="../../site_libs/bootstrap/bootstrap-dark-b1ff1ba9860619438314f42559710dbe.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<link href="../../site_libs/bootstrap/bootstrap-3a33d8d969700d01769455d857638825.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "navbar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "end",
+  "type": "overlay",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "language": {
+    "search-no-results-text": "Pas de résultats",
+    "search-matching-documents-text": "documents trouvés",
+    "search-copy-link-title": "Copier le lien vers la recherche",
+    "search-hide-matches-text": "Cacher les correspondances additionnelles",
+    "search-more-match-text": "correspondance de plus dans ce document",
+    "search-more-matches-text": "correspondances de plus dans ce document",
+    "search-clear-button-title": "Effacer",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Annuler",
+    "search-submit-button-title": "Envoyer",
+    "search-label": "Recherche"
+  }
+}</script>
+
+
+<link rel="stylesheet" href="../../_commun/jetons.css">
+<link rel="stylesheet" href="../../_commun/site.css">
+<link rel="canonical" href="https://kebhic.github.io/optim/lire/gra/07-affectation.html">
+</head>
+
+<body class="nav-fixed chapitre lecture quarto-light"><a id="quarto-skip-link" class="visually-hidden-focusable" href="#quarto-document-content">Aller au contenu principal</a><script id="quarto-html-before-body" type="application/javascript">
+    const toggleBodyColorMode = (bsSheetEl) => {
+      const mode = bsSheetEl.getAttribute("data-mode");
+      const bodyEl = window.document.querySelector("body");
+      if (mode === "dark") {
+        bodyEl.classList.add("quarto-dark");
+        bodyEl.classList.remove("quarto-light");
+      } else {
+        bodyEl.classList.add("quarto-light");
+        bodyEl.classList.remove("quarto-dark");
+      }
+    }
+    const toggleBodyColorPrimary = () => {
+      const bsSheetEl = window.document.querySelector("link#quarto-bootstrap:not([rel=disabled-stylesheet])");
+      if (bsSheetEl) {
+        toggleBodyColorMode(bsSheetEl);
+      }
+    }
+    const setColorSchemeToggle = (alternate) => {
+      const toggles = window.document.querySelectorAll('.quarto-color-scheme-toggle');
+      for (let i=0; i < toggles.length; i++) {
+        const toggle = toggles[i];
+        if (toggle) {
+          toggle.setAttribute("aria-checked", alternate ? "true" : "false");
+          if (alternate) {
+            toggle.classList.add("alternate");
+          } else {
+            toggle.classList.remove("alternate");
+          }
+        }
+      }
+    };
+    const toggleColorMode = (alternate) => {
+      // Switch the stylesheets
+      const primaryStylesheets = window.document.querySelectorAll('link.quarto-color-scheme:not(.quarto-color-alternate)');
+      const alternateStylesheets = window.document.querySelectorAll('link.quarto-color-scheme.quarto-color-alternate');
+      manageTransitions('#quarto-margin-sidebar .nav-link', false);
+      if (alternate) {
+        // note: dark is layered on light, we don't disable primary!
+        enableStylesheet(alternateStylesheets);
+        for (const sheetNode of alternateStylesheets) {
+          if (sheetNode.id === "quarto-bootstrap") {
+            toggleBodyColorMode(sheetNode);
+          }
+        }
+      } else {
+        disableStylesheet(alternateStylesheets);
+        enableStylesheet(primaryStylesheets)
+        toggleBodyColorPrimary();
+      }
+      manageTransitions('#quarto-margin-sidebar .nav-link', true);
+      // Switch the toggles
+      setColorSchemeToggle(alternate)
+    }
+    // Hack to workaround the fact that safari doesn't
+    // properly recolor the scrollbar when toggling (#1455).
+    // Not run on load: stylesheets are set before first paint there, and
+    // scrolling would undo the scroll to a URL fragment (#14973).
+    // The one pixel nudge keeps the reader where they were.
+    const refreshSafariScrollbar = () => {
+      if (navigator.userAgent.indexOf('Safari') > 0 && navigator.userAgent.indexOf('Chrome') == -1) {
+        manageTransitions("body", false);
+        const scrollY = window.scrollY;
+        window.scrollTo(0, scrollY > 0 ? scrollY - 1 : 1);
+        setTimeout(() => {
+          window.scrollTo(0, scrollY);
+          manageTransitions("body", true);
+        }, 40);
+      }
+    }
+    const disableStylesheet = (stylesheets) => {
+      for (let i=0; i < stylesheets.length; i++) {
+        const stylesheet = stylesheets[i];
+        stylesheet.rel = 'disabled-stylesheet';
+      }
+    }
+    const enableStylesheet = (stylesheets) => {
+      for (let i=0; i < stylesheets.length; i++) {
+        const stylesheet = stylesheets[i];
+        if(stylesheet.rel !== 'stylesheet') { // for Chrome, which will still FOUC without this check
+          stylesheet.rel = 'stylesheet';
+        }
+      }
+    }
+    const manageTransitions = (selector, allowTransitions) => {
+      const els = window.document.querySelectorAll(selector);
+      for (let i=0; i < els.length; i++) {
+        const el = els[i];
+        if (allowTransitions) {
+          el.classList.remove('notransition');
+        } else {
+          el.classList.add('notransition');
+        }
+      }
+    }
+    const isFileUrl = () => {
+      return window.location.protocol === 'file:';
+    }
+    const hasAlternateSentinel = () => {
+      let styleSentinel = getColorSchemeSentinel();
+      if (styleSentinel !== null) {
+        return styleSentinel === "alternate";
+      } else {
+        return false;
+      }
+    }
+    const setStyleSentinel = (alternate) => {
+      const value = alternate ? "alternate" : "default";
+      if (!isFileUrl()) {
+        window.localStorage.setItem("quarto-color-scheme", value);
+      } else {
+        localAlternateSentinel = value;
+      }
+    }
+    const getColorSchemeSentinel = () => {
+      if (!isFileUrl()) {
+        const storageValue = window.localStorage.getItem("quarto-color-scheme");
+        return storageValue != null ? storageValue : localAlternateSentinel;
+      } else {
+        return localAlternateSentinel;
+      }
+    }
+    const toggleGiscusIfUsed = (isAlternate, darkModeDefault) => {
+      const baseTheme = document.querySelector('#giscus-base-theme')?.value ?? 'light';
+      const alternateTheme = document.querySelector('#giscus-alt-theme')?.value ?? 'dark';
+      let newTheme = '';
+      if(authorPrefersDark) {
+        newTheme = isAlternate ? baseTheme : alternateTheme;
+      } else {
+        newTheme = isAlternate ? alternateTheme : baseTheme;
+      }
+      const changeGiscusTheme = () => {
+        // From: https://github.com/giscus/giscus/issues/336
+        const sendMessage = (message) => {
+          const iframe = document.querySelector('iframe.giscus-frame');
+          if (!iframe) return;
+          iframe.contentWindow.postMessage({ giscus: message }, 'https://giscus.app');
+        }
+        sendMessage({
+          setConfig: {
+            theme: newTheme
+          }
+        });
+      }
+      const isGiscussLoaded = window.document.querySelector('iframe.giscus-frame') !== null;
+      if (isGiscussLoaded) {
+        changeGiscusTheme();
+      }
+    };
+    const authorPrefersDark = false;
+    const queryPrefersDark = window.matchMedia('(prefers-color-scheme: dark)');
+    const darkModeDefault = queryPrefersDark.matches;
+      document.querySelector('link#quarto-text-highlighting-styles.quarto-color-scheme-extra').rel = 'disabled-stylesheet';
+      document.querySelector('link#quarto-bootstrap.quarto-color-scheme-extra').rel = 'disabled-stylesheet';
+    let localAlternateSentinel = darkModeDefault ? 'alternate' : 'default';
+    // Dark / light mode switch
+    window.quartoToggleColorScheme = () => {
+      // Read the current dark / light value
+      let toAlternate = !hasAlternateSentinel();
+      toggleColorMode(toAlternate);
+      refreshSafariScrollbar();
+      setStyleSentinel(toAlternate);
+      toggleGiscusIfUsed(toAlternate, darkModeDefault);
+      window.dispatchEvent(new Event('resize'));
+    };
+    queryPrefersDark.addEventListener("change", e => {
+      if(window.localStorage.getItem("quarto-color-scheme") !== null)
+        return;
+      const alternate = e.matches
+      toggleColorMode(alternate);
+      refreshSafariScrollbar();
+      localAlternateSentinel = e.matches ? 'alternate' : 'default'; // this is used alongside local storage!
+      toggleGiscusIfUsed(alternate, darkModeDefault);
+    });
+    // Switch to dark mode if need be
+    if (hasAlternateSentinel()) {
+      toggleColorMode(true);
+    } else {
+      toggleColorMode(false);
+    }
+  </script>
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+    <nav class="navbar navbar-expand-lg " data-bs-theme="dark" aria-label="Site web">
+      <div class="navbar-container container-fluid">
+      <div class="navbar-brand-container mx-auto">
+    <a class="navbar-brand" href="../../index.html">
+    <span class="navbar-title">OPTIM</span>
+    </a>
+  </div>
+          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" aria-expanded="false" aria-label="Basculer la navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+  <span class="navbar-toggler-icon"></span>
+</button>
+          <div class="collapse navbar-collapse" id="navbarCollapse">
+            <ul class="navbar-nav navbar-nav-scroll me-auto">
+  <li class="nav-item">
+    <a class="nav-link" href="../../collections/index.html"> 
+<span class="menu-text">Collections</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../parcours.html"> 
+<span class="menu-text">Parcours</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../applications.html"> 
+<span class="menu-text">Applications</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../logiciels.html"> 
+<span class="menu-text">Logiciels</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../documents.html"> 
+<span class="menu-text">Documents</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../projet/index.html"> 
+<span class="menu-text">Le projet</span></a>
+  </li>  
+</ul>
+          </div> <!-- /navcollapse -->
+            <div class="quarto-navbar-tools">
+  <button type="button" role="switch" aria-checked="false" class="quarto-color-scheme-toggle quarto-navigation-tool  px-1" onclick="window.quartoToggleColorScheme(); return false;" title="Basculer le mode sombre" aria-label="Basculer le mode sombre"><i class="bi"></i></button>
+</div>
+            <div id="quarto-search" class="" title="Recherche"></div>
+      </div> <!-- /container-fluid -->
+    </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article page-navbar">
+<!-- sidebar -->
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" aria-labelledby="toc-title" class="toc-active">
+    <h2 id="toc-title">Dans ce chapitre</h2>
+   
+  <ul class="collapse">
+  <li><a href="#probleme" id="toc-probleme" class="nav-link active" data-scroll-target="#probleme">Quatre techniciens, quatre réparations</a></li>
+  <li><a href="#tour" id="toc-tour" class="nav-link" data-scroll-target="#tour">Chacun son tour</a></li>
+  <li><a href="#retirer" id="toc-retirer" class="nav-link" data-scroll-target="#retirer">Retirer un nombre à une ligne</a></li>
+  <li><a href="#traits" id="toc-traits" class="nav-link" data-scroll-target="#traits">Trois traits, et une correction</a></li>
+  <li><a href="#prix" id="toc-prix" class="nav-link" data-scroll-target="#prix">Les nombres retirés sont des prix</a></li>
+  <li><a href="#cas" id="toc-cas" class="nav-link" data-scroll-target="#cas">Trois cas utiles</a>
+  <ul class="collapse">
+  <li><a href="#plus-de-personnes-que-de-tâches" id="toc-plus-de-personnes-que-de-tâches" class="nav-link" data-scroll-target="#plus-de-personnes-que-de-tâches">Plus de personnes que de tâches</a></li>
+  <li><a href="#une-tâche-interdite" id="toc-une-tâche-interdite" class="nav-link" data-scroll-target="#une-tâche-interdite">Une tâche interdite</a></li>
+  <li><a href="#un-gain-au-lieu-dun-coût" id="toc-un-gain-au-lieu-dun-coût" class="nav-link" data-scroll-target="#un-gain-au-lieu-dun-coût">Un gain au lieu d’un coût</a></li>
+  </ul></li>
+  <li><a href="#decisions" id="toc-decisions" class="nav-link" data-scroll-target="#decisions">Deux décisions</a>
+  <ul class="collapse">
+  <li><a href="#former-un-technicien" id="toc-former-un-technicien" class="nav-link" data-scroll-target="#former-un-technicien">Former un technicien</a></li>
+  <li><a href="#embaucher-une-cinquième-personne" id="toc-embaucher-une-cinquième-personne" class="nav-link" data-scroll-target="#embaucher-une-cinquième-personne">Embaucher une cinquième personne</a></li>
+  </ul></li>
+  <li><a href="#calcul" id="toc-calcul" class="nav-link" data-scroll-target="#calcul">Vérifier par le calcul</a>
+  <ul class="collapse">
+  <li><a href="#avec-r" id="toc-avec-r" class="nav-link" data-scroll-target="#avec-r">Avec R</a></li>
+  <li><a href="#avec-python" id="toc-avec-python" class="nav-link" data-scroll-target="#avec-python">Avec Python</a></li>
+  </ul></li>
+  <li><a href="#synthese" id="toc-synthese" class="nav-link" data-scroll-target="#synthese">Synthèse</a></li>
+  <li><a href="#exercices" id="toc-exercices" class="nav-link" data-scroll-target="#exercices">Questions et exercices</a>
+  <ul class="collapse">
+  <li><a href="#questions-de-compréhension" id="toc-questions-de-compréhension" class="nav-link" data-scroll-target="#questions-de-compréhension">Questions de compréhension</a></li>
+  <li><a href="#exercices-1" id="toc-exercices-1" class="nav-link" data-scroll-target="#exercices-1">Exercices</a></li>
+  </ul></li>
+  <li><a href="#références" id="toc-références" class="nav-link" data-scroll-target="#références">Références</a></li>
+  </ul>
+</nav>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content" tabindex="-1">
+
+
+<header id="title-block-header" class="quarto-title-block default">
+<div class="quarto-title">
+<h1 class="title">Le problème d’affectation</h1>
+</div>
+
+<div>
+  <div class="description">
+    Graphes, flots et réseaux, chapitre 7.
+  </div>
+</div>
+
+
+<div class="quarto-title-meta">
+
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<nav class="langues" aria-label="Langue"><ul><li><span aria-current="true" lang="fr">FR</span></li><li><a href="../../en/index.html" lang="en" hreflang="en" title="English">EN</a></li></ul></nav><nav class="fil" aria-label="Fil d’Ariane"><ol><li><a href="../../volumes/gra.html">Graphes, flots et réseaux</a></li><li aria-current="page">Le problème d'affectation</li></ol></nav><script defer="" src="../../_commun/site.js"></script>
+<div class="autour"><a class="bt bt-1" href="../../telechargements/GRA-07-NOT.pdf">Télécharger le PDF</a><a href="../../documents/gra-07-bea.html">Beamer</a><a href="../../documents/gra-07-ani.html">Animation</a><a href="../../documents/gra-07-exe.html">Exercices</a><a href="../../documents/gra-07-cor.html">Corrigés</a><a href="../../documents/gra-07-cod.html">Code</a></div>
+<div class="objectifs enonce">
+<p>Objectifs</p>
+<p>Après ce chapitre, vous saurez&nbsp;:</p>
+<ul>
+<li>écrire un problème d’affectation dans un tableau&nbsp;;</li>
+<li>expliquer pourquoi «&nbsp;chacun son tour&nbsp;» peut coûter cher&nbsp;;</li>
+<li>trouver le meilleur choix avec la méthode hongroise&nbsp;;</li>
+<li>prouver que ce choix est le meilleur, avec des prix&nbsp;;</li>
+<li>traiter une personne en trop, une tâche interdite ou un gain&nbsp;;</li>
+<li>dire si une formation, ou une embauche, fait gagner du temps.</li>
+</ul>
+<p>Le chapitre 6 aide beaucoup, car l’affectation est un petit transport.</p>
+</div>
+<section id="probleme" class="level1">
+<h1>Quatre techniciens, quatre réparations</h1>
+<p>Un atelier a quatre techniciens, A, B, C et D. Il a quatre réparations à faire, R1 à R4. Chaque technicien fait <strong>une seule</strong> réparation. Le tableau donne le temps, en heures.</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th style="text-align: left;"></th>
+<th style="text-align: right;">R1</th>
+<th style="text-align: right;">R2</th>
+<th style="text-align: right;">R3</th>
+<th style="text-align: right;">R4</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">A</td>
+<td style="text-align: right;">7</td>
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">5</td>
+<td style="text-align: right;">4</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">B</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">7</td>
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">5</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">C</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">5</td>
+<td style="text-align: right;">8</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">D</td>
+<td style="text-align: right;">9</td>
+<td style="text-align: right;">7</td>
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">6</td>
+</tr>
+</tbody>
+</table>
+<p>Les nombres sont fictifs. <strong>Qui fait quoi, pour le plus petit total d’heures&nbsp;?</strong></p>
+<p>Notons <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>c</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><annotation encoding="application/x-tex">c_{ij}</annotation></semantics></math> le temps de la personne <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>i</mi><annotation encoding="application/x-tex">i</annotation></semantics></math> pour la tâche <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>j</mi><annotation encoding="application/x-tex">j</annotation></semantics></math>. On écrit <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>x</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">x_{ij}=1</annotation></semantics></math> si la personne <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>i</mi><annotation encoding="application/x-tex">i</annotation></semantics></math> fait la tâche <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>j</mi><annotation encoding="application/x-tex">j</annotation></semantics></math>, et <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>x</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">x_{ij}=0</annotation></semantics></math> sinon. On cherche <math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mi mathvariant="normal">min</mi><mo>⁡</mo></mrow><munder><mo>∑</mo><mrow><mi>i</mi><mo>,</mo><mi>j</mi></mrow></munder><msub><mi>c</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mspace width="0.167em"></mspace><msub><mi>x</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub></mrow><annotation encoding="application/x-tex">\min\sum_{i,j}c_{ij}\,x_{ij}</annotation></semantics></math> avec, pour chaque personne et pour chaque tâche, <math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><munder><mo>∑</mo><mi>j</mi></munder><msub><mi>x</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mo>=</mo><mn>1</mn><mo>,</mo><mspace width="2.0em"></mspace><munder><mo>∑</mo><mi>i</mi></munder><msub><mi>x</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mo>=</mo><mn>1</mn><mi>.</mi></mrow><annotation encoding="application/x-tex">\sum_j x_{ij}=1,\qquad \sum_i x_{ij}=1 .</annotation></semantics></math></p>
+<p>C’est un problème de transport. Chaque personne «&nbsp;offre&nbsp;» 1, et chaque tâche «&nbsp;demande&nbsp;» 1. Au chapitre 6, nous avons vu qu’il existe un meilleur plan en nombres entiers. Il contient donc seulement des 0 et des 1&nbsp;: personne n’est coupé en deux.</p>
+<p>Peut-on essayer tous les choix&nbsp;? A a 4 possibilités, puis B en a 3, puis C en a 2, et D prend le reste. Cela fait <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>4</mn><mo>×</mo><mn>3</mn><mo>×</mo><mn>2</mn><mo>×</mo><mn>1</mn><mo>=</mo><mn>24</mn></mrow><annotation encoding="application/x-tex">4\times3\times2\times1=24</annotation></semantics></math> choix. Pour 4 personnes, c’est facile. Pour 20 personnes, il y a environ 2,4 milliards de milliards de choix. Il faut une méthode.</p>
+</section>
+<section id="tour" class="level1">
+<h1>Chacun son tour</h1>
+<p>Une idée simple&nbsp;: chacun choisit, à son tour, la réparation la plus rapide pour lui.</p>
+<ul>
+<li>A prend R2, en 3 heures.</li>
+<li>B prend R1, en 2 heures.</li>
+<li>C veut R1 ou R2, mais elles sont prises. Il prend R3, en 5 heures.</li>
+<li>D n’a plus le choix. Il prend R4, en 6 heures.</li>
+</ul>
+<p>Le total est <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>3</mn><mo>+</mo><mn>2</mn><mo>+</mo><mn>5</mn><mo>+</mo><mn>6</mn><mo>=</mo><mn mathvariant="bold">𝟏𝟔</mn></mrow><annotation encoding="application/x-tex">3+2+5+6=\mathbf{16}</annotation></semantics></math> heures. Les premiers sont contents, et les derniers paient. Peut-on faire mieux&nbsp;?</p>
+</section>
+<section id="retirer" class="level1">
+<h1>Retirer un nombre à une ligne</h1>
+<p>Supposons que A travaille 3 heures de moins sur <strong>chaque</strong> réparation. Est-ce que cela change la question «&nbsp;qui fait quoi&nbsp;»&nbsp;? Non. A fait toujours une réparation, et une seule. Tous les totaux baissent de 3.</p>
+<div id="th-retirer" class="theoreme enonce">
+<p>Théorème 7.1 <em>Retirer un nombre</em></p>
+<p>On retire un même nombre à toute une ligne, ou à toute une colonne. Le total de <strong>chaque</strong> choix baisse de ce nombre. Le meilleur choix reste le même.</p>
+</div>
+<div class="preuve enonce">
+<p>Démonstration</p>
+<p>Un choix prend exactement une case dans chaque ligne, et une case dans chaque colonne. Si l’on retire <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>k</mi><annotation encoding="application/x-tex">k</annotation></semantics></math> à une ligne, une seule case du choix perd <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>k</mi><annotation encoding="application/x-tex">k</annotation></semantics></math>. Le total perd donc <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>k</mi><annotation encoding="application/x-tex">k</annotation></semantics></math>, pour tous les choix. Leur ordre ne change pas.</p>
+</div>
+<p>On peut donc simplifier le tableau. À chaque ligne, on retire son plus petit nombre&nbsp;: 3, 2, 2 et 3. Puis on regarde les colonnes. R4 n’a pas de zéro, et son plus petit nombre est 1. On retire 1 à cette colonne.</p>
+<figure id="dessin-retirer" class="figure"><svg xmlns="http://www.w3.org/2000/svg" class="fig" viewbox="0 0 760 250" role="img" aria-label="Trois tableaux : les heures, puis après avoir retiré 3, 2, 2, 3 aux lignes, puis après avoir retiré 1 à la colonne R4"><text x="122.0" y="22.0" text-anchor="middle" style="font:600 16px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">Les heures</text><text x="56.0" y="47.0" text-anchor="middle" style="font:400 14px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte2)">R1</text><text x="100.0" y="47.0" text-anchor="middle" style="font:400 14px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte2)">R2</text><text x="144.0" y="47.0" text-anchor="middle" style="font:400 14px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte2)">R3</text><text x="188.0" y="47.0" text-anchor="middle" style="font:400 14px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte2)">R4</text><text x="24.0" y="81.0" text-anchor="end" style="font:600 16px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">A</text><text x="24.0" y="121.0" text-anchor="end" style="font:600 16px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">B</text><text x="24.0" y="161.0" text-anchor="end" style="font:600 16px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">C</text><text x="24.0" y="201.0" text-anchor="end" style="font:600 16px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">D</text><polyline points="34.0,56.0 78.0,56.0 78.0,96.0 34.0,96.0 34.0,56.0" fill="none" stroke="var(--filet)" stroke-width="1.2" stroke-linejoin="round"></polyline><text x="56.0" y="82.0" text-anchor="middle" style="font:400 18px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">7</text><polyline points="78.0,56.0 122.0,56.0 122.0,96.0 78.0,96.0 78.0,56.0" fill="none" stroke="var(--filet)" stroke-width="1.2" stroke-linejoin="round"></polyline><text x="100.0" y="82.0" text-anchor="middle" style="font:400 18px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">3</text><polyline points="122.0,56.0 166.0,56.0 166.0,96.0 122.0,96.0 122.0,56.0" fill="none" stroke="var(--filet)" stroke-width="1.2" stroke-linejoin="round"></polyline><text x="144.0" y="82.0" text-anchor="middle" style="font:400 18px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">5</text><polyline points="166.0,56.0 210.0,56.0 210.0,96.0 166.0,96.0 166.0,56.0" fill="none" stroke="var(--filet)" stroke-width="1.2" stroke-linejoin="round"></polyline><text x="188.0" y="82.0" text-anchor="middle" style="font:400 18px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">4</text><polyline points="34.0,96.0 78.0,96.0 78.0,136.0 34.0,136.0 34.0,96.0" fill="none" stroke="var(--filet)" stroke-width="1.2" stroke-linejoin="round"></polyline><text x="56.0" y="122.0" text-anchor="middle" style="font:400 18px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">2</text><polyline points="78.0,96.0 122.0,96.0 122.0,136.0 78.0,136.0 78.0,96.0" fill="none" stroke="var(--filet)" stroke-width="1.2" stroke-linejoin="round"></polyline><text x="100.0" y="122.0" text-anchor="middle" style="font:400 18px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">7</text><polyline points="122.0,96.0 166.0,96.0 166.0,136.0 122.0,136.0 122.0,96.0" fill="none" stroke="var(--filet)" stroke-width="1.2" stroke-linejoin="round"></polyline><text x="144.0" y="122.0" text-anchor="middle" style="font:400 18px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">3</text><polyline points="166.0,96.0 210.0,96.0 210.0,136.0 166.0,136.0 166.0,96.0" fill="none" stroke="var(--filet)" stroke-width="1.2" stroke-linejoin="round"></polyline><text x="188.0" y="122.0" text-anchor="middle" style="font:400 18px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">5</text><polyline points="34.0,136.0 78.0,136.0 78.0,176.0 34.0,176.0 34.0,136.0" fill="none" stroke="var(--filet)" stroke-width="1.2" stroke-linejoin="round"></polyline><text x="56.0" y="162.0" text-anchor="middle" style="font:400 18px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">2</text><polyline points="78.0,136.0 122.0,136.0 122.0,176.0 78.0,176.0 78.0,136.0" fill="none" stroke="var(--filet)" stroke-width="1.2" stroke-linejoin="round"></polyline><text x="100.0" y="162.0" text-anchor="middle" style="font:400 18px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">3</text><polyline points="122.0,136.0 166.0,136.0 166.0,176.0 122.0,176.0 122.0,136.0" fill="none" stroke="var(--filet)" stroke-width="1.2" stroke-linejoin="round"></polyline><text x="144.0" y="162.0" text-anchor="middle" style="font:400 18px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">5</text><polyline points="166.0,136.0 210.0,136.0 210.0,176.0 166.0,176.0 166.0,136.0" fill="none" stroke="var(--filet)" stroke-width="1.2" stroke-linejoin="round"></polyline><text x="188.0" y="162.0" text-anchor="middle" style="font:400 18px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">8</text><polyline points="34.0,176.0 78.0,176.0 78.0,216.0 34.0,216.0 34.0,176.0" fill="none" stroke="var(--filet)" stroke-width="1.2" stroke-linejoin="round"></polyline><text x="56.0" y="202.0" text-anchor="middle" style="font:400 18px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">9</text><polyline points="78.0,176.0 122.0,176.0 122.0,216.0 78.0,216.0 78.0,176.0" fill="none" stroke="var(--filet)" stroke-width="1.2" stroke-linejoin="round"></polyline><text x="100.0" y="202.0" text-anchor="middle" style="font:400 18px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">7</text><polyline points="122.0,176.0 166.0,176.0 166.0,216.0 122.0,216.0 122.0,176.0" fill="none" stroke="var(--filet)" stroke-width="1.2" stroke-linejoin="round"></polyline><text x="144.0" y="202.0" text-anchor="middle" style="font:400 18px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">3</text><polyline points="166.0,176.0 210.0,176.0 210.0,216.0 166.0,216.0 166.0,176.0" fill="none" stroke="var(--filet)" stroke-width="1.2" stroke-linejoin="round"></polyline><text x="188.0" y="202.0" text-anchor="middle" style="font:400 18px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">6</text><text x="220.0" y="82.0" text-anchor="start" style="font:600 16px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--erreur)">−3</text><text x="220.0" y="122.0" text-anchor="start" style="font:600 16px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--erreur)">−2</text><text x="220.0" y="162.0" text-anchor="start" style="font:600 16px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--erreur)">−2</text><text x="220.0" y="202.0" text-anchor="start" style="font:600 16px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--erreur)">−3</text><text x="380.0" y="22.0" text-anchor="middle" style="font:600 16px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">Après les lignes</text><text x="314.0" y="47.0" text-anchor="middle" style="font:400 14px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte2)">R1</text><text x="358.0" y="47.0" text-anchor="middle" style="font:400 14px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte2)">R2</text><text x="402.0" y="47.0" text-anchor="middle" style="font:400 14px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte2)">R3</text><text x="446.0" y="47.0" text-anchor="middle" style="font:400 14px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte2)">R4</text><text x="282.0" y="81.0" text-anchor="end" style="font:600 16px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">A</text><text x="282.0" y="121.0" text-anchor="end" style="font:600 16px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">B</text><text x="282.0" y="161.0" text-anchor="end" style="font:600 16px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">C</text><text x="282.0" y="201.0" text-anchor="end" style="font:600 16px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">D</text><polyline points="292.0,56.0 336.0,56.0 336.0,96.0 292.0,96.0 292.0,56.0" fill="none" stroke="var(--filet)" stroke-width="1.2" stroke-linejoin="round"></polyline><text x="314.0" y="82.0" text-anchor="middle" style="font:400 18px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">4</text><polyline points="336.0,56.0 380.0,56.0 380.0,96.0 336.0,96.0 336.0,56.0" fill="none" stroke="var(--filet)" stroke-width="1.2" stroke-linejoin="round"></polyline><text x="358.0" y="82.0" text-anchor="middle" style="font:600 18px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--domaine)">0</text><polyline points="380.0,56.0 424.0,56.0 424.0,96.0 380.0,96.0 380.0,56.0" fill="none" stroke="var(--filet)" stroke-width="1.2" stroke-linejoin="round"></polyline><text x="402.0" y="82.0" text-anchor="middle" style="font:400 18px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">2</text><polyline points="424.0,56.0 468.0,56.0 468.0,96.0 424.0,96.0 424.0,56.0" fill="none" stroke="var(--filet)" stroke-width="1.2" stroke-linejoin="round"></polyline><text x="446.0" y="82.0" text-anchor="middle" style="font:400 18px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">1</text><polyline points="292.0,96.0 336.0,96.0 336.0,136.0 292.0,136.0 292.0,96.0" fill="none" stroke="var(--filet)" stroke-width="1.2" stroke-linejoin="round"></polyline><text x="314.0" y="122.0" text-anchor="middle" style="font:600 18px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--domaine)">0</text><polyline points="336.0,96.0 380.0,96.0 380.0,136.0 336.0,136.0 336.0,96.0" fill="none" stroke="var(--filet)" stroke-width="1.2" stroke-linejoin="round"></polyline><text x="358.0" y="122.0" text-anchor="middle" style="font:400 18px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">5</text><polyline points="380.0,96.0 424.0,96.0 424.0,136.0 380.0,136.0 380.0,96.0" fill="none" stroke="var(--filet)" stroke-width="1.2" stroke-linejoin="round"></polyline><text x="402.0" y="122.0" text-anchor="middle" style="font:400 18px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">1</text><polyline points="424.0,96.0 468.0,96.0 468.0,136.0 424.0,136.0 424.0,96.0" fill="none" stroke="var(--filet)" stroke-width="1.2" stroke-linejoin="round"></polyline><text x="446.0" y="122.0" text-anchor="middle" style="font:400 18px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">3</text><polyline points="292.0,136.0 336.0,136.0 336.0,176.0 292.0,176.0 292.0,136.0" fill="none" stroke="var(--filet)" stroke-width="1.2" stroke-linejoin="round"></polyline><text x="314.0" y="162.0" text-anchor="middle" style="font:600 18px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--domaine)">0</text><polyline points="336.0,136.0 380.0,136.0 380.0,176.0 336.0,176.0 336.0,136.0" fill="none" stroke="var(--filet)" stroke-width="1.2" stroke-linejoin="round"></polyline><text x="358.0" y="162.0" text-anchor="middle" style="font:400 18px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">1</text><polyline points="380.0,136.0 424.0,136.0 424.0,176.0 380.0,176.0 380.0,136.0" fill="none" stroke="var(--filet)" stroke-width="1.2" stroke-linejoin="round"></polyline><text x="402.0" y="162.0" text-anchor="middle" style="font:400 18px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">3</text><polyline points="424.0,136.0 468.0,136.0 468.0,176.0 424.0,176.0 424.0,136.0" fill="none" stroke="var(--filet)" stroke-width="1.2" stroke-linejoin="round"></polyline><text x="446.0" y="162.0" text-anchor="middle" style="font:400 18px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">6</text><polyline points="292.0,176.0 336.0,176.0 336.0,216.0 292.0,216.0 292.0,176.0" fill="none" stroke="var(--filet)" stroke-width="1.2" stroke-linejoin="round"></polyline><text x="314.0" y="202.0" text-anchor="middle" style="font:400 18px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">6</text><polyline points="336.0,176.0 380.0,176.0 380.0,216.0 336.0,216.0 336.0,176.0" fill="none" stroke="var(--filet)" stroke-width="1.2" stroke-linejoin="round"></polyline><text x="358.0" y="202.0" text-anchor="middle" style="font:400 18px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">4</text><polyline points="380.0,176.0 424.0,176.0 424.0,216.0 380.0,216.0 380.0,176.0" fill="none" stroke="var(--filet)" stroke-width="1.2" stroke-linejoin="round"></polyline><text x="402.0" y="202.0" text-anchor="middle" style="font:600 18px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--domaine)">0</text><polyline points="424.0,176.0 468.0,176.0 468.0,216.0 424.0,216.0 424.0,176.0" fill="none" stroke="var(--filet)" stroke-width="1.2" stroke-linejoin="round"></polyline><text x="446.0" y="202.0" text-anchor="middle" style="font:400 18px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">3</text><text x="314.0" y="236.0" text-anchor="middle" style="font:600 16px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--erreur)"></text><text x="358.0" y="236.0" text-anchor="middle" style="font:600 16px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--erreur)"></text><text x="402.0" y="236.0" text-anchor="middle" style="font:600 16px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--erreur)"></text><text x="446.0" y="236.0" text-anchor="middle" style="font:600 16px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--erreur)">−1</text><text x="638.0" y="22.0" text-anchor="middle" style="font:600 16px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">Après la colonne</text><text x="572.0" y="47.0" text-anchor="middle" style="font:400 14px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte2)">R1</text><text x="616.0" y="47.0" text-anchor="middle" style="font:400 14px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte2)">R2</text><text x="660.0" y="47.0" text-anchor="middle" style="font:400 14px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte2)">R3</text><text x="704.0" y="47.0" text-anchor="middle" style="font:400 14px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte2)">R4</text><text x="540.0" y="81.0" text-anchor="end" style="font:600 16px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">A</text><text x="540.0" y="121.0" text-anchor="end" style="font:600 16px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">B</text><text x="540.0" y="161.0" text-anchor="end" style="font:600 16px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">C</text><text x="540.0" y="201.0" text-anchor="end" style="font:600 16px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">D</text><polyline points="550.0,56.0 594.0,56.0 594.0,96.0 550.0,96.0 550.0,56.0" fill="none" stroke="var(--filet)" stroke-width="1.2" stroke-linejoin="round"></polyline><text x="572.0" y="82.0" text-anchor="middle" style="font:400 18px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">4</text><polyline points="594.0,56.0 638.0,56.0 638.0,96.0 594.0,96.0 594.0,56.0" fill="none" stroke="var(--filet)" stroke-width="1.2" stroke-linejoin="round"></polyline><text x="616.0" y="82.0" text-anchor="middle" style="font:600 18px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--domaine)">0</text><polyline points="638.0,56.0 682.0,56.0 682.0,96.0 638.0,96.0 638.0,56.0" fill="none" stroke="var(--filet)" stroke-width="1.2" stroke-linejoin="round"></polyline><text x="660.0" y="82.0" text-anchor="middle" style="font:400 18px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">2</text><polyline points="682.0,56.0 726.0,56.0 726.0,96.0 682.0,96.0 682.0,56.0" fill="none" stroke="var(--filet)" stroke-width="1.2" stroke-linejoin="round"></polyline><text x="704.0" y="82.0" text-anchor="middle" style="font:600 18px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--domaine)">0</text><polyline points="550.0,96.0 594.0,96.0 594.0,136.0 550.0,136.0 550.0,96.0" fill="none" stroke="var(--filet)" stroke-width="1.2" stroke-linejoin="round"></polyline><text x="572.0" y="122.0" text-anchor="middle" style="font:600 18px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--domaine)">0</text><polyline points="594.0,96.0 638.0,96.0 638.0,136.0 594.0,136.0 594.0,96.0" fill="none" stroke="var(--filet)" stroke-width="1.2" stroke-linejoin="round"></polyline><text x="616.0" y="122.0" text-anchor="middle" style="font:400 18px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">5</text><polyline points="638.0,96.0 682.0,96.0 682.0,136.0 638.0,136.0 638.0,96.0" fill="none" stroke="var(--filet)" stroke-width="1.2" stroke-linejoin="round"></polyline><text x="660.0" y="122.0" text-anchor="middle" style="font:400 18px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">1</text><polyline points="682.0,96.0 726.0,96.0 726.0,136.0 682.0,136.0 682.0,96.0" fill="none" stroke="var(--filet)" stroke-width="1.2" stroke-linejoin="round"></polyline><text x="704.0" y="122.0" text-anchor="middle" style="font:400 18px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">2</text><polyline points="550.0,136.0 594.0,136.0 594.0,176.0 550.0,176.0 550.0,136.0" fill="none" stroke="var(--filet)" stroke-width="1.2" stroke-linejoin="round"></polyline><text x="572.0" y="162.0" text-anchor="middle" style="font:600 18px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--domaine)">0</text><polyline points="594.0,136.0 638.0,136.0 638.0,176.0 594.0,176.0 594.0,136.0" fill="none" stroke="var(--filet)" stroke-width="1.2" stroke-linejoin="round"></polyline><text x="616.0" y="162.0" text-anchor="middle" style="font:400 18px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">1</text><polyline points="638.0,136.0 682.0,136.0 682.0,176.0 638.0,176.0 638.0,136.0" fill="none" stroke="var(--filet)" stroke-width="1.2" stroke-linejoin="round"></polyline><text x="660.0" y="162.0" text-anchor="middle" style="font:400 18px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">3</text><polyline points="682.0,136.0 726.0,136.0 726.0,176.0 682.0,176.0 682.0,136.0" fill="none" stroke="var(--filet)" stroke-width="1.2" stroke-linejoin="round"></polyline><text x="704.0" y="162.0" text-anchor="middle" style="font:400 18px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">5</text><polyline points="550.0,176.0 594.0,176.0 594.0,216.0 550.0,216.0 550.0,176.0" fill="none" stroke="var(--filet)" stroke-width="1.2" stroke-linejoin="round"></polyline><text x="572.0" y="202.0" text-anchor="middle" style="font:400 18px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">6</text><polyline points="594.0,176.0 638.0,176.0 638.0,216.0 594.0,216.0 594.0,176.0" fill="none" stroke="var(--filet)" stroke-width="1.2" stroke-linejoin="round"></polyline><text x="616.0" y="202.0" text-anchor="middle" style="font:400 18px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">4</text><polyline points="638.0,176.0 682.0,176.0 682.0,216.0 638.0,216.0 638.0,176.0" fill="none" stroke="var(--filet)" stroke-width="1.2" stroke-linejoin="round"></polyline><text x="660.0" y="202.0" text-anchor="middle" style="font:600 18px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--domaine)">0</text><polyline points="682.0,176.0 726.0,176.0 726.0,216.0 682.0,216.0 682.0,176.0" fill="none" stroke="var(--filet)" stroke-width="1.2" stroke-linejoin="round"></polyline><text x="704.0" y="202.0" text-anchor="middle" style="font:400 18px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">2</text></svg><figcaption>
+<strong>Figure&nbsp;7.1.</strong> On retire 3, 2, 2 et 3 aux lignes, puis 1 à la colonne R4. Les zéros sont en vert.
+</figcaption></figure>
+<p>On a retiré <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>3</mn><mo>+</mo><mn>2</mn><mo>+</mo><mn>2</mn><mo>+</mo><mn>3</mn><mo>+</mo><mn>1</mn><mo>=</mo><mn mathvariant="bold">𝟏𝟏</mn></mrow><annotation encoding="application/x-tex">3+2+2+3+1=\mathbf{11}</annotation></semantics></math> heures à tous les choix. Le dernier tableau n’a pas de nombre négatif. Tout choix coûte donc <strong>au moins 11 heures</strong>.</p>
+<div id="th-controle" class="theoreme enonce">
+<p>Théorème 7.2 <em>Le contrôle par les zéros</em></p>
+<p>Supposons que le tableau simplifié n’ait aucun nombre négatif. Si l’on peut choisir un zéro par ligne et par colonne, ce choix est le meilleur. Son total est la somme des nombres retirés.</p>
+</div>
+<div class="preuve enonce">
+<p>Démonstration</p>
+<p>Dans le tableau simplifié, ce choix coûte 0. Aucun choix ne coûte moins que 0, car aucun nombre n’est négatif. Il est donc le meilleur dans ce tableau. D’après le théorème précédent, il est aussi le meilleur dans le tableau de départ. Son vrai total est 0, plus tout ce qu’on a retiré.</p>
+</div>
+<p>Il reste à choisir quatre zéros bien placés. A prend R2, D prend R3, B prend R1. Et C&nbsp;? Son seul zéro est en R1, comme B. <strong>On est bloqué.</strong> On place trois zéros, pas quatre.</p>
+</section>
+<section id="traits" class="level1">
+<h1>Trois traits, et une correction</h1>
+<p>Quand on est bloqué, on couvre les zéros avec des traits, sur des lignes ou sur des colonnes. Il faut utiliser le moins de traits possible.</p>
+<div id="th-konig" class="theoreme enonce">
+<p>Théorème 7.3 <em>Zéros et traits</em></p>
+<p>Supposons que l’on puisse choisir au plus <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>k</mi><annotation encoding="application/x-tex">k</annotation></semantics></math> zéros, sans avoir deux fois la même ligne ou la même colonne. Alors <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>k</mi><annotation encoding="application/x-tex">k</annotation></semantics></math> traits suffisent pour couvrir tous les zéros.</p>
+</div>
+<p>Ce résultat vient de Dénes Kőnig. Nous le démontrons au chapitre 8, avec les couplages. Ici, nous utilisons seulement la façon de trouver les traits.</p>
+<div class="methode enonce">
+<p>Méthode <em>Où mettre les traits ?</em></p>
+<ol type="1">
+<li>Choisir le plus grand nombre possible de zéros bien placés.</li>
+<li>Marquer chaque ligne qui n’a pas de zéro choisi.</li>
+<li>Dans une ligne marquée, chaque zéro marque sa colonne.</li>
+<li>Dans une colonne marquée, le zéro choisi marque sa ligne.</li>
+<li>Répéter 3 et 4, jusqu’à ce que rien ne change.</li>
+<li>Mettre un trait sur les lignes <strong>non marquées</strong>, et sur les colonnes <strong>marquées</strong>.</li>
+</ol>
+</div>
+<p>Dans notre exemple, C n’a pas de zéro choisi&nbsp;: on marque C. Son zéro marque R1. Le zéro choisi de R1 est à B&nbsp;: on marque B. B n’a pas d’autre zéro, et c’est fini. Les traits sont donc sur les lignes A et D, et sur la colonne R1.</p>
+<figure id="dessin-traits" class="figure"><svg xmlns="http://www.w3.org/2000/svg" class="fig" viewbox="0 0 760 250" role="img" aria-label="À gauche, trois traits couvrent tous les zéros : les lignes A et D et la colonne R1 ; à droite, le tableau corrigé, avec quatre zéros bien placés"><text x="218.0" y="22.0" text-anchor="middle" style="font:600 16px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">Trois traits suffisent</text><text x="152.0" y="47.0" text-anchor="middle" style="font:400 14px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte2)">R1</text><text x="196.0" y="47.0" text-anchor="middle" style="font:400 14px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte2)">R2</text><text x="240.0" y="47.0" text-anchor="middle" style="font:400 14px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte2)">R3</text><text x="284.0" y="47.0" text-anchor="middle" style="font:400 14px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte2)">R4</text><text x="120.0" y="81.0" text-anchor="end" style="font:600 16px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">A</text><text x="120.0" y="121.0" text-anchor="end" style="font:600 16px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">B</text><text x="120.0" y="161.0" text-anchor="end" style="font:600 16px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">C</text><text x="120.0" y="201.0" text-anchor="end" style="font:600 16px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">D</text><polygon points="124.0,65.0 316.0,65.0 316.0,87.0 124.0,87.0" fill="var(--erreur)" fill-opacity="0.3"></polygon><polygon points="124.0,185.0 316.0,185.0 316.0,207.0 124.0,207.0" fill="var(--erreur)" fill-opacity="0.3"></polygon><polygon points="141.0,51.0 163.0,51.0 163.0,225.0 141.0,225.0" fill="var(--erreur)" fill-opacity="0.3"></polygon><polyline points="130.0,56.0 174.0,56.0 174.0,96.0 130.0,96.0 130.0,56.0" fill="none" stroke="var(--filet)" stroke-width="1.2" stroke-linejoin="round"></polyline><text x="152.0" y="82.0" text-anchor="middle" style="font:400 18px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">4</text><polyline points="174.0,56.0 218.0,56.0 218.0,96.0 174.0,96.0 174.0,56.0" fill="none" stroke="var(--filet)" stroke-width="1.2" stroke-linejoin="round"></polyline><circle cx="196.0" cy="76.0" r="15" fill="none" stroke="var(--domaine)" stroke-width="3"></circle><text x="196.0" y="82.0" text-anchor="middle" style="font:600 18px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--domaine)">0</text><polyline points="218.0,56.0 262.0,56.0 262.0,96.0 218.0,96.0 218.0,56.0" fill="none" stroke="var(--filet)" stroke-width="1.2" stroke-linejoin="round"></polyline><text x="240.0" y="82.0" text-anchor="middle" style="font:400 18px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">2</text><polyline points="262.0,56.0 306.0,56.0 306.0,96.0 262.0,96.0 262.0,56.0" fill="none" stroke="var(--filet)" stroke-width="1.2" stroke-linejoin="round"></polyline><text x="284.0" y="82.0" text-anchor="middle" style="font:600 18px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--domaine)">0</text><polyline points="130.0,96.0 174.0,96.0 174.0,136.0 130.0,136.0 130.0,96.0" fill="none" stroke="var(--filet)" stroke-width="1.2" stroke-linejoin="round"></polyline><circle cx="152.0" cy="116.0" r="15" fill="none" stroke="var(--domaine)" stroke-width="3"></circle><text x="152.0" y="122.0" text-anchor="middle" style="font:600 18px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--domaine)">0</text><polyline points="174.0,96.0 218.0,96.0 218.0,136.0 174.0,136.0 174.0,96.0" fill="none" stroke="var(--filet)" stroke-width="1.2" stroke-linejoin="round"></polyline><text x="196.0" y="122.0" text-anchor="middle" style="font:400 18px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">5</text><polygon points="218.0,96.0 262.0,96.0 262.0,136.0 218.0,136.0" fill="var(--domaine)" fill-opacity="0.2"></polygon><polyline points="218.0,96.0 262.0,96.0 262.0,136.0 218.0,136.0 218.0,96.0" fill="none" stroke="var(--filet)" stroke-width="1.2" stroke-linejoin="round"></polyline><text x="240.0" y="122.0" text-anchor="middle" style="font:400 18px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">1</text><polyline points="262.0,96.0 306.0,96.0 306.0,136.0 262.0,136.0 262.0,96.0" fill="none" stroke="var(--filet)" stroke-width="1.2" stroke-linejoin="round"></polyline><text x="284.0" y="122.0" text-anchor="middle" style="font:400 18px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">2</text><polyline points="130.0,136.0 174.0,136.0 174.0,176.0 130.0,176.0 130.0,136.0" fill="none" stroke="var(--filet)" stroke-width="1.2" stroke-linejoin="round"></polyline><text x="152.0" y="162.0" text-anchor="middle" style="font:600 18px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--domaine)">0</text><polygon points="174.0,136.0 218.0,136.0 218.0,176.0 174.0,176.0" fill="var(--domaine)" fill-opacity="0.2"></polygon><polyline points="174.0,136.0 218.0,136.0 218.0,176.0 174.0,176.0 174.0,136.0" fill="none" stroke="var(--filet)" stroke-width="1.2" stroke-linejoin="round"></polyline><text x="196.0" y="162.0" text-anchor="middle" style="font:400 18px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">1</text><polyline points="218.0,136.0 262.0,136.0 262.0,176.0 218.0,176.0 218.0,136.0" fill="none" stroke="var(--filet)" stroke-width="1.2" stroke-linejoin="round"></polyline><text x="240.0" y="162.0" text-anchor="middle" style="font:400 18px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">3</text><polyline points="262.0,136.0 306.0,136.0 306.0,176.0 262.0,176.0 262.0,136.0" fill="none" stroke="var(--filet)" stroke-width="1.2" stroke-linejoin="round"></polyline><text x="284.0" y="162.0" text-anchor="middle" style="font:400 18px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">5</text><polyline points="130.0,176.0 174.0,176.0 174.0,216.0 130.0,216.0 130.0,176.0" fill="none" stroke="var(--filet)" stroke-width="1.2" stroke-linejoin="round"></polyline><text x="152.0" y="202.0" text-anchor="middle" style="font:400 18px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">6</text><polyline points="174.0,176.0 218.0,176.0 218.0,216.0 174.0,216.0 174.0,176.0" fill="none" stroke="var(--filet)" stroke-width="1.2" stroke-linejoin="round"></polyline><text x="196.0" y="202.0" text-anchor="middle" style="font:400 18px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">4</text><polyline points="218.0,176.0 262.0,176.0 262.0,216.0 218.0,216.0 218.0,176.0" fill="none" stroke="var(--filet)" stroke-width="1.2" stroke-linejoin="round"></polyline><circle cx="240.0" cy="196.0" r="15" fill="none" stroke="var(--domaine)" stroke-width="3"></circle><text x="240.0" y="202.0" text-anchor="middle" style="font:600 18px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--domaine)">0</text><polyline points="262.0,176.0 306.0,176.0 306.0,216.0 262.0,216.0 262.0,176.0" fill="none" stroke="var(--filet)" stroke-width="1.2" stroke-linejoin="round"></polyline><text x="284.0" y="202.0" text-anchor="middle" style="font:400 18px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">2</text><text x="538.0" y="22.0" text-anchor="middle" style="font:600 16px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">Après la correction</text><text x="472.0" y="47.0" text-anchor="middle" style="font:400 14px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte2)">R1</text><text x="516.0" y="47.0" text-anchor="middle" style="font:400 14px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte2)">R2</text><text x="560.0" y="47.0" text-anchor="middle" style="font:400 14px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte2)">R3</text><text x="604.0" y="47.0" text-anchor="middle" style="font:400 14px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte2)">R4</text><text x="440.0" y="81.0" text-anchor="end" style="font:600 16px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">A</text><text x="440.0" y="121.0" text-anchor="end" style="font:600 16px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">B</text><text x="440.0" y="161.0" text-anchor="end" style="font:600 16px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">C</text><text x="440.0" y="201.0" text-anchor="end" style="font:600 16px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">D</text><polyline points="450.0,56.0 494.0,56.0 494.0,96.0 450.0,96.0 450.0,56.0" fill="none" stroke="var(--filet)" stroke-width="1.2" stroke-linejoin="round"></polyline><text x="472.0" y="82.0" text-anchor="middle" style="font:400 18px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">5</text><polyline points="494.0,56.0 538.0,56.0 538.0,96.0 494.0,96.0 494.0,56.0" fill="none" stroke="var(--filet)" stroke-width="1.2" stroke-linejoin="round"></polyline><text x="516.0" y="82.0" text-anchor="middle" style="font:600 18px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--domaine)">0</text><polyline points="538.0,56.0 582.0,56.0 582.0,96.0 538.0,96.0 538.0,56.0" fill="none" stroke="var(--filet)" stroke-width="1.2" stroke-linejoin="round"></polyline><text x="560.0" y="82.0" text-anchor="middle" style="font:400 18px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">2</text><polygon points="582.0,56.0 626.0,56.0 626.0,96.0 582.0,96.0" fill="var(--optimum)" fill-opacity="1"></polygon><polyline points="582.0,56.0 626.0,56.0 626.0,96.0 582.0,96.0 582.0,56.0" fill="none" stroke="var(--filet)" stroke-width="1.2" stroke-linejoin="round"></polyline><text x="604.0" y="82.0" text-anchor="middle" style="font:600 18px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--suropt)">0</text><polygon points="450.0,96.0 494.0,96.0 494.0,136.0 450.0,136.0" fill="var(--optimum)" fill-opacity="1"></polygon><polyline points="450.0,96.0 494.0,96.0 494.0,136.0 450.0,136.0 450.0,96.0" fill="none" stroke="var(--filet)" stroke-width="1.2" stroke-linejoin="round"></polyline><text x="472.0" y="122.0" text-anchor="middle" style="font:600 18px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--suropt)">0</text><polyline points="494.0,96.0 538.0,96.0 538.0,136.0 494.0,136.0 494.0,96.0" fill="none" stroke="var(--filet)" stroke-width="1.2" stroke-linejoin="round"></polyline><text x="516.0" y="122.0" text-anchor="middle" style="font:400 18px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">4</text><polyline points="538.0,96.0 582.0,96.0 582.0,136.0 538.0,136.0 538.0,96.0" fill="none" stroke="var(--filet)" stroke-width="1.2" stroke-linejoin="round"></polyline><text x="560.0" y="122.0" text-anchor="middle" style="font:600 18px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--domaine)">0</text><polyline points="582.0,96.0 626.0,96.0 626.0,136.0 582.0,136.0 582.0,96.0" fill="none" stroke="var(--filet)" stroke-width="1.2" stroke-linejoin="round"></polyline><text x="604.0" y="122.0" text-anchor="middle" style="font:400 18px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">1</text><polyline points="450.0,136.0 494.0,136.0 494.0,176.0 450.0,176.0 450.0,136.0" fill="none" stroke="var(--filet)" stroke-width="1.2" stroke-linejoin="round"></polyline><text x="472.0" y="162.0" text-anchor="middle" style="font:600 18px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--domaine)">0</text><polygon points="494.0,136.0 538.0,136.0 538.0,176.0 494.0,176.0" fill="var(--optimum)" fill-opacity="1"></polygon><polyline points="494.0,136.0 538.0,136.0 538.0,176.0 494.0,176.0 494.0,136.0" fill="none" stroke="var(--filet)" stroke-width="1.2" stroke-linejoin="round"></polyline><text x="516.0" y="162.0" text-anchor="middle" style="font:600 18px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--suropt)">0</text><polyline points="538.0,136.0 582.0,136.0 582.0,176.0 538.0,176.0 538.0,136.0" fill="none" stroke="var(--filet)" stroke-width="1.2" stroke-linejoin="round"></polyline><text x="560.0" y="162.0" text-anchor="middle" style="font:400 18px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">2</text><polyline points="582.0,136.0 626.0,136.0 626.0,176.0 582.0,176.0 582.0,136.0" fill="none" stroke="var(--filet)" stroke-width="1.2" stroke-linejoin="round"></polyline><text x="604.0" y="162.0" text-anchor="middle" style="font:400 18px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">4</text><polyline points="450.0,176.0 494.0,176.0 494.0,216.0 450.0,216.0 450.0,176.0" fill="none" stroke="var(--filet)" stroke-width="1.2" stroke-linejoin="round"></polyline><text x="472.0" y="202.0" text-anchor="middle" style="font:400 18px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">7</text><polyline points="494.0,176.0 538.0,176.0 538.0,216.0 494.0,216.0 494.0,176.0" fill="none" stroke="var(--filet)" stroke-width="1.2" stroke-linejoin="round"></polyline><text x="516.0" y="202.0" text-anchor="middle" style="font:400 18px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">4</text><polygon points="538.0,176.0 582.0,176.0 582.0,216.0 538.0,216.0" fill="var(--optimum)" fill-opacity="1"></polygon><polyline points="538.0,176.0 582.0,176.0 582.0,216.0 538.0,216.0 538.0,176.0" fill="none" stroke="var(--filet)" stroke-width="1.2" stroke-linejoin="round"></polyline><text x="560.0" y="202.0" text-anchor="middle" style="font:600 18px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--suropt)">0</text><polyline points="582.0,176.0 626.0,176.0 626.0,216.0 582.0,216.0 582.0,176.0" fill="none" stroke="var(--filet)" stroke-width="1.2" stroke-linejoin="round"></polyline><text x="604.0" y="202.0" text-anchor="middle" style="font:400 18px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">2</text></svg><figcaption>
+<strong>Figure&nbsp;7.2.</strong> À gauche, les zéros choisis sont dans un cercle, et trois traits couvrent tous les zéros. Le plus petit nombre sans trait est 1. À droite, le tableau corrigé et les quatre zéros choisis.
+</figcaption></figure>
+<p>Le plus petit nombre sans trait est 1. On fait la <strong>correction</strong>&nbsp;:</p>
+<ul>
+<li>on retire 1 aux nombres sans trait&nbsp;;</li>
+<li>on ajoute 1 aux nombres qui ont deux traits&nbsp;;</li>
+<li>on ne change pas les autres.</li>
+</ul>
+<p>Ce n’est pas un nouveau calcul. On retire 1 aux deux lignes sans trait, B et C. Puis on ajoute 1 à la colonne R1. D’après notre premier théorème, le meilleur choix ne change pas. La limite monte de <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><mo>−</mo><mn>1</mn><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">2-1=1</annotation></semantics></math>. Elle passe de 11 à <strong>12 heures</strong>.</p>
+<p>Maintenant, C a un zéro en R2. On choisit les zéros&nbsp;:</p>
+<ul>
+<li>R4 a un seul zéro&nbsp;: A prend R4, en 4 heures&nbsp;;</li>
+<li>D a un seul zéro&nbsp;: D prend R3, en 3 heures&nbsp;;</li>
+<li>B prend R1, en 2 heures&nbsp;;</li>
+<li>C prend R2, en 3 heures.</li>
+</ul>
+<p>Le total est <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>4</mn><mo>+</mo><mn>2</mn><mo>+</mo><mn>3</mn><mo>+</mo><mn>3</mn><mo>=</mo><mn mathvariant="bold">𝟏𝟐</mn></mrow><annotation encoding="application/x-tex">4+2+3+3=\mathbf{12}</annotation></semantics></math> heures. C’est le meilleur choix. À chaque étape, on n’avait qu’une possibilité&nbsp;: ce choix est donc <strong>unique</strong>.</p>
+<figure id="dessin-qui" class="figure"><svg xmlns="http://www.w3.org/2000/svg" class="fig" viewbox="0 0 760 290" role="img" aria-label="À gauche, chacun son tour : 16 heures ; à droite, le meilleur choix : A R4, B R1, C R2, D R3, 12 heures"><text x="170.0" y="24.0" text-anchor="middle" style="font:600 18px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">Chacun son tour : 16 h</text><polyline points="60.0,67.2 280.0,67.2" fill="none" stroke="var(--filet)" stroke-width="1.3" stroke-linejoin="round"></polyline><polyline points="60.0,67.2 280.0,192.2" fill="none" stroke="var(--filet)" stroke-width="1.3" stroke-linejoin="round"></polyline><polyline points="60.0,67.2 280.0,254.8" fill="none" stroke="var(--filet)" stroke-width="1.3" stroke-linejoin="round"></polyline><polyline points="60.0,129.8 280.0,129.8" fill="none" stroke="var(--filet)" stroke-width="1.3" stroke-linejoin="round"></polyline><polyline points="60.0,129.8 280.0,192.2" fill="none" stroke="var(--filet)" stroke-width="1.3" stroke-linejoin="round"></polyline><polyline points="60.0,129.8 280.0,254.8" fill="none" stroke="var(--filet)" stroke-width="1.3" stroke-linejoin="round"></polyline><polyline points="60.0,192.2 280.0,67.2" fill="none" stroke="var(--filet)" stroke-width="1.3" stroke-linejoin="round"></polyline><polyline points="60.0,192.2 280.0,129.8" fill="none" stroke="var(--filet)" stroke-width="1.3" stroke-linejoin="round"></polyline><polyline points="60.0,192.2 280.0,254.8" fill="none" stroke="var(--filet)" stroke-width="1.3" stroke-linejoin="round"></polyline><polyline points="60.0,254.8 280.0,67.2" fill="none" stroke="var(--filet)" stroke-width="1.3" stroke-linejoin="round"></polyline><polyline points="60.0,254.8 280.0,129.8" fill="none" stroke="var(--filet)" stroke-width="1.3" stroke-linejoin="round"></polyline><polyline points="60.0,254.8 280.0,192.2" fill="none" stroke="var(--filet)" stroke-width="1.3" stroke-linejoin="round"></polyline><polyline points="60.0,67.2 280.0,129.8" fill="none" stroke="var(--texte2)" stroke-width="5" stroke-linejoin="round"></polyline><polyline points="60.0,129.8 280.0,67.2" fill="none" stroke="var(--texte2)" stroke-width="5" stroke-linejoin="round"></polyline><polyline points="60.0,192.2 280.0,192.2" fill="none" stroke="var(--texte2)" stroke-width="5" stroke-linejoin="round"></polyline><polyline points="60.0,254.8 280.0,254.8" fill="none" stroke="var(--texte2)" stroke-width="5" stroke-linejoin="round"></polyline><rect x="101.8" y="69.2" width="22" height="26" fill="var(--fond)"></rect><text x="112.8" y="88.2" text-anchor="middle" style="font:600 16px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">3</text><rect x="101.8" y="101.8" width="22" height="26" fill="var(--fond)"></rect><text x="112.8" y="120.8" text-anchor="middle" style="font:600 16px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">2</text><rect x="101.8" y="179.2" width="22" height="26" fill="var(--fond)"></rect><text x="112.8" y="198.2" text-anchor="middle" style="font:600 16px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">5</text><rect x="101.8" y="241.8" width="22" height="26" fill="var(--fond)"></rect><text x="112.8" y="260.8" text-anchor="middle" style="font:600 16px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">6</text><circle cx="60.0" cy="67.2" r="19" fill="var(--texte)"></circle><text x="60.0" y="72.8" text-anchor="middle" style="font:600 16px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--fond)">A</text><circle cx="60.0" cy="129.8" r="19" fill="var(--texte)"></circle><text x="60.0" y="135.3" text-anchor="middle" style="font:600 16px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--fond)">B</text><circle cx="60.0" cy="192.2" r="19" fill="var(--texte)"></circle><text x="60.0" y="197.8" text-anchor="middle" style="font:600 16px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--fond)">C</text><circle cx="60.0" cy="254.8" r="19" fill="var(--texte)"></circle><text x="60.0" y="260.4" text-anchor="middle" style="font:600 16px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--fond)">D</text><circle cx="280.0" cy="67.2" r="19" fill="var(--domaine)"></circle><text x="280.0" y="72.2" text-anchor="middle" style="font:600 14px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--fond)">R1</text><circle cx="280.0" cy="129.8" r="19" fill="var(--domaine)"></circle><text x="280.0" y="134.7" text-anchor="middle" style="font:600 14px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--fond)">R2</text><circle cx="280.0" cy="192.2" r="19" fill="var(--domaine)"></circle><text x="280.0" y="197.2" text-anchor="middle" style="font:600 14px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--fond)">R3</text><circle cx="280.0" cy="254.8" r="19" fill="var(--domaine)"></circle><text x="280.0" y="259.6" text-anchor="middle" style="font:600 14px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--fond)">R4</text><text x="590.0" y="24.0" text-anchor="middle" style="font:600 18px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">Le meilleur choix : 12 h</text><polyline points="480.0,67.2 700.0,67.2" fill="none" stroke="var(--filet)" stroke-width="1.3" stroke-linejoin="round"></polyline><polyline points="480.0,67.2 700.0,129.8" fill="none" stroke="var(--filet)" stroke-width="1.3" stroke-linejoin="round"></polyline><polyline points="480.0,67.2 700.0,192.2" fill="none" stroke="var(--filet)" stroke-width="1.3" stroke-linejoin="round"></polyline><polyline points="480.0,129.8 700.0,129.8" fill="none" stroke="var(--filet)" stroke-width="1.3" stroke-linejoin="round"></polyline><polyline points="480.0,129.8 700.0,192.2" fill="none" stroke="var(--filet)" stroke-width="1.3" stroke-linejoin="round"></polyline><polyline points="480.0,129.8 700.0,254.8" fill="none" stroke="var(--filet)" stroke-width="1.3" stroke-linejoin="round"></polyline><polyline points="480.0,192.2 700.0,67.2" fill="none" stroke="var(--filet)" stroke-width="1.3" stroke-linejoin="round"></polyline><polyline points="480.0,192.2 700.0,192.2" fill="none" stroke="var(--filet)" stroke-width="1.3" stroke-linejoin="round"></polyline><polyline points="480.0,192.2 700.0,254.8" fill="none" stroke="var(--filet)" stroke-width="1.3" stroke-linejoin="round"></polyline><polyline points="480.0,254.8 700.0,67.2" fill="none" stroke="var(--filet)" stroke-width="1.3" stroke-linejoin="round"></polyline><polyline points="480.0,254.8 700.0,129.8" fill="none" stroke="var(--filet)" stroke-width="1.3" stroke-linejoin="round"></polyline><polyline points="480.0,254.8 700.0,254.8" fill="none" stroke="var(--filet)" stroke-width="1.3" stroke-linejoin="round"></polyline><polyline points="480.0,67.2 700.0,254.8" fill="none" stroke="var(--domaine)" stroke-width="5" stroke-linejoin="round"></polyline><polyline points="480.0,129.8 700.0,67.2" fill="none" stroke="var(--domaine)" stroke-width="5" stroke-linejoin="round"></polyline><polyline points="480.0,192.2 700.0,129.8" fill="none" stroke="var(--domaine)" stroke-width="5" stroke-linejoin="round"></polyline><polyline points="480.0,254.8 700.0,192.2" fill="none" stroke="var(--domaine)" stroke-width="5" stroke-linejoin="round"></polyline><rect x="552.6" y="125.5" width="22" height="26" fill="var(--fond)"></rect><text x="563.6" y="144.5" text-anchor="middle" style="font:600 16px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">4</text><rect x="521.8" y="101.8" width="22" height="26" fill="var(--fond)"></rect><text x="532.8" y="120.8" text-anchor="middle" style="font:600 16px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">2</text><rect x="521.8" y="164.2" width="22" height="26" fill="var(--fond)"></rect><text x="532.8" y="183.2" text-anchor="middle" style="font:600 16px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">3</text><rect x="521.8" y="226.8" width="22" height="26" fill="var(--fond)"></rect><text x="532.8" y="245.8" text-anchor="middle" style="font:600 16px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">3</text><circle cx="480.0" cy="67.2" r="19" fill="var(--texte)"></circle><text x="480.0" y="72.8" text-anchor="middle" style="font:600 16px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--fond)">A</text><circle cx="480.0" cy="129.8" r="19" fill="var(--texte)"></circle><text x="480.0" y="135.3" text-anchor="middle" style="font:600 16px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--fond)">B</text><circle cx="480.0" cy="192.2" r="19" fill="var(--texte)"></circle><text x="480.0" y="197.8" text-anchor="middle" style="font:600 16px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--fond)">C</text><circle cx="480.0" cy="254.8" r="19" fill="var(--texte)"></circle><text x="480.0" y="260.4" text-anchor="middle" style="font:600 16px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--fond)">D</text><circle cx="700.0" cy="67.2" r="19" fill="var(--domaine)"></circle><text x="700.0" y="72.2" text-anchor="middle" style="font:600 14px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--fond)">R1</text><circle cx="700.0" cy="129.8" r="19" fill="var(--domaine)"></circle><text x="700.0" y="134.7" text-anchor="middle" style="font:600 14px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--fond)">R2</text><circle cx="700.0" cy="192.2" r="19" fill="var(--domaine)"></circle><text x="700.0" y="197.2" text-anchor="middle" style="font:600 14px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--fond)">R3</text><circle cx="700.0" cy="254.8" r="19" fill="var(--domaine)"></circle><text x="700.0" y="259.6" text-anchor="middle" style="font:600 14px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--fond)">R4</text></svg><figcaption>
+<strong>Figure&nbsp;7.3.</strong> À gauche, chacun son tour. À droite, le meilleur choix. A laisse R2 à C, et l’équipe gagne 4 heures.
+</figcaption></figure>
+<p>A perd une heure&nbsp;: il passe de 3 à 4. Mais C gagne 2 heures, et D en gagne 3. Le bon choix pour l’atelier n’est pas toujours le premier choix de chacun.</p>
+<div class="methode enonce">
+<p>Méthode <em>La méthode hongroise</em></p>
+<ol type="1">
+<li>Retirer à chaque ligne son plus petit nombre. Puis faire la même chose pour chaque colonne.</li>
+<li>Choisir le plus de zéros bien placés. S’il y en a un par ligne, s’arrêter.</li>
+<li>Sinon, couvrir les zéros avec le moins de traits possible.</li>
+<li>Prendre le plus petit nombre <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>d</mi><annotation encoding="application/x-tex">d</annotation></semantics></math> sans trait. Le retirer aux nombres sans trait. L’ajouter aux nombres qui ont deux traits.</li>
+<li>Retourner à l’étape 2.</li>
+</ol>
+</div>
+<div id="th-fin" class="theoreme enonce">
+<p>Théorème 7.4 <em>La méthode s'arrête</em></p>
+<p>Si les temps sont des nombres entiers, la méthode hongroise s’arrête, et elle donne un meilleur choix.</p>
+</div>
+<div class="preuve enonce">
+<p>Démonstration</p>
+<p>Il y a <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>n</mi><annotation encoding="application/x-tex">n</annotation></semantics></math> personnes, et <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>k</mi><annotation encoding="application/x-tex">k</annotation></semantics></math> traits avec <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>k</mi><mo>&lt;</mo><mi>n</mi></mrow><annotation encoding="application/x-tex">k&lt;n</annotation></semantics></math>. Disons <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>l</mi><annotation encoding="application/x-tex">l</annotation></semantics></math> traits sur des lignes et <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>m</mi><annotation encoding="application/x-tex">m</annotation></semantics></math> sur des colonnes, avec <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>l</mi><mo>+</mo><mi>m</mi><mo>=</mo><mi>k</mi></mrow><annotation encoding="application/x-tex">l+m=k</annotation></semantics></math>. La correction retire <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>d</mi><annotation encoding="application/x-tex">d</annotation></semantics></math> aux <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mo>−</mo><mi>l</mi></mrow><annotation encoding="application/x-tex">n-l</annotation></semantics></math> lignes sans trait, et ajoute <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>d</mi><annotation encoding="application/x-tex">d</annotation></semantics></math> aux <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>m</mi><annotation encoding="application/x-tex">m</annotation></semantics></math> colonnes avec trait. La limite monte donc de <math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>d</mi><mspace width="0.167em"></mspace><mo stretchy="false" form="prefix">(</mo><mi>n</mi><mo>−</mo><mi>l</mi><mo stretchy="false" form="postfix">)</mo><mo>−</mo><mi>d</mi><mspace width="0.167em"></mspace><mi>m</mi><mo>=</mo><mi>d</mi><mspace width="0.167em"></mspace><mo stretchy="false" form="prefix">(</mo><mi>n</mi><mo>−</mo><mi>k</mi><mo stretchy="false" form="postfix">)</mo><mi>.</mi></mrow><annotation encoding="application/x-tex">d\,(n-l)-d\,m=d\,(n-k).</annotation></semantics></math> Ce nombre est entier et positif&nbsp;: la limite monte d’au moins 1. Mais elle ne dépasse jamais le total d’un choix, par exemple 16. Il y a donc un nombre fini de corrections.</p>
+<p>De plus, aucun nombre ne devient négatif, car <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>d</mi><annotation encoding="application/x-tex">d</annotation></semantics></math> est le plus petit nombre sans trait. À la fin, le contrôle par les zéros donne la preuve.</p>
+</div>
+<div class="reperes enonce">
+<p>Repères <em>L'origine du nom</em></p>
+<p>Harold Kuhn publie la méthode en 1955 <span class="citation" data-cites="kuhn1955">(<a href="#ref-kuhn1955" role="doc-biblioref">Kuhn, 1955</a>)</span>. Il s’appuie sur les travaux de deux mathématiciens hongrois, Dénes Kőnig et Jenő Egerváry. Il choisit le nom de «&nbsp;méthode hongroise&nbsp;» pour eux. En 1957, James Munkres étudie la méthode et compte ses opérations <span class="citation" data-cites="munkres1957">(<a href="#ref-munkres1957" role="doc-biblioref">Munkres, 1957</a>)</span>.</p>
+</div>
+<div class="essai" id="essai"><p class="essai-t">Essayez : qui fait quoi&nbsp;?</p><p id="es-q">Touchez une case par ligne. Le nombre est le temps, en heures. Peut-on arriver à 12&nbsp;?</p><div id="es-t" style="overflow-x:auto"></div><div id="es-b" style="display:flex;flex-wrap:wrap;gap:.5rem;margin-top:.7rem"></div><p id="es-lu" aria-live="polite"></p></div>
+<script src="../../_commun/essai-affectation.js"></script>
+</section>
+<section id="prix" class="level1">
+<h1>Les nombres retirés sont des prix</h1>
+<p>Notons <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>u</mi><mi>i</mi></msub><annotation encoding="application/x-tex">u_i</annotation></semantics></math> le nombre retiré à la ligne <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>i</mi><annotation encoding="application/x-tex">i</annotation></semantics></math>, et <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>v</mi><mi>j</mi></msub><annotation encoding="application/x-tex">v_j</annotation></semantics></math> le nombre retiré à la colonne <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>j</mi><annotation encoding="application/x-tex">j</annotation></semantics></math>. À la fin, on a <math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>u</mi><mo>=</mo><mo stretchy="false" form="prefix">(</mo><mn>3</mn><mo>,</mo><mn>3</mn><mo>,</mo><mn>3</mn><mo>,</mo><mn>3</mn><mo stretchy="false" form="postfix">)</mo><mo>,</mo><mspace width="2.0em"></mspace><mi>v</mi><mo>=</mo><mo stretchy="false" form="prefix">(</mo><mi>−</mi><mn>1</mn><mo>,</mo><mn>0</mn><mo>,</mo><mn>0</mn><mo>,</mo><mn>1</mn><mo stretchy="false" form="postfix">)</mo><mi>.</mi></mrow><annotation encoding="application/x-tex">u=(3,3,3,3),\qquad v=(-1,0,0,1).</annotation></semantics></math> La somme est <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>12</mn><mo>−</mo><mn>1</mn><mo>+</mo><mn>0</mn><mo>+</mo><mn>0</mn><mo>+</mo><mn>1</mn><mo>=</mo><mn>12</mn></mrow><annotation encoding="application/x-tex">12-1+0+0+1=12</annotation></semantics></math>. C’est exactement le total du meilleur choix.</p>
+<p>Le nombre du dernier tableau est l’<strong>écart</strong> de la case&nbsp;: <math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>e</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mo>=</mo><msub><mi>c</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mo>−</mo><msub><mi>u</mi><mi>i</mi></msub><mo>−</mo><msub><mi>v</mi><mi>j</mi></msub><mo>≥</mo><mn>0</mn><mi>.</mi></mrow><annotation encoding="application/x-tex">e_{ij}=c_{ij}-u_i-v_j\ge0 .</annotation></semantics></math> Cela rappelle les prix du chapitre 6. Ici, chaque personne compte pour 3 heures. R4 est une tâche difficile&nbsp;: elle ajoute 1 heure. R1 est une tâche facile&nbsp;: elle enlève 1 heure.</p>
+<p>Ces prix sont une preuve très courte. Pour convaincre un collègue, il suffit de montrer le choix et les huit nombres. Il vérifie que les seize écarts ne sont pas négatifs, puis il compare les deux sommes. Il n’a pas besoin de refaire la méthode.</p>
+</section>
+<section id="cas" class="level1">
+<h1>Trois cas utiles</h1>
+<section id="plus-de-personnes-que-de-tâches" class="level2">
+<h2 class="anchored" data-anchor-id="plus-de-personnes-que-de-tâches">Plus de personnes que de tâches</h2>
+<p>Il y a cinq personnes et quatre tâches. On ajoute une <strong>tâche imaginaire</strong>, qui dure 0 heure pour tout le monde. La personne qui la reçoit se repose. Si les tâches sont trop nombreuses, on ajoute une personne imaginaire. Sa tâche n’est pas faite.</p>
+</section>
+<section id="une-tâche-interdite" class="level2">
+<h2 class="anchored" data-anchor-id="une-tâche-interdite">Une tâche interdite</h2>
+<p>A n’a pas le droit de faire R4. On met un temps très grand dans cette case, par exemple 100. Le meilleur choix l’évite, si un autre choix existe.</p>
+</section>
+<section id="un-gain-au-lieu-dun-coût" class="level2">
+<h2 class="anchored" data-anchor-id="un-gain-au-lieu-dun-coût">Un gain au lieu d’un coût</h2>
+<p>On veut parfois le plus <strong>grand</strong> total&nbsp;: des ventes, ou des notes. On prend le plus grand nombre du tableau, <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>M</mi><annotation encoding="application/x-tex">M</annotation></semantics></math>. On remplace chaque gain <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>g</mi><annotation encoding="application/x-tex">g</annotation></semantics></math> par <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>M</mi><mo>−</mo><mi>g</mi></mrow><annotation encoding="application/x-tex">M-g</annotation></semantics></math>. Le plus petit total du nouveau tableau donne le plus grand gain (exercice 7).</p>
+<div class="attention enonce">
+<p>Attention <em>Le tableau doit être carré</em></p>
+<p>La méthode demande autant de lignes que de colonnes. Il faut ajouter la ligne ou la colonne imaginaire <strong>avant</strong> de commencer.</p>
+</div>
+</section>
+</section>
+<section id="decisions" class="level1">
+<h1>Deux décisions</h1>
+<section id="former-un-technicien" class="level2">
+<h2 class="anchored" data-anchor-id="former-un-technicien">Former un technicien</h2>
+<p>B fait R3 en 3 heures. Une formation peut baisser ce temps. Est-ce utile&nbsp;?</p>
+<p>Dans le dernier tableau, l’écart de cette case est 0. On peut penser que chaque minute gagnée est utile. <strong>C’est faux.</strong> Si B prend R3, D doit faire autre chose. Le meilleur choix avec B en R3 est&nbsp;: A en R2, C en R1, et D en R4. Il coûte <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>3</mn><mo>+</mo><mn>3</mn><mo>+</mo><mn>2</mn><mo>+</mo><mn>6</mn><mo>=</mo><mn>14</mn></mrow><annotation encoding="application/x-tex">3+3+2+6=14</annotation></semantics></math> heures, soit 2 heures de trop.</p>
+<p>Le temps de B doit donc baisser de plus de 2 heures. À 2 heures, rien ne change&nbsp;: le meilleur total reste 12. À 1 heure, les deux choix sont à égalité. <strong>La formation est utile seulement si B passe sous 1 heure.</strong></p>
+<div class="attention enonce">
+<p>Attention <em>Ce que dit un écart</em></p>
+<p>Un écart de 2 est une garantie&nbsp;: si le temps baisse de moins de 2 heures, rien ne change. Un écart de 0 ne garantit rien, dans aucun sens. Il faut refaire le calcul.</p>
+</div>
+</section>
+<section id="embaucher-une-cinquième-personne" class="level2">
+<h2 class="anchored" data-anchor-id="embaucher-une-cinquième-personne">Embaucher une cinquième personne</h2>
+<p>E fait les réparations en 4, 2, 5 et 3 heures. On ajoute une ligne pour E, et une tâche imaginaire. On refait le calcul. Le total passe de 12 à <strong>11 heures</strong>. Par exemple, A fait R2, B fait R1, D fait R3, E fait R4, et C se repose.</p>
+<p>E est pourtant plus rapide que A sur trois réparations, et égal sur R3. Mais il fait gagner une seule heure. On ne juge pas une personne seule&nbsp;: on regarde ce qu’elle change dans l’équipe.</p>
+</section>
+</section>
+<section id="calcul" class="level1">
+<h1>Vérifier par le calcul</h1>
+<section id="avec-r" class="level2">
+<h2 class="anchored" data-anchor-id="avec-r">Avec R</h2>
+<p>On contrôle le choix avec les prix. Le programme ne cherche rien&nbsp;: il vérifie la preuve.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a>heures <span class="ot">&lt;-</span> <span class="fu">matrix</span>(<span class="fu">c</span>(<span class="dv">7</span>, <span class="dv">3</span>, <span class="dv">5</span>, <span class="dv">4</span>,</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>                   <span class="dv">2</span>, <span class="dv">7</span>, <span class="dv">3</span>, <span class="dv">5</span>,</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>                   <span class="dv">2</span>, <span class="dv">3</span>, <span class="dv">5</span>, <span class="dv">8</span>,</span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>                   <span class="dv">9</span>, <span class="dv">7</span>, <span class="dv">3</span>, <span class="dv">6</span>), <span class="dv">4</span>, <span class="at">byrow =</span> <span class="cn">TRUE</span>,</span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">dimnames =</span> <span class="fu">list</span>(<span class="fu">c</span>(<span class="st">"A"</span>,<span class="st">"B"</span>,<span class="st">"C"</span>,<span class="st">"D"</span>), <span class="fu">paste0</span>(<span class="st">"R"</span>, <span class="dv">1</span><span class="sc">:</span><span class="dv">4</span>)))</span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>u <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="dv">3</span>, <span class="dv">3</span>, <span class="dv">3</span>, <span class="dv">3</span>)                <span class="co"># nombres des lignes</span></span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>v <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="sc">-</span><span class="dv">1</span>, <span class="dv">0</span>, <span class="dv">0</span>, <span class="dv">1</span>)               <span class="co"># nombres des colonnes</span></span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>ecart <span class="ot">&lt;-</span> heures <span class="sc">-</span> <span class="fu">outer</span>(u, v, <span class="st">"+"</span>)</span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a><span class="fu">print</span>(ecart)</span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a>choix <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="dv">4</span>, <span class="dv">1</span>, <span class="dv">2</span>, <span class="dv">3</span>)            <span class="co"># A R4, B R1, C R2, D R3</span></span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a>cases <span class="ot">&lt;-</span> <span class="fu">cbind</span>(<span class="dv">1</span><span class="sc">:</span><span class="dv">4</span>, choix)</span>
+<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span>(<span class="st">"Une reparation chacun :"</span>, <span class="sc">!</span><span class="fu">any</span>(<span class="fu">duplicated</span>(choix)), <span class="st">"</span><span class="sc">\n</span><span class="st">"</span>)</span>
+<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span>(<span class="st">"Aucun ecart negatif :"</span>, <span class="fu">all</span>(ecart <span class="sc">&gt;=</span> <span class="dv">0</span>), <span class="st">"</span><span class="sc">\n</span><span class="st">"</span>)</span>
+<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span>(<span class="st">"Ecarts du choix :"</span>, ecart[cases], <span class="st">"</span><span class="sc">\n</span><span class="st">"</span>)</span>
+<span id="cb1-15"><a href="#cb1-15" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span>(<span class="st">"Total du choix :"</span>, <span class="fu">sum</span>(heures[cases]), <span class="st">"</span><span class="sc">\n</span><span class="st">"</span>)</span>
+<span id="cb1-16"><a href="#cb1-16" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span>(<span class="st">"Somme des prix :"</span>, <span class="fu">sum</span>(u) <span class="sc">+</span> <span class="fu">sum</span>(v), <span class="st">"</span><span class="sc">\n</span><span class="st">"</span>)</span></code></pre></div><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></div>
+<pre class="sortie">  R1 R2 R3 R4
+A  5  0  2  0
+B  0  4  0  1
+C  0  0  2  4
+D  7  4  0  2
+Une reparation chacun : TRUE
+Aucun ecart negatif : TRUE
+Ecarts du choix : 0 0 0 0
+Total du choix : 12
+Somme des prix : 12</pre>
+</section>
+<section id="avec-python" class="level2">
+<h2 class="anchored" data-anchor-id="avec-python">Avec Python</h2>
+<p>On écrit toute la méthode. La fonction <code>placer</code> cherche un zéro pour une personne. Si le zéro est pris, elle demande à l’autre personne d’en trouver un autre. Si personne ne peut bouger, on fait la correction. À la fin, on compare avec les 24 choix.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> itertools <span class="im">import</span> permutations</span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>heures <span class="op">=</span> [[<span class="dv">7</span>, <span class="dv">3</span>, <span class="dv">5</span>, <span class="dv">4</span>], [<span class="dv">2</span>, <span class="dv">7</span>, <span class="dv">3</span>, <span class="dv">5</span>],</span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>          [<span class="dv">2</span>, <span class="dv">3</span>, <span class="dv">5</span>, <span class="dv">8</span>], [<span class="dv">9</span>, <span class="dv">7</span>, <span class="dv">3</span>, <span class="dv">6</span>]]</span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> hongroise(c, detail<span class="op">=</span><span class="va">False</span>):</span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a>    n <span class="op">=</span> <span class="bu">len</span>(c)</span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a>    u <span class="op">=</span> [<span class="bu">min</span>(ligne) <span class="cf">for</span> ligne <span class="kw">in</span> c]          <span class="co"># par ligne</span></span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a>    v <span class="op">=</span> [<span class="bu">min</span>(c[i][j] <span class="op">-</span> u[i] <span class="cf">for</span> i <span class="kw">in</span> <span class="bu">range</span>(n))</span>
+<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a>         <span class="cf">for</span> j <span class="kw">in</span> <span class="bu">range</span>(n)]                  <span class="co"># par colonne</span></span>
+<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a>    qui <span class="op">=</span> {}                 <span class="co"># colonne -&gt; ligne choisie</span></span>
+<span id="cb2-10"><a href="#cb2-10" aria-hidden="true" tabindex="-1"></a>    <span class="kw">def</span> ecart(i, j):</span>
+<span id="cb2-11"><a href="#cb2-11" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> c[i][j] <span class="op">-</span> u[i] <span class="op">-</span> v[j]</span>
+<span id="cb2-12"><a href="#cb2-12" aria-hidden="true" tabindex="-1"></a>    <span class="kw">def</span> placer(i, vues):     <span class="co"># chercher un zéro pour i</span></span>
+<span id="cb2-13"><a href="#cb2-13" aria-hidden="true" tabindex="-1"></a>        <span class="cf">for</span> j <span class="kw">in</span> <span class="bu">range</span>(n):</span>
+<span id="cb2-14"><a href="#cb2-14" aria-hidden="true" tabindex="-1"></a>            <span class="cf">if</span> ecart(i, j) <span class="op">==</span> <span class="dv">0</span> <span class="kw">and</span> j <span class="kw">not</span> <span class="kw">in</span> vues:</span>
+<span id="cb2-15"><a href="#cb2-15" aria-hidden="true" tabindex="-1"></a>                vues.add(j)</span>
+<span id="cb2-16"><a href="#cb2-16" aria-hidden="true" tabindex="-1"></a>                <span class="cf">if</span> j <span class="kw">not</span> <span class="kw">in</span> qui <span class="kw">or</span> placer(qui[j], vues):</span>
+<span id="cb2-17"><a href="#cb2-17" aria-hidden="true" tabindex="-1"></a>                    qui[j] <span class="op">=</span> i</span>
+<span id="cb2-18"><a href="#cb2-18" aria-hidden="true" tabindex="-1"></a>                    <span class="cf">return</span> <span class="va">True</span></span>
+<span id="cb2-19"><a href="#cb2-19" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> <span class="va">False</span></span>
+<span id="cb2-20"><a href="#cb2-20" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> i <span class="kw">in</span> <span class="bu">range</span>(n):</span>
+<span id="cb2-21"><a href="#cb2-21" aria-hidden="true" tabindex="-1"></a>        vues <span class="op">=</span> <span class="bu">set</span>()         <span class="co"># les colonnes marquées</span></span>
+<span id="cb2-22"><a href="#cb2-22" aria-hidden="true" tabindex="-1"></a>        <span class="cf">while</span> <span class="kw">not</span> placer(i, vues):</span>
+<span id="cb2-23"><a href="#cb2-23" aria-hidden="true" tabindex="-1"></a>            L <span class="op">=</span> {i} <span class="op">|</span> {qui[j] <span class="cf">for</span> j <span class="kw">in</span> vues}</span>
+<span id="cb2-24"><a href="#cb2-24" aria-hidden="true" tabindex="-1"></a>            d <span class="op">=</span> <span class="bu">min</span>(ecart(k, j) <span class="cf">for</span> k <span class="kw">in</span> L</span>
+<span id="cb2-25"><a href="#cb2-25" aria-hidden="true" tabindex="-1"></a>                    <span class="cf">for</span> j <span class="kw">in</span> <span class="bu">range</span>(n) <span class="cf">if</span> j <span class="kw">not</span> <span class="kw">in</span> vues)</span>
+<span id="cb2-26"><a href="#cb2-26" aria-hidden="true" tabindex="-1"></a>            <span class="cf">if</span> detail:</span>
+<span id="cb2-27"><a href="#cb2-27" aria-hidden="true" tabindex="-1"></a>                <span class="bu">print</span>(<span class="st">"limite"</span>, <span class="bu">sum</span>(u) <span class="op">+</span> <span class="bu">sum</span>(v),</span>
+<span id="cb2-28"><a href="#cb2-28" aria-hidden="true" tabindex="-1"></a>                      <span class="st">" bloqué pour"</span>, <span class="st">"ABCD"</span>[i],</span>
+<span id="cb2-29"><a href="#cb2-29" aria-hidden="true" tabindex="-1"></a>                      <span class="st">" correction"</span>, d)</span>
+<span id="cb2-30"><a href="#cb2-30" aria-hidden="true" tabindex="-1"></a>            <span class="cf">for</span> k <span class="kw">in</span> L:</span>
+<span id="cb2-31"><a href="#cb2-31" aria-hidden="true" tabindex="-1"></a>                u[k] <span class="op">+=</span> d</span>
+<span id="cb2-32"><a href="#cb2-32" aria-hidden="true" tabindex="-1"></a>            <span class="cf">for</span> j <span class="kw">in</span> vues:</span>
+<span id="cb2-33"><a href="#cb2-33" aria-hidden="true" tabindex="-1"></a>                v[j] <span class="op">-=</span> d</span>
+<span id="cb2-34"><a href="#cb2-34" aria-hidden="true" tabindex="-1"></a>            vues <span class="op">=</span> <span class="bu">set</span>()</span>
+<span id="cb2-35"><a href="#cb2-35" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> {i: j <span class="cf">for</span> j, i <span class="kw">in</span> qui.items()}, u, v</span>
+<span id="cb2-36"><a href="#cb2-36" aria-hidden="true" tabindex="-1"></a>choix, u, v <span class="op">=</span> hongroise(heures, <span class="va">True</span>)</span>
+<span id="cb2-37"><a href="#cb2-37" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>({<span class="st">"ABCD"</span>[i]: <span class="st">"R"</span> <span class="op">+</span> <span class="bu">str</span>(choix[i] <span class="op">+</span> <span class="dv">1</span>)</span>
+<span id="cb2-38"><a href="#cb2-38" aria-hidden="true" tabindex="-1"></a>       <span class="cf">for</span> i <span class="kw">in</span> <span class="bu">range</span>(<span class="dv">4</span>)})</span>
+<span id="cb2-39"><a href="#cb2-39" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"prix"</span>, u, v, <span class="st">" somme"</span>, <span class="bu">sum</span>(u) <span class="op">+</span> <span class="bu">sum</span>(v))</span>
+<span id="cb2-40"><a href="#cb2-40" aria-hidden="true" tabindex="-1"></a>T <span class="op">=</span> [<span class="bu">sum</span>(heures[i][p[i]] <span class="cf">for</span> i <span class="kw">in</span> <span class="bu">range</span>(<span class="dv">4</span>))</span>
+<span id="cb2-41"><a href="#cb2-41" aria-hidden="true" tabindex="-1"></a>     <span class="cf">for</span> p <span class="kw">in</span> permutations(<span class="bu">range</span>(<span class="dv">4</span>))]</span>
+<span id="cb2-42"><a href="#cb2-42" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="bu">len</span>(T), <span class="st">"choix : le meilleur"</span>, <span class="bu">min</span>(T),</span>
+<span id="cb2-43"><a href="#cb2-43" aria-hidden="true" tabindex="-1"></a>      <span class="st">" le pire"</span>, <span class="bu">max</span>(T), <span class="st">" combien à"</span>, <span class="bu">min</span>(T), <span class="st">":"</span>,</span>
+<span id="cb2-44"><a href="#cb2-44" aria-hidden="true" tabindex="-1"></a>      T.count(<span class="bu">min</span>(T)))</span></code></pre></div><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></div>
+<pre class="sortie">limite 11  bloqué pour C  correction 1
+{'A': 'R4', 'B': 'R1', 'C': 'R2', 'D': 'R3'}
+prix [3, 3, 3, 3] [-1, 0, 0, 1]  somme 12
+24 choix : le meilleur 12  le pire 29  combien à 12 : 1</pre>
+<p>On retrouve la limite de 11, la correction de 1, puis les 12 heures. Les 24 choix confirment le résultat.</p>
+</section>
+</section>
+<section id="synthese" class="level1">
+<h1>Synthèse</h1>
+<div class="retenir enonce">
+<p>À retenir</p>
+<ul>
+<li>L’affectation est un transport où chaque offre et chaque demande vaut 1.</li>
+<li>«&nbsp;Chacun son tour&nbsp;» peut coûter cher&nbsp;: les derniers paient.</li>
+<li>Retirer un nombre à une ligne ou à une colonne ne change pas le meilleur choix.</li>
+<li>Un zéro par ligne et par colonne&nbsp;: le choix est le meilleur.</li>
+<li>Si l’on est bloqué, on met des traits, puis on corrige. La limite monte.</li>
+<li>La somme des nombres retirés est la preuve.</li>
+</ul>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th style="text-align: left;">Choix</th>
+<th style="text-align: right;">Heures</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Chacun son tour</td>
+<td style="text-align: right;">16</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Première limite</td>
+<td style="text-align: right;">11</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Meilleur choix</td>
+<td style="text-align: right;">12</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Avec une cinquième personne</td>
+<td style="text-align: right;">11</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>Nous avons utilisé un résultat sans le prouver&nbsp;: le nombre de zéros bien placés, et le nombre de traits. C’est une belle propriété des graphes à deux côtés. Elle est au cœur du chapitre 8, sur les couplages.</p>
+</section>
+<section id="exercices" class="level1">
+<h1>Questions et exercices</h1>
+<section id="questions-de-compréhension" class="level2">
+<h2 class="anchored" data-anchor-id="questions-de-compréhension">Questions de compréhension</h2>
+<ol type="1">
+<li>Pourquoi l’affectation est-elle un problème de transport&nbsp;?</li>
+<li>Pourquoi peut-on retirer un nombre à toute une ligne&nbsp;?</li>
+<li>Que prouve un tableau sans nombre négatif, avec un zéro choisi par ligne et par colonne&nbsp;?</li>
+<li>Pourquoi la limite monte-t-elle à chaque correction&nbsp;?</li>
+<li>Pourquoi un écart de 0 ne suffit-il pas pour décider&nbsp;?</li>
+</ol>
+</section>
+<section id="exercices-1" class="level2">
+<h2 class="anchored" data-anchor-id="exercices-1">Exercices</h2>
+<div class="exercice enonce">
+<p>Exercice 7.1 <em>Facile</em></p>
+<p><strong>Trois livreurs.</strong> Trois livreurs, P, Q et R, servent trois quartiers. Chacun va dans un seul quartier. Le tableau donne le temps, en dizaines de minutes.</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th style="text-align: left;"></th>
+<th style="text-align: right;">Q1</th>
+<th style="text-align: right;">Q2</th>
+<th style="text-align: right;">Q3</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">P</td>
+<td style="text-align: right;">6</td>
+<td style="text-align: right;">9</td>
+<td style="text-align: right;">7</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Q</td>
+<td style="text-align: right;">5</td>
+<td style="text-align: right;">8</td>
+<td style="text-align: right;">4</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">R</td>
+<td style="text-align: right;">8</td>
+<td style="text-align: right;">6</td>
+<td style="text-align: right;">9</td>
+</tr>
+</tbody>
+</table>
+<ol type="1">
+<li>Écrivez les six choix possibles, et leurs totaux.</li>
+<li>Quel est le meilleur choix&nbsp;?</li>
+<li>La règle «&nbsp;chacun son tour&nbsp;» le trouve-t-elle&nbsp;? Est-ce toujours le cas&nbsp;?</li>
+</ol>
+</div>
+<div class="exercice enonce">
+<p>Exercice 7.2 <em>Facile</em></p>
+<p>On reprend les trois livreurs.</p>
+<ol type="1">
+<li>Retirez à chaque ligne son plus petit nombre.</li>
+<li>Peut-on choisir un zéro par ligne et par colonne&nbsp;?</li>
+<li>Retrouvez le total sans regarder le premier tableau.</li>
+</ol>
+</div>
+<div class="exercice enonce">
+<p>Exercice 7.3 <em>Facile</em></p>
+<p>On reprend les quatre techniciens. L’écart de D pour R2 est 4.</p>
+<ol type="1">
+<li>D apprend à faire R2 en 4 heures, au lieu de 7. Le meilleur choix change-t-il&nbsp;?</li>
+<li>Donnez le meilleur choix avec D en R2. Combien coûte-t-il&nbsp;?</li>
+<li>Sous quel temps D devient-il utile pour R2&nbsp;?</li>
+</ol>
+</div>
+<div class="exercice enonce">
+<p>Exercice 7.4 <em>Facile</em></p>
+<p><strong>Une tâche interdite.</strong> A n’a plus le droit de faire R4.</p>
+<ol type="1">
+<li>Dans le dernier tableau du chapitre, que devient le zéro de A en R4&nbsp;?</li>
+<li>Quelle colonne n’a plus de zéro&nbsp;? Retirez-lui son plus petit nombre.</li>
+<li>Donnez le nouveau meilleur choix, et son total. Combien coûte cette interdiction&nbsp;?</li>
+</ol>
+</div>
+<div class="exercice enonce">
+<p>Exercice 7.5 <em>Moyen</em></p>
+<p><strong>Trois camions.</strong> Trois camions vont sur trois chantiers. Le tableau donne la distance, en kilomètres.</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th style="text-align: left;"></th>
+<th style="text-align: right;">X</th>
+<th style="text-align: right;">Y</th>
+<th style="text-align: right;">Z</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">P</td>
+<td style="text-align: right;">6</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">9</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Q</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">5</td>
+<td style="text-align: right;">3</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">R</td>
+<td style="text-align: right;">8</td>
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">9</td>
+</tr>
+</tbody>
+</table>
+<ol type="1">
+<li>Simplifiez les lignes, puis les colonnes. Quelle est la première limite&nbsp;?</li>
+<li>Où est-on bloqué&nbsp;? Placez les traits.</li>
+<li>Faites la correction. Donnez le meilleur choix, et son total.</li>
+</ol>
+</div>
+<div class="exercice enonce">
+<p>Exercice 7.6 <em>Moyen</em></p>
+<p><strong>La cinquième personne.</strong> E fait les réparations du chapitre en 4, 2, 5 et 3 heures. On ajoute une tâche imaginaire, R5.</p>
+<ol type="1">
+<li>Pourquoi faut-il une cinquième colonne&nbsp;? Quels nombres contient-elle&nbsp;?</li>
+<li>On propose <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>u</mi><mo>=</mo><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo>,</mo><mn>1</mn><mo>,</mo><mn>1</mn><mo>,</mo><mn>1</mn><mo>,</mo><mn>0</mn><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">u=(1,1,1,1,0)</annotation></semantics></math> et <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>v</mi><mo>=</mo><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo>,</mo><mn>2</mn><mo>,</mo><mn>2</mn><mo>,</mo><mn>3</mn><mo>,</mo><mi>−</mi><mn>1</mn><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">v=(1,2,2,3,-1)</annotation></semantics></math>. Calculez les écarts.</li>
+<li>Prouvez que le meilleur total est 11 heures.</li>
+<li>Qui peut se reposer&nbsp;?</li>
+</ol>
+</div>
+<div class="exercice enonce">
+<p>Exercice 7.7 <em>Moyen</em></p>
+<p><strong>Le plus grand total.</strong> Trois enseignants, P, Q et R, prennent trois cours. Le tableau donne une note d’expérience, sur 10. On veut le plus <strong>grand</strong> total.</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th style="text-align: left;"></th>
+<th style="text-align: right;">Cours 1</th>
+<th style="text-align: right;">Cours 2</th>
+<th style="text-align: right;">Cours 3</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">P</td>
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">8</td>
+<td style="text-align: right;">4</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Q</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">9</td>
+<td style="text-align: right;">6</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">R</td>
+<td style="text-align: right;">9</td>
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">8</td>
+</tr>
+</tbody>
+</table>
+<ol type="1">
+<li>On donne d’abord les deux notes de 9. Quel est le total&nbsp;?</li>
+<li>Transformez le problème en problème de coût, avec <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>M</mi><mo>=</mo><mn>9</mn></mrow><annotation encoding="application/x-tex">M=9</annotation></semantics></math>.</li>
+<li>Trouvez le meilleur choix. Pourquoi la première idée était-elle mauvaise&nbsp;?</li>
+</ol>
+</div>
+<div class="exercice enonce">
+<p>Exercice 7.8 <em>Moyen</em></p>
+<p><strong>Deux tâches chacun.</strong> P et Q ont quatre tâches. Chacun doit en faire deux. P met 4, 6, 3 et 5 heures. Q met 6, 7, 6 et 9 heures.</p>
+<ol type="1">
+<li>Comment écrire ce problème avec un tableau carré&nbsp;?</li>
+<li>Supposez que Q fait tout. Combien d’heures gagne-t-on, pour chaque tâche donnée à P&nbsp;?</li>
+<li>Quel est le meilleur partage&nbsp;? Donnez son total.</li>
+</ol>
+</div>
+<div class="exercice enonce">
+<p>Exercice 7.9 <em>Moyen</em></p>
+<p><strong>Finir le plus tôt possible.</strong> Tous les techniciens commencent en même temps. L’atelier ferme quand le dernier a fini.</p>
+<ol type="1">
+<li>Avec le meilleur choix du chapitre, quand l’atelier ferme-t-il&nbsp;? Peut-on fermer plus tôt&nbsp;?</li>
+<li>Deux personnes ont deux tâches. La première met 1 ou 4 heures. La seconde met 4 ou 6 heures. Quel choix donne le plus petit total&nbsp;? Quel choix ferme le plus tôt&nbsp;?</li>
+<li>Que faut-il donc demander, avant de calculer&nbsp;?</li>
+</ol>
+</div>
+<div class="exercice enonce">
+<p>Exercice 7.10 <em>Avancé</em></p>
+<p><strong>Le bon seuil.</strong> Le meilleur total est <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>m</mi><annotation encoding="application/x-tex">m</annotation></semantics></math>. Dans le meilleur choix, la personne <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>i</mi><annotation encoding="application/x-tex">i</annotation></semantics></math> ne fait pas la tâche <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>j</mi><annotation encoding="application/x-tex">j</annotation></semantics></math>. Notons <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>F</mi><annotation encoding="application/x-tex">F</annotation></semantics></math> le meilleur total quand on <strong>oblige</strong> <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>i</mi><annotation encoding="application/x-tex">i</annotation></semantics></math> à faire <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>j</mi><annotation encoding="application/x-tex">j</annotation></semantics></math>.</p>
+<ol type="1">
+<li>On baisse <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>c</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><annotation encoding="application/x-tex">c_{ij}</annotation></semantics></math> de <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>b</mi><annotation encoding="application/x-tex">b</annotation></semantics></math> heures. Que devient <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>F</mi><annotation encoding="application/x-tex">F</annotation></semantics></math>&nbsp;? Que deviennent les choix sans la case <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mi>i</mi><mo>,</mo><mi>j</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(i,j)</annotation></semantics></math>&nbsp;?</li>
+<li>Montrez que cette baisse est utile si, et seulement si, <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>b</mi><mo>&gt;</mo><mi>F</mi><mo>−</mo><mi>m</mi></mrow><annotation encoding="application/x-tex">b&gt;F-m</annotation></semantics></math>.</li>
+<li>Montrez que <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>F</mi><mo>−</mo><mi>m</mi><mo>≥</mo><msub><mi>e</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub></mrow><annotation encoding="application/x-tex">F-m\ge e_{ij}</annotation></semantics></math>. Donnez un exemple du chapitre où <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>F</mi><mo>−</mo><mi>m</mi><mo>&gt;</mo><msub><mi>e</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub></mrow><annotation encoding="application/x-tex">F-m&gt;e_{ij}</annotation></semantics></math>.</li>
+</ol>
+</div>
+<div class="exercice enonce">
+<p>Exercice 7.11 <em>Avancé</em></p>
+<p><strong>Changer tous les temps.</strong> On a un tableau et son meilleur choix.</p>
+<ol type="1">
+<li>Chaque temps augmente de 1 heure. Le meilleur choix change-t-il&nbsp;? Et le total&nbsp;?</li>
+<li>Chaque temps est multiplié par 2. Mêmes questions.</li>
+<li>On remplace chaque temps par son carré. Montrez, avec les deux personnes de l’exercice 9, que le meilleur choix peut changer.</li>
+</ol>
+</div>
+<div class="exercice enonce">
+<p>Exercice 7.12 <em>Avancé</em></p>
+<p><strong>Du transport à l’affectation.</strong> L’usine P offre 2 caisses, et Q en offre 1. La ville 1 en demande 1, et la ville 2 en demande 2. Une caisse coûte 3 et 5 depuis P, puis 4 et 2 depuis Q.</p>
+<ol type="1">
+<li>Coupez P en deux «&nbsp;personnes&nbsp;», et la ville 2 en deux «&nbsp;tâches&nbsp;». Écrivez le tableau.</li>
+<li>Trouvez le meilleur choix, et traduisez-le en plan de transport.</li>
+<li>Montrez que tout transport en nombres entiers devient ainsi une affectation. Quelle est la taille du tableau pour l’exemple du chapitre 6&nbsp;? Est-ce une bonne idée&nbsp;?</li>
+</ol>
+</div>
+<p>Les solutions détaillées sont dans <a href="../../documents/gra-07-cor.html">un document séparé</a>.</p>
+</section>
+</section>
+<section id="références" class="level1">
+<h1>Références</h1>
+<div id="refs" class="references csl-bib-body hanging-indent" data-entry-spacing="0" data-line-spacing="2" role="list">
+<div id="ref-kuhn1955" class="csl-entry" role="listitem">
+Kuhn, H. W. (1955). The Hungarian Method for the Assignment Problem. <em>Naval Research Logistics Quarterly</em>, <em>2</em>(1–2), 83‑97. <a href="https://doi.org/10.1002/nav.3800020109">https://doi.org/10.1002/nav.3800020109</a>
+</div>
+<div id="ref-munkres1957" class="csl-entry" role="listitem">
+Munkres, J. (1957). Algorithms for the Assignment and Transportation Problems. <em>Journal of the Society for Industrial and Applied Mathematics</em>, <em>5</em>(1), 32‑38. <a href="https://doi.org/10.1137/0105003">https://doi.org/10.1137/0105003</a>
+</div>
+</div>
+<nav class="suite" aria-label="Chapitres voisins"><div><span>Chapitre précédent</span><a href="06-transport.html">Le problème de transport</a></div><div><span>Chapitre suivant</span>Couplages, prévu</div></nav>
+
+
+</section>
+
+</main> <!-- /main -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    // Ensure there is a toggle, if there isn't float one in the top right
+    if (window.document.querySelector('.quarto-color-scheme-toggle') === null) {
+      const toggle = window.document.createElement('button');
+      toggle.type = "button";
+      toggle.setAttribute("role", "switch");
+      toggle.setAttribute("aria-checked", "false");
+      toggle.classList.add('top-right');
+      toggle.classList.add('quarto-color-scheme-toggle');
+      toggle.setAttribute("aria-label", "Basculer le mode sombre");
+      toggle.onclick = function() { try { window.quartoToggleColorScheme(); } catch {} return false; };
+      const i = window.document.createElement("i");
+      i.classList.add('bi');
+      toggle.appendChild(i);
+      // Put the toggle in a landmark of its own, so that landmark navigation
+      // can reach it.
+      //
+      // The container is always a fresh direct child of body, and the toggle is
+      // never moved into page furniture that the theme or the author controls.
+      // The toggle is positioned against the page, so any ancestor that
+      // establishes a containing block captures it: a positioned element or a
+      // grid for position: absolute, and transform, filter, will-change or
+      // contain for position: fixed. A direct child of body has none of these
+      // to inherit, and the shift when one appears is silent and visual.
+      //
+      // ARIA says a document should have at most one banner, and axe reports a
+      // duplicate whether or not the banners carry distinct labels. So use a
+      // header when the page has no banner yet, and a named region otherwise.
+      //
+      // A header is a banner wherever it sits, unless it is inside sectioning
+      // content, so this cannot just look at the children of body: a custom
+      // page layout wraps the title block header in a plain div. An explicit
+      // role="banner" always counts.
+      const sectioning = 'article, aside, main, nav, section, [role="article"], [role="complementary"], [role="main"], [role="navigation"], [role="region"]';
+      const hasBanner = Array.from(
+        window.document.querySelectorAll('header:not([role]), [role="banner"]')
+      ).some(function(el) {
+        return el.hasAttribute("role") || el.closest(sectioning) === null;
+      });
+      const container = window.document.createElement(hasBanner ? "div" : "header");
+      if (hasBanner) {
+        container.setAttribute("role", "region");
+        container.setAttribute("aria-label", "Basculer le mode sombre");
+      }
+      container.classList.add('quarto-color-scheme-toggle-container');
+      container.appendChild(toggle);
+      window.document.body.appendChild(container);
+    }
+    setColorSchemeToggle(hasAlternateSentinel())
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copié");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copié");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp("https:\/\/kebhic\.github\.io\/optim\/");
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+      window.quartoDecorateExternalLinks = function (root) {
+     var links = (root || window.document).querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+          if (!link.classList.contains('no-external-icon')) {
+          }
+        }
+      }
+      };
+      window.quartoDecorateExternalLinks(window.document);
+    // Esc closes the popup (WCAG 1.4.13) and focus leaving both trigger and
+    // popup closes it (WCAG 2.4.11); tippy handles neither for interactive popups.
+    const hideOnEscAndFocusOut = {
+      name: 'hideOnEscAndFocusOut',
+      defaultValue: true,
+      fn(instance) {
+        const dismiss = () => {
+          // A show scheduled by the trigger delay would otherwise reopen it
+          instance.clearDelayTimeouts();
+          instance.hide();
+        };
+        const onKeyDown = (event) => {
+          if (event.key !== 'Escape') {
+            return;
+          }
+          // Keep Esc from also reaching page handlers (e.g. reveal.js overview),
+          // except an open reveal.js slide menu, which Esc should close too.
+          // The menu handles keys only when its keyboard option is on.
+          const menuHandlesEsc = window.Reveal?.getPlugin?.('menu')?.isOpen() &&
+            window.Reveal.getConfig().menu?.keyboard !== false;
+          if (!menuHandlesEsc) {
+            event.stopPropagation();
+          }
+          if (instance.popper.contains(window.document.activeElement)) {
+            // Disabled while refocusing so the focus trigger does not reopen it
+            instance.disable();
+            instance.reference.focus();
+            instance.enable();
+          }
+          dismiss();
+        };
+        const onFocusOut = (event) => {
+          const target = event.relatedTarget;
+          if (target && !instance.reference.contains(target) &&
+              !instance.popper.contains(target)) {
+            dismiss();
+          }
+        };
+        // On the trigger too: a click trigger (code-annotations: select) has no
+        // blur handling. Attached for the instance's lifetime so leaving the
+        // trigger also cancels a show still pending on the trigger delay.
+        instance.reference.addEventListener('focusout', onFocusOut);
+        return {
+          onShow() {
+            window.document.addEventListener('keydown', onKeyDown, true);
+            instance.popper.addEventListener('focusout', onFocusOut);
+          },
+          onHide() {
+            window.document.removeEventListener('keydown', onKeyDown, true);
+            instance.popper.removeEventListener('focusout', onFocusOut);
+          },
+          onDestroy() {
+            instance.reference.removeEventListener('focusout', onFocusOut);
+          },
+        };
+      },
+    };
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+        plugins: [hideOnEscAndFocusOut],
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          // Each band is positioned against its own containing block, which is
+          // not the offsetParent of the lines, so place it from client rects.
+          const placeBand = (band, firstEl, lastEl, codeBlock) => {
+            const container = band.offsetParent;
+            if (container === null) {
+              return;
+            }
+            const containerRect = container.getBoundingClientRect();
+            // Reveal.js scales slides with a transform, so convert client
+            // pixels back to the CSS pixels of the container.
+            const scale = containerRect.height / container.offsetHeight || 1;
+            const firstRect = firstEl.getBoundingClientRect();
+            const lastRect = lastEl.getBoundingClientRect();
+            const top = (firstRect.top - containerRect.top) / scale - container.clientTop + container.scrollTop;
+            const height = (lastRect.bottom - firstRect.top) / scale;
+            band.style.top = top - 2 + "px";
+            band.style.height = height + 4 + "px";
+            if (codeBlock) {
+              // Without the copy button wrapper, the containing block is wider
+              // than the code block, so span the code block explicitly.
+              const blockRect = codeBlock.getBoundingClientRect();
+              band.style.left = (blockRect.left - containerRect.left) / scale - container.clientLeft + container.scrollLeft + "px";
+              band.style.width = blockRect.width / scale + "px";
+            }
+          };
+          if (lineIds.length > 0) {
+            const el = window.document.getElementById(lineIds[0]);
+            const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+            const parent = el.parentElement.parentElement;
+            // cook up a div (if necessary) and position it
+            let div = window.document.getElementById("code-annotation-line-highlight");
+            if (div === null) {
+              div = window.document.createElement("div");
+              div.setAttribute("id", "code-annotation-line-highlight");
+              div.style.position = 'absolute';
+              parent.appendChild(div);
+            }
+            placeBand(div, el, lastEl, parent.closest("div.sourceCode") || parent);
+            let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+            if (gutterDiv === null) {
+              gutterDiv = window.document.createElement("div");
+              gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+              gutterDiv.style.position = 'absolute';
+              const codeCell = window.document.getElementById(targetCell);
+              const gutter = codeCell.querySelector('.code-annotation-gutter');
+              gutter.appendChild(gutterDiv);
+            }
+            placeBand(gutterDiv, el, lastEl);
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+  <script type="application/javascript">
+  window.quartoScrollableRegionsLabels = {"code":"Code défilable","output":"Sortie défilable"};
+  </script>
+</div> <!-- /content -->
+<footer class="footer">
+  <div class="nav-footer">
+    <div class="nav-footer-left">
+      &nbsp;
+    </div>   
+    <div class="nav-footer-center">
+<div class="pied">
+<div>
+<p>
+<strong>OPTIM</strong>
+</p>
+<p>
+Hicham Kebieche, Université Abderrahmane Mira de Béjaïa
+</p>
+<p>
+Textes&nbsp;: <a class="ligne" href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.fr">CC BY-NC-SA 4.0</a>. Programmes&nbsp;: MIT.
+</p>
+</div>
+<div>
+<a href="../../projet/index.html">Le projet</a><a href="../../projet/avancement.html">Avancement</a><a href="https://github.com/kebhic/optim">Sources du site</a>
+</div>
+<div>
+<a href="https://kebhic.github.io/mathematics/">Mathématiques</a><a href="https://kebhic.github.io/micro/">Microéconomie</a><a href="https://kebhic.github.io/macro/">Macroéconomie</a><a href="https://kebhic.github.io/stat_proba/">Statistique et probabilités</a><a href="https://kebhic.github.io/econometrics/">Econometrics</a>
+</div>
+</div>
+</div>
+    <div class="nav-footer-right">
+      &nbsp;
+    </div>
+  </div>
+</footer>
+
+
+
+
+</body></html>
