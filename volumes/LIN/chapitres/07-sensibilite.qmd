@@ -1,0 +1,392 @@
+---
+title: "Analyse de sensibilité"
+chapitre: 7
+metadata-files: [../../../commun/latex/pdf.yml]
+include-before-body:
+  text: '\ouverture{Programmation linéaire, chapitre 7}{Analyse\newline de sensibilité}{Licence 3}{Programmation linéaire, chapitre 7}'
+---
+
+::: {.objectifs}
+Après ce chapitre, vous saurez :
+
+- dire jusqu'où un gain peut changer sans changer le plan ;
+- dire jusqu'où une ressource peut changer sans changer les prix ;
+- traiter plusieurs changements à la fois ;
+- lire le rapport d'un logiciel, et éviter ses pièges ;
+- écrire une page claire pour celui qui décide.
+
+Il faut avoir lu les chapitres 1 à 6.
+:::
+
+# Un plan bon aujourd'hui {#probleme}
+
+La conserverie a son meilleur plan : 10 lots de jus et 30 lots de sauce, avec un gain de 220. Les nombres sont fictifs.
+$$\begin{aligned}\text{maximiser}\quad&4x_1+9x_2+6x_3\\\text{avec}\quad&x_1+2x_2+x_3\le40&&\text{(tomates)}\\&x_1+3x_2+2x_3\le70&&\text{(cuisson)}\\&x_1+3x_2+x_3\le80&&\text{(mise en boîte)}\end{aligned}$$
+
+La directrice regarde ces nombres avec méfiance. « Le gain de 4 pour le jus, c'est une estimation. Et les 40 tonnes de tomates dépendent de la récolte. Si je me trompe un peu, faut-il tout changer ? »
+
+On pourrait refaire le calcul pour chaque nouvelle valeur. Mais le dernier tableau contient déjà la réponse. Ce chapitre apprend à la lire.
+
+:::: {.tableau}
+$$\begin{array}{c|cccccc|c}&x_1&x_2&x_3&e_1&e_2&e_3&\\\hline x_1&1&1&0&2&-1&0&10\\x_3&0&1&1&-1&1&0&30\\e_3&0&1&0&-1&0&1&40\\\hline&0&-1&0&-2&-2&0&-220\end{array}$$
+::::
+
+# Deux questions différentes {#deux-cas}
+
+Un plan reste le meilleur quand deux conditions sont vraies (chapitre 5) :
+
+1. le plan est **possible** : $B^{-1}b\ge0$ ;
+2. les prix sont **bons** : aucun gain net $c_j-c_BB^{-1}a_j$ n'est positif.
+
+Les gains $c$ n'apparaissent que dans la deuxième. Les ressources $b$ n'apparaissent que dans la première. Cela donne deux études séparées.
+
+![Ce qui tient et ce qui bouge, à l'intérieur des bornes.](../figures/deux-cas.svg){#dessin-deux-cas}
+
+::: {.attention titre="Ne pas confondre"}
+Quand un gain change un peu, le **plan** ne bouge pas du tout. Quand une ressource change un peu, les **prix** ne bougent pas, mais le plan bouge tout de suite. On dit souvent, trop vite, que « la solution ne change pas ».
+:::
+
+# Changer un gain {#gain}
+
+## Un produit que l'on ne fabrique pas
+
+Le concentré rapporte 9, et son gain net est $-1$. Ses ressources valent 10. Son gain peut donc **monter jusqu'à 10** sans rien changer. S'il baisse, on a encore moins envie d'en faire : il n'y a pas de borne vers le bas.
+
+Au-delà de 10, le gain net devient positif, et le concentré entre dans le plan.
+
+## Un produit que l'on fabrique
+
+Le jus est dans la base. Supposons qu'il rapporte $4+\delta$. Les prix changent, et tous les gains nets aussi. La ligne du jus, dans le tableau, dit comment :
+$$x_1=10-x_2-2e_1+e_2 .$$
+Le gain total était $220-x_2-2e_1-2e_2$. On ajoute $\delta\,x_1$ :
+$$220+10\,\delta-(1+\delta)\,x_2-(2+2\delta)\,e_1-(2-\delta)\,e_2 .$$
+
+Le plan reste le meilleur si les trois parenthèses sont positives ou nulles :
+$$\delta\ge-1,\qquad\delta\ge-1,\qquad\delta\le2 .$$
+Le gain du jus peut donc aller de $4-1=3$ à $4+2=6$. Dans cet intervalle, le plan est toujours $(10,0,30)$, et le total bouge de 10 par unité, car on fait 10 lots.
+
+Pour la sauce, la ligne est $x_3=30-x_2+e_1-e_2$. On trouve $\delta\ge-1$, $\delta\le2$ et $\delta\ge-2$. Son gain peut aller de 5 à 8.
+
+::: {#th-gain .theoreme titre="Intervalle d'un gain"}
+On part d'un dernier tableau, avec les gains nets $r_j\le0$.
+
+1. Si le produit $k$ est **hors de la base**, la base reste la bonne tant que son gain ne dépasse pas $c_k-r_k$, c'est-à-dire la valeur de ses ressources.
+2. Si le produit $k$ est **dans la base**, soit $\alpha_j$ les nombres de sa ligne. Son gain peut devenir $c_k+\delta$ tant que, pour chaque inconnue $j$ hors base,
+$$\delta\ge\frac{r_j}{\alpha_j}\ \text{ si }\alpha_j>0,\qquad\delta\le\frac{r_j}{\alpha_j}\ \text{ si }\alpha_j<0 .$$
+:::
+
+::: {.preuve}
+*1.* Les prix $c_BB^{-1}$ ne contiennent pas $c_k$. Seul le gain net de $k$ change : il devient $r_k+\delta$. Il reste négatif ou nul tant que $\delta\le-r_k$.
+
+*2.* On ajoute $\delta\,x_k$ au gain. Or $x_k=b_k'-\sum_j\alpha_jx_j$, où la somme porte sur les inconnues hors base, et $b_k'$ est la valeur de $x_k$. Le nouveau gain net de $j$ est donc $r_j-\delta\,\alpha_j$. Il est négatif ou nul si $\delta\,\alpha_j\ge r_j$. On divise par $\alpha_j$, en retournant l'inégalité quand $\alpha_j$ est négatif.
+:::
+
+## Au-delà des bornes
+
+Que se passe-t-il à la borne ? Un gain net devient nul : l'inconnue correspondante peut entrer sans rien coûter. Juste après, elle entre vraiment.
+
+![Le meilleur gain total, selon ce que rapporte un lot de jus.](../figures/jus.svg){#dessin-jus}
+
+- **Sous 3**, le jus ne vaut plus la peine. On peut faire 35 lots de sauce, avec un gain de 210. Un autre plan fait aussi bien : 10 lots de concentré et 20 de sauce. On garde le plus simple.
+- **Au-dessus de 6**, le jus rapporte plus que la sauce avec la même tonne de tomates. On ne fait plus que du jus : 40 lots.
+
+Entre 3 et 6, on peut se tromper sur le gain du jus. Le plan est quand même le bon.
+
+# Changer une ressource {#ressource}
+
+La conserverie reçoit $40+\delta$ tonnes. Le plan de la base est $B^{-1}b$. Il change de $\delta$ fois la première colonne de $B^{-1}$. Cette colonne est dans le tableau, sous $e_1$ : $(2,-1,-1)$.
+$$x_1=10+2\delta,\qquad x_3=30-\delta,\qquad e_3=40-\delta .$$
+
+Les trois valeurs doivent rester positives ou nulles : $\delta\ge-5$, $\delta\le30$ et $\delta\le40$. Les tomates peuvent donc aller de 35 à 70 tonnes. Dans cet intervalle, les prix restent $(2,2,0)$, et chaque tonne rapporte 2.
+
+Le même calcul, sous $e_2$ et sous $e_3$, donne :
+
+- cuisson : $x_1=10-\delta$ et $x_3=30+\delta$, donc de 40 à 80 heures ;
+- mise en boîte : $e_3=40+\delta$, donc à partir de 40 heures.
+
+::: {#th-ressource .theoreme titre="Intervalle d'une ressource"}
+Soit $x_i$ les valeurs de la base, et $\beta_i$ les nombres de la colonne $k$ de $B^{-1}$. La ressource $k$ peut devenir $b_k+\delta$, avec les mêmes prix, tant que, pour chaque ligne $i$,
+$$\delta\ge-\frac{x_i}{\beta_i}\ \text{ si }\beta_i>0,\qquad\delta\le-\frac{x_i}{\beta_i}\ \text{ si }\beta_i<0 .$$
+Le gain total change alors de $y_k\,\delta$.
+:::
+
+::: {.preuve}
+Les gains nets ne contiennent pas $b$ : ils restent négatifs ou nuls. Il suffit donc que le plan reste possible. Il devient $x_i+\delta\,\beta_i$, et l'on demande $x_i+\delta\,\beta_i\ge0$. Le gain est $y\,b$, et $b$ change seulement dans sa place $k$.
+:::
+
+La ligne « cuisson » se lit aussi en mots. Une heure de plus fait un lot de sauce de plus, et un lot de jus de moins : gain $6-4=2$. C'est bien le prix fictif. Cet échange s'arrête quand il n'y a plus de jus, après 10 heures.
+
+# Ce qui est solide, ce qui est fragile {#marges}
+
+Comparer 1 dinar et 5 tonnes n'a pas de sens. On compare donc les marges en pour cent de la valeur actuelle.
+
+![La marge de chaque nombre, quand il change seul. En rouge, les marges de moins de 15 %.](../figures/marges.svg){#dessin-marges}
+
+Trois points sont fragiles.
+
+- Le gain du **concentré** : une erreur de 11 % suffit pour changer le plan.
+- Les **tomates** en baisse : au-delà de 12,5 % de perte, une tonne vaut 6, et non plus 2.
+- La **cuisson** en hausse : après 14 %, une heure de plus ne vaut plus rien.
+
+C'est là qu'il faut vérifier les données. Pour la mise en boîte, une estimation grossière suffit.
+
+# Plusieurs changements à la fois {#cent}
+
+## La règle des 100 %
+
+Les intervalles précédents supposent qu'**un seul** nombre change. Et si la conserverie reçoit 15 tonnes de plus, avec 5 heures de cuisson de plus ?
+
+Seules, les tomates peuvent monter de 30, et la cuisson de 10. On utilise donc $\frac{15}{30}=50\ \%$ de la première marge, et $\frac5{10}=50\ \%$ de la seconde. Le total est de 100 %.
+
+::: {#th-cent .theoreme titre="La règle des 100 %"}
+Plusieurs ressources changent ensemble. Pour chacune, on calcule la **part** de sa marge que l'on utilise, dans le sens du changement. Si la somme des parts ne dépasse pas 100 %, la base reste la bonne, et les prix ne changent pas.
+
+La même règle vaut pour plusieurs gains : si la somme des parts ne dépasse pas 100 %, le plan ne change pas.
+:::
+
+::: {.preuve}
+Pour les ressources, soit $b$ les quantités actuelles, $m_k$ la marge de la ressource $k$ dans le sens du changement, et $\lambda_k$ la part utilisée. Notons $u_k$ la colonne qui contient seulement $\pm1$ à la place $k$. Les nouvelles quantités sont
+$$b+\sum_k\lambda_km_ku_k=\Big(1-\sum_k\lambda_k\Big)\,b+\sum_k\lambda_k\,(b+m_ku_k) .$$
+C'est une moyenne de vecteurs, avec des poids positifs ou nuls de somme 1. Pour chacun de ces vecteurs, la base donne un plan possible, par définition de la marge. On multiplie par $B^{-1}$ : le nouveau plan est la même moyenne de plans possibles. Il est donc positif ou nul.
+
+Si une marge est sans limite, on la remplace par un nombre aussi grand que l'on veut : sa part devient aussi petite que l'on veut.
+
+Pour les gains, la preuve est la même. Les gains nets dépendent de $c$ de façon linéaire, et une moyenne de nombres négatifs ou nuls est négative ou nulle.
+:::
+
+Avec 55 tonnes et 75 heures, les prix tiennent donc. Le gain passe à $220+15\times2+5\times2=260$, et le plan est $(35,0,20)$.
+
+## Une règle prudente
+
+La règle dit « c'est sûr ». Elle ne dit jamais « c'est impossible ». Avec 30 tonnes et 30 heures de plus, la somme des parts est $100+300=400\ \%$. Pourtant, les prix tiennent encore, avec le plan $(40,0,30)$ et un gain de 340.
+
+![En foncé, ce que la règle garantit. En clair, tout ce qui marche vraiment.](../figures/cent.svg){#dessin-cent}
+
+Pourquoi ? Plus de tomates et plus de cuisson **ensemble** permettent de tout augmenter. Les deux changements s'aident. S'ils se gênent, la règle est plus proche de la vérité. Avec 3 tonnes de moins et 6 heures de plus, la somme est de 120 %, et les prix changent vraiment.
+
+Quand la somme dépasse 100 %, il faut donc vérifier : on calcule $B^{-1}b$, ou l'on refait le calcul.
+
+# Changer une recette {#recette}
+
+Une nouvelle machine cuit la sauce plus vite. Un lot demande $a$ heures au lieu de 2. Ici, un nombre de la matrice change, dans une colonne **de la base**. L'inverse change aussi, et il n'y a pas de règle simple. Mais on peut refaire le calcul avec la même base.
+
+*Le plan.* On garde $x_1+x_3=40$ et $x_1+a\,x_3=70$. Donc $x_3=\dfrac{30}{a-1}$ et $x_1=40-x_3$.
+
+*Les prix.* Le jus et la sauce paient juste leurs ressources : $y_1+y_2=4$ et $y_1+a\,y_2=6$. Donc $y_2=\dfrac2{a-1}$ et $y_1=4-y_2$.
+
+Il reste à vérifier.
+
+- $x_1\ge0$ demande $a\ge1{,}75$.
+- $y_1\ge0$ demande $a\ge1{,}5$.
+- Le concentré doit rester trop cher : $2y_1+3y_2=8+y_2\ge9$, donc $y_2\ge1$ et $a\le3$.
+
+La base est la bonne pour $a$ entre 1,75 et 3 heures. Avec $a=1{,}8$, on trouve $x_3=37{,}5$ et $x_1=2{,}5$. Le gain est $10+225=235$. La machine rapporte 15 : on ne la paiera pas plus.
+
+Pour un produit **hors de la base**, c'est plus simple : les prix ne changent pas. Le concentré vaut $2\times2+h\times2$, s'il demande $h$ heures de cuisson. Il devient intéressant si $4+2h<9$, donc sous 2,5 heures.
+
+::: {.methode titre="Et si l'on ajoute quelque chose ?"}
+- **Un nouveau produit** : calculer son gain net avec les prix. S'il est positif, continuer le simplexe (chapitre 5).
+- **Une nouvelle contrainte** : regarder si le plan la respecte. Si non, faire le simplexe dual (chapitre 6).
+:::
+
+# Lire le rapport d'un logiciel {#rapport}
+
+Presque tous les logiciels donnent ces intervalles, sous des noms anglais.
+
+| Dans le rapport | Dans ce cours |
+|:---------------------|:----------------------------------|
+| *reduced cost* | gain net |
+| *shadow price*, *dual value* | prix fictif |
+| *allowable increase* | marge vers le haut |
+| *allowable decrease* | marge vers le bas |
+| *slack* | écart, ce qui reste |
+
+Trois pièges attendent le lecteur.
+
+::: {.attention titre="Piège 1 : le sommet dégénéré"}
+Avec **35 tonnes** de tomates, le meilleur plan est $(0,0,35)$. Deux bases donnent ce plan.
+
+| Base | Prix | Tomates | Gain de la sauce |
+|:--|:-:|:-:|:-:|
+| $x_1,x_3,e_3$ | (2, 2, 0) | de 35 à 70 | de 5 à 8 |
+| $x_3,e_2,e_3$ | (6, 0, 0) | de 0 à 35 | à partir de 4,5 |
+
+Un logiciel n'affiche qu'une ligne, selon le chemin suivi. Les deux sont justes, mais aucune n'est complète. Une tonne de **plus** vaut 2. Une tonne de **moins** coûte 6. Et le plan reste le meilleur dès que la sauce rapporte 4,5.
+:::
+
+Un signe doit alerter : une marge **nulle** dans le rapport. Ici, chaque base a une borne exactement à 35 tonnes.
+
+- **Piège 2 : un seul changement à la fois.** Les intervalles du rapport ne se combinent pas. Il faut la règle des 100 %, ou un nouveau calcul.
+- **Piège 3 : les signes.** Selon le logiciel, un problème de minimisation ou une contrainte $\ge$ change le signe des prix. On vérifie sur un petit exemple connu.
+
+::: {.reperes titre="« Soyez prudents ! »"}
+La règle des 100 % vient du livre de Stephen Bradley, Arnoldo Hax et Thomas Magnanti [-@bradley1977]. Vingt ans plus tard, Benjamin Jansen et ses collègues publient un article dont le titre se termine par « soyez prudents ! ». Ils y rapprochent la théorie et la pratique, avec le modèle d'une raffinerie [@jansen1997].
+:::
+
+# Une page pour la directrice {#page}
+
+L'analyse n'est utile que si celui qui décide la comprend. Voici un modèle.
+
+::: {.exemple titre="La note de l'analyste"}
+**Le plan.** Faire 10 lots de jus et 30 lots de sauce. Pas de concentré. Le gain prévu est de 220.
+
+**Ce qui est solide.** Le plan reste le même si un lot de jus rapporte entre 3 et 6, ou un lot de sauce entre 5 et 8.
+
+**Ce qui est fragile.** Si un lot de concentré rapportait plus de 10, au lieu de 9, il faudrait en faire. Merci de vérifier ce chiffre.
+
+**Ce qui vaut la peine.** Une tonne de tomates de plus rapporte 2, jusqu'à 70 tonnes. Une heure de cuisson de plus rapporte 2, jusqu'à 80 heures. Des heures de mise en boîte en plus ne servent à rien.
+
+**Le risque.** Sous 35 tonnes de tomates, chaque tonne perdue coûte 6, et non 2.
+:::
+
+La note ne parle ni de base, ni de tableau. Elle donne des décisions, des limites, et une question.
+
+::: {.content-visible when-format="html"}
+```{=html}
+<div class="essai" id="essai"><p class="essai-t">Essayez : changez quatre nombres</p><div class="arrivees"><label for="es-1">Gain du jus : <output id="es-1o">4</output><input type="range" id="es-1" min="0" max="10" step="0.5" value="4"></label><label for="es-2">Gain de la sauce : <output id="es-2o">6</output><input type="range" id="es-2" min="0" max="10" step="0.5" value="6"></label><label for="es-3">Tomates : <output id="es-3o">40</output><input type="range" id="es-3" min="0" max="90" step="1" value="40"></label><label for="es-4">Cuisson : <output id="es-4o">70</output><input type="range" id="es-4" min="0" max="110" step="1" value="70"></label></div><svg id="es-svg" role="img" aria-label="Parts des marges utilisées, pour les gains et pour les ressources"></svg><p id="es-lu" aria-live="polite"></p></div>
+<script src="../../_commun/essai-marges.js"></script>
+```
+:::
+
+# Vérifier par le calcul {#calcul}
+
+## Avec R
+
+La fonction part de la base finale. Elle calcule tous les intervalles, avec les deux théorèmes.
+
+```r
+rapport <- function(A, b, gain, base) {
+  m <- nrow(A); n <- ncol(A)
+  Tout <- cbind(A, diag(m)); g <- c(gain, rep(0, m))
+  Inv <- solve(Tout[, base])
+  plan <- drop(Inv %*% b)
+  prix <- drop(g[base] %*% Inv)
+  Tab <- Inv %*% Tout                       # le tableau final
+  net <- g - drop(prix %*% Tout)
+  hors <- setdiff(1:(n + m), base)
+  bornes <- function(q, d) c(baisse = max(-Inf, q[d > 0]),
+                             hausse = min(Inf, q[d < 0]))
+  G <- t(sapply(1:n, function(j) {
+    if (!(j %in% base)) return(c(baisse = -Inf, hausse = -net[j]))
+    ligne <- Tab[match(j, base), hors]
+    bornes(net[hors] / ligne, ligne)
+  }))
+  R <- t(sapply(1:m, function(k)
+    bornes(-plan / Inv[, k], Inv[, k])))
+  rownames(G) <- c("jus", "concentre", "sauce")[1:n]
+  rownames(R) <- c("tomates", "cuisson", "mise")[1:m]
+  list(gains = cbind(valeur = gain, de = gain + G[, 1],
+                     a = gain + G[, 2]),
+       ressources = cbind(valeur = b, prix = prix,
+                          de = b + R[, 1], a = b + R[, 2]))
+}
+A <- rbind(c(1, 2, 1), c(1, 3, 2), c(1, 3, 1))
+rapport(A, c(40, 70, 80), c(4, 9, 6), c(1, 3, 6))
+```
+
+::: {.sortie}
+```
+$gains
+          valeur   de  a
+jus            4    3  6
+concentre      9 -Inf 10
+sauce          6    5  8
+
+$ressources
+        valeur prix de   a
+tomates     40    2 35  70
+cuisson     70    2 40  80
+mise        80    0 40 Inf
+```
+:::
+
+On retrouve les six intervalles de la main.
+
+## Avec Python
+
+On vérifie la règle des 100 % sur quatre changements, avec un solveur. Puis on regarde le sommet dégénéré avec ses deux bases. Le gain de la sauce est essayé de 0 à 12, par pas de 0,25.
+
+```python
+import numpy as np
+from scipy.optimize import linprog
+A = np.array([[1, 2, 1], [1, 3, 2], [1, 3, 1]], float)
+b, c = np.array([40, 70, 80.]), np.array([4, 9, 6.])
+Tout = np.hstack([A, np.eye(3)])
+def tient(base, b, c):                 # la base est-elle la bonne ?
+    g = np.append(c, [0, 0, 0])
+    plan = np.linalg.solve(Tout[:, base], b)
+    prix = np.linalg.solve(Tout[:, base].T, g[base])
+    net = g - prix @ Tout
+    return bool(plan.min() > -1e-9 and net.max() < 1e-9)
+def meilleur(b, c):
+    r = linprog(-c, A, b)
+    return [round(float(v), 2) + 0.0 for v in r.x], round(-r.fun, 2)
+base = [0, 2, 5]                       # jus, sauce, écart de mise
+baisse, hausse = np.array([5, 30, 40]), np.array([30, 10, np.inf])
+def part(d):                           # la règle des 100 %
+    return float(sum(np.where(d > 0, d / hausse, -d / baisse)))
+print("ressources en plus")
+for d in ([15, 5, 0], [10, -15, 0], [30, 30, 0], [-3, 6, 0]):
+    d = np.array(d, float)
+    print(d, f"part {part(d):.0%}", "prix gardés :",
+          tient(base, b + d, c), *meilleur(b + d, c))
+print("un sommet dégénéré, avec 35 tonnes")
+b35 = np.array([35, 70, 80.])
+for base in ([0, 2, 5], [2, 4, 5]):
+    g = np.append(c, [0, 0, 0])
+    prix = np.linalg.solve(Tout[:, base].T, g[base])
+    bons = [s for s in np.arange(0, 12.01, 0.25)
+            if tient(base, b35, np.array([4, 9, s]))]
+    print("prix", prix.round(6) + 0.0,
+          "sauce de", bons[0], "à", bons[-1])
+```
+
+::: {.sortie}
+```
+ressources en plus
+[15.  5.  0.] part 100% prix gardés : True [35.0, 0.0, 20.0] 260.0
+[ 10. -15.   0.] part 83% prix gardés : True [45.0, 0.0, 5.0] 210.0
+[30. 30.  0.] part 400% prix gardés : True [40.0, 0.0, 30.0] 340.0
+[-3.  6.  0.] part 120% prix gardés : False [0.0, 0.0, 37.0] 222.0
+un sommet dégénéré, avec 35 tonnes
+prix [2. 2. 0.] sauce de 5.0 à 8.0
+prix [6. 0. 0.] sauce de 4.5 à 12.0
+```
+:::
+
+À 100 % ou moins, les prix sont toujours gardés. Au-dessus, tout peut arriver. Et les deux bases du sommet dégénéré donnent bien deux réponses. Le nombre 12 est seulement la fin de notre essai.
+
+# Synthèse {#synthese}
+
+::: {.retenir}
+| Ce qui change | Ce qui tient | Comment trouver les bornes |
+|:----------------------|:----------------------|:---------------------------|
+| un gain, hors base | le plan | valeur des ressources |
+| un gain, dans la base | le plan | sa ligne et les gains nets |
+| une ressource | les prix | le plan et une colonne |
+| plusieurs nombres | la base, sous 100 % | somme des parts |
+| une recette | parfois la base | refaire plan et prix |
+:::
+
+Nous avons étudié de petits changements autour du plan. Mais une directrice peut demander : « Montrez-moi le meilleur gain pour **toutes** les quantités de tomates, de 0 à 100 tonnes. » Il faut alors passer de base en base, d'un bout à l'autre. C'est la programmation paramétrique, le sujet du chapitre 8.
+
+# Questions et exercices {#exercices}
+
+## Questions de compréhension
+
+1. Pourquoi un petit changement de gain ne change-t-il pas du tout le plan ?
+2. Pourquoi un petit changement de ressource change-t-il le plan, mais pas les prix ?
+3. La somme des parts est de 130 %. Que peut-on conclure ?
+4. Que signale une marge nulle dans un rapport ?
+5. Quels nombres faut-il vérifier en premier, et pourquoi ?
+
+## Exercices
+
+{{< include ../exercices/_07-enonces.qmd >}}
+
+Les solutions détaillées sont dans un document séparé.
+
+# Références {.unnumbered}
+
+::: {#refs}
+:::
