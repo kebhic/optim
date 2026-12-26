@@ -1,0 +1,1669 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="fr" xml:lang="fr"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.11.10">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+<meta name="description" content="Gestion de projet&nbsp;: PERT et CPM, chapitre 2.">
+
+<title>Calculer les dates – OPTIM</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+/* CSS for citations */
+div.csl-bib-body { }
+div.csl-entry {
+  clear: both;
+  margin-bottom: 0em;
+}
+.hanging-indent div.csl-entry {
+  margin-left:2em;
+  text-indent:-2em;
+}
+div.csl-left-margin {
+  min-width:2em;
+  float:left;
+}
+div.csl-right-inline {
+  margin-left:2em;
+  padding-left:1em;
+}
+div.csl-indent {
+  margin-left: 2em;
+}</style>
+
+
+<script src="../../site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="../../site_libs/quarto-nav/headroom.min.js"></script>
+<script src="../../site_libs/clipboard/clipboard.min.js"></script>
+<script src="../../site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="../../site_libs/quarto-search/fuse.min.js"></script>
+<script src="../../site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="../../">
+<script src="../../site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="../../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="../../site_libs/quarto-html/scrollable-regions/scrollable-regions.js" type="module"></script>
+<script src="../../site_libs/quarto-html/popper.min.js"></script>
+<script src="../../site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="../../site_libs/quarto-html/anchor.min.js"></script>
+<link href="../../site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="../../site_libs/quarto-html/quarto-syntax-highlighting-f464d875ff700da5945df5f7ee5c383a.css" rel="stylesheet" class="quarto-color-scheme" id="quarto-text-highlighting-styles">
+<link href="../../site_libs/quarto-html/quarto-syntax-highlighting-dark-415d9d4835c8cb3f7f86b86795a7156b.css" rel="stylesheet" class="quarto-color-scheme quarto-color-alternate" id="quarto-text-highlighting-styles">
+<link href="../../site_libs/quarto-html/quarto-syntax-highlighting-f464d875ff700da5945df5f7ee5c383a.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
+<script src="../../site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="../../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="../../site_libs/bootstrap/bootstrap-3a33d8d969700d01769455d857638825.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="../../site_libs/bootstrap/bootstrap-dark-b1ff1ba9860619438314f42559710dbe.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<link href="../../site_libs/bootstrap/bootstrap-3a33d8d969700d01769455d857638825.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "navbar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "end",
+  "type": "overlay",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "language": {
+    "search-no-results-text": "Pas de résultats",
+    "search-matching-documents-text": "documents trouvés",
+    "search-copy-link-title": "Copier le lien vers la recherche",
+    "search-hide-matches-text": "Cacher les correspondances additionnelles",
+    "search-more-match-text": "correspondance de plus dans ce document",
+    "search-more-matches-text": "correspondances de plus dans ce document",
+    "search-clear-button-title": "Effacer",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Annuler",
+    "search-submit-button-title": "Envoyer",
+    "search-label": "Recherche"
+  }
+}</script>
+
+
+<link rel="stylesheet" href="../../_commun/jetons.css">
+<link rel="stylesheet" href="../../_commun/site.css">
+<link rel="canonical" href="https://kebhic.github.io/optim/lire/prj/02-dates.html">
+</head>
+
+<body class="nav-fixed chapitre lecture quarto-light"><a id="quarto-skip-link" class="visually-hidden-focusable" href="#quarto-document-content">Aller au contenu principal</a><script id="quarto-html-before-body" type="application/javascript">
+    const toggleBodyColorMode = (bsSheetEl) => {
+      const mode = bsSheetEl.getAttribute("data-mode");
+      const bodyEl = window.document.querySelector("body");
+      if (mode === "dark") {
+        bodyEl.classList.add("quarto-dark");
+        bodyEl.classList.remove("quarto-light");
+      } else {
+        bodyEl.classList.add("quarto-light");
+        bodyEl.classList.remove("quarto-dark");
+      }
+    }
+    const toggleBodyColorPrimary = () => {
+      const bsSheetEl = window.document.querySelector("link#quarto-bootstrap:not([rel=disabled-stylesheet])");
+      if (bsSheetEl) {
+        toggleBodyColorMode(bsSheetEl);
+      }
+    }
+    const setColorSchemeToggle = (alternate) => {
+      const toggles = window.document.querySelectorAll('.quarto-color-scheme-toggle');
+      for (let i=0; i < toggles.length; i++) {
+        const toggle = toggles[i];
+        if (toggle) {
+          toggle.setAttribute("aria-checked", alternate ? "true" : "false");
+          if (alternate) {
+            toggle.classList.add("alternate");
+          } else {
+            toggle.classList.remove("alternate");
+          }
+        }
+      }
+    };
+    const toggleColorMode = (alternate) => {
+      // Switch the stylesheets
+      const primaryStylesheets = window.document.querySelectorAll('link.quarto-color-scheme:not(.quarto-color-alternate)');
+      const alternateStylesheets = window.document.querySelectorAll('link.quarto-color-scheme.quarto-color-alternate');
+      manageTransitions('#quarto-margin-sidebar .nav-link', false);
+      if (alternate) {
+        // note: dark is layered on light, we don't disable primary!
+        enableStylesheet(alternateStylesheets);
+        for (const sheetNode of alternateStylesheets) {
+          if (sheetNode.id === "quarto-bootstrap") {
+            toggleBodyColorMode(sheetNode);
+          }
+        }
+      } else {
+        disableStylesheet(alternateStylesheets);
+        enableStylesheet(primaryStylesheets)
+        toggleBodyColorPrimary();
+      }
+      manageTransitions('#quarto-margin-sidebar .nav-link', true);
+      // Switch the toggles
+      setColorSchemeToggle(alternate)
+    }
+    // Hack to workaround the fact that safari doesn't
+    // properly recolor the scrollbar when toggling (#1455).
+    // Not run on load: stylesheets are set before first paint there, and
+    // scrolling would undo the scroll to a URL fragment (#14973).
+    // The one pixel nudge keeps the reader where they were.
+    const refreshSafariScrollbar = () => {
+      if (navigator.userAgent.indexOf('Safari') > 0 && navigator.userAgent.indexOf('Chrome') == -1) {
+        manageTransitions("body", false);
+        const scrollY = window.scrollY;
+        window.scrollTo(0, scrollY > 0 ? scrollY - 1 : 1);
+        setTimeout(() => {
+          window.scrollTo(0, scrollY);
+          manageTransitions("body", true);
+        }, 40);
+      }
+    }
+    const disableStylesheet = (stylesheets) => {
+      for (let i=0; i < stylesheets.length; i++) {
+        const stylesheet = stylesheets[i];
+        stylesheet.rel = 'disabled-stylesheet';
+      }
+    }
+    const enableStylesheet = (stylesheets) => {
+      for (let i=0; i < stylesheets.length; i++) {
+        const stylesheet = stylesheets[i];
+        if(stylesheet.rel !== 'stylesheet') { // for Chrome, which will still FOUC without this check
+          stylesheet.rel = 'stylesheet';
+        }
+      }
+    }
+    const manageTransitions = (selector, allowTransitions) => {
+      const els = window.document.querySelectorAll(selector);
+      for (let i=0; i < els.length; i++) {
+        const el = els[i];
+        if (allowTransitions) {
+          el.classList.remove('notransition');
+        } else {
+          el.classList.add('notransition');
+        }
+      }
+    }
+    const isFileUrl = () => {
+      return window.location.protocol === 'file:';
+    }
+    const hasAlternateSentinel = () => {
+      let styleSentinel = getColorSchemeSentinel();
+      if (styleSentinel !== null) {
+        return styleSentinel === "alternate";
+      } else {
+        return false;
+      }
+    }
+    const setStyleSentinel = (alternate) => {
+      const value = alternate ? "alternate" : "default";
+      if (!isFileUrl()) {
+        window.localStorage.setItem("quarto-color-scheme", value);
+      } else {
+        localAlternateSentinel = value;
+      }
+    }
+    const getColorSchemeSentinel = () => {
+      if (!isFileUrl()) {
+        const storageValue = window.localStorage.getItem("quarto-color-scheme");
+        return storageValue != null ? storageValue : localAlternateSentinel;
+      } else {
+        return localAlternateSentinel;
+      }
+    }
+    const toggleGiscusIfUsed = (isAlternate, darkModeDefault) => {
+      const baseTheme = document.querySelector('#giscus-base-theme')?.value ?? 'light';
+      const alternateTheme = document.querySelector('#giscus-alt-theme')?.value ?? 'dark';
+      let newTheme = '';
+      if(authorPrefersDark) {
+        newTheme = isAlternate ? baseTheme : alternateTheme;
+      } else {
+        newTheme = isAlternate ? alternateTheme : baseTheme;
+      }
+      const changeGiscusTheme = () => {
+        // From: https://github.com/giscus/giscus/issues/336
+        const sendMessage = (message) => {
+          const iframe = document.querySelector('iframe.giscus-frame');
+          if (!iframe) return;
+          iframe.contentWindow.postMessage({ giscus: message }, 'https://giscus.app');
+        }
+        sendMessage({
+          setConfig: {
+            theme: newTheme
+          }
+        });
+      }
+      const isGiscussLoaded = window.document.querySelector('iframe.giscus-frame') !== null;
+      if (isGiscussLoaded) {
+        changeGiscusTheme();
+      }
+    };
+    const authorPrefersDark = false;
+    const queryPrefersDark = window.matchMedia('(prefers-color-scheme: dark)');
+    const darkModeDefault = queryPrefersDark.matches;
+      document.querySelector('link#quarto-text-highlighting-styles.quarto-color-scheme-extra').rel = 'disabled-stylesheet';
+      document.querySelector('link#quarto-bootstrap.quarto-color-scheme-extra').rel = 'disabled-stylesheet';
+    let localAlternateSentinel = darkModeDefault ? 'alternate' : 'default';
+    // Dark / light mode switch
+    window.quartoToggleColorScheme = () => {
+      // Read the current dark / light value
+      let toAlternate = !hasAlternateSentinel();
+      toggleColorMode(toAlternate);
+      refreshSafariScrollbar();
+      setStyleSentinel(toAlternate);
+      toggleGiscusIfUsed(toAlternate, darkModeDefault);
+      window.dispatchEvent(new Event('resize'));
+    };
+    queryPrefersDark.addEventListener("change", e => {
+      if(window.localStorage.getItem("quarto-color-scheme") !== null)
+        return;
+      const alternate = e.matches
+      toggleColorMode(alternate);
+      refreshSafariScrollbar();
+      localAlternateSentinel = e.matches ? 'alternate' : 'default'; // this is used alongside local storage!
+      toggleGiscusIfUsed(alternate, darkModeDefault);
+    });
+    // Switch to dark mode if need be
+    if (hasAlternateSentinel()) {
+      toggleColorMode(true);
+    } else {
+      toggleColorMode(false);
+    }
+  </script>
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+    <nav class="navbar navbar-expand-lg " data-bs-theme="dark" aria-label="Site web">
+      <div class="navbar-container container-fluid">
+      <div class="navbar-brand-container mx-auto">
+    <a class="navbar-brand" href="../../index.html">
+    <span class="navbar-title">OPTIM</span>
+    </a>
+  </div>
+          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" aria-expanded="false" aria-label="Basculer la navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+  <span class="navbar-toggler-icon"></span>
+</button>
+          <div class="collapse navbar-collapse" id="navbarCollapse">
+            <ul class="navbar-nav navbar-nav-scroll me-auto">
+  <li class="nav-item">
+    <a class="nav-link" href="../../collections/index.html"> 
+<span class="menu-text">Collections</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../parcours.html"> 
+<span class="menu-text">Parcours</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../applications.html"> 
+<span class="menu-text">Applications</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../logiciels.html"> 
+<span class="menu-text">Logiciels</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../documents.html"> 
+<span class="menu-text">Documents</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../projet/index.html"> 
+<span class="menu-text">Le projet</span></a>
+  </li>  
+</ul>
+          </div> <!-- /navcollapse -->
+            <div class="quarto-navbar-tools">
+  <button type="button" role="switch" aria-checked="false" class="quarto-color-scheme-toggle quarto-navigation-tool  px-1" onclick="window.quartoToggleColorScheme(); return false;" title="Basculer le mode sombre" aria-label="Basculer le mode sombre"><i class="bi"></i></button>
+</div>
+            <div id="quarto-search" class="" title="Recherche"></div>
+      </div> <!-- /container-fluid -->
+    </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article page-navbar">
+<!-- sidebar -->
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" aria-labelledby="toc-title" class="toc-active">
+    <h2 id="toc-title">Dans ce chapitre</h2>
+   
+  <ul class="collapse">
+  <li><a href="#probleme" id="toc-probleme" class="nav-link active" data-scroll-target="#probleme">Que répondre aux parents&nbsp;?</a></li>
+  <li><a href="#tot" id="toc-tot" class="nav-link" data-scroll-target="#tot">Commencer dès que possible</a>
+  <ul class="collapse">
+  <li><a href="#la-règle" id="toc-la-règle" class="nav-link" data-scroll-target="#la-règle">La règle</a></li>
+  <li><a href="#le-calcul-de-la-crèche" id="toc-le-calcul-de-la-crèche" class="nav-link" data-scroll-target="#le-calcul-de-la-crèche">Le calcul de la crèche</a></li>
+  <li><a href="#personne-ne-fait-mieux" id="toc-personne-ne-fait-mieux" class="nav-link" data-scroll-target="#personne-ne-fait-mieux">Personne ne fait mieux</a></li>
+  </ul></li>
+  <li><a href="#barres" id="toc-barres" class="nav-link" data-scroll-target="#barres">Le diagramme en barres</a></li>
+  <li><a href="#chemin" id="toc-chemin" class="nav-link" data-scroll-target="#chemin">Pourquoi 18, et pas moins&nbsp;?</a>
+  <ul class="collapse">
+  <li><a href="#trop-de-chemins" id="toc-trop-de-chemins" class="nav-link" data-scroll-target="#trop-de-chemins">Trop de chemins</a></li>
+  </ul></li>
+  <li><a href="#tard" id="toc-tard" class="nav-link" data-scroll-target="#tard">Commencer le plus tard possible</a></li>
+  <li><a href="#imposee" id="toc-imposee" class="nav-link" data-scroll-target="#imposee">Une date imposée</a>
+  <ul class="collapse">
+  <li><a href="#un-peu-de-temps-en-plus" id="toc-un-peu-de-temps-en-plus" class="nav-link" data-scroll-target="#un-peu-de-temps-en-plus">Un peu de temps en plus</a></li>
+  <li><a href="#pas-assez-de-temps" id="toc-pas-assez-de-temps" class="nav-link" data-scroll-target="#pas-assez-de-temps">Pas assez de temps</a></li>
+  </ul></li>
+  <li><a href="#attente" id="toc-attente" class="nav-link" data-scroll-target="#attente">Une attente entre deux tâches</a></li>
+  <li><a href="#lineaire" id="toc-lineaire" class="nav-link" data-scroll-target="#lineaire">Pour aller plus loin&nbsp;: un programme linéaire</a></li>
+  <li><a href="#calcul" id="toc-calcul" class="nav-link" data-scroll-target="#calcul">Vérifier par le calcul</a>
+  <ul class="collapse">
+  <li><a href="#avec-r" id="toc-avec-r" class="nav-link" data-scroll-target="#avec-r">Avec R</a></li>
+  <li><a href="#avec-python" id="toc-avec-python" class="nav-link" data-scroll-target="#avec-python">Avec Python</a></li>
+  </ul></li>
+  <li><a href="#synthese" id="toc-synthese" class="nav-link" data-scroll-target="#synthese">Synthèse</a></li>
+  <li><a href="#exercices" id="toc-exercices" class="nav-link" data-scroll-target="#exercices">Questions et exercices</a>
+  <ul class="collapse">
+  <li><a href="#questions-de-compréhension" id="toc-questions-de-compréhension" class="nav-link" data-scroll-target="#questions-de-compréhension">Questions de compréhension</a></li>
+  <li><a href="#exercices-1" id="toc-exercices-1" class="nav-link" data-scroll-target="#exercices-1">Exercices</a></li>
+  </ul></li>
+  <li><a href="#références" id="toc-références" class="nav-link" data-scroll-target="#références">Références</a></li>
+  </ul>
+</nav>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content" tabindex="-1">
+
+
+<header id="title-block-header" class="quarto-title-block default">
+<div class="quarto-title">
+<h1 class="title">Calculer les dates</h1>
+</div>
+
+<div>
+  <div class="description">
+    Gestion de projet&nbsp;: PERT et CPM, chapitre 2.
+  </div>
+</div>
+
+
+<div class="quarto-title-meta">
+
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<nav class="langues" aria-label="Langue"><ul><li><span aria-current="true" lang="fr">FR</span></li><li><a href="../../en/index.html" lang="en" hreflang="en" title="English">EN</a></li></ul></nav><nav class="fil" aria-label="Fil d’Ariane"><ol><li><a href="../../volumes/prj.html">Gestion de projet : PERT et CPM</a></li><li aria-current="page">Calculer les dates</li></ol></nav><script defer="" src="../../_commun/site.js"></script>
+<div class="autour"><a class="bt bt-1" href="../../telechargements/PRJ-02-NOT.pdf">Télécharger le PDF</a><a href="../../documents/prj-02-bea.html">Beamer</a><a href="../../documents/prj-02-ani.html">Animation</a><a href="../../documents/prj-02-exe.html">Exercices</a><a href="../../documents/prj-02-cor.html">Corrigés</a><a href="../../documents/prj-02-cod.html">Code</a></div>
+<div class="objectifs enonce">
+<p>Objectifs</p>
+<p>Après ce chapitre, vous saurez&nbsp;:</p>
+<ul>
+<li>calculer le début au plus tôt de chaque tâche&nbsp;;</li>
+<li>donner la durée du projet, et démontrer qu’on ne peut pas faire moins&nbsp;;</li>
+<li>calculer le début au plus tard, en partant de la fin&nbsp;;</li>
+<li>dire si une date imposée est possible&nbsp;;</li>
+<li>ajouter une attente entre deux tâches&nbsp;;</li>
+<li>passer des semaines aux vraies dates du calendrier.</li>
+</ul>
+<p>Il faut avoir lu le chapitre 1.</p>
+</div>
+<section id="probleme" class="level1">
+<h1>Que répondre aux parents&nbsp;?</h1>
+<p>La directrice de la crèche a son réseau. Elle sait ce qui dépend de quoi. Les parents, eux, veulent une date&nbsp;: «&nbsp;Quand ouvrez-vous&nbsp;?&nbsp;»</p>
+<p>Le projet commence le dimanche 3 janvier 2027. Voici le rappel des tâches. Les durées sont en semaines, et elles sont fictives.</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th style="text-align: left;"></th>
+<th style="text-align: left;">Tâche</th>
+<th style="text-align: right;">Durée</th>
+<th style="text-align: left;">Après</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">A</td>
+<td style="text-align: left;">Dessiner les plans</td>
+<td style="text-align: right;">3</td>
+<td style="text-align: left;"></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">B</td>
+<td style="text-align: left;">Obtenir l’autorisation</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: left;">A</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">C</td>
+<td style="text-align: left;">Faire les travaux</td>
+<td style="text-align: right;">8</td>
+<td style="text-align: left;">B</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">D</td>
+<td style="text-align: left;">Commander les meubles</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: left;">A</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">E</td>
+<td style="text-align: left;">Attendre la livraison</td>
+<td style="text-align: right;">6</td>
+<td style="text-align: left;">D</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">F</td>
+<td style="text-align: left;">Recruter l’équipe</td>
+<td style="text-align: right;">5</td>
+<td style="text-align: left;">B</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">G</td>
+<td style="text-align: left;">Former l’équipe</td>
+<td style="text-align: right;">3</td>
+<td style="text-align: left;">F</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">H</td>
+<td style="text-align: left;">Installer les meubles</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: left;">C, E</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">I</td>
+<td style="text-align: left;">Inscrire les enfants</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: left;">B</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">J</td>
+<td style="text-align: left;">Passer la visite de sécurité</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: left;">G, H</td>
+</tr>
+</tbody>
+</table>
+<p>Tout faire à la suite prend 38 semaines. Le chapitre 1 a trouvé un calendrier de 18 semaines dans un exercice. Peut-on faire mieux&nbsp;? Pour le savoir, il faut une méthode, et une preuve.</p>
+</section>
+<section id="tot" class="level1">
+<h1>Commencer dès que possible</h1>
+<section id="la-règle" class="level2">
+<h2 class="anchored" data-anchor-id="la-règle">La règle</h2>
+<p>Une tâche peut commencer quand <strong>tous</strong> ses antécédents sont finis. Elle attend donc le dernier.</p>
+<div id="defi-tot" class="definition enonce">
+<p>Définition 2.1 <em>Début au plus tôt</em></p>
+<p>Le <strong>début au plus tôt</strong> <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>t</mi><mi>j</mi></msub><annotation encoding="application/x-tex">t_j</annotation></semantics></math> de la tâche <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>j</mi><annotation encoding="application/x-tex">j</annotation></semantics></math> est&nbsp;:</p>
+<ul>
+<li><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>t</mi><mi>j</mi></msub><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">t_j=0</annotation></semantics></math> si elle n’a pas d’antécédent&nbsp;;</li>
+<li><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>t</mi><mi>j</mi></msub><mo>=</mo><mrow><mi mathvariant="normal">max</mi><mo>⁡</mo></mrow><mspace width="0.167em"></mspace><mo stretchy="false" form="prefix">(</mo><msub><mi>t</mi><mi>i</mi></msub><mo>+</mo><msub><mi>d</mi><mi>i</mi></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">t_j=\max\,(t_i+d_i)</annotation></semantics></math> sinon, où l’on prend le plus grand nombre parmi ses antécédents <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>i</mi><annotation encoding="application/x-tex">i</annotation></semantics></math>.</li>
+</ul>
+</div>
+<p>On calcule ces nombres dans un ordre possible (chapitre 1). Ainsi, quand on arrive à une tâche, ses antécédents sont déjà calculés.</p>
+</section>
+<section id="le-calcul-de-la-crèche" class="level2">
+<h2 class="anchored" data-anchor-id="le-calcul-de-la-crèche">Le calcul de la crèche</h2>
+<p>Les lettres sont dans un bon ordre. On avance de A à J.</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th style="text-align: left;">Tâche</th>
+<th style="text-align: left;">Calcul</th>
+<th style="text-align: right;">Début</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">A</td>
+<td style="text-align: left;">pas d’antécédent</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">B</td>
+<td style="text-align: left;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0</mn><mo>+</mo><mn>3</mn></mrow><annotation encoding="application/x-tex">0+3</annotation></semantics></math></td>
+<td style="text-align: right;">3</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">C</td>
+<td style="text-align: left;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>3</mn><mo>+</mo><mn>4</mn></mrow><annotation encoding="application/x-tex">3+4</annotation></semantics></math></td>
+<td style="text-align: right;">7</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">D</td>
+<td style="text-align: left;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0</mn><mo>+</mo><mn>3</mn></mrow><annotation encoding="application/x-tex">0+3</annotation></semantics></math></td>
+<td style="text-align: right;">3</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">E</td>
+<td style="text-align: left;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>3</mn><mo>+</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">3+2</annotation></semantics></math></td>
+<td style="text-align: right;">5</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">F</td>
+<td style="text-align: left;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>3</mn><mo>+</mo><mn>4</mn></mrow><annotation encoding="application/x-tex">3+4</annotation></semantics></math></td>
+<td style="text-align: right;">7</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">G</td>
+<td style="text-align: left;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>7</mn><mo>+</mo><mn>5</mn></mrow><annotation encoding="application/x-tex">7+5</annotation></semantics></math></td>
+<td style="text-align: right;">12</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">H</td>
+<td style="text-align: left;">le plus grand de <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>7</mn><mo>+</mo><mn>8</mn></mrow><annotation encoding="application/x-tex">7+8</annotation></semantics></math> et <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>5</mn><mo>+</mo><mn>6</mn></mrow><annotation encoding="application/x-tex">5+6</annotation></semantics></math></td>
+<td style="text-align: right;">15</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">I</td>
+<td style="text-align: left;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>3</mn><mo>+</mo><mn>4</mn></mrow><annotation encoding="application/x-tex">3+4</annotation></semantics></math></td>
+<td style="text-align: right;">7</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">J</td>
+<td style="text-align: left;">le plus grand de <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>12</mn><mo>+</mo><mn>3</mn></mrow><annotation encoding="application/x-tex">12+3</annotation></semantics></math> et <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>15</mn><mo>+</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">15+2</annotation></semantics></math></td>
+<td style="text-align: right;">17</td>
+</tr>
+</tbody>
+</table>
+<p>Regardons H. Les meubles arrivent à la semaine 11, mais les travaux finissent à la semaine 15. On installe donc à 15.</p>
+<figure id="dessin-tot" class="figure"><svg xmlns="http://www.w3.org/2000/svg" class="fig" viewbox="0 0 760 262" role="img" aria-label="Dans chaque case, le début au plus tôt, puis la lettre de la tâche ; le projet finit à la semaine 18"><polyline points="101.8,163.4 176.1,108.5" fill="none" stroke="var(--texte2)" stroke-width="2.2" stroke-linejoin="round"></polyline><polygon points="184.2,102.6 179.7,113.4 172.6,103.7" fill="var(--texte2)" fill-opacity="1"></polygon><polyline points="259.8,102.6 334.1,157.5" fill="none" stroke="var(--texte2)" stroke-width="2.2" stroke-linejoin="round"></polyline><polygon points="342.2,163.4 330.6,162.3 337.7,152.6" fill="var(--texte2)" fill-opacity="1"></polygon><polyline points="101.8,164.6 176.1,219.5" fill="none" stroke="var(--texte2)" stroke-width="2.2" stroke-linejoin="round"></polyline><polygon points="184.2,225.4 172.6,224.3 179.7,214.6" fill="var(--texte2)" fill-opacity="1"></polygon><polyline points="260.0,226.0 332.0,226.0" fill="none" stroke="var(--texte2)" stroke-width="2.2" stroke-linejoin="round"></polyline><polygon points="342.0,226.0 332.0,232.0 332.0,220.0" fill="var(--texte2)" fill-opacity="1"></polygon><polyline points="260.0,102.0 332.0,102.0" fill="none" stroke="var(--texte2)" stroke-width="2.2" stroke-linejoin="round"></polyline><polygon points="342.0,102.0 332.0,108.0 332.0,96.0" fill="var(--texte2)" fill-opacity="1"></polygon><polyline points="418.0,102.0 490.0,102.0" fill="none" stroke="var(--texte2)" stroke-width="2.2" stroke-linejoin="round"></polyline><polygon points="500.0,102.0 490.0,108.0 490.0,96.0" fill="var(--texte2)" fill-opacity="1"></polygon><polyline points="417.9,164.3 490.7,191.2" fill="none" stroke="var(--texte2)" stroke-width="2.2" stroke-linejoin="round"></polyline><polygon points="500.1,194.7 488.6,196.8 492.8,185.6" fill="var(--texte2)" fill-opacity="1"></polygon><polyline points="417.9,225.7 490.7,198.8" fill="none" stroke="var(--texte2)" stroke-width="2.2" stroke-linejoin="round"></polyline><polygon points="500.1,195.3 492.8,204.4 488.6,193.2" fill="var(--texte2)" fill-opacity="1"></polygon><polyline points="259.8,101.4 334.1,46.5" fill="none" stroke="var(--texte2)" stroke-width="2.2" stroke-linejoin="round"></polyline><polygon points="342.2,40.6 337.7,51.4 330.6,41.7" fill="var(--texte2)" fill-opacity="1"></polygon><polyline points="575.8,102.6 650.1,157.5" fill="none" stroke="var(--texte2)" stroke-width="2.2" stroke-linejoin="round"></polyline><polygon points="658.2,163.4 646.6,162.3 653.7,152.6" fill="var(--texte2)" fill-opacity="1"></polygon><polyline points="575.9,194.7 648.7,167.8" fill="none" stroke="var(--texte2)" stroke-width="2.2" stroke-linejoin="round"></polyline><polygon points="658.1,164.3 650.8,173.4 646.6,162.2" fill="var(--texte2)" fill-opacity="1"></polygon><rect x="27.0" y="145.0" width="74" height="38" fill="var(--fond)" stroke="var(--domaine)" stroke-width="2.5"></rect><rect x="63.0" y="145.0" width="38" height="38" fill="var(--domaine)" fill-opacity="1"></rect><text x="45.0" y="170.0" text-anchor="middle" style="font:600 17px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">0</text><text x="82.0" y="170.0" text-anchor="middle" style="font:600 17px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--fond)">A</text><rect x="185.0" y="83.0" width="74" height="38" fill="var(--fond)" stroke="var(--domaine)" stroke-width="2.5"></rect><rect x="221.0" y="83.0" width="38" height="38" fill="var(--domaine)" fill-opacity="1"></rect><text x="203.0" y="108.0" text-anchor="middle" style="font:600 17px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">3</text><text x="240.0" y="108.0" text-anchor="middle" style="font:600 17px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--fond)">B</text><rect x="343.0" y="145.0" width="74" height="38" fill="var(--fond)" stroke="var(--domaine)" stroke-width="2.5"></rect><rect x="379.0" y="145.0" width="38" height="38" fill="var(--domaine)" fill-opacity="1"></rect><text x="361.0" y="170.0" text-anchor="middle" style="font:600 17px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">7</text><text x="398.0" y="170.0" text-anchor="middle" style="font:600 17px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--fond)">C</text><rect x="185.0" y="207.0" width="74" height="38" fill="var(--fond)" stroke="var(--domaine)" stroke-width="2.5"></rect><rect x="221.0" y="207.0" width="38" height="38" fill="var(--domaine)" fill-opacity="1"></rect><text x="203.0" y="232.0" text-anchor="middle" style="font:600 17px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">3</text><text x="240.0" y="232.0" text-anchor="middle" style="font:600 17px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--fond)">D</text><rect x="343.0" y="207.0" width="74" height="38" fill="var(--fond)" stroke="var(--domaine)" stroke-width="2.5"></rect><rect x="379.0" y="207.0" width="38" height="38" fill="var(--domaine)" fill-opacity="1"></rect><text x="361.0" y="232.0" text-anchor="middle" style="font:600 17px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">5</text><text x="398.0" y="232.0" text-anchor="middle" style="font:600 17px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--fond)">E</text><rect x="343.0" y="83.0" width="74" height="38" fill="var(--fond)" stroke="var(--domaine)" stroke-width="2.5"></rect><rect x="379.0" y="83.0" width="38" height="38" fill="var(--domaine)" fill-opacity="1"></rect><text x="361.0" y="108.0" text-anchor="middle" style="font:600 17px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">7</text><text x="398.0" y="108.0" text-anchor="middle" style="font:600 17px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--fond)">F</text><rect x="501.0" y="83.0" width="74" height="38" fill="var(--fond)" stroke="var(--domaine)" stroke-width="2.5"></rect><rect x="537.0" y="83.0" width="38" height="38" fill="var(--domaine)" fill-opacity="1"></rect><text x="519.0" y="108.0" text-anchor="middle" style="font:600 17px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">12</text><text x="556.0" y="108.0" text-anchor="middle" style="font:600 17px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--fond)">G</text><rect x="501.0" y="176.0" width="74" height="38" fill="var(--fond)" stroke="var(--domaine)" stroke-width="2.5"></rect><rect x="537.0" y="176.0" width="38" height="38" fill="var(--domaine)" fill-opacity="1"></rect><text x="519.0" y="201.0" text-anchor="middle" style="font:600 17px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">15</text><text x="556.0" y="201.0" text-anchor="middle" style="font:600 17px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--fond)">H</text><rect x="343.0" y="21.0" width="74" height="38" fill="var(--fond)" stroke="var(--domaine)" stroke-width="2.5"></rect><rect x="379.0" y="21.0" width="38" height="38" fill="var(--domaine)" fill-opacity="1"></rect><text x="361.0" y="46.0" text-anchor="middle" style="font:600 17px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">7</text><text x="398.0" y="46.0" text-anchor="middle" style="font:600 17px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--fond)">I</text><rect x="659.0" y="145.0" width="74" height="38" fill="var(--fond)" stroke="var(--domaine)" stroke-width="2.5"></rect><rect x="695.0" y="145.0" width="38" height="38" fill="var(--domaine)" fill-opacity="1"></rect><text x="677.0" y="170.0" text-anchor="middle" style="font:600 17px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">17</text><text x="714.0" y="170.0" text-anchor="middle" style="font:600 17px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--fond)">J</text><text x="733.0" y="244.0" text-anchor="end" style="font:600 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">fin du projet : 18</text></svg><figcaption>
+<strong>Figure&nbsp;2.1.</strong> Dans chaque case&nbsp;: le début au plus tôt, puis la tâche.
+</figcaption></figure>
+<p>La dernière tâche à finir est J, à <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>17</mn><mo>+</mo><mn>1</mn><mo>=</mo><mn>18</mn></mrow><annotation encoding="application/x-tex">17+1=18</annotation></semantics></math>. L’inscription I finit à <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>7</mn><mo>+</mo><mn>4</mn><mo>=</mo><mn>11</mn></mrow><annotation encoding="application/x-tex">7+4=11</annotation></semantics></math>, bien avant.</p>
+<div id="defi-duree" class="definition enonce">
+<p>Définition 2.2 <em>Durée du projet</em></p>
+<p>La <strong>durée du projet</strong> est la plus grande fin au plus tôt&nbsp;: <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>D</mi><mo>=</mo><msub><mrow><mi mathvariant="normal">max</mi><mo>⁡</mo></mrow><mi>j</mi></msub><mspace width="0.167em"></mspace><mo stretchy="false" form="prefix">(</mo><msub><mi>t</mi><mi>j</mi></msub><mo>+</mo><msub><mi>d</mi><mi>j</mi></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">D=\max_j\,(t_j+d_j)</annotation></semantics></math>.</p>
+</div>
+<p>Pour la crèche, <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>D</mi><mo>=</mo><mn>18</mn></mrow><annotation encoding="application/x-tex">D=18</annotation></semantics></math> semaines.</p>
+</section>
+<section id="personne-ne-fait-mieux" class="level2">
+<h2 class="anchored" data-anchor-id="personne-ne-fait-mieux">Personne ne fait mieux</h2>
+<p>Ces dates sont-elles les meilleures&nbsp;? Peut-être qu’en retardant une tâche, on en avance une autre&nbsp;? Non.</p>
+<div id="th-tot" class="theoreme enonce">
+<p>Théorème 2.3 <em>Le calendrier au plus tôt</em></p>
+<p>Les débuts au plus tôt forment un calendrier. Dans tout autre calendrier <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>s</mi><annotation encoding="application/x-tex">s</annotation></semantics></math>, chaque tâche commence à la même date ou plus tard&nbsp;: <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>s</mi><mi>j</mi></msub><mo>≥</mo><msub><mi>t</mi><mi>j</mi></msub></mrow><annotation encoding="application/x-tex">s_j\ge t_j</annotation></semantics></math>. Aucun calendrier ne finit donc avant <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>D</mi><annotation encoding="application/x-tex">D</annotation></semantics></math>.</p>
+</div>
+<div class="preuve enonce">
+<p>Démonstration</p>
+<p><em>C’est un calendrier.</em> Si <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>i</mi><annotation encoding="application/x-tex">i</annotation></semantics></math> est un antécédent de <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>j</mi><annotation encoding="application/x-tex">j</annotation></semantics></math>, le nombre <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>t</mi><mi>j</mi></msub><annotation encoding="application/x-tex">t_j</annotation></semantics></math> est le plus grand de plusieurs nombres, dont <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>t</mi><mi>i</mi></msub><mo>+</mo><msub><mi>d</mi><mi>i</mi></msub></mrow><annotation encoding="application/x-tex">t_i+d_i</annotation></semantics></math>. Donc <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>t</mi><mi>j</mi></msub><mo>≥</mo><msub><mi>t</mi><mi>i</mi></msub><mo>+</mo><msub><mi>d</mi><mi>i</mi></msub></mrow><annotation encoding="application/x-tex">t_j\ge t_i+d_i</annotation></semantics></math>. Et <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>t</mi><mi>j</mi></msub><mo>≥</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">t_j\ge0</annotation></semantics></math>.</p>
+<p><em>Il est le premier.</em> Soit <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>s</mi><annotation encoding="application/x-tex">s</annotation></semantics></math> un autre calendrier. On avance dans un ordre possible. Si <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>j</mi><annotation encoding="application/x-tex">j</annotation></semantics></math> n’a pas d’antécédent, <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>s</mi><mi>j</mi></msub><mo>≥</mo><mn>0</mn><mo>=</mo><msub><mi>t</mi><mi>j</mi></msub></mrow><annotation encoding="application/x-tex">s_j\ge0=t_j</annotation></semantics></math>. Sinon, on sait déjà que <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>s</mi><mi>i</mi></msub><mo>≥</mo><msub><mi>t</mi><mi>i</mi></msub></mrow><annotation encoding="application/x-tex">s_i\ge t_i</annotation></semantics></math> pour ses antécédents. Pour chacun, <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>s</mi><mi>j</mi></msub><mo>≥</mo><msub><mi>s</mi><mi>i</mi></msub><mo>+</mo><msub><mi>d</mi><mi>i</mi></msub><mo>≥</mo><msub><mi>t</mi><mi>i</mi></msub><mo>+</mo><msub><mi>d</mi><mi>i</mi></msub></mrow><annotation encoding="application/x-tex">s_j\ge s_i+d_i\ge t_i+d_i</annotation></semantics></math>. Le nombre <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>s</mi><mi>j</mi></msub><annotation encoding="application/x-tex">s_j</annotation></semantics></math> est donc au moins égal au plus grand d’entre eux, qui est <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>t</mi><mi>j</mi></msub><annotation encoding="application/x-tex">t_j</annotation></semantics></math>.</p>
+<p><em>La fin.</em> La tâche qui finit la dernière dans le calendrier au plus tôt finit à <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>D</mi><annotation encoding="application/x-tex">D</annotation></semantics></math>. Dans <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>s</mi><annotation encoding="application/x-tex">s</annotation></semantics></math>, elle commence au plus tôt à la même date, donc elle finit à <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>D</mi><annotation encoding="application/x-tex">D</annotation></semantics></math> ou plus tard.</p>
+</div>
+<p>Ce résultat suppose que l’on peut faire plusieurs tâches en même temps, sans manquer de personnes. Le chapitre 7 traitera l’autre cas.</p>
+</section>
+</section>
+<section id="barres" class="level1">
+<h1>Le diagramme en barres</h1>
+<p>Les nombres sont exacts, mais un dessin parle mieux. On trace une barre par tâche, de son début à sa fin.</p>
+<figure id="dessin-barres" class="figure"><svg xmlns="http://www.w3.org/2000/svg" class="fig" viewbox="0 0 760 372" role="img" aria-label="Une barre par tâche, de sa date de début à sa date de fin, sur dix-huit semaines"><polyline points="60.0,14.0 60.0,304.0" fill="none" stroke="var(--filet)" stroke-width="1.2" stroke-linejoin="round"></polyline><polyline points="132.0,14.0 132.0,304.0" fill="none" stroke="var(--filet)" stroke-width="1.2" stroke-linejoin="round"></polyline><polyline points="204.0,14.0 204.0,304.0" fill="none" stroke="var(--filet)" stroke-width="1.2" stroke-linejoin="round"></polyline><polyline points="276.0,14.0 276.0,304.0" fill="none" stroke="var(--filet)" stroke-width="1.2" stroke-linejoin="round"></polyline><polyline points="348.0,14.0 348.0,304.0" fill="none" stroke="var(--filet)" stroke-width="1.2" stroke-linejoin="round"></polyline><polyline points="420.0,14.0 420.0,304.0" fill="none" stroke="var(--filet)" stroke-width="1.2" stroke-linejoin="round"></polyline><polyline points="492.0,14.0 492.0,304.0" fill="none" stroke="var(--filet)" stroke-width="1.2" stroke-linejoin="round"></polyline><polyline points="564.0,14.0 564.0,304.0" fill="none" stroke="var(--filet)" stroke-width="1.2" stroke-linejoin="round"></polyline><polyline points="636.0,14.0 636.0,304.0" fill="none" stroke="var(--filet)" stroke-width="1.2" stroke-linejoin="round"></polyline><polyline points="708.0,14.0 708.0,304.0" fill="none" stroke="var(--filet)" stroke-width="1.2" stroke-linejoin="round"></polyline><text x="60.0" y="324.0" text-anchor="middle" style="font:400 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">0</text><text x="132.0" y="324.0" text-anchor="middle" style="font:400 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">2</text><text x="204.0" y="324.0" text-anchor="middle" style="font:400 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">4</text><text x="276.0" y="324.0" text-anchor="middle" style="font:400 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">6</text><text x="348.0" y="324.0" text-anchor="middle" style="font:400 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">8</text><text x="420.0" y="324.0" text-anchor="middle" style="font:400 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">10</text><text x="492.0" y="324.0" text-anchor="middle" style="font:400 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">12</text><text x="564.0" y="324.0" text-anchor="middle" style="font:400 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">14</text><text x="636.0" y="324.0" text-anchor="middle" style="font:400 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">16</text><text x="708.0" y="324.0" text-anchor="middle" style="font:400 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">18</text><text x="60.0" y="350.0" text-anchor="start" style="font:400 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte2)">3 janvier</text><text x="708.0" y="350.0" text-anchor="end" style="font:400 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte2)">9 mai</text><text x="44.0" y="34.0" text-anchor="end" style="font:600 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">A</text><rect x="60.0" y="18" width="108.0" height="22" fill="var(--domaine)"></rect><text x="44.0" y="63.0" text-anchor="end" style="font:600 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">B</text><rect x="168.0" y="47" width="144.0" height="22" fill="var(--domaine)"></rect><text x="44.0" y="92.0" text-anchor="end" style="font:600 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">C</text><rect x="312.0" y="76" width="288.0" height="22" fill="var(--domaine)"></rect><text x="44.0" y="121.0" text-anchor="end" style="font:600 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">D</text><rect x="168.0" y="105" width="72.0" height="22" fill="var(--domaine)"></rect><text x="44.0" y="150.0" text-anchor="end" style="font:600 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">E</text><rect x="240.0" y="134" width="216.0" height="22" fill="var(--domaine)"></rect><text x="44.0" y="179.0" text-anchor="end" style="font:600 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">F</text><rect x="312.0" y="163" width="180.0" height="22" fill="var(--domaine)"></rect><text x="44.0" y="208.0" text-anchor="end" style="font:600 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">G</text><rect x="492.0" y="192" width="108.0" height="22" fill="var(--domaine)"></rect><text x="44.0" y="237.0" text-anchor="end" style="font:600 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">H</text><rect x="600.0" y="221" width="72.0" height="22" fill="var(--domaine)"></rect><text x="44.0" y="266.0" text-anchor="end" style="font:600 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">I</text><rect x="312.0" y="250" width="144.0" height="22" fill="var(--domaine)"></rect><text x="44.0" y="295.0" text-anchor="end" style="font:600 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">J</text><rect x="672.0" y="279" width="36.0" height="22" fill="var(--domaine)"></rect></svg><figcaption>
+<strong>Figure&nbsp;2.2.</strong> Le calendrier au plus tôt. Une barre est une tâche, et sa longueur est sa durée.
+</figcaption></figure>
+<p>On appelle ce dessin un <strong>diagramme de Gantt</strong>. On y lit ce qui se passe à une date. Pendant la semaine qui commence à 8, quatre tâches avancent ensemble&nbsp;: C, E, F et I. Mais on ne voit pas bien les liens. Le réseau et les barres se complètent.</p>
+<p>Pour les vraies dates, on ajoute 7 jours par semaine au 3 janvier. Les travaux commencent à la semaine 7, soit le 21 février. La visite de sécurité commence à la semaine 17, soit le 2 mai. La crèche peut ouvrir le <strong>dimanche 9 mai 2027</strong>.</p>
+<div class="attention enonce">
+<p>Attention <em>Début de semaine, fin de semaine</em></p>
+<p>Le nombre 18 veut dire «&nbsp;18 semaines sont passées&nbsp;». Le projet finit donc le samedi 8 mai au soir, et la crèche ouvre le dimanche 9. Le calcul ne connaît pas les jours fériés ni les congés&nbsp;: on les ajoute aux durées.</p>
+</div>
+</section>
+<section id="chemin" class="level1">
+<h1>Pourquoi 18, et pas moins&nbsp;?</h1>
+<p>Le théorème dit que 18 est le minimum. Mais il ne dit pas <strong>ce qui</strong> prend 18 semaines. Regardons les chemins qui vont du début jusqu’à une fin. La <strong>longueur</strong> d’un chemin est la somme des durées de ses tâches.</p>
+<figure id="dessin-chemins" class="figure"><svg xmlns="http://www.w3.org/2000/svg" class="fig" viewbox="0 0 760 206" role="img" aria-label="Quatre chemins mis bout à bout : 18, 16, 14 et 11 semaines"><text x="158.0" y="40.0" text-anchor="end" style="font:400 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">A, B, C, H, J</text><text x="158.0" y="86.0" text-anchor="end" style="font:400 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">A, B, F, G, J</text><text x="158.0" y="132.0" text-anchor="end" style="font:400 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">A, D, E, H, J</text><text x="158.0" y="178.0" text-anchor="end" style="font:400 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">A, B, I</text><rect x="170.0" y="20" width="81.0" height="30" fill="var(--domaine)" fill-opacity="1"></rect><text x="210.5" y="40.0" text-anchor="middle" style="font:600 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--fond)">A</text><rect x="254.0" y="20" width="109.0" height="30" fill="var(--domaine)" fill-opacity="1"></rect><text x="308.5" y="40.0" text-anchor="middle" style="font:600 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--fond)">B</text><rect x="366.0" y="20" width="221.0" height="30" fill="var(--domaine)" fill-opacity="1"></rect><text x="476.5" y="40.0" text-anchor="middle" style="font:600 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--fond)">C</text><rect x="590.0" y="20" width="53.0" height="30" fill="var(--domaine)" fill-opacity="1"></rect><text x="616.5" y="40.0" text-anchor="middle" style="font:600 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--fond)">H</text><rect x="646.0" y="20" width="25.0" height="30" fill="var(--domaine)" fill-opacity="1"></rect><text x="658.5" y="40.0" text-anchor="middle" style="font:600 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--fond)">J</text><text x="682.0" y="40.0" text-anchor="start" style="font:600 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">18</text><rect x="170.0" y="66" width="81.0" height="30" fill="var(--domaine)" fill-opacity="0.28"></rect><text x="210.5" y="86.0" text-anchor="middle" style="font:600 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">A</text><rect x="254.0" y="66" width="109.0" height="30" fill="var(--domaine)" fill-opacity="0.28"></rect><text x="308.5" y="86.0" text-anchor="middle" style="font:600 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">B</text><rect x="366.0" y="66" width="137.0" height="30" fill="var(--domaine)" fill-opacity="0.28"></rect><text x="434.5" y="86.0" text-anchor="middle" style="font:600 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">F</text><rect x="506.0" y="66" width="81.0" height="30" fill="var(--domaine)" fill-opacity="0.28"></rect><text x="546.5" y="86.0" text-anchor="middle" style="font:600 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">G</text><rect x="590.0" y="66" width="25.0" height="30" fill="var(--domaine)" fill-opacity="0.28"></rect><text x="602.5" y="86.0" text-anchor="middle" style="font:600 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">J</text><text x="626.0" y="86.0" text-anchor="start" style="font:600 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">16</text><rect x="170.0" y="112" width="81.0" height="30" fill="var(--domaine)" fill-opacity="0.28"></rect><text x="210.5" y="132.0" text-anchor="middle" style="font:600 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">A</text><rect x="254.0" y="112" width="53.0" height="30" fill="var(--domaine)" fill-opacity="0.28"></rect><text x="280.5" y="132.0" text-anchor="middle" style="font:600 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">D</text><rect x="310.0" y="112" width="165.0" height="30" fill="var(--domaine)" fill-opacity="0.28"></rect><text x="392.5" y="132.0" text-anchor="middle" style="font:600 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">E</text><rect x="478.0" y="112" width="53.0" height="30" fill="var(--domaine)" fill-opacity="0.28"></rect><text x="504.5" y="132.0" text-anchor="middle" style="font:600 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">H</text><rect x="534.0" y="112" width="25.0" height="30" fill="var(--domaine)" fill-opacity="0.28"></rect><text x="546.5" y="132.0" text-anchor="middle" style="font:600 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">J</text><text x="570.0" y="132.0" text-anchor="start" style="font:600 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">14</text><rect x="170.0" y="158" width="81.0" height="30" fill="var(--domaine)" fill-opacity="0.28"></rect><text x="210.5" y="178.0" text-anchor="middle" style="font:600 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">A</text><rect x="254.0" y="158" width="109.0" height="30" fill="var(--domaine)" fill-opacity="0.28"></rect><text x="308.5" y="178.0" text-anchor="middle" style="font:600 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">B</text><rect x="366.0" y="158" width="109.0" height="30" fill="var(--domaine)" fill-opacity="0.28"></rect><text x="420.5" y="178.0" text-anchor="middle" style="font:600 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">I</text><text x="486.0" y="178.0" text-anchor="start" style="font:600 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">11</text></svg><figcaption>
+<strong>Figure&nbsp;2.3.</strong> Les quatre chemins de la crèche, mis bout à bout.
+</figcaption></figure>
+<p>Le plus long chemin, A, B, C, H, J, dure exactement 18 semaines. Ses tâches se suivent&nbsp;: aucune ne peut commencer avant la fin de la précédente. Le projet ne peut donc pas durer moins.</p>
+<div id="th-long" class="theoreme enonce">
+<p>Théorème 2.4 <em>La durée et le plus long chemin</em></p>
+<p>La durée du projet <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>D</mi><annotation encoding="application/x-tex">D</annotation></semantics></math> est égale à la longueur du plus long chemin du réseau.</p>
+</div>
+<div class="preuve enonce">
+<p>Démonstration</p>
+<p><em>La durée est au moins égale à chaque chemin.</em> Le long d’un chemin, chaque début est au moins égal au début précédent plus sa durée. En additionnant, la dernière tâche finit au moins après la somme de toutes les durées du chemin. Donc <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>D</mi><annotation encoding="application/x-tex">D</annotation></semantics></math> est au moins égal à la longueur de ce chemin.</p>
+<p><em>Un chemin a exactement cette longueur.</em> On part d’une tâche qui finit à <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>D</mi><annotation encoding="application/x-tex">D</annotation></semantics></math>. Si elle a des antécédents, son début est égal à la fin de l’un d’eux, car le plus grand nombre est atteint. On passe à cet antécédent, et l’on recommence. On s’arrête sur une tâche sans antécédent, qui commence à 0. On a suivi un chemin où chaque tâche commence <strong>juste</strong> quand la précédente finit. Sa longueur est <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>D</mi><annotation encoding="application/x-tex">D</annotation></semantics></math>.</p>
+</div>
+<p>Cette preuve donne aussi une façon de trouver le chemin. On remonte depuis J. Son début, 17, vient de H, qui finit à <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>15</mn><mo>+</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">15+2</annotation></semantics></math>. Le début de H, 15, vient de C. Celui de C vient de B, et celui de B vient de A.</p>
+<section id="trop-de-chemins" class="level2">
+<h2 class="anchored" data-anchor-id="trop-de-chemins">Trop de chemins</h2>
+<p>Pourquoi ne pas lister tous les chemins dès le début&nbsp;? Ici, il y en a quatre. Mais prenons un projet de dix niveaux, avec trois tâches par niveau. Chaque tâche attend les trois tâches du niveau précédent. Il y a trois choix à chaque niveau, donc <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mn>3</mn><mn>10</mn></msup><mo>=</mo><mn>59</mn><mspace width="0.167em"></mspace><mn>049</mn></mrow><annotation encoding="application/x-tex">3^{10}=59\,049</annotation></semantics></math> chemins. Il y a seulement <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>9</mn><mo>×</mo><mn>9</mn><mo>=</mo><mn>81</mn></mrow><annotation encoding="application/x-tex">9\times9=81</annotation></semantics></math> liens.</p>
+<p>Le calcul des dates regarde chaque lien <strong>une seule fois</strong>. C’est une grande économie&nbsp;: on trouve le plus long chemin sans les regarder tous.</p>
+<div class="reperes enonce">
+<p>Repères <em>Une base mathématique</em></p>
+<p>En 1959, James Kelley et Morgan Walker présentent la méthode à des ingénieurs et à des informaticiens <span class="citation" data-cites="kelley1959">(<a href="#ref-kelley1959" role="doc-biblioref">Kelley et Walker, 1959</a>)</span>. Deux ans plus tard, Kelley publie un article sur sa base mathématique <span class="citation" data-cites="kelley1961">(<a href="#ref-kelley1961" role="doc-biblioref">Kelley, 1961</a>)</span>. Le modèle réunit l’ordre des tâches, leurs durées et leurs coûts. Nous parlerons des coûts aux chapitres 5 et 6.</p>
+</div>
+</section>
+</section>
+<section id="tard" class="level1">
+<h1>Commencer le plus tard possible</h1>
+<p>Le comptable a une autre question. «&nbsp;Je n’aime pas payer les meubles trop tôt. Jusqu’à quand puis-je attendre, <strong>sans retarder l’ouverture</strong>&nbsp;?&nbsp;»</p>
+<p>On part maintenant de la fin. Une tâche doit être finie quand la première des tâches qui l’attendent doit commencer.</p>
+<div id="defi-tard" class="definition enonce">
+<p>Définition 2.5 <em>Début au plus tard</em></p>
+<p>On fixe une date de fin <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>F</mi><annotation encoding="application/x-tex">F</annotation></semantics></math>. Le <strong>début au plus tard</strong> <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>T</mi><mi>j</mi></msub><annotation encoding="application/x-tex">T_j</annotation></semantics></math> de la tâche <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>j</mi><annotation encoding="application/x-tex">j</annotation></semantics></math> est&nbsp;:</p>
+<ul>
+<li><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>T</mi><mi>j</mi></msub><mo>=</mo><mi>F</mi><mo>−</mo><msub><mi>d</mi><mi>j</mi></msub></mrow><annotation encoding="application/x-tex">T_j=F-d_j</annotation></semantics></math> si aucune tâche ne l’attend&nbsp;;</li>
+<li><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>T</mi><mi>j</mi></msub><mo>=</mo><mrow><mi mathvariant="normal">min</mi><mo>⁡</mo></mrow><mspace width="0.167em"></mspace><mo stretchy="false" form="prefix">(</mo><msub><mi>T</mi><mi>k</mi></msub><mo stretchy="false" form="postfix">)</mo><mo>−</mo><msub><mi>d</mi><mi>j</mi></msub></mrow><annotation encoding="application/x-tex">T_j=\min\,(T_k)-d_j</annotation></semantics></math> sinon, où l’on prend le plus petit nombre parmi les tâches <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>k</mi><annotation encoding="application/x-tex">k</annotation></semantics></math> qui attendent <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>j</mi><annotation encoding="application/x-tex">j</annotation></semantics></math>.</li>
+</ul>
+</div>
+<p>On prend d’abord <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>F</mi><mo>=</mo><mi>D</mi><mo>=</mo><mn>18</mn></mrow><annotation encoding="application/x-tex">F=D=18</annotation></semantics></math>. On recule de J à A.</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th style="text-align: left;">Tâche</th>
+<th style="text-align: left;">Calcul</th>
+<th style="text-align: right;">Début</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">J</td>
+<td style="text-align: left;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>18</mn><mo>−</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">18-1</annotation></semantics></math></td>
+<td style="text-align: right;">17</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">I</td>
+<td style="text-align: left;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>18</mn><mo>−</mo><mn>4</mn></mrow><annotation encoding="application/x-tex">18-4</annotation></semantics></math></td>
+<td style="text-align: right;">14</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">H</td>
+<td style="text-align: left;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>17</mn><mo>−</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">17-2</annotation></semantics></math></td>
+<td style="text-align: right;">15</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">G</td>
+<td style="text-align: left;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>17</mn><mo>−</mo><mn>3</mn></mrow><annotation encoding="application/x-tex">17-3</annotation></semantics></math></td>
+<td style="text-align: right;">14</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">F</td>
+<td style="text-align: left;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>14</mn><mo>−</mo><mn>5</mn></mrow><annotation encoding="application/x-tex">14-5</annotation></semantics></math></td>
+<td style="text-align: right;">9</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">E</td>
+<td style="text-align: left;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>15</mn><mo>−</mo><mn>6</mn></mrow><annotation encoding="application/x-tex">15-6</annotation></semantics></math></td>
+<td style="text-align: right;">9</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">D</td>
+<td style="text-align: left;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>9</mn><mo>−</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">9-2</annotation></semantics></math></td>
+<td style="text-align: right;">7</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">C</td>
+<td style="text-align: left;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>15</mn><mo>−</mo><mn>8</mn></mrow><annotation encoding="application/x-tex">15-8</annotation></semantics></math></td>
+<td style="text-align: right;">7</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">B</td>
+<td style="text-align: left;">le plus petit de 7, 9 et 14, moins 4</td>
+<td style="text-align: right;">3</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">A</td>
+<td style="text-align: left;">le plus petit de 3 et 7, moins 3</td>
+<td style="text-align: right;">0</td>
+</tr>
+</tbody>
+</table>
+<p>Regardons B. Trois tâches l’attendent&nbsp;: C doit commencer à 7, F à 9 et I à 14. La plus pressée est C. L’autorisation doit donc arriver à la semaine 7, et sa demande doit partir à la semaine 3.</p>
+<figure id="dessin-deux-dates" class="figure"><svg xmlns="http://www.w3.org/2000/svg" class="fig" viewbox="0 0 760 262" role="img" aria-label="Dans chaque case, le début au plus tôt, la lettre, puis le début au plus tard"><polyline points="113.7,163.3 165.4,109.9" fill="none" stroke="var(--texte2)" stroke-width="2.2" stroke-linejoin="round"></polyline><polygon points="172.3,102.7 169.7,114.1 161.0,105.7" fill="var(--texte2)" fill-opacity="1"></polygon><polyline points="271.7,102.7 323.4,156.1" fill="none" stroke="var(--texte2)" stroke-width="2.2" stroke-linejoin="round"></polyline><polygon points="330.3,163.3 319.0,160.3 327.7,151.9" fill="var(--texte2)" fill-opacity="1"></polygon><polyline points="113.7,164.7 165.4,218.1" fill="none" stroke="var(--texte2)" stroke-width="2.2" stroke-linejoin="round"></polyline><polygon points="172.3,225.3 161.0,222.3 169.7,213.9" fill="var(--texte2)" fill-opacity="1"></polygon><polyline points="272.0,226.0 320.0,226.0" fill="none" stroke="var(--texte2)" stroke-width="2.2" stroke-linejoin="round"></polyline><polygon points="330.0,226.0 320.0,232.0 320.0,220.0" fill="var(--texte2)" fill-opacity="1"></polygon><polyline points="272.0,102.0 320.0,102.0" fill="none" stroke="var(--texte2)" stroke-width="2.2" stroke-linejoin="round"></polyline><polygon points="330.0,102.0 320.0,108.0 320.0,96.0" fill="var(--texte2)" fill-opacity="1"></polygon><polyline points="430.0,102.0 478.0,102.0" fill="none" stroke="var(--texte2)" stroke-width="2.2" stroke-linejoin="round"></polyline><polygon points="488.0,102.0 478.0,108.0 478.0,96.0" fill="var(--texte2)" fill-opacity="1"></polygon><polyline points="429.9,164.5 479.2,190.0" fill="none" stroke="var(--texte2)" stroke-width="2.2" stroke-linejoin="round"></polyline><polygon points="488.1,194.5 476.5,195.3 482.0,184.6" fill="var(--texte2)" fill-opacity="1"></polygon><polyline points="429.9,225.5 479.2,200.0" fill="none" stroke="var(--texte2)" stroke-width="2.2" stroke-linejoin="round"></polyline><polygon points="488.1,195.5 482.0,205.4 476.5,194.7" fill="var(--texte2)" fill-opacity="1"></polygon><polyline points="271.7,101.3 323.4,47.9" fill="none" stroke="var(--texte2)" stroke-width="2.2" stroke-linejoin="round"></polyline><polygon points="330.3,40.7 327.7,52.1 319.0,43.7" fill="var(--texte2)" fill-opacity="1"></polygon><polyline points="587.7,102.7 639.4,156.1" fill="none" stroke="var(--texte2)" stroke-width="2.2" stroke-linejoin="round"></polyline><polygon points="646.3,163.3 635.0,160.3 643.7,151.9" fill="var(--texte2)" fill-opacity="1"></polygon><polyline points="587.9,194.5 637.2,169.0" fill="none" stroke="var(--texte2)" stroke-width="2.2" stroke-linejoin="round"></polyline><polygon points="646.1,164.5 640.0,174.4 634.5,163.7" fill="var(--texte2)" fill-opacity="1"></polygon><rect x="15.0" y="145.0" width="98" height="38" fill="var(--fond)" stroke="var(--domaine)" stroke-width="2.5"></rect><rect x="47.0" y="145.0" width="34" height="38" fill="var(--domaine)" fill-opacity="1"></rect><text x="31.0" y="170.0" text-anchor="middle" style="font:600 16px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">0</text><text x="64.0" y="170.0" text-anchor="middle" style="font:600 17px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--fond)">A</text><text x="97.0" y="170.0" text-anchor="middle" style="font:600 16px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--erreur)">0</text><rect x="173.0" y="83.0" width="98" height="38" fill="var(--fond)" stroke="var(--domaine)" stroke-width="2.5"></rect><rect x="205.0" y="83.0" width="34" height="38" fill="var(--domaine)" fill-opacity="1"></rect><text x="189.0" y="108.0" text-anchor="middle" style="font:600 16px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">3</text><text x="222.0" y="108.0" text-anchor="middle" style="font:600 17px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--fond)">B</text><text x="255.0" y="108.0" text-anchor="middle" style="font:600 16px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--erreur)">3</text><rect x="331.0" y="145.0" width="98" height="38" fill="var(--fond)" stroke="var(--domaine)" stroke-width="2.5"></rect><rect x="363.0" y="145.0" width="34" height="38" fill="var(--domaine)" fill-opacity="1"></rect><text x="347.0" y="170.0" text-anchor="middle" style="font:600 16px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">7</text><text x="380.0" y="170.0" text-anchor="middle" style="font:600 17px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--fond)">C</text><text x="413.0" y="170.0" text-anchor="middle" style="font:600 16px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--erreur)">7</text><rect x="173.0" y="207.0" width="98" height="38" fill="var(--fond)" stroke="var(--domaine)" stroke-width="2.5"></rect><rect x="205.0" y="207.0" width="34" height="38" fill="var(--domaine)" fill-opacity="0.25"></rect><text x="189.0" y="232.0" text-anchor="middle" style="font:600 16px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">3</text><text x="222.0" y="232.0" text-anchor="middle" style="font:600 17px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">D</text><text x="255.0" y="232.0" text-anchor="middle" style="font:600 16px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--erreur)">7</text><rect x="331.0" y="207.0" width="98" height="38" fill="var(--fond)" stroke="var(--domaine)" stroke-width="2.5"></rect><rect x="363.0" y="207.0" width="34" height="38" fill="var(--domaine)" fill-opacity="0.25"></rect><text x="347.0" y="232.0" text-anchor="middle" style="font:600 16px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">5</text><text x="380.0" y="232.0" text-anchor="middle" style="font:600 17px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">E</text><text x="413.0" y="232.0" text-anchor="middle" style="font:600 16px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--erreur)">9</text><rect x="331.0" y="83.0" width="98" height="38" fill="var(--fond)" stroke="var(--domaine)" stroke-width="2.5"></rect><rect x="363.0" y="83.0" width="34" height="38" fill="var(--domaine)" fill-opacity="0.25"></rect><text x="347.0" y="108.0" text-anchor="middle" style="font:600 16px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">7</text><text x="380.0" y="108.0" text-anchor="middle" style="font:600 17px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">F</text><text x="413.0" y="108.0" text-anchor="middle" style="font:600 16px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--erreur)">9</text><rect x="489.0" y="83.0" width="98" height="38" fill="var(--fond)" stroke="var(--domaine)" stroke-width="2.5"></rect><rect x="521.0" y="83.0" width="34" height="38" fill="var(--domaine)" fill-opacity="0.25"></rect><text x="505.0" y="108.0" text-anchor="middle" style="font:600 16px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">12</text><text x="538.0" y="108.0" text-anchor="middle" style="font:600 17px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">G</text><text x="571.0" y="108.0" text-anchor="middle" style="font:600 16px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--erreur)">14</text><rect x="489.0" y="176.0" width="98" height="38" fill="var(--fond)" stroke="var(--domaine)" stroke-width="2.5"></rect><rect x="521.0" y="176.0" width="34" height="38" fill="var(--domaine)" fill-opacity="1"></rect><text x="505.0" y="201.0" text-anchor="middle" style="font:600 16px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">15</text><text x="538.0" y="201.0" text-anchor="middle" style="font:600 17px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--fond)">H</text><text x="571.0" y="201.0" text-anchor="middle" style="font:600 16px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--erreur)">15</text><rect x="331.0" y="21.0" width="98" height="38" fill="var(--fond)" stroke="var(--domaine)" stroke-width="2.5"></rect><rect x="363.0" y="21.0" width="34" height="38" fill="var(--domaine)" fill-opacity="0.25"></rect><text x="347.0" y="46.0" text-anchor="middle" style="font:600 16px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">7</text><text x="380.0" y="46.0" text-anchor="middle" style="font:600 17px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">I</text><text x="413.0" y="46.0" text-anchor="middle" style="font:600 16px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--erreur)">14</text><rect x="647.0" y="145.0" width="98" height="38" fill="var(--fond)" stroke="var(--domaine)" stroke-width="2.5"></rect><rect x="679.0" y="145.0" width="34" height="38" fill="var(--domaine)" fill-opacity="1"></rect><text x="663.0" y="170.0" text-anchor="middle" style="font:600 16px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">17</text><text x="696.0" y="170.0" text-anchor="middle" style="font:600 17px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--fond)">J</text><text x="729.0" y="170.0" text-anchor="middle" style="font:600 16px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--erreur)">17</text><text x="745.0" y="24.0" text-anchor="end" style="font:400 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">à gauche : au plus tôt</text><text x="745.0" y="48.0" text-anchor="end" style="font:400 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--erreur)">à droite : au plus tard</text></svg><figcaption>
+<strong>Figure&nbsp;2.4.</strong> Les deux dates de chaque tâche. En foncé, elles sont égales.
+</figcaption></figure>
+<p>Le comptable a sa réponse&nbsp;: on peut signer la commande des meubles, D, entre la semaine 3 et la semaine 7. Mais les travaux, C, doivent commencer exactement à 7.</p>
+<div id="th-tard" class="theoreme enonce">
+<p>Théorème 2.6 <em>Le calendrier au plus tard</em></p>
+<p>Si <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>F</mi><mo>≥</mo><mi>D</mi></mrow><annotation encoding="application/x-tex">F\ge D</annotation></semantics></math>, les débuts au plus tard forment un calendrier qui finit à <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>F</mi><annotation encoding="application/x-tex">F</annotation></semantics></math> au plus tard. Dans tout calendrier <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>s</mi><annotation encoding="application/x-tex">s</annotation></semantics></math> qui finit à <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>F</mi><annotation encoding="application/x-tex">F</annotation></semantics></math> au plus tard, chaque tâche vérifie <math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>t</mi><mi>j</mi></msub><mo>≤</mo><msub><mi>s</mi><mi>j</mi></msub><mo>≤</mo><msub><mi>T</mi><mi>j</mi></msub><mi>.</mi></mrow><annotation encoding="application/x-tex">t_j\le s_j\le T_j .</annotation></semantics></math> Si <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>F</mi><mo>&lt;</mo><mi>D</mi></mrow><annotation encoding="application/x-tex">F&lt;D</annotation></semantics></math>, aucun calendrier ne finit à temps.</p>
+</div>
+<div class="preuve enonce">
+<p>Démonstration</p>
+<p><em>Le côté droit.</em> Soit <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>s</mi><annotation encoding="application/x-tex">s</annotation></semantics></math> un calendrier qui finit à <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>F</mi><annotation encoding="application/x-tex">F</annotation></semantics></math> au plus tard. On recule dans un ordre possible. Si aucune tâche n’attend <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>j</mi><annotation encoding="application/x-tex">j</annotation></semantics></math>, on a <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>s</mi><mi>j</mi></msub><mo>+</mo><msub><mi>d</mi><mi>j</mi></msub><mo>≤</mo><mi>F</mi></mrow><annotation encoding="application/x-tex">s_j+d_j\le F</annotation></semantics></math>, donc <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>s</mi><mi>j</mi></msub><mo>≤</mo><msub><mi>T</mi><mi>j</mi></msub></mrow><annotation encoding="application/x-tex">s_j\le T_j</annotation></semantics></math>. Sinon, on sait déjà que <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>s</mi><mi>k</mi></msub><mo>≤</mo><msub><mi>T</mi><mi>k</mi></msub></mrow><annotation encoding="application/x-tex">s_k\le T_k</annotation></semantics></math> pour les tâches <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>k</mi><annotation encoding="application/x-tex">k</annotation></semantics></math> qui attendent <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>j</mi><annotation encoding="application/x-tex">j</annotation></semantics></math>. Pour chacune, <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>s</mi><mi>j</mi></msub><mo>+</mo><msub><mi>d</mi><mi>j</mi></msub><mo>≤</mo><msub><mi>s</mi><mi>k</mi></msub><mo>≤</mo><msub><mi>T</mi><mi>k</mi></msub></mrow><annotation encoding="application/x-tex">s_j+d_j\le s_k\le T_k</annotation></semantics></math>. Donc <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>s</mi><mi>j</mi></msub><mo>+</mo><msub><mi>d</mi><mi>j</mi></msub></mrow><annotation encoding="application/x-tex">s_j+d_j</annotation></semantics></math> est au plus égal au plus petit des <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>T</mi><mi>k</mi></msub><annotation encoding="application/x-tex">T_k</annotation></semantics></math>, et <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>s</mi><mi>j</mi></msub><mo>≤</mo><msub><mi>T</mi><mi>j</mi></msub></mrow><annotation encoding="application/x-tex">s_j\le T_j</annotation></semantics></math>.</p>
+<p><em>Le côté gauche</em> est le théorème du calendrier au plus tôt. Il dit aussi qu’aucun calendrier ne finit avant <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>D</mi><annotation encoding="application/x-tex">D</annotation></semantics></math>&nbsp;: c’est la dernière phrase.</p>
+<p><em>C’est un calendrier.</em> Pour chaque lien de <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>j</mi><annotation encoding="application/x-tex">j</annotation></semantics></math> vers <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>k</mi><annotation encoding="application/x-tex">k</annotation></semantics></math>, on a <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>T</mi><mi>j</mi></msub><mo>+</mo><msub><mi>d</mi><mi>j</mi></msub><mo>≤</mo><msub><mi>T</mi><mi>k</mi></msub></mrow><annotation encoding="application/x-tex">T_j+d_j\le T_k</annotation></semantics></math> par définition. Il reste à voir que <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>T</mi><mi>j</mi></msub><mo>≥</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">T_j\ge0</annotation></semantics></math>. Si <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>F</mi><mo>≥</mo><mi>D</mi></mrow><annotation encoding="application/x-tex">F\ge D</annotation></semantics></math>, le calendrier au plus tôt finit à <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>F</mi><annotation encoding="application/x-tex">F</annotation></semantics></math> au plus tard. Le côté droit, appliqué à lui, donne <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>T</mi><mi>j</mi></msub><mo>≥</mo><msub><mi>t</mi><mi>j</mi></msub><mo>≥</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">T_j\ge t_j\ge0</annotation></semantics></math>.</p>
+</div>
+<div class="attention enonce">
+<p>Attention <em>Les deux dates ne se choisissent pas séparément</em></p>
+<p>F peut commencer entre 7 et 9, et G entre 12 et 14. Mais si F commence à 9, elle finit à 14, et G doit alors commencer à 14. Le théorème donne des bornes pour <strong>chaque</strong> tâche. Il ne dit pas que toutes les combinaisons marchent. Le chapitre 3 étudiera cela.</p>
+</div>
+</section>
+<section id="imposee" class="level1">
+<h1>Une date imposée</h1>
+<section id="un-peu-de-temps-en-plus" class="level2">
+<h2 class="anchored" data-anchor-id="un-peu-de-temps-en-plus">Un peu de temps en plus</h2>
+<p>Le maire promet l’ouverture pour la semaine 20. On recommence le calcul au plus tard avec <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>F</mi><mo>=</mo><mn>20</mn></mrow><annotation encoding="application/x-tex">F=20</annotation></semantics></math>. Chaque résultat augmente de 2&nbsp;: les plans peuvent commencer à la semaine 2, les travaux à la semaine 9. Tout le projet a deux semaines de réserve.</p>
+</section>
+<section id="pas-assez-de-temps" class="level2">
+<h2 class="anchored" data-anchor-id="pas-assez-de-temps">Pas assez de temps</h2>
+<p>Le maire change d’avis&nbsp;: il veut ouvrir à la semaine 16. Avec <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>F</mi><mo>=</mo><mn>16</mn></mrow><annotation encoding="application/x-tex">F=16</annotation></semantics></math>, chaque résultat diminue de 2. On trouve <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>T</mi><mi>A</mi></msub><mo>=</mo><mi>−</mi><mn>2</mn></mrow><annotation encoding="application/x-tex">T_A=-2</annotation></semantics></math>&nbsp;: il aurait fallu commencer les plans <strong>deux semaines avant</strong> le départ. C’est impossible, et le théorème le confirme, car <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>16</mn><mo>&lt;</mo><mn>18</mn></mrow><annotation encoding="application/x-tex">16&lt;18</annotation></semantics></math>.</p>
+<p>Ce nombre négatif est utile. Il dit exactement ce qui manque&nbsp;: deux semaines. Pour les gagner, il faut raccourcir une tâche ou changer un lien. Le chapitre 5 dira laquelle choisir.</p>
+</section>
+</section>
+<section id="attente" class="level1">
+<h1>Une attente entre deux tâches</h1>
+<p>Le chef de chantier prévient&nbsp;: «&nbsp;Après les travaux, la peinture doit sécher deux semaines avant d’installer les meubles.&nbsp;» Personne ne travaille, mais il faut attendre. On peut ajouter une tâche «&nbsp;sécher&nbsp;». On peut aussi mettre l’attente sur le lien&nbsp;: <math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>s</mi><mi>H</mi></msub><mo>≥</mo><msub><mi>s</mi><mi>C</mi></msub><mo>+</mo><msub><mi>d</mi><mi>C</mi></msub><mo>+</mo><mn>2</mn><mi>.</mi></mrow><annotation encoding="application/x-tex">s_H\ge s_C+d_C+2 .</annotation></semantics></math></p>
+<p>En général, un lien peut porter un <strong>délai</strong> <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>ℓ</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><annotation encoding="application/x-tex">\ell_{ij}</annotation></semantics></math>&nbsp;: <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>s</mi><mi>j</mi></msub><mo>≥</mo><msub><mi>s</mi><mi>i</mi></msub><mo>+</mo><msub><mi>d</mi><mi>i</mi></msub><mo>+</mo><msub><mi>ℓ</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub></mrow><annotation encoding="application/x-tex">s_j\ge s_i+d_i+\ell_{ij}</annotation></semantics></math>. Le calcul est le même. On ajoute le délai avant de chercher le plus grand nombre.</p>
+<p>Ici, H commence au plus tôt au plus grand de <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>7</mn><mo>+</mo><mn>8</mn><mo>+</mo><mn>2</mn><mo>=</mo><mn>17</mn></mrow><annotation encoding="application/x-tex">7+8+2=17</annotation></semantics></math> et de <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>5</mn><mo>+</mo><mn>6</mn><mo>=</mo><mn>11</mn></mrow><annotation encoding="application/x-tex">5+6=11</annotation></semantics></math>, donc à 17. La visite passe à 19, et le projet dure <strong>20 semaines</strong>. L’ouverture recule au 23 mai.</p>
+<p>Un délai peut aussi être négatif. Si l’on installe les premiers meubles une semaine avant la fin des travaux, on écrit <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>ℓ</mi><mrow><mi>C</mi><mi>H</mi></mrow></msub><mo>=</mo><mi>−</mi><mn>1</mn></mrow><annotation encoding="application/x-tex">\ell_{CH}=-1</annotation></semantics></math>. C’est un <strong>recouvrement</strong>. L’exercice 7 en montre l’intérêt, et la limite.</p>
+<div class="essai" id="essai"><p class="essai-t">Essayez : changez une durée</p><p id="es-q">Choisissez une tâche et changez sa durée. L’ouverture bouge-t-elle ?</p><div class="arrivees"><label for="es-x">Tâche : <select id="es-x"><option>A</option><option>B</option><option>C</option><option>D</option><option>E</option><option selected="">F</option><option>G</option><option>H</option><option>I</option><option>J</option></select></label><label for="es-d">Durée : <output id="es-do">5</output><input type="range" id="es-d" min="1" max="14" step="1" value="5"></label></div><svg id="es-svg" role="img" aria-label="Diagramme en barres de la crèche"></svg><p id="es-lu" aria-live="polite"></p></div>
+<script src="../../_commun/essai-dates.js"></script>
+</section>
+<section id="lineaire" class="level1">
+<h1>Pour aller plus loin&nbsp;: un programme linéaire</h1>
+<p><em>Cette partie s’adresse à ceux qui ont lu le volume</em> Programmation linéaire. <em>On peut la passer.</em></p>
+<p>Chercher la fin la plus proche est un programme linéaire. Les inconnues sont les débuts <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>s</mi><mi>j</mi></msub><annotation encoding="application/x-tex">s_j</annotation></semantics></math> et la fin <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>z</mi><annotation encoding="application/x-tex">z</annotation></semantics></math>&nbsp;: <math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mtable><mtr><mtd columnalign="right" style="text-align: right; padding-right: 0"><mtext mathvariant="normal">minimiser</mtext><mspace width="1.0em"></mspace></mtd><mtd columnalign="left" style="text-align: left; padding-left: 0"><mi>z</mi></mtd></mtr><mtr><mtd columnalign="right" style="text-align: right; padding-right: 0"><mtext mathvariant="normal">avec</mtext><mspace width="1.0em"></mspace></mtd><mtd columnalign="left" style="text-align: left; padding-left: 0"><msub><mi>s</mi><mi>j</mi></msub><mo>−</mo><msub><mi>s</mi><mi>i</mi></msub><mo>≥</mo><msub><mi>d</mi><mi>i</mi></msub></mtd><mtd columnalign="right" style="text-align: right; padding-right: 0"></mtd><mtd columnalign="left" style="text-align: left; padding-left: 0"><mtext mathvariant="normal">(chaque lien)</mtext></mtd></mtr><mtr><mtd columnalign="right" style="text-align: right; padding-right: 0"></mtd><mtd columnalign="left" style="text-align: left; padding-left: 0"><mi>z</mi><mo>−</mo><msub><mi>s</mi><mi>j</mi></msub><mo>≥</mo><msub><mi>d</mi><mi>j</mi></msub></mtd><mtd columnalign="right" style="text-align: right; padding-right: 0"></mtd><mtd columnalign="left" style="text-align: left; padding-left: 0"><mtext mathvariant="normal">(chaque tâche)</mtext></mtd></mtr><mtr><mtd columnalign="right" style="text-align: right; padding-right: 0"></mtd><mtd columnalign="left" style="text-align: left; padding-left: 0"><msub><mi>s</mi><mi>j</mi></msub><mo>≥</mo><mn>0</mn><mi>.</mi></mtd></mtr></mtable><annotation encoding="application/x-tex">\begin{aligned}\text{minimiser}\quad&amp;z\\\text{avec}\quad&amp;s_j-s_i\ge d_i&amp;&amp;\text{(chaque lien)}\\&amp;z-s_j\ge d_j&amp;&amp;\text{(chaque tâche)}\\&amp;s_j\ge0 .\end{aligned}</annotation></semantics></math></p>
+<p>Quels sont les prix fictifs&nbsp;? Prenons le plus long chemin, et additionnons ses contraintes&nbsp;: <math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mtable><mtr><mtd columnalign="right" style="text-align: right; padding-right: 0"><msub><mi>s</mi><mi>B</mi></msub><mo>−</mo><msub><mi>s</mi><mi>A</mi></msub></mtd><mtd columnalign="left" style="text-align: left; padding-left: 0"><mo>≥</mo><mn>3</mn></mtd></mtr><mtr><mtd columnalign="right" style="text-align: right; padding-right: 0"><msub><mi>s</mi><mi>C</mi></msub><mo>−</mo><msub><mi>s</mi><mi>B</mi></msub></mtd><mtd columnalign="left" style="text-align: left; padding-left: 0"><mo>≥</mo><mn>4</mn></mtd></mtr><mtr><mtd columnalign="right" style="text-align: right; padding-right: 0"><msub><mi>s</mi><mi>H</mi></msub><mo>−</mo><msub><mi>s</mi><mi>C</mi></msub></mtd><mtd columnalign="left" style="text-align: left; padding-left: 0"><mo>≥</mo><mn>8</mn></mtd></mtr><mtr><mtd columnalign="right" style="text-align: right; padding-right: 0"><msub><mi>s</mi><mi>J</mi></msub><mo>−</mo><msub><mi>s</mi><mi>H</mi></msub></mtd><mtd columnalign="left" style="text-align: left; padding-left: 0"><mo>≥</mo><mn>2</mn></mtd></mtr><mtr><mtd columnalign="right" style="text-align: right; padding-right: 0"><mi>z</mi><mo>−</mo><msub><mi>s</mi><mi>J</mi></msub></mtd><mtd columnalign="left" style="text-align: left; padding-left: 0"><mo>≥</mo><mn>1</mn></mtd></mtr></mtable><annotation encoding="application/x-tex">\begin{aligned}s_B-s_A&amp;\ge3\\s_C-s_B&amp;\ge4\\s_H-s_C&amp;\ge8\\s_J-s_H&amp;\ge2\\z-s_J&amp;\ge1\end{aligned}</annotation></semantics></math> Presque tout se simplifie. Il reste <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>z</mi><mo>−</mo><msub><mi>s</mi><mi>A</mi></msub><mo>≥</mo><mn>18</mn></mrow><annotation encoding="application/x-tex">z-s_A\ge18</annotation></semantics></math>. Comme <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>s</mi><mi>A</mi></msub><mo>≥</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">s_A\ge0</annotation></semantics></math>, on trouve <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>z</mi><mo>≥</mo><mn>18</mn></mrow><annotation encoding="application/x-tex">z\ge18</annotation></semantics></math>.</p>
+<p>Chaque contrainte du chemin a été utilisée <strong>une</strong> fois, et les autres zéro fois. Les prix fictifs sont donc 1 sur le plus long chemin, et 0 ailleurs. Le théorème de la durée et du plus long chemin est un cas de la dualité&nbsp;: le plus petit temps d’un côté, le plus long chemin de l’autre.</p>
+</section>
+<section id="calcul" class="level1">
+<h1>Vérifier par le calcul</h1>
+<section id="avec-r" class="level2">
+<h2 class="anchored" data-anchor-id="avec-r">Avec R</h2>
+<p>On avance une fois pour les dates au plus tôt, puis on recule une fois pour les dates au plus tard.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a>duree <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="at">A =</span> <span class="dv">3</span>, <span class="at">B =</span> <span class="dv">4</span>, <span class="at">C =</span> <span class="dv">8</span>, <span class="at">D =</span> <span class="dv">2</span>, <span class="at">E =</span> <span class="dv">6</span>,</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>           <span class="at">F =</span> <span class="dv">5</span>, <span class="at">G =</span> <span class="dv">3</span>, <span class="at">H =</span> <span class="dv">2</span>, <span class="at">I =</span> <span class="dv">4</span>, <span class="at">J =</span> <span class="dv">1</span>)</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>liens <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="st">"AB"</span>, <span class="st">"AD"</span>, <span class="st">"BC"</span>, <span class="st">"BF"</span>, <span class="st">"BI"</span>, <span class="st">"CH"</span>,</span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>           <span class="st">"DE"</span>, <span class="st">"EH"</span>, <span class="st">"FG"</span>, <span class="st">"GJ"</span>, <span class="st">"HJ"</span>)</span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>de <span class="ot">&lt;-</span> <span class="fu">substr</span>(liens, <span class="dv">1</span>, <span class="dv">1</span>); vers <span class="ot">&lt;-</span> <span class="fu">substr</span>(liens, <span class="dv">2</span>, <span class="dv">2</span>)</span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>tot <span class="ot">&lt;-</span> tard <span class="ot">&lt;-</span> <span class="dv">0</span> <span class="sc">*</span> duree</span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a><span class="co"># les lettres sont deja dans un ordre possible</span></span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> (x <span class="cf">in</span> <span class="fu">names</span>(duree)) {</span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a>  p <span class="ot">&lt;-</span> de[vers <span class="sc">==</span> x]</span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a>  tot[x] <span class="ot">&lt;-</span> <span class="fu">max</span>(<span class="dv">0</span>, tot[p] <span class="sc">+</span> duree[p])</span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a>fin <span class="ot">&lt;-</span> <span class="fu">max</span>(tot <span class="sc">+</span> duree)</span>
+<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> (x <span class="cf">in</span> <span class="fu">rev</span>(<span class="fu">names</span>(duree))) {</span>
+<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a>  q <span class="ot">&lt;-</span> vers[de <span class="sc">==</span> x]</span>
+<span id="cb1-15"><a href="#cb1-15" aria-hidden="true" tabindex="-1"></a>  tard[x] <span class="ot">&lt;-</span> <span class="fu">min</span>(fin, tard[q]) <span class="sc">-</span> duree[x]</span>
+<span id="cb1-16"><a href="#cb1-16" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb1-17"><a href="#cb1-17" aria-hidden="true" tabindex="-1"></a><span class="fu">print</span>(<span class="fu">rbind</span>(duree, tot, tard)); <span class="fu">cat</span>(<span class="st">"fin :"</span>, fin, <span class="st">"</span><span class="sc">\n</span><span class="st">"</span>)</span></code></pre></div><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></div>
+<pre class="sortie">      A B C D E F  G  H  I  J
+duree 3 4 8 2 6 5  3  2  4  1
+tot   0 3 7 3 5 7 12 15  7 17
+tard  0 3 7 7 9 9 14 15 14 17
+fin : 18</pre>
+<p>Les deux lignes sont celles du cours. Pour A, B, C, H et J, elles sont égales.</p>
+</section>
+<section id="avec-python" class="level2">
+<h2 class="anchored" data-anchor-id="avec-python">Avec Python</h2>
+<p>On calcule les dates, on liste les chemins, puis on passe aux vrais jours. La dernière ligne ajoute les deux semaines de séchage.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> datetime <span class="im">import</span> date, timedelta</span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>duree <span class="op">=</span> <span class="bu">dict</span>(A<span class="op">=</span><span class="dv">3</span>, B<span class="op">=</span><span class="dv">4</span>, C<span class="op">=</span><span class="dv">8</span>, D<span class="op">=</span><span class="dv">2</span>, E<span class="op">=</span><span class="dv">6</span>, F<span class="op">=</span><span class="dv">5</span>, G<span class="op">=</span><span class="dv">3</span>, H<span class="op">=</span><span class="dv">2</span>, I<span class="op">=</span><span class="dv">4</span>, J<span class="op">=</span><span class="dv">1</span>)</span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>avant <span class="op">=</span> <span class="bu">dict</span>(A<span class="op">=</span><span class="st">""</span>, B<span class="op">=</span><span class="st">"A"</span>, C<span class="op">=</span><span class="st">"B"</span>, D<span class="op">=</span><span class="st">"A"</span>, E<span class="op">=</span><span class="st">"D"</span>,</span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a>             F<span class="op">=</span><span class="st">"B"</span>, G<span class="op">=</span><span class="st">"F"</span>, H<span class="op">=</span><span class="st">"CE"</span>, I<span class="op">=</span><span class="st">"B"</span>, J<span class="op">=</span><span class="st">"GH"</span>)</span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> dates(delai<span class="op">=</span>{}):</span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a>    <span class="co">"""Débuts au plus tôt ; delai["CH"] : attente entre C et H."""</span></span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a>    tot <span class="op">=</span> {}</span>
+<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> x <span class="kw">in</span> duree:</span>
+<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a>        tot[x] <span class="op">=</span> <span class="bu">max</span>([tot[p] <span class="op">+</span> duree[p] <span class="op">+</span> delai.get(p <span class="op">+</span> x, <span class="dv">0</span>)</span>
+<span id="cb2-10"><a href="#cb2-10" aria-hidden="true" tabindex="-1"></a>                      <span class="cf">for</span> p <span class="kw">in</span> avant[x]], default<span class="op">=</span><span class="dv">0</span>)</span>
+<span id="cb2-11"><a href="#cb2-11" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> tot, <span class="bu">max</span>(tot[x] <span class="op">+</span> duree[x] <span class="cf">for</span> x <span class="kw">in</span> duree)</span>
+<span id="cb2-12"><a href="#cb2-12" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> chemins(x):</span>
+<span id="cb2-13"><a href="#cb2-13" aria-hidden="true" tabindex="-1"></a>    <span class="co">"""Tous les chemins qui partent de x et vont jusqu'à une fin."""</span></span>
+<span id="cb2-14"><a href="#cb2-14" aria-hidden="true" tabindex="-1"></a>    suite <span class="op">=</span> [y <span class="cf">for</span> y <span class="kw">in</span> duree <span class="cf">if</span> x <span class="kw">in</span> avant[y]]</span>
+<span id="cb2-15"><a href="#cb2-15" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> [x <span class="op">+</span> c <span class="cf">for</span> y <span class="kw">in</span> suite <span class="cf">for</span> c <span class="kw">in</span> chemins(y)] <span class="kw">or</span> [x]</span>
+<span id="cb2-16"><a href="#cb2-16" aria-hidden="true" tabindex="-1"></a>tot, fin <span class="op">=</span> dates()</span>
+<span id="cb2-17"><a href="#cb2-17" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> c <span class="kw">in</span> chemins(<span class="st">"A"</span>):</span>
+<span id="cb2-18"><a href="#cb2-18" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(c.ljust(<span class="dv">5</span>), <span class="bu">sum</span>(duree[x] <span class="cf">for</span> x <span class="kw">in</span> c))</span>
+<span id="cb2-19"><a href="#cb2-19" aria-hidden="true" tabindex="-1"></a>jour <span class="op">=</span> <span class="kw">lambda</span> k: date(<span class="dv">2027</span>, <span class="dv">1</span>, <span class="dv">3</span>) <span class="op">+</span> timedelta(weeks<span class="op">=</span>k)</span>
+<span id="cb2-20"><a href="#cb2-20" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"travaux  "</span>, jour(tot[<span class="st">"C"</span>]).strftime(<span class="st">"</span><span class="sc">%d</span><span class="st">/%m/%Y"</span>))</span>
+<span id="cb2-21"><a href="#cb2-21" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"ouverture"</span>, jour(fin).strftime(<span class="st">"</span><span class="sc">%d</span><span class="st">/%m/%Y"</span>), fin)</span>
+<span id="cb2-22"><a href="#cb2-22" aria-hidden="true" tabindex="-1"></a>fin2 <span class="op">=</span> dates({<span class="st">"CH"</span>: <span class="dv">2</span>})[<span class="dv">1</span>]</span>
+<span id="cb2-23"><a href="#cb2-23" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"séchage  "</span>, jour(fin2).strftime(<span class="st">"</span><span class="sc">%d</span><span class="st">/%m/%Y"</span>), fin2)</span></code></pre></div><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></div>
+<pre class="sortie">ABCHJ 18
+ABFGJ 16
+ABI   11
+ADEHJ 14
+travaux   21/02/2027
+ouverture 09/05/2027 18
+séchage   23/05/2027 20</pre>
+<p>La durée est bien celle du plus long chemin, et l’ouverture tombe le 9 mai 2027.</p>
+</section>
+</section>
+<section id="synthese" class="level1">
+<h1>Synthèse</h1>
+<div class="retenir enonce">
+<p>À retenir</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th style="text-align: left;"></th>
+<th style="text-align: left;">Au plus tôt</th>
+<th style="text-align: left;">Au plus tard</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Départ</td>
+<td style="text-align: left;">le début, 0</td>
+<td style="text-align: left;">la fin, <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>F</mi><annotation encoding="application/x-tex">F</annotation></semantics></math></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Sens</td>
+<td style="text-align: left;">on avance</td>
+<td style="text-align: left;">on recule</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Règle</td>
+<td style="text-align: left;">le plus <strong>grand</strong></td>
+<td style="text-align: left;">le plus <strong>petit</strong></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Donne</td>
+<td style="text-align: left;">la durée <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>D</mi><annotation encoding="application/x-tex">D</annotation></semantics></math></td>
+<td style="text-align: left;">les dernières dates</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>Au plus tôt&nbsp;: <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>t</mi><mi>j</mi></msub><mo>=</mo><mrow><mi mathvariant="normal">max</mi><mo>⁡</mo></mrow><mo stretchy="false" form="prefix">(</mo><msub><mi>t</mi><mi>i</mi></msub><mo>+</mo><msub><mi>d</mi><mi>i</mi></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">t_j=\max(t_i+d_i)</annotation></semantics></math>.</li>
+<li>Au plus tard&nbsp;: <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>T</mi><mi>j</mi></msub><mo>=</mo><mrow><mi mathvariant="normal">min</mi><mo>⁡</mo></mrow><mo stretchy="false" form="prefix">(</mo><msub><mi>T</mi><mi>k</mi></msub><mo stretchy="false" form="postfix">)</mo><mo>−</mo><msub><mi>d</mi><mi>j</mi></msub></mrow><annotation encoding="application/x-tex">T_j=\min(T_k)-d_j</annotation></semantics></math>.</li>
+<li>La durée du projet est la longueur du plus long chemin.</li>
+<li>Un début au plus tard négatif veut dire&nbsp;: date impossible.</li>
+</ul>
+</div>
+<p>Pour certaines tâches, les deux dates sont égales. Pour d’autres, il y a un écart de 2, 4 ou 7 semaines. À qui appartient ce temps libre&nbsp;? Peut-on le donner à deux tâches à la fois&nbsp;? C’est le sujet du chapitre 3.</p>
+</section>
+<section id="exercices" class="level1">
+<h1>Questions et exercices</h1>
+<section id="questions-de-compréhension" class="level2">
+<h2 class="anchored" data-anchor-id="questions-de-compréhension">Questions de compréhension</h2>
+<ol type="1">
+<li>Pourquoi prend-on le plus <strong>grand</strong> nombre quand on avance&nbsp;?</li>
+<li>Pourquoi prend-on le plus <strong>petit</strong> nombre quand on recule&nbsp;?</li>
+<li>Que se passe-t-il si une tâche du plus long chemin prend une semaine de plus&nbsp;?</li>
+<li>Pourquoi un projet ne peut-il pas durer moins que son plus long chemin&nbsp;?</li>
+<li>Quelle est la différence entre la fin de I et la fin du projet&nbsp;?</li>
+</ol>
+</section>
+<section id="exercices-1" class="level2">
+<h2 class="anchored" data-anchor-id="exercices-1">Exercices</h2>
+<div class="exercice enonce">
+<p>Exercice 2.1 <em>Facile</em></p>
+<p>Dans la crèche, le recrutement F prend 8 semaines au lieu de 5.</p>
+<ol type="1">
+<li>Recalculez les débuts au plus tôt des tâches qui changent.</li>
+<li>Quelle est la nouvelle durée du projet&nbsp;?</li>
+<li>Quel est maintenant le plus long chemin&nbsp;?</li>
+</ol>
+</div>
+<div class="exercice enonce">
+<p>Exercice 2.2 <em>Facile</em></p>
+<p>Une université refait une salle. Les durées sont en jours.</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th style="text-align: left;"></th>
+<th style="text-align: left;">Tâche</th>
+<th style="text-align: right;">Durée</th>
+<th style="text-align: left;">Après</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">V</td>
+<td style="text-align: left;">Vider la salle</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: left;"></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">E</td>
+<td style="text-align: left;">Refaire l’électricité</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: left;">V</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">P</td>
+<td style="text-align: left;">Peindre</td>
+<td style="text-align: right;">3</td>
+<td style="text-align: left;">E</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">S</td>
+<td style="text-align: left;">Poser le sol</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: left;">P</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">C</td>
+<td style="text-align: left;">Commander les tables</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: left;"></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">L</td>
+<td style="text-align: left;">Attendre la livraison</td>
+<td style="text-align: right;">6</td>
+<td style="text-align: left;">C</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">I</td>
+<td style="text-align: left;">Installer les tables</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: left;">S, L</td>
+</tr>
+</tbody>
+</table>
+<ol type="1">
+<li>Calculez les débuts au plus tôt et la durée du projet.</li>
+<li>Calculez les débuts au plus tard, pour cette durée.</li>
+<li>Jusqu’à quel jour peut-on attendre pour commander les tables&nbsp;?</li>
+</ol>
+</div>
+<div class="exercice enonce">
+<p>Exercice 2.3 <em>Facile</em></p>
+<p>Un lycée prépare une journée portes ouvertes. En semaines&nbsp;: choisir la date (P, 1), réserver la salle (Q, 2, après P), imprimer les affiches (R, 3, après Q), coller les affiches (S, 1, après R), inviter les collèges (U, 4, après P), accueillir les visiteurs (T, 1, après S et U).</p>
+<ol type="1">
+<li>Listez les chemins et leurs longueurs.</li>
+<li>Déduisez-en la durée du projet, sans calculer les dates.</li>
+<li>Vérifiez en calculant les débuts au plus tôt.</li>
+</ol>
+</div>
+<div class="exercice enonce">
+<p>Exercice 2.4 <em>Facile</em></p>
+<p>Pour la crèche, on propose des débuts&nbsp;: A 0, B 3, C 7, D 5, E 7, F 8, G 13, H 15, I 10 et J 17.</p>
+<ol type="1">
+<li>Est-ce un calendrier&nbsp;? Quand finit-il&nbsp;?</li>
+<li>Vérifiez que chaque début est entre les deux dates du cours.</li>
+<li>On remplace seulement D par 7. Le nombre est entre les deux dates. Est-ce encore un calendrier&nbsp;?</li>
+</ol>
+</div>
+<div class="exercice enonce">
+<p>Exercice 2.5 <em>Moyen</em></p>
+<p>La directrice doit ouvrir à la semaine 17.</p>
+<ol type="1">
+<li>Calculez les débuts au plus tard pour <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>F</mi><mo>=</mo><mn>17</mn></mrow><annotation encoding="application/x-tex">F=17</annotation></semantics></math>. <em>Indication&nbsp;: servez-vous des nombres du cours.</em></li>
+<li>Que veut dire le nombre trouvé pour A&nbsp;?</li>
+<li>On réduit les travaux C à 7 semaines. La date est-elle possible&nbsp;? Et si l’on réduit plutôt la livraison E à 5 semaines&nbsp;?</li>
+</ol>
+</div>
+<div class="exercice enonce">
+<p>Exercice 2.6 <em>Moyen</em></p>
+<p>Une personne recrutée doit souvent quitter son ancien travail. On compte <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>ℓ</mi><annotation encoding="application/x-tex">\ell</annotation></semantics></math> semaines entre la fin de F et le début de G.</p>
+<ol type="1">
+<li>Écrivez l’inégalité du lien de F vers G.</li>
+<li>Calculez la durée du projet pour <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>ℓ</mi><mo>=</mo><mn>4</mn></mrow><annotation encoding="application/x-tex">\ell=4</annotation></semantics></math>.</li>
+<li>Quel est le plus grand délai qui ne retarde pas l’ouverture&nbsp;?</li>
+</ol>
+</div>
+<div class="exercice enonce">
+<p>Exercice 2.7 <em>Moyen</em></p>
+<p>On peut installer des meubles dans les pièces déjà finies. H peut commencer <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>k</mi><annotation encoding="application/x-tex">k</annotation></semantics></math> semaines <strong>avant</strong> la fin des travaux.</p>
+<ol type="1">
+<li>Écrivez le lien de C vers H avec <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>k</mi><annotation encoding="application/x-tex">k</annotation></semantics></math>.</li>
+<li>Calculez la durée du projet pour <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>k</mi><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">k=1</annotation></semantics></math>, <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>k</mi><mo>=</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">k=2</annotation></semantics></math> et <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>k</mi><mo>=</mo><mn>3</mn></mrow><annotation encoding="application/x-tex">k=3</annotation></semantics></math>.</li>
+<li>Pourquoi ne gagne-t-on plus rien après <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>k</mi><mo>=</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">k=2</annotation></semantics></math>&nbsp;?</li>
+</ol>
+</div>
+<div class="exercice enonce">
+<p>Exercice 2.8 <em>Moyen</em></p>
+<p>Un ancien dossier donne les débuts au plus tôt d’un projet, mais pas les durées. B et C attendent A. D attend B et C. E attend D. Les débuts sont A 0, B 4, C 4, D 9 et E 12. Le projet dure 15 jours.</p>
+<ol type="1">
+<li>Trouvez les durées de A, D et E.</li>
+<li>Que peut-on dire des durées de B et de C&nbsp;?</li>
+<li>Un collègue ajoute&nbsp;: «&nbsp;C pouvait commencer deux jours plus tard sans retarder le projet, mais pas trois.&nbsp;» Trouvez les durées de B et de C.</li>
+</ol>
+</div>
+<div class="exercice enonce">
+<p>Exercice 2.9 <em>Moyen</em></p>
+<p>Un projet a <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>k</mi><annotation encoding="application/x-tex">k</annotation></semantics></math> niveaux de trois tâches. Chaque tâche attend les trois tâches du niveau précédent.</p>
+<ol type="1">
+<li>Combien y a-t-il de chemins complets&nbsp;? Combien y a-t-il de liens&nbsp;?</li>
+<li>Calculez ces nombres pour <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>k</mi><mo>=</mo><mn>5</mn></mrow><annotation encoding="application/x-tex">k=5</annotation></semantics></math> et <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>k</mi><mo>=</mo><mn>20</mn></mrow><annotation encoding="application/x-tex">k=20</annotation></semantics></math>.</li>
+<li>Un ordinateur regarde un million de chemins, ou un million de liens, par seconde. Combien de temps lui faut-il pour <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>k</mi><mo>=</mo><mn>20</mn></mrow><annotation encoding="application/x-tex">k=20</annotation></semantics></math>, avec chaque méthode&nbsp;?</li>
+</ol>
+</div>
+<div class="exercice enonce">
+<p>Exercice 2.10 <em>Avancé</em></p>
+<p><strong>La durée du projet, selon une durée.</strong> Une tâche <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>x</mi><annotation encoding="application/x-tex">x</annotation></semantics></math> dure <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>v</mi><annotation encoding="application/x-tex">v</annotation></semantics></math>. Les autres durées ne changent pas.</p>
+<ol type="1">
+<li>Soit <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>M</mi><annotation encoding="application/x-tex">M</annotation></semantics></math> la longueur du plus long chemin qui ne passe pas par <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>x</mi><annotation encoding="application/x-tex">x</annotation></semantics></math>. Soit <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>L</mi><annotation encoding="application/x-tex">L</annotation></semantics></math> la plus grande somme des autres durées sur un chemin qui passe par <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>x</mi><annotation encoding="application/x-tex">x</annotation></semantics></math>. Montrez que <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>D</mi><mo stretchy="false" form="prefix">(</mo><mi>v</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mrow><mi mathvariant="normal">max</mi><mo>⁡</mo></mrow><mo stretchy="false" form="prefix">(</mo><mi>M</mi><mo>,</mo><mspace width="0.222em"></mspace><mi>L</mi><mo>+</mo><mi>v</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">D(v)=\max(M,\ L+v)</annotation></semantics></math>.</li>
+<li>Trouvez <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>M</mi><annotation encoding="application/x-tex">M</annotation></semantics></math> et <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>L</mi><annotation encoding="application/x-tex">L</annotation></semantics></math> pour la livraison E, puis pour les travaux C.</li>
+<li>À partir de quelle durée la livraison retarde-t-elle l’ouverture&nbsp;? En dessous de quelle durée ne sert-il plus à rien d’accélérer les travaux&nbsp;?</li>
+</ol>
+</div>
+<div class="exercice enonce">
+<p>Exercice 2.11 <em>Avancé</em></p>
+<p><strong>Une date de départ imposée.</strong> Une règle dit que les inscriptions I ne peuvent pas commencer avant la semaine <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>r</mi><annotation encoding="application/x-tex">r</annotation></semantics></math>.</p>
+<ol type="1">
+<li>Montrez que l’on peut écrire cette règle avec une tâche de plus, sans antécédent. Quelle est sa durée&nbsp;?</li>
+<li>Calculez la durée du projet pour <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>r</mi><mo>=</mo><mn>16</mn></mrow><annotation encoding="application/x-tex">r=16</annotation></semantics></math>.</li>
+<li>Pour quelles valeurs de <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>r</mi><annotation encoding="application/x-tex">r</annotation></semantics></math> la durée reste-t-elle de 18 semaines&nbsp;? Quel nombre du cours retrouvez-vous&nbsp;?</li>
+</ol>
+</div>
+<div class="exercice enonce">
+<p>Exercice 2.12 <em>Avancé</em></p>
+<p><strong>Une preuve par addition.</strong> On veut convaincre un maire que la crèche ne peut pas ouvrir en 17 semaines, sans lui montrer de méthode.</p>
+<ol type="1">
+<li>Écrivez les inégalités du chemin A, B, F, G, J, avec la fin <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>z</mi><annotation encoding="application/x-tex">z</annotation></semantics></math>. Additionnez-les. Quelle limite trouvez-vous&nbsp;?</li>
+<li>Pourquoi cette limite est-elle vraie, mais insuffisante&nbsp;?</li>
+<li>Montrez que l’addition le long d’un chemin donne toujours une limite vraie. Quel chemin donne la meilleure&nbsp;? Quel théorème retrouvez-vous&nbsp;?</li>
+</ol>
+</div>
+<p>Les solutions détaillées sont dans <a href="../../documents/prj-02-cor.html">un document séparé</a>.</p>
+</section>
+</section>
+<section id="références" class="level1">
+<h1>Références</h1>
+<div id="refs" class="references csl-bib-body hanging-indent" data-entry-spacing="0" data-line-spacing="2" role="list">
+<div id="ref-kelley1961" class="csl-entry" role="listitem">
+Kelley, J. E. (1961). Critical-Path Planning and Scheduling: Mathematical Basis. <em>Operations Research</em>, <em>9</em>(3), 296‑320. <a href="https://doi.org/10.1287/opre.9.3.296">https://doi.org/10.1287/opre.9.3.296</a>
+</div>
+<div id="ref-kelley1959" class="csl-entry" role="listitem">
+Kelley, J. E., et Walker, M. R. (1959). Critical-Path Planning and Scheduling. <em>Proceedings of the Eastern Joint Computer Conference</em>, 160‑173. <a href="https://doi.org/10.1145/1460299.1460318">https://doi.org/10.1145/1460299.1460318</a>
+</div>
+</div>
+<nav class="suite" aria-label="Chapitres voisins"><div><span>Chapitre précédent</span><a href="01-reseau.html">Décrire un projet par un réseau</a></div><div><span>Chapitre suivant</span>Marges et chemin critique, prévu</div></nav>
+
+
+</section>
+
+</main> <!-- /main -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    // Ensure there is a toggle, if there isn't float one in the top right
+    if (window.document.querySelector('.quarto-color-scheme-toggle') === null) {
+      const toggle = window.document.createElement('button');
+      toggle.type = "button";
+      toggle.setAttribute("role", "switch");
+      toggle.setAttribute("aria-checked", "false");
+      toggle.classList.add('top-right');
+      toggle.classList.add('quarto-color-scheme-toggle');
+      toggle.setAttribute("aria-label", "Basculer le mode sombre");
+      toggle.onclick = function() { try { window.quartoToggleColorScheme(); } catch {} return false; };
+      const i = window.document.createElement("i");
+      i.classList.add('bi');
+      toggle.appendChild(i);
+      // Put the toggle in a landmark of its own, so that landmark navigation
+      // can reach it.
+      //
+      // The container is always a fresh direct child of body, and the toggle is
+      // never moved into page furniture that the theme or the author controls.
+      // The toggle is positioned against the page, so any ancestor that
+      // establishes a containing block captures it: a positioned element or a
+      // grid for position: absolute, and transform, filter, will-change or
+      // contain for position: fixed. A direct child of body has none of these
+      // to inherit, and the shift when one appears is silent and visual.
+      //
+      // ARIA says a document should have at most one banner, and axe reports a
+      // duplicate whether or not the banners carry distinct labels. So use a
+      // header when the page has no banner yet, and a named region otherwise.
+      //
+      // A header is a banner wherever it sits, unless it is inside sectioning
+      // content, so this cannot just look at the children of body: a custom
+      // page layout wraps the title block header in a plain div. An explicit
+      // role="banner" always counts.
+      const sectioning = 'article, aside, main, nav, section, [role="article"], [role="complementary"], [role="main"], [role="navigation"], [role="region"]';
+      const hasBanner = Array.from(
+        window.document.querySelectorAll('header:not([role]), [role="banner"]')
+      ).some(function(el) {
+        return el.hasAttribute("role") || el.closest(sectioning) === null;
+      });
+      const container = window.document.createElement(hasBanner ? "div" : "header");
+      if (hasBanner) {
+        container.setAttribute("role", "region");
+        container.setAttribute("aria-label", "Basculer le mode sombre");
+      }
+      container.classList.add('quarto-color-scheme-toggle-container');
+      container.appendChild(toggle);
+      window.document.body.appendChild(container);
+    }
+    setColorSchemeToggle(hasAlternateSentinel())
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copié");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copié");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp("https:\/\/kebhic\.github\.io\/optim\/");
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+      window.quartoDecorateExternalLinks = function (root) {
+     var links = (root || window.document).querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+          if (!link.classList.contains('no-external-icon')) {
+          }
+        }
+      }
+      };
+      window.quartoDecorateExternalLinks(window.document);
+    // Esc closes the popup (WCAG 1.4.13) and focus leaving both trigger and
+    // popup closes it (WCAG 2.4.11); tippy handles neither for interactive popups.
+    const hideOnEscAndFocusOut = {
+      name: 'hideOnEscAndFocusOut',
+      defaultValue: true,
+      fn(instance) {
+        const dismiss = () => {
+          // A show scheduled by the trigger delay would otherwise reopen it
+          instance.clearDelayTimeouts();
+          instance.hide();
+        };
+        const onKeyDown = (event) => {
+          if (event.key !== 'Escape') {
+            return;
+          }
+          // Keep Esc from also reaching page handlers (e.g. reveal.js overview),
+          // except an open reveal.js slide menu, which Esc should close too.
+          // The menu handles keys only when its keyboard option is on.
+          const menuHandlesEsc = window.Reveal?.getPlugin?.('menu')?.isOpen() &&
+            window.Reveal.getConfig().menu?.keyboard !== false;
+          if (!menuHandlesEsc) {
+            event.stopPropagation();
+          }
+          if (instance.popper.contains(window.document.activeElement)) {
+            // Disabled while refocusing so the focus trigger does not reopen it
+            instance.disable();
+            instance.reference.focus();
+            instance.enable();
+          }
+          dismiss();
+        };
+        const onFocusOut = (event) => {
+          const target = event.relatedTarget;
+          if (target && !instance.reference.contains(target) &&
+              !instance.popper.contains(target)) {
+            dismiss();
+          }
+        };
+        // On the trigger too: a click trigger (code-annotations: select) has no
+        // blur handling. Attached for the instance's lifetime so leaving the
+        // trigger also cancels a show still pending on the trigger delay.
+        instance.reference.addEventListener('focusout', onFocusOut);
+        return {
+          onShow() {
+            window.document.addEventListener('keydown', onKeyDown, true);
+            instance.popper.addEventListener('focusout', onFocusOut);
+          },
+          onHide() {
+            window.document.removeEventListener('keydown', onKeyDown, true);
+            instance.popper.removeEventListener('focusout', onFocusOut);
+          },
+          onDestroy() {
+            instance.reference.removeEventListener('focusout', onFocusOut);
+          },
+        };
+      },
+    };
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+        plugins: [hideOnEscAndFocusOut],
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          // Each band is positioned against its own containing block, which is
+          // not the offsetParent of the lines, so place it from client rects.
+          const placeBand = (band, firstEl, lastEl, codeBlock) => {
+            const container = band.offsetParent;
+            if (container === null) {
+              return;
+            }
+            const containerRect = container.getBoundingClientRect();
+            // Reveal.js scales slides with a transform, so convert client
+            // pixels back to the CSS pixels of the container.
+            const scale = containerRect.height / container.offsetHeight || 1;
+            const firstRect = firstEl.getBoundingClientRect();
+            const lastRect = lastEl.getBoundingClientRect();
+            const top = (firstRect.top - containerRect.top) / scale - container.clientTop + container.scrollTop;
+            const height = (lastRect.bottom - firstRect.top) / scale;
+            band.style.top = top - 2 + "px";
+            band.style.height = height + 4 + "px";
+            if (codeBlock) {
+              // Without the copy button wrapper, the containing block is wider
+              // than the code block, so span the code block explicitly.
+              const blockRect = codeBlock.getBoundingClientRect();
+              band.style.left = (blockRect.left - containerRect.left) / scale - container.clientLeft + container.scrollLeft + "px";
+              band.style.width = blockRect.width / scale + "px";
+            }
+          };
+          if (lineIds.length > 0) {
+            const el = window.document.getElementById(lineIds[0]);
+            const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+            const parent = el.parentElement.parentElement;
+            // cook up a div (if necessary) and position it
+            let div = window.document.getElementById("code-annotation-line-highlight");
+            if (div === null) {
+              div = window.document.createElement("div");
+              div.setAttribute("id", "code-annotation-line-highlight");
+              div.style.position = 'absolute';
+              parent.appendChild(div);
+            }
+            placeBand(div, el, lastEl, parent.closest("div.sourceCode") || parent);
+            let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+            if (gutterDiv === null) {
+              gutterDiv = window.document.createElement("div");
+              gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+              gutterDiv.style.position = 'absolute';
+              const codeCell = window.document.getElementById(targetCell);
+              const gutter = codeCell.querySelector('.code-annotation-gutter');
+              gutter.appendChild(gutterDiv);
+            }
+            placeBand(gutterDiv, el, lastEl);
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+  <script type="application/javascript">
+  window.quartoScrollableRegionsLabels = {"code":"Code défilable","output":"Sortie défilable"};
+  </script>
+</div> <!-- /content -->
+<footer class="footer">
+  <div class="nav-footer">
+    <div class="nav-footer-left">
+      &nbsp;
+    </div>   
+    <div class="nav-footer-center">
+<div class="pied">
+<div>
+<p>
+<strong>OPTIM</strong>
+</p>
+<p>
+Hicham Kebieche, Université Abderrahmane Mira de Béjaïa
+</p>
+<p>
+Textes&nbsp;: <a class="ligne" href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.fr">CC BY-NC-SA 4.0</a>. Programmes&nbsp;: MIT.
+</p>
+</div>
+<div>
+<a href="../../projet/index.html">Le projet</a><a href="../../projet/avancement.html">Avancement</a><a href="https://github.com/kebhic/optim">Sources du site</a>
+</div>
+<div>
+<a href="https://kebhic.github.io/mathematics/">Mathématiques</a><a href="https://kebhic.github.io/micro/">Microéconomie</a><a href="https://kebhic.github.io/macro/">Macroéconomie</a><a href="https://kebhic.github.io/stat_proba/">Statistique et probabilités</a><a href="https://kebhic.github.io/econometrics/">Econometrics</a>
+</div>
+</div>
+</div>
+    <div class="nav-footer-right">
+      &nbsp;
+    </div>
+  </div>
+</footer>
+
+
+
+
+</body></html>
