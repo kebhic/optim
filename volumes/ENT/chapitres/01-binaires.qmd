@@ -1,0 +1,400 @@
+---
+title: "Modéliser avec des variables binaires"
+chapitre: 1
+metadata-files: [../../../commun/latex/pdf.yml]
+include-before-body:
+  text: '\ouverture{Programmation en nombres entiers, chapitre 1}{Modéliser avec des\newline variables binaires}{Master 1}{Programmation en nombres entiers, chapitre 1}'
+---
+
+::: {.objectifs}
+Après ce chapitre, vous saurez :
+
+- écrire une décision « oui ou non » avec une variable qui vaut 0 ou 1 ;
+- relier la décision d'ouvrir et la décision de livrer ;
+- traduire une règle en inégalité, et le prouver ;
+- allumer ou éteindre une contrainte, avec un grand M bien choisi ;
+- remplacer le produit de deux décisions par des inégalités ;
+- calculer le prix d'une règle.
+
+Il faut savoir écrire un programme linéaire. Le chapitre 6 du volume « Introduction à la recherche opérationnelle » présente déjà les variables 0 ou 1. Nous allons plus loin.
+:::
+
+# Quels dépôts ouvrir ? {#probleme}
+
+Une coopérative livre six communes, C1 à C6. Elle peut ouvrir quatre dépôts, D1 à D4. Un dépôt a un coût fixe : le loyer, les salaires, l'électricité. Chaque livraison a aussi un coût, qui dépend du dépôt et de la commune.
+
+| Dépôt | Ouvrir | C1 | C2 | C3 | C4 | C5 | C6 |
+|:--|--:|--:|--:|--:|--:|--:|--:|
+| D1 | 10 | 3 | 9 | 5 | 2 | 2 | 8 |
+| D2 | 8 | 4 | 10 | 8 | 8 | 8 | 10 |
+| D3 | 9 | 2 | 10 | 6 | 12 | 3 | 4 |
+| D4 | 12 | 8 | 6 | 2 | 2 | 11 | 1 |
+
+Les coûts sont en millions de dinars par an. Ils sont fictifs. Ce tableau nous accompagnera dans une grande partie du volume. **Quels dépôts faut-il ouvrir, et qui livre qui ?**
+
+Ouvrir un dépôt coûte cher. Mais un dépôt de plus rapproche la coopérative de ses clients. Il faut trouver l'équilibre.
+
+Commençons par deux essais.
+
+- **D1 seul.** On paie 10 pour ouvrir. Les livraisons coûtent $3+9+5+2+2+8=29$. Le total est **39**.
+- **D3 et D4.** On paie $9+12=21$ pour ouvrir. Chaque commune prend le dépôt le moins cher : $2+6+2+2+3+1=16$. Le total est **37**.
+
+![Deux choix. Les nombres sur les traits sont les coûts de livraison. Les dépôts fermés sont en pointillé.](../figures/deux-choix.svg){#dessin-deux-choix}
+
+Une fois les dépôts choisis, le reste est facile : chaque commune prend le moins cher. La vraie question est donc : quels dépôts ? Chacun est ouvert ou fermé. On ne peut pas les fermer tous. Il y a $2^4-1=15$ choix.
+
+![Les quinze choix, du moins cher au plus cher.](../figures/quinze-choix.svg){#dessin-quinze}
+
+Le meilleur choix est D3 et D4, pour 37. Regardez D1 : c'est le meilleur dépôt quand il est seul. Pourtant, il n'est pas dans le meilleur choix. **On ne peut pas juger un dépôt sans les autres.**
+
+Avec quatre dépôts, on peut tout essayer. Avec 50 dépôts possibles, il y a plus d'un million de milliards de choix. Il faut une méthode, et d'abord un modèle.
+
+# Le modèle {#modele}
+
+Notons $f_i$ le coût d'ouverture du dépôt $i$, et $c_{ij}$ le coût de livraison de $i$ à $j$. Il y a $m=4$ dépôts et $n=6$ communes.
+
+::: {#defi-binaire .definition titre="Variable binaire"}
+Une **variable binaire** vaut 0 ou 1. Elle représente une décision : 1 pour oui, 0 pour non.
+:::
+
+Nous avons deux sortes de décisions :
+
+- $y_i=1$ si l'on ouvre le dépôt $i$, et 0 sinon ;
+- $x_{ij}=1$ si le dépôt $i$ livre la commune $j$, et 0 sinon.
+
+On paie $f_i$ seulement si $y_i=1$. Le coût total est donc
+$$\sum_i f_i\,y_i+\sum_{i,j}c_{ij}\,x_{ij}.$$
+C'est une expression linéaire. Le coût fixe ne pose plus de problème : la variable $y_i$ l'allume ou l'éteint.
+
+Chaque commune est livrée une fois : pour chaque $j$,
+$$\sum_i x_{ij}=1 .$$
+
+Il manque une chose. Rien n'empêche encore un dépôt **fermé** de livrer. Un logiciel mettrait tous les $y_i$ à 0, et il ne paierait aucune ouverture. Il faut relier les deux décisions.
+
+# Relier ouvrir et livrer {#lien}
+
+Un dépôt fermé ne livre personne. On peut l'écrire de deux façons.
+
+- **Un lien par livraison :** $x_{ij}\le y_i$, pour chaque dépôt $i$ et chaque commune $j$. Cela fait $4\times6=24$ contraintes.
+- **Un lien par dépôt :** $\sum_j x_{ij}\le 6\,y_i$, pour chaque dépôt $i$. Cela fait 4 contraintes.
+
+::: {#th-liens .theoreme titre="Deux écritures, les mêmes plans"}
+Quand les variables valent 0 ou 1, les 24 liens et les 4 liens acceptent exactement les mêmes plans.
+:::
+
+::: {.preuve}
+*Des 24 aux 4.* Pour un dépôt $i$, on additionne les six inégalités $x_{ij}\le y_i$. On obtient $\sum_j x_{ij}\le6\,y_i$.
+
+*Des 4 aux 24.* Si $y_i=1$, alors $x_{ij}\le1=y_i$, car $x_{ij}$ vaut 0 ou 1. Si $y_i=0$, alors $\sum_j x_{ij}\le0$. Une somme de nombres positifs ou nuls est nulle seulement si chacun est nul. Donc $x_{ij}=0=y_i$.
+:::
+
+Les deux modèles sont donc justes. On préfère souvent le plus court. **C'est une erreur.** Le chapitre 2 montrera que les 24 liens aident beaucoup plus le calcul. Pour l'instant, retenons ceci : deux modèles peuvent être justes, sans avoir la même qualité.
+
+::: {#prop-entier .proposition titre="Les livraisons deviennent entières toutes seules"}
+Fixons les $y_i$ à 0 ou 1, avec au moins un dépôt ouvert. Si l'on permet à $x_{ij}$ de prendre toute valeur entre 0 et 1, il existe quand même une meilleure solution où chaque $x_{ij}$ vaut 0 ou 1.
+:::
+
+::: {.preuve}
+La commune $j$ se partage entre des dépôts ouverts. Son coût $\sum_i c_{ij}x_{ij}$ est une moyenne de coûts $c_{ij}$, avec les poids $x_{ij}$. Une moyenne n'est jamais plus petite que le plus petit de ses termes. Donner toute la commune au dépôt ouvert le moins cher ne coûte donc pas plus.
+:::
+
+Seuls les quatre $y_i$ doivent être déclarés binaires. C'est une bonne nouvelle, car la difficulté vient du nombre de variables binaires.
+
+# Traduire une phrase {#phrases}
+
+Le conseil de la coopérative ajoute des règles. Chaque règle parle de décisions « oui ou non ». Elle devient une inégalité.
+
+| La règle | L'inégalité |
+|:-----------------------------------|:------------------|
+| Au plus deux dépôts | $y_1+y_2+y_3+y_4\le2$ |
+| D1 ou D2, ou les deux | $y_1+y_2\ge1$ |
+| Pas D3 et D4 ensemble | $y_3+y_4\le1$ |
+| D1 ou D2, mais pas les deux | $y_1+y_2=1$ |
+| Si l'on ouvre D4, on ouvre aussi D1 | $y_4\le y_1$ |
+| D2 et D3 ensemble, ou aucun des deux | $y_2=y_3$ |
+
+Comment vérifier une ligne ? On essaie tous les cas. Prenons « si D4, alors D1 ». Pour $y_4=1$, l'inégalité donne $y_1\ge1$, donc $y_1=1$. Pour $y_4=0$, elle dit $y_1\ge0$, et c'est toujours vrai. C'est bien le sens de la phrase.
+
+![Les quatre cas pour D1 et D4. Chaque inégalité met un seul cas du mauvais côté.](../figures/trois-regles.svg){#dessin-regles}
+
+::: {.attention titre="« Si » n'est pas « si et seulement si »"}
+« Si D4 ouvre, alors D1 ouvre » permet d'ouvrir D1 sans D4. Dans une réunion, les gens confondent souvent les deux. Demandez toujours : « Et si D4 reste fermé ? »
+:::
+
+## Toute règle peut-elle s'écrire ?
+
+Certaines règles sont compliquées. « Si l'on ouvre D1 et D3, il faut fermer D2 ou ouvrir D4. » Existe-t-il toujours une écriture linéaire ? Oui.
+
+::: {#th-regles .theoreme titre="Toute règle s'écrit"}
+Prenons $n$ variables binaires et une règle quelconque, qui permet certains choix et interdit les autres. On peut l'écrire avec des inégalités linéaires : une inégalité par choix interdit suffit.
+:::
+
+::: {.preuve}
+Soit $a=(a_1,\dots,a_n)$ un choix interdit. Écrivons
+$$\sum_{i\,:\,a_i=0}y_i+\sum_{i\,:\,a_i=1}(1-y_i)\ \ge\ 1 .$$
+Le côté gauche compte les places où $y$ est **différent** de $a$. Pour $y=a$, il vaut 0 : le choix est interdit. Pour tout autre choix, il vaut au moins 1 : le choix est permis. L'inégalité coupe donc $a$, et rien d'autre. On écrit une inégalité pour chaque choix interdit.
+:::
+
+Pour la règle compliquée, un seul choix est interdit : $y=(1,1,1,0)$, c'est-à-dire D1, D2 et D3 ouverts, et D4 fermé. L'inégalité est
+$$(1-y_1)+(1-y_2)+(1-y_3)+y_4\ge1,$$
+donc $y_1+y_2+y_3-y_4\le2$.
+
+Cette méthode marche toujours, mais elle peut donner beaucoup d'inégalités. Une bonne inégalité interdit plusieurs choix à la fois. « Si D4, alors D1 » interdit quatre choix, et $y_4\le y_1$ les coupe tous.
+
+# Allumer ou éteindre une contrainte {#grand-m}
+
+La banque limite le budget d'ouverture à 20. Mais D1 appartient déjà à une société amie. Si la coopérative ouvre D1, la banque retire sa limite. La règle est donc :
+
+- si $y_1=0$, alors $10y_1+8y_2+9y_3+12y_4\le20$ ;
+- si $y_1=1$, il n'y a pas de limite.
+
+On écrit une seule inégalité, avec un nombre $M$ :
+$$10y_1+8y_2+9y_3+12y_4\le20+M\,y_1 .$$
+Si $y_1=0$, on retrouve la limite. Si $y_1=1$, la limite devient $20+M$. Il faut qu'elle ne gêne plus jamais.
+
+Quel $M$ choisir ? Le côté gauche vaut au plus $10+8+9+12=39$. Il suffit donc que $20+M\ge39$. **Le plus petit bon choix est $M=19$.**
+
+Avec cette règle, le meilleur choix est D1 et D4, pour 38. Son budget d'ouverture est 22, et D1 donne le droit de dépasser 20.
+
+::: {.methode titre="Le grand M"}
+On veut que $a\cdot x\le b$ soit vraie quand $y=0$, et sans effet quand $y=1$.
+
+1. Chercher la plus grande valeur $U$ que $a\cdot x$ peut prendre, avec les autres contraintes.
+2. Poser $M=U-b$.
+3. Écrire $a\cdot x\le b+M\,y$.
+:::
+
+::: {.attention titre="Un M trop grand est dangereux"}
+On lit parfois : « Prenez $M=100\,000\,000$, c'est plus sûr. » C'est faux, pour deux raisons.
+
+- **Le résultat peut être faux.** Un logiciel travaille avec des nombres arrondis. Il accepte souvent $y_1=0{,}000001$ comme un zéro. Mais $M\,y_1$ vaut alors 100. La limite de 20 devient 120, sans ouvrir D1.
+- **Le calcul est plus lent.** Un grand M donne une mauvaise limite. Le chapitre 2 explique pourquoi.
+:::
+
+Le lien $\sum_j x_{ij}\le6\,y_i$ est aussi un grand M. Ici, $M=6$, car un dépôt livre au plus six communes.
+
+# Le produit de deux décisions {#produit}
+
+L'État propose une aide de 2, si la coopérative ouvre D1 **et** D4. Le coût devient
+$$\dots-2\,y_1y_4 .$$
+Le produit $y_1y_4$ vaut 1 si les deux dépôts sont ouverts, et 0 sinon. C'est juste, mais ce n'est plus linéaire. On remplace ce produit par une nouvelle variable.
+
+::: {#prop-produit .proposition titre="Remplacer un produit"}
+Soient $y_1$ et $y_4$ deux variables binaires. Le nombre $z$ respecte
+$$z\le y_1,\qquad z\le y_4,\qquad z\ge y_1+y_4-1,\qquad z\ge0$$
+si, et seulement si, $z=y_1y_4$.
+:::
+
+::: {.preuve}
+On regarde les quatre cas.
+
+| $y_1$ | $y_4$ | Les inégalités donnent | $z$ | $y_1y_4$ |
+|:--|:--|:--------------------|--:|--:|
+| 0 | 0 | $z\le0$ et $z\ge0$ | 0 | 0 |
+| 1 | 0 | $z\le0$ et $z\ge0$ | 0 | 0 |
+| 0 | 1 | $z\le0$ et $z\ge0$ | 0 | 0 |
+| 1 | 1 | $z\le1$ et $z\ge1$ | 1 | 1 |
+
+Dans chaque ligne, les deux dernières colonnes sont égales.
+:::
+
+La variable $z$ n'a pas besoin d'être déclarée binaire : elle le devient toute seule.
+
+Avec l'aide, D1 et D4 coûtent $38-2=\mathbf{36}$. C'est mieux que 37. **Le meilleur choix change.** Une petite aide, bien placée, change la décision.
+
+Ici, l'aide baisse le coût. Le modèle veut donc un $z$ aussi grand que possible. Les deux premières inégalités suffisent alors. Si c'était une pénalité, il faudrait la troisième (exercice 9).
+
+# Combien coûte une règle ? {#prix}
+
+Le conseil hésite entre plusieurs règles. Chacune est raisonnable. Mais chacune a un prix.
+
+::: {#prop-regle .proposition titre="Une règle ne fait jamais baisser le coût"}
+Quand on ajoute une règle, le meilleur coût reste le même, ou il monte.
+:::
+
+::: {.preuve}
+Une règle enlève des choix, et elle n'en ajoute pas. Le plus petit coût d'une liste ne baisse pas quand on enlève des lignes.
+:::
+
+On appelle **prix de la règle** la différence entre les deux meilleurs coûts.
+
+| Règle | Choix | Meilleur | Coût | Prix |
+|:-----------------|---:|:---------|---:|---:|
+| aucune | 15 | D3 et D4 | **37** | |
+| pas D3 et D4 | 11 | D1 et D4 | 38 | 1 |
+| si D4, alors D1 | 11 | D1 et D4 | 38 | 1 |
+| D1 ou D2 | 12 | D1 et D4 | 38 | 1 |
+| un seul dépôt | 4 | D1 | 39 | 2 |
+| budget de 20 | 8 | D1 | 39 | 2 |
+
+La colonne « Choix » donne le nombre de choix permis. Ce tableau aide le conseil. Il ne dit pas si une règle est bonne. Il dit ce qu'elle coûte : 1 million par an, ou 2 millions. Le conseil peut alors décider.
+
+::: {.attention titre="Les prix ne s'additionnent pas"}
+Fermer D1 ne coûte rien, car D1 n'est pas dans le meilleur choix. Séparer D3 et D4 coûte 1. Mais les deux règles **ensemble** coûtent 5 : il ne reste que D4 seul, pour 42. Il faut toujours calculer les règles ensemble (exercice 12).
+:::
+
+::: {.reperes titre="Un modèle, beaucoup de métiers"}
+En 1960, George Dantzig montre que beaucoup de problèmes difficiles deviennent des programmes linéaires avec quelques variables entières [@dantzig1960]. En 1965, Michel Balinski présente les méthodes et les usages connus [@balinski1965]. Pour apprendre à écrire des modèles, le livre de Paul Williams est une référence [@williams2013]. Pour la théorie, on peut lire Laurence Wolsey [@wolsey2020].
+:::
+
+::: {.content-visible when-format="html"}
+```{=html}
+<div class="essai" id="essai"><p class="essai-t">Essayez : ouvrez des dépôts</p><p id="es-q">Touchez un dépôt pour l'ouvrir ou le fermer. Chaque commune prend le moins cher. Peut-on arriver à 37&nbsp;?</p><div id="es-b" style="display:flex;flex-wrap:wrap;gap:.5rem;margin-top:.7rem"></div><div id="es-t" style="overflow-x:auto"></div><p id="es-lu" aria-live="polite"></p></div>
+<script src="../../_commun/essai-depots.js"></script>
+```
+:::
+
+# Vérifier par le calcul {#calcul}
+
+## Avec R
+
+On calcule le coût des quinze choix. Chaque règle devient un filtre.
+
+```r
+ouvrir <- c(10, 8, 9, 12)
+livrer <- matrix(c(3,  9, 5,  2,  2,  8,
+                   4, 10, 8,  8,  8, 10,
+                   2, 10, 6, 12,  3,  4,
+                   8,  6, 2,  2, 11,  1), 4, byrow = TRUE)
+Y <- as.matrix(expand.grid(D1 = 0:1, D2 = 0:1, D3 = 0:1,
+                           D4 = 0:1))[-1, ]   # 15 choix
+cout <- apply(Y, 1, function(y) {
+  o <- y == 1
+  sum(ouvrir[o]) +
+    sum(apply(livrer[o, , drop = FALSE], 2, min)) })
+meilleur <- function(texte, permis, aide = 0) {
+  z <- (cout - aide)[permis]
+  y <- Y[permis, , drop = FALSE][which.min(z), ]
+  cat(sprintf("%-24s %2d choix, %d : %s\n", texte,
+      sum(permis), min(z),
+      paste(names(y)[y == 1], collapse = " "))) }
+y <- as.data.frame(Y)
+meilleur("sans regle", y$D1 >= 0)
+meilleur("pas D3 et D4", y$D3 + y$D4 <= 1)
+meilleur("si D4, alors D1", y$D4 <= y$D1)
+meilleur("D1 ou D2", y$D1 + y$D2 >= 1)
+meilleur("un seul depot", rowSums(y) <= 1)
+meilleur("budget de 20", Y %*% ouvrir <= 20)
+meilleur("aide de 2, D1 et D4", y$D1 >= 0,
+         2 * y$D1 * y$D4)
+```
+
+::: {.sortie}
+```
+sans regle               15 choix, 37 : D3 D4
+pas D3 et D4             11 choix, 38 : D1 D4
+si D4, alors D1          11 choix, 38 : D1 D4
+D1 ou D2                 12 choix, 38 : D1 D4
+un seul depot             4 choix, 39 : D1
+budget de 20              8 choix, 39 : D1
+aide de 2, D1 et D4      15 choix, 36 : D1 D4
+```
+:::
+
+On retrouve le tableau des prix. Mais ce programme essaie tout. Il ne marcherait pas avec 50 dépôts.
+
+## Avec Python
+
+On écrit cette fois le vrai modèle. La fonction `milp` de `scipy` cherche la meilleure solution, sans essayer tous les choix. Chaque appel à `ajouter` écrit une contrainte.
+
+```python
+import numpy as np
+from scipy.optimize import (milp, LinearConstraint,
+                            Bounds)
+ouvrir = np.array([10, 8, 9, 12])
+livrer = np.array([[3, 9, 5, 2, 2, 8],
+                   [4, 10, 8, 8, 8, 10],
+                   [2, 10, 6, 12, 3, 4],
+                   [8, 6, 2, 2, 11, 1]])
+m, n = livrer.shape
+N = m + m * n + 1      # y, puis x, puis z (l'aide)
+x = lambda i, j: m + i * n + j
+def resoudre(liens, aide=0, regles=()):
+    c = np.r_[ouvrir, livrer.ravel(), -aide]
+    C = []
+    def ajouter(termes, bas, haut):
+        a = np.zeros(N)
+        for k, v in termes:
+            a[k] += v
+        C.append(LinearConstraint(a, bas, haut))
+    for j in range(n):               # chaque commune
+        ajouter([(x(i, j), 1) for i in range(m)], 1, 1)
+    for i in range(m):               # dépôt fermé
+        if liens == "24 liens":
+            for j in range(n):
+                ajouter([(x(i, j), 1), (i, -1)], -9, 0)
+        else:
+            ajouter([(x(i, j), 1) for j in range(n)]
+                    + [(i, -n)], -9, 0)
+    for i in (0, 3):                 # z <= y1, z <= y4
+        ajouter([(N - 1, 1), (i, -1)], -9, 0)
+    for r in regles:
+        ajouter(*r)
+    s = milp(c, constraints=C, bounds=Bounds(0, 1),
+             integrality=np.ones(N))
+    y = np.round(s.x[:m])
+    return round(s.fun), [f"D{i + 1}" for i in range(m)
+                          if y[i]]
+print("24 liens :", *resoudre("24 liens"))
+print("4 liens  :", *resoudre("4 liens"))
+print("aide de 2 :", *resoudre("24 liens", 2))
+b = [(i, ouvrir[i]) for i in range(m)]     # budget
+print("budget 20 :", *resoudre("24 liens", 0,
+                               [(b, 0, 20)]))
+b[0] = (0, 10 - 19)       # + 19 si D1 est ouvert
+print("budget 20, sauf avec D1 :",
+      *resoudre("24 liens", 0, [(b, -9, 20)]))
+```
+
+::: {.sortie}
+```
+24 liens : 37 ['D3', 'D4']
+4 liens  : 37 ['D3', 'D4']
+aide de 2 : 36 ['D1', 'D4']
+budget 20 : 39 ['D1']
+budget 20, sauf avec D1 : 38 ['D1', 'D4']
+```
+:::
+
+Les deux écritures des liens donnent le même résultat, comme le théorème le dit. L'aide et le budget donnent aussi les nombres calculés à la main.
+
+# Synthèse {#synthese}
+
+::: {.retenir}
+- Une variable binaire représente une décision : 1 pour oui, 0 pour non.
+- Un coût fixe s'écrit $f_iy_i$. Il faut relier $y_i$ aux autres décisions.
+- Toute règle sur des variables binaires s'écrit avec des inégalités linéaires.
+- Un grand M allume ou éteint une contrainte. On prend le plus petit M possible.
+- Le produit de deux variables binaires devient une variable et quatre inégalités.
+- Une règle a un prix, et les prix ne s'additionnent pas.
+
+| Situation | Meilleur choix | Coût |
+|:----------------------|:----------|--:|
+| Le meilleur dépôt seul | D1 | 39 |
+| Sans règle | D3 et D4 | 37 |
+| Avec une aide de 2 pour D1 et D4 | D1 et D4 | 36 |
+| Budget de 20, sauf avec D1 | D1 et D4 | 38 |
+:::
+
+Le modèle est écrit. Un logiciel le résout. Mais comment fait-il, et comment prouve-t-il que 37 est le minimum sans tout essayer ? La première idée est étrange : on accepte d'ouvrir une **moitié** de dépôt. C'est le sujet du chapitre 2.
+
+# Questions et exercices {#exercices}
+
+## Questions de compréhension
+
+1. Pourquoi faut-il relier $y_i$ et $x_{ij}$ ?
+2. Pourquoi D1 n'est-il pas dans le meilleur choix ?
+3. Que permet encore la règle « si D4, alors D1 » quand D4 est fermé ?
+4. Comment choisit-on un grand M ?
+5. Que veut dire « le prix d'une règle » ?
+
+## Exercices
+
+{{< include ../exercices/_01-enonces.qmd >}}
+
+Les solutions détaillées sont dans un document séparé.
+
+# Références {.unnumbered}
+
+::: {#refs}
+:::
