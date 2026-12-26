@@ -1,0 +1,352 @@
+---
+title: "Flot à coût minimal"
+chapitre: 5
+metadata-files: [../../../commun/latex/pdf.yml]
+include-before-body:
+  text: '\ouverture{Graphes, flots et réseaux, chapitre 5}{Flot à coût\newline minimal}{Licence 3}{Graphes, flots et réseaux, chapitre 5}'
+---
+
+::: {.objectifs}
+Après ce chapitre, vous saurez :
+
+- calculer le coût d'un flot ;
+- trouver le flot le moins cher, à la main ;
+- améliorer un flot qui existe déjà ;
+- prouver qu'il est le moins cher, avec un prix dans chaque lieu ;
+- comparer l'eau du réseau avec un autre vendeur.
+
+Il faut connaître le chapitre 4, et la méthode de Bellman-Ford du chapitre 3.
+:::
+
+# Payer les pompes {#probleme}
+
+La société a agrandi le tuyau EH. Sa capacité est maintenant 6. L'hôpital demande **10 mètres cubes par heure**. Il y a assez de place : il peut en arriver 14.
+
+Mais l'eau n'avance pas toute seule. Il faut la pomper. Nous supposons que pomper 1 mètre cube sur 1 kilomètre coûte **1 dinar**. Le prix d'un tuyau, par mètre cube, est donc sa longueur.
+
+![Chaque tuyau a deux nombres : la capacité, puis le prix par mètre cube.](../figures/prix.svg){#dessin-prix}
+
+Les longueurs viennent du chapitre 1, et les capacités du chapitre 4. Tous ces nombres sont fictifs.
+
+Avec EH à 6, il y a 116 façons d'envoyer 10 mètres cubes, si l'on prend des nombres entiers. Elles coûtent de 172 à 211 dinars par heure. **Comment trouver la moins chère, sans les essayer toutes ?**
+
+# Le coût d'un flot {#cout}
+
+::: {#defi-cout .definition titre="Coût d'un flot"}
+Chaque arc $xy$ a une capacité $c_{xy}$ et un **prix** $k_{xy}$ par unité. Le **coût** du flot $f$ est
+$$\sum_{xy} k_{xy}\,f_{xy}.$$
+Pour une demande $v$, on cherche le flot de valeur $v$ qui a le plus petit coût.
+:::
+
+Le coût est **proportionnel** : deux fois plus d'eau coûte deux fois plus cher. En réalité, une pompe peut coûter plus cher quand elle travaille beaucoup. Nous restons sur le cas simple.
+
+::: {.exemple titre="Le flot du chapitre 4"}
+Le flot trouvé au chapitre 4 est RA 5, RB 5, AC 2, BC 3, AD 3, BE 2, CD 5, DH 8 et EH 2. Son coût est
+$$\begin{aligned}&45+30+2+9+24+6\\&\quad+25+16+18=175.\end{aligned}$$
+Il envoie bien 10, mais personne n'a regardé les prix.
+:::
+
+Avec cette règle, un litre qui suit un trajet paie la longueur du trajet. Le chapitre 3 donne le trajet le plus court : R, B, C, D, H, pour 16 dinars. Si tous les tuyaux étaient assez larges, on enverrait tout par là, pour 160 dinars. Mais BC laisse passer 3 seulement.
+
+# Le trajet le moins cher d'abord {#remplir}
+
+L'idée est naturelle. On remplit le trajet le moins cher. Quand il est plein, on prend le suivant.
+
+| Trajet | Prix | Quantité | Limité par | Total |
+|:-----------|--:|--:|:----|--:|
+| R, B, C, D, H | 16 | 3 | BC | 48 |
+| R, A, C, D, H | 17 | 2 | CD | 82 |
+| R, B, E, H | 18 | 5 | demande | **172** |
+
+Le flot coûte **172 dinars**. C'est 3 dinars de moins que le flot du chapitre 4.
+
+![Le flot le moins cher pour 10 mètres cubes. Chaque étiquette donne l'eau qui passe, puis la capacité.](../figures/moins-cher.svg){#dessin-moins-cher}
+
+Remarquez le tuyau AD. Il est ouvert, il est libre, et il est vide. L'eau qui passe par lui paie 19. C'est trop cher.
+
+## Il faut encore pouvoir revenir en arrière
+
+Dans cet exemple, on ajoute toujours. Ce n'est pas toujours suffisant. Voici un petit réseau. Chaque arc a la capacité 1. On veut envoyer 2 de P à T.
+
+![Un petit réseau. Les nombres sont les prix. Chaque arc laisse passer 1 unité.](../figures/retour.svg){#dessin-retour}
+
+Le trajet le moins cher est P, Q, S, T, pour $1+1+1=3$. On envoie 1. Maintenant, PQ et ST sont pleins. Il semble que l'on soit bloqué.
+
+On utilise le **réseau des restes** du chapitre 4. On peut retirer l'unité qui passe de Q à S. Cela **rend** 1. Le trajet P, S, Q, T coûte donc
+$$4-1+5=8 .$$
+Le total est $3+8=11$. À la fin, une unité passe par P, Q, T et l'autre par P, S, T.
+
+::: {.methode titre="Les trajets les moins chers, l'un après l'autre"}
+1. Partir de 0 partout.
+2. Dans le réseau des restes, chercher le trajet le moins cher de R à H. Un arc pris à l'envers compte pour $-k_{xy}$.
+3. Envoyer le plus possible par ce trajet, sans dépasser la demande.
+4. Recommencer, jusqu'à la demande. S'il n'y a plus de trajet, la demande est impossible.
+:::
+
+Il y a des prix négatifs. On ne peut donc pas utiliser directement la méthode de Dijkstra. On prend celle de Bellman-Ford.
+
+# Améliorer un flot existant {#ameliorer}
+
+Souvent, le réseau fonctionne déjà. Faut-il tout recommencer ? Non. On cherche un échange.
+
+Partons du flot qui coûte 175. Par A et D, 3 mètres cubes paient 19. Par B et E, il reste de la place, et l'on paie 18. On **déplace** ces 3 mètres cubes. Dans le réseau des restes, cet échange est un circuit : R, B, E, H, D, A, R. On ajoute dans RB, BE et EH. On retire dans DH, AD et RA. Le coût du circuit est
+$$6+3+9-2-8-9=-1 .$$
+On gagne 1 dinar par mètre cube, et l'on peut en déplacer 3. Le coût passe de 175 à **172**.
+
+![L'échange. En vert, on ajoute 3. En rouge, on retire 3.](../figures/echange.svg){#dessin-echange}
+
+::: {#th-circuits .theoreme titre="Le contrôle par les circuits"}
+Un flot est le moins cher pour sa valeur si, et seulement si, son réseau des restes n'a **pas de circuit de coût négatif**.
+:::
+
+::: {.preuve}
+*S'il y a un circuit négatif*, on fait tourner un peu d'eau sur ce circuit. La valeur ne change pas, et le coût baisse. Le flot n'était pas le moins cher.
+
+*S'il n'y a pas de circuit négatif.* Soit $g$ un autre flot, de même valeur. Regardons la différence $g-f$. Là où elle est positive, on ajoute de l'eau. Là où elle est négative, on en retire. Ce sont des mouvements permis dans le réseau des restes de $f$. Dans chaque lieu, il entre autant qu'il sort, même en R et en H, car les deux flots ont la même valeur.
+
+On peut donc suivre la différence d'un arc au suivant, sans jamais être bloqué. On finit par repasser par un même lieu : on a trouvé un circuit. On le retire, avec la plus petite quantité de ses arcs. Au moins un arc disparaît. On recommence, jusqu'à ce qu'il ne reste rien.
+
+La différence est donc une somme de circuits. Chacun a un coût positif ou nul. Donc $g$ coûte au moins autant que $f$.
+:::
+
+Morton Klein propose en 1967 d'utiliser ce résultat comme méthode [@klein1967] : on part d'un flot quelconque, et l'on supprime les circuits négatifs, l'un après l'autre.
+
+# Le prix de l'eau dans chaque lieu {#prix}
+
+Comment prouver que 172 est le meilleur, sans chercher tous les circuits ? On donne un **prix à l'eau**, lieu par lieu.
+
+| Lieu | R | B | A | E | C | D | H |
+|:--|--:|--:|--:|--:|--:|--:|--:|
+| Prix | 0 | 6 | 9 | 9 | 10 | 16 | **18** |
+
+Le prix en $x$, noté $p_x$, est le coût du trajet le moins cher de R à $x$ dans le réseau des restes. Imaginons un marchand. Il achète l'eau en $x$, il paie la pompe $k_{xy}$, et il la vend en $y$.
+
+- Si $p_y-p_x<k_{xy}$, il perd de l'argent. Le tuyau doit être **vide**.
+- Si $p_y-p_x>k_{xy}$, il gagne. Le tuyau doit être **plein**.
+- Si $p_y-p_x=k_{xy}$, il ne gagne rien et ne perd rien. Le tuyau peut porter n'importe quelle quantité.
+
+::: {#prop-prix .proposition titre="La preuve par les prix"}
+S'il existe des prix $p$ qui respectent ces trois règles, le flot est le moins cher pour sa valeur.
+:::
+
+::: {.preuve}
+Les règles disent ceci : pour chaque arc du réseau des restes, de $x$ vers $y$ et de coût $k$, on a $k\ge p_y-p_x$. Prenons un circuit, et additionnons. À droite, chaque prix compte une fois en plus et une fois en moins : le total est 0. Le coût du circuit est donc au moins 0. Il n'y a pas de circuit négatif.
+:::
+
+Regardons trois tuyaux.
+
+| Tuyau | $p_y-p_x$ | Prix de la pompe | Le tuyau est |
+|:--|--:|--:|:---|
+| AD | $16-9=7$ | 8 | vide |
+| BC | $10-6=4$ | 3 | plein |
+| EH | $18-9=9$ | 9 | ouvert |
+
+Les sept autres sont dans le programme en R. Les dix règles sont vraies. Le flot de 172 est donc le meilleur.
+
+::: {#th-successif .theoreme titre="La méthode est juste"}
+Un flot est le moins cher pour sa valeur. On envoie une quantité de plus par le trajet le moins cher de son réseau des restes. Le nouveau flot est encore le moins cher pour sa nouvelle valeur.
+:::
+
+::: {.preuve}
+Le réseau des restes n'a pas de circuit négatif. On peut donc calculer le prix $p_x$ de chaque lieu, comme plus haut. (Si l'on ne peut pas atteindre un lieu, on ajoute un arc imaginaire de R vers ce lieu, avec un prix très grand.) Pour chaque arc du réseau des restes, $k\ge p_y-p_x$, sinon le trajet vers $y$ ne serait pas le moins cher.
+
+On envoie l'eau par le trajet le moins cher. Que change le réseau des restes ? Certains arcs du trajet disparaissent, et leurs arcs **inverses** apparaissent. Sur ce trajet, on a l'égalité $k=p_y-p_x$. L'arc inverse va de $y$ à $x$, il coûte $-k$, et $-k=p_x-p_y$. La règle est encore vraie.
+
+Les mêmes prix prouvent donc que le nouveau flot est le moins cher.
+:::
+
+Au début, le flot est 0, et tous les prix de pompe sont positifs ou nuls. Il n'y a pas de circuit négatif. La méthode donne donc toujours le meilleur flot.
+
+# Le prix du dernier mètre cube {#marginal}
+
+Le trajet suivant est toujours aussi cher ou plus cher que le précédent. On a payé 16, puis 17, puis 18. Ce n'est pas un hasard.
+
+::: {#th-croissant .theoreme titre="Chaque unité coûte autant ou plus"}
+Dans la méthode, le prix du trajet ne baisse jamais d'une étape à la suivante.
+:::
+
+::: {.preuve}
+D'après la preuve précédente, les anciens prix respectent $k\ge p_y-p_x$ dans le **nouveau** réseau des restes. Prenons un trajet quelconque de R à H dans ce réseau, et additionnons. Son coût est au moins $p_H-p_R=p_H$. C'est le prix du trajet précédent.
+:::
+
+![Le prix de chaque mètre cube. Le camion-citerne vend à 17,5 dinars.](../figures/escalier.svg){#dessin-escalier}
+
+En économie, ce prix s'appelle le **coût marginal**. Il ne faut pas le confondre avec le coût moyen. Pour 10 mètres cubes, le coût moyen est 17,2 dinars. Mais le dernier mètre cube coûte 18. C'est exactement le prix de l'eau en H.
+
+::: {.content-visible when-format="html"}
+```{=html}
+<div class="essai" id="essai"><p class="essai-t">Essayez : changez la demande de l'hôpital</p><p id="es-q">Déplacez le curseur. Quels tuyaux sont utilisés ? Combien coûte le dernier mètre cube&nbsp;?</p><div class="arrivees"><label for="es-v">Demande : <output id="es-vo">10</output><input type="range" id="es-v" min="1" max="14" step="1" value="10"></label></div><svg id="es-svg" role="img" aria-label="Plan des dix tuyaux, avec le flot le moins cher"></svg><p id="es-lu" aria-live="polite"></p></div>
+<script src="../../_commun/essai-prix.js"></script>
+```
+:::
+
+# Deux décisions {#decisions}
+
+## Faut-il appeler le camion ?
+
+Un camion-citerne propose de l'eau à l'hôpital, à **17,5 dinars** le mètre cube. Le directeur calcule vite : « Notre eau coûte 17,2 en moyenne. Le camion est plus cher. Je refuse. »
+
+Il se trompe. Il faut comparer avec **chaque** mètre cube. Les 5 premiers coûtent 16 ou 17 : on les pompe. Les 5 derniers coûtent 18 : on les achète au camion.
+$$82+5\times17{,}5=\mathbf{169{,}5}\ \text{dinars}.$$
+On économise 2,5 dinars par heure. La règle est simple : **on pompe tant que le coût marginal est plus petit que le prix du camion.**
+
+## Quel tuyau agrandir pour payer moins ?
+
+Au chapitre 4, on voulait plus d'eau. Ici, on veut payer moins. Le tableau des prix répond. Il faut un tuyau **plein**, et où le marchand gagne de l'argent. Il y en a deux.
+
+| Tuyau | Gain du marchand | Un m³ de capacité en plus rapporte |
+|:--|--:|--:|
+| BC | $4-3=1$ | 1 dinar |
+| CD | $6-5=1$ | 1 dinar |
+| les autres | 0 | 0 |
+
+Agrandir EH encore ne sert à rien : il n'est pas plein.
+
+Et si l'on ajoute plus d'un mètre cube ? Avec BC, le gain s'arrête à 1 dinar, car RB devient plein. Avec CD, on gagne 1 dinar par mètre cube, jusqu'à 3. **CD est donc le meilleur choix.** Le prix dit ce que rapporte le premier mètre cube. Pour les suivants, il faut refaire le calcul.
+
+::: {.reperes titre="Une famille de problèmes"}
+Le livre de Ravindra Ahuja, Thomas Magnanti et James Orlin est une référence sur les flots [@ahuja1993]. Il montre que beaucoup de problèmes sont des flots à coût minimal. Le plus court chemin en est un : on envoie une seule unité. Le transport et l'affectation, des chapitres 6 et 7, en sont aussi. Pour les grands réseaux, on utilise souvent une forme spéciale de la méthode du simplexe.
+:::
+
+# Vérifier par le calcul {#calcul}
+
+## Avec R
+
+On calcule le coût du flot. Puis on contrôle les trois règles, tuyau par tuyau.
+
+```r
+prix <- c(RA=9, RB=6, AC=1, BC=3, AD=8, BE=3, CD=5, CE=7,
+          DH=2, EH=9)                  # dinars par m3
+cap  <- c(RA=5, RB=9, AC=7, BC=3, AD=3, BE=6, CD=5, CE=4,
+          DH=9, EH=6)
+flot <- c(RA=2, RB=8, AC=2, BC=3, AD=0, BE=5, CD=5, CE=0,
+          DH=5, EH=5)
+cat("Cout du flot :", sum(prix * flot), "dinars\n")
+p <- c(R=0, B=6, A=9, E=9, C=10, D=16, H=18)  # prix de l'eau
+a <- substr(names(prix), 1, 1); b <- substr(names(prix), 2, 2)
+ecart <- p[b] - p[a]                   # ce que l'eau gagne
+etat <- ifelse(flot == 0, "vide",
+               ifelse(flot == cap, "plein", "ouvert"))
+print(data.frame(prix, ecart = unname(ecart), etat))
+bon <- (etat == "vide" & ecart <= prix) |
+       (etat == "plein" & ecart >= prix) |
+       (etat == "ouvert" & ecart == prix)
+cat("Controle des dix tuyaux :", all(bon), "\n")
+```
+
+::: {.sortie}
+```
+Cout du flot : 172 dinars
+   prix ecart   etat
+RA    9     9 ouvert
+RB    6     6 ouvert
+AC    1     1 ouvert
+BC    3     4  plein
+AD    8     7   vide
+BE    3     3 ouvert
+CD    5     6  plein
+CE    7    -1   vide
+DH    2     2 ouvert
+EH    9     9 ouvert
+Controle des dix tuyaux : TRUE
+```
+:::
+
+Les règles sont vraies pour les dix tuyaux. Le programme n'a pas cherché le flot : il a seulement **vérifié** la preuve.
+
+## Avec Python
+
+On écrit la méthode. Puis on change la demande, et l'on agrandit chaque tuyau.
+
+```python
+from math import inf
+prix = dict(RA=9, RB=6, AC=1, BC=3, AD=8, BE=3, CD=5, CE=7,
+            DH=2, EH=9)
+cap = dict(RA=5, RB=9, AC=7, BC=3, AD=3, BE=6, CD=5, CE=4,
+           DH=9, EH=6)
+def moins_cher(cap, demande, detail=False):
+    reste = {**cap, **{t[::-1]: 0 for t in cap}}
+    cout = {**prix, **{t[::-1]: -prix[t] for t in prix}}
+    envoye = total = 0
+    while envoye < demande:
+        d = {x: (inf, "") for x in "RABCDEH"}
+        d["R"] = (0, "R")
+        for _ in range(6):                   # Bellman-Ford
+            for (x, y), c in reste.items():
+                if c > 0 and d[x][0] + cout[x + y] < d[y][0]:
+                    d[y] = (d[x][0] + cout[x + y], d[x][1] + y)
+        p, t = d["H"]
+        if p == inf:
+            return None                      # demande impossible
+        arcs = [x + y for x, y in zip(t, t[1:])]
+        plus = min([demande - envoye] + [reste[e] for e in arcs])
+        for e in arcs:
+            reste[e] -= plus
+            reste[e[::-1]] += plus
+        envoye += plus
+        total += plus * p
+        if detail:
+            print(t, ":", plus, "à", p, "dinars, total", total)
+    return total
+base = moins_cher(cap, 10, True)
+print("demande de 1 à 14 :")
+print(*(moins_cher(cap, v) for v in range(1, 15)))
+for t in cap:                                # un m3 de plus
+    gain = base - moins_cher({**cap, t: cap[t] + 1}, 10)
+    if gain:
+        print("agrandir", t, ": gain", gain)
+```
+
+::: {.sortie}
+```
+RBCDH : 3 à 16 dinars, total 48
+RACDH : 2 à 17 dinars, total 82
+RBEH : 5 à 18 dinars, total 172
+demande de 1 à 14 :
+16 32 48 65 82 100 118 136 154 172 190 209 228 247
+agrandir BC : gain 1
+agrandir CD : gain 1
+```
+:::
+
+Dans la liste des coûts, l'écart entre deux nombres qui se suivent est le coût marginal : 16, 16, 16, 17, 17, puis 18 six fois, puis 19.
+
+# Synthèse {#synthese}
+
+::: {.retenir}
+- Le coût d'un flot est la somme des quantités multipliées par les prix.
+- On remplit le trajet le moins cher du réseau des restes, puis le suivant.
+- Un flot est le meilleur si aucun circuit ne permet de gagner de l'argent.
+- Un prix dans chaque lieu suffit pour le prouver.
+- Chaque unité de plus coûte autant ou plus que la précédente.
+- Pour décider, on compare avec le coût **marginal**, et non avec le coût moyen.
+
+| Pour 10 m³ par heure | Dinars |
+|:------------------------|--:|
+| Le flot du chapitre 4 | 175 |
+| Le flot le moins cher | 172 |
+| Avec le camion à 17,5 | 169,5 |
+:::
+
+Dans ce chapitre, l'eau part d'un seul lieu, et elle arrive dans un seul lieu. Une entreprise a souvent plusieurs usines et plusieurs clients. Quelle usine doit servir quel client ? C'est le problème de transport, au chapitre 6.
+
+# Questions et exercices {#exercices}
+
+## Questions de compréhension
+
+1. Pourquoi un arc pris à l'envers a-t-il un prix négatif ?
+2. Pourquoi un circuit négatif permet-il d'améliorer un flot ?
+3. Que veut dire « le prix de l'eau en C est 10 » ?
+4. Quelle est la différence entre le coût moyen et le coût marginal ?
+5. Pourquoi le tuyau AD reste-t-il vide ?
+
+## Exercices
+
+{{< include ../exercices/_05-enonces.qmd >}}
+
+Les solutions détaillées sont dans un document séparé.
+
+# Références {.unnumbered}
+
+::: {#refs}
+:::

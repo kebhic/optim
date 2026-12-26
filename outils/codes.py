@@ -40,7 +40,8 @@ CH = [("STK", "chapitres/01-pourquoi-un-stock.qmd", "STK-01-COD", "chapitre 1 : 
       ("GRA", "chapitres/01-graphe.qmd", "GRA-01-COD", "chapitre 1 : modéliser par un graphe"),
       ("GRA", "chapitres/02-arbre.qmd", "GRA-02-COD", "chapitre 2 : arbre couvrant minimal"),
       ("GRA", "chapitres/03-chemins.qmd", "GRA-03-COD", "chapitre 3 : plus courts chemins"),
-      ("GRA", "chapitres/04-flot.qmd", "GRA-04-COD", "chapitre 4 : flot maximal et coupe minimale")]
+      ("GRA", "chapitres/04-flot.qmd", "GRA-04-COD", "chapitre 4 : flot maximal et coupe minimale"),
+      ("GRA", "chapitres/05-cout.qmd", "GRA-05-COD", "chapitre 5 : flot à coût minimal")]
 def main():
     for v, src, nom, sujet in CH:
         t = (RACINE / "volumes" / v / src).read_text(encoding="utf8")
