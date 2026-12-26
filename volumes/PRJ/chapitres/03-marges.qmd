@@ -1,0 +1,351 @@
+---
+title: "Marges et chemin critique"
+chapitre: 3
+metadata-files: [../../../commun/latex/pdf.yml]
+include-before-body:
+  text: '\ouverture{Gestion de projet, chapitre 3}{Marges et\newline chemin critique}{Licence 3}{Gestion de projet, chapitre 3}'
+---
+
+::: {.objectifs}
+Après ce chapitre, vous saurez :
+
+- calculer la marge totale et la marge libre d'une tâche ;
+- trouver le chemin critique ;
+- prévoir l'effet d'un retard sur la fin du projet ;
+- dire quand une marge est partagée entre plusieurs tâches ;
+- suivre un projet en cours et recalculer sa fin.
+
+Il faut avoir lu les chapitres 1 et 2.
+:::
+
+# Deux mauvaises nouvelles {#probleme}
+
+La directrice de la crèche reçoit deux appels le même jour.
+
+Le fournisseur dit : « Vos meubles auront **deux semaines** de retard. »
+
+Le chef de chantier dit : « Les travaux auront **une semaine** de retard. »
+
+Laquelle de ces deux nouvelles est la plus grave ? Le plus grand retard n'est pas forcément le plus dangereux. Tout dépend de la place de la tâche dans le réseau.
+
+Rappelons les dates du chapitre 2. Le projet dure 18 semaines. Les durées sont fictives.
+
+| | Tâche | Durée | Au plus tôt | Au plus tard |
+|:--|:-----------------------------|---:|---:|---:|
+| A | Dessiner les plans | 3 | 0 | 0 |
+| B | Obtenir l'autorisation | 4 | 3 | 3 |
+| C | Faire les travaux | 8 | 7 | 7 |
+| D | Commander les meubles | 2 | 3 | 7 |
+| E | Attendre la livraison | 6 | 5 | 9 |
+| F | Recruter l'équipe | 5 | 7 | 9 |
+| G | Former l'équipe | 3 | 12 | 14 |
+| H | Installer les meubles | 2 | 15 | 15 |
+| I | Inscrire les enfants | 4 | 7 | 14 |
+| J | Passer la visite de sécurité | 1 | 17 | 17 |
+
+La livraison E peut commencer entre 5 et 9. Elle a donc quatre semaines de liberté. Les travaux C doivent commencer à 7. Ils n'en ont aucune.
+
+# La marge totale {#totale}
+
+::: {#defi-totale .definition titre="Marge totale"}
+La **marge totale** de la tâche $j$ est l'écart entre ses deux dates :
+$$m_j=T_j-t_j .$$
+On calcule $T_j$ avec la fin $F=D$. Alors $m_j\ge0$ (chapitre 2).
+:::
+
+Pour D, la marge est $7-3=4$. Pour I, elle est $14-7=7$. Dessinons les marges à la suite des barres.
+
+![Chaque barre est une tâche au plus tôt. Le cadre en pointillé est sa marge totale.](../figures/marges.svg){#dessin-marges}
+
+Cinq tâches n'ont pas de marge : A, B, C, H et J. Ce sont celles du plus long chemin. Ce n'est pas un hasard.
+
+::: {#prop-chemin .proposition titre="La marge et les chemins"}
+La marge totale d'une tâche est égale à $D$ moins la longueur du plus long chemin **qui passe par elle**.
+:::
+
+::: {.preuve}
+Prenons un chemin qui passe par $j$. On le coupe en trois parties.
+
+*Avant $j$.* Les tâches d'avant se suivent, puis $j$ commence. Leur somme est au plus $t_j$. En remontant d'antécédent en antécédent, comme au chapitre 2, on trouve un chemin où la somme est exactement $t_j$.
+
+*La tâche $j$.* Elle dure $d_j$.
+
+*Après $j$.* Dans le calendrier au plus tard, $j$ finit à $T_j+d_j$, et le projet finit à $D$. Les tâches d'après se suivent entre ces deux dates. Leur somme est donc au plus $D-T_j-d_j$. On atteint cette valeur : à chaque pas, on choisit la tâche suivante qui donne le plus petit nombre.
+
+Le plus long chemin qui passe par $j$ a donc la longueur
+$$t_j+d_j+(D-T_j-d_j)=D-(T_j-t_j)=D-m_j .$$
+:::
+
+Vérifions sur la crèche. Le seul chemin qui passe par E dure 14, et $18-14=4$. Celui de F dure 16, et $18-16=2$. Celui de I dure 11, et $18-11=7$.
+
+# Le chemin critique {#critique}
+
+::: {#defi-critique .definition titre="Tâche critique, chemin critique"}
+Une tâche est **critique** si sa marge totale est nulle. Un **chemin critique** est un chemin de longueur $D$, c'est-à-dire un plus long chemin du réseau.
+:::
+
+La proposition donne tout de suite le lien entre ces deux mots.
+
+::: {#th-critique .theoreme titre="Les tâches critiques"}
+Une tâche est critique si, et seulement si, elle est sur un chemin critique.
+:::
+
+::: {.preuve}
+La marge $m_j$ est nulle exactement quand le plus long chemin qui passe par $j$ a la longueur $D$. C'est la même chose que dire : un chemin de longueur $D$ passe par $j$.
+:::
+
+![Le chemin critique est en foncé. Les autres tâches portent leur marge totale.](../figures/critique.svg){#dessin-critique}
+
+Il existe toujours au moins un chemin critique. Il peut y en avoir plusieurs.
+
+::: {.attention titre="Un piège"}
+Des tâches critiques reliées entre elles ne forment pas toujours un chemin critique. Il faut aussi que chacune commence **juste** quand la précédente finit. L'exercice 8 en donne un exemple.
+:::
+
+::: {.reperes titre="D'où vient ce nom ?"}
+L'expression est dans le titre de l'article de Kelley et Walker : *Critical-Path Planning and Scheduling* [@kelley1959]. En français, on dit « méthode du chemin critique ». Le sigle CPM vient de l'anglais *Critical Path Method*.
+:::
+
+# L'effet d'un retard {#retard}
+
+Une tâche a du retard quand elle dure plus longtemps, ou quand elle commence plus tard. Pour les tâches suivantes, c'est la même chose : elle **finit** plus tard.
+
+::: {#th-retard .theoreme titre="Le retard d'une seule tâche"}
+Une tâche $j$ prend $r$ semaines de retard. Les autres tâches gardent leur durée. Alors la durée du projet augmente de
+$$\max\,(0,\ r-m_j)\ \text{semaines}.$$
+:::
+
+::: {.preuve}
+La durée du projet est la longueur du plus long chemin. On compte le retard dans la durée de $j$.
+
+Les chemins qui passent par $j$ gagnent tous $r$. D'après la proposition, le plus long d'entre eux mesure maintenant $D-m_j+r$. Les autres chemins ne changent pas, et ils mesurent $D$ au plus.
+
+*Si $r\le m_j$,* aucun chemin ne dépasse $D$. Un chemin de longueur $D$ existe toujours : si $m_j>0$, il ne passe pas par $j$ et n'a pas changé ; si $m_j=0$, alors $r=0$. La durée reste $D$.
+
+*Si $r>m_j$,* le plus long chemin mesure $D+(r-m_j)$. Le projet augmente de $r-m_j$.
+:::
+
+La directrice a sa réponse.
+
+- **Les meubles :** retard 2, marge 4. L'ouverture ne bouge pas.
+- **Les travaux :** retard 1, marge 0. Le projet passe à 19 semaines, et l'ouverture recule d'une semaine.
+
+![La durée du projet selon le retard d'une seule tâche. Elle ne change pas tant que la marge suffit.](../figures/retards.svg){#dessin-retards}
+
+Toutes les lignes ont la même forme. Elles sont plates jusqu'à la marge, puis elles montent d'une semaine par semaine de retard.
+
+# Une marge se partage {#partage}
+
+Attention à un mot du théorème : **une seule** tâche. La commande D a 4 semaines de marge. La livraison E aussi. Ont-elles 8 semaines à elles deux ? Non.
+
+![D et E utilisent le même temps libre. Si chacune prend quatre semaines de retard, les meubles arrivent trop tard.](../figures/partage.svg){#dessin-partage}
+
+Si D prend 4 semaines de retard, E ne peut commencer qu'à 9. Elle finit à 15, juste à temps. Mais E n'a plus de marge. Si elle prend aussi 4 semaines de retard, elle finit à 19 au lieu de 15. Le projet passe à $18+4=22$ semaines.
+
+D et E sont sur le même chemin. Ce chemin a 4 semaines de réserve **en tout**. La première tâche qui en utilise une partie la retire à l'autre.
+
+Les tâches F et G partagent aussi leur marge, qui est de 2 semaines. Par contre, D et F ne sont jamais sur le même chemin. Elles peuvent prendre du retard en même temps : 4 semaines pour D et 2 pour F.
+
+# La marge libre {#libre}
+
+Le responsable de la livraison veut savoir : « Combien de temps puis-je prendre **sans gêner personne** ? »
+
+::: {#defi-libre .definition titre="Marge libre"}
+La **marge libre** de la tâche $j$ est le temps entre sa fin au plus tôt et le début au plus tôt de la première tâche suivante :
+$$l_j=\min\,(t_k)-(t_j+d_j),$$
+où l'on prend le plus petit nombre parmi les tâches $k$ qui attendent $j$. Si aucune tâche n'attend $j$, on remplace $\min\,(t_k)$ par $D$.
+:::
+
+Calculons-la pour D et pour E.
+
+- D finit à 5, et E peut commencer à 5. La marge libre de D est 0.
+- E finit à 11, et H peut commencer à 15. La marge libre de E est 4.
+
+| Tâche | A | B | C | D | E | F | G | H | I | J |
+|:----------|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|
+| Totale | 0 | 0 | 0 | 4 | 4 | 2 | 2 | 0 | 7 | 0 |
+| Libre | 0 | 0 | 0 | 0 | 4 | 0 | 2 | 0 | 7 | 0 |
+
+Un retard de D ne change pas l'ouverture, mais il dérange E. Un retard de E, jusqu'à 4 semaines, ne dérange personne.
+
+::: {#prop-libre .proposition titre="Marge libre et marge totale"}
+On a toujours $0\le l_j\le m_j$. Si une tâche seule prend un retard qui ne dépasse pas sa marge libre, aucune autre tâche ne change de date au plus tôt.
+:::
+
+::: {.preuve}
+*Les inégalités.* Une tâche $k$ qui attend $j$ vérifie $t_k\ge t_j+d_j$, donc $l_j\ge0$. De plus $t_k\le T_k$. Le plus petit des $t_k$ est donc au plus égal au plus petit des $T_k$. Or le plus petit des $T_k$ est $T_j+d_j$. Ainsi
+$$l_j\le (T_j+d_j)-(t_j+d_j)=m_j .$$
+Si aucune tâche n'attend $j$, alors $T_j=D-d_j$, et les deux marges sont égales.
+
+*Le retard.* La tâche $j$ finit maintenant à $t_j+d_j+r$, avec $r\le l_j$. Ce nombre ne dépasse le début au plus tôt d'aucune tâche suivante. Le plus grand nombre qui fixe chacun de ces débuts reste donc le même. Rien ne change ensuite.
+:::
+
+::: {.methode titre="À qui parler d'un retard ?"}
+1. Le retard ne dépasse pas la **marge libre** : on le note, et l'on ne dérange personne.
+2. Il dépasse la marge libre, mais pas la **marge totale** : on prévient les tâches suivantes.
+3. Il dépasse la **marge totale** : on prévient tout le monde, car la fin recule.
+:::
+
+# Quand le chemin critique change {#change}
+
+Pour finir plus tôt, il faut raccourcir le chemin critique. Raccourcir F ou I ne sert à rien. Raccourcissons les travaux C.
+
+| Durée de C | Chemin des travaux | Chemin de l'équipe | Durée du projet |
+|---------------:|---------------:|---------------:|---------------:|
+| 8 | 18 | 16 | 18 |
+| 7 | 17 | 16 | 17 |
+| 6 | 16 | 16 | 16 |
+| 5 | 15 | 16 | 16 |
+
+Avec 6 semaines de travaux, il y a **deux** chemins critiques. F et G deviennent critiques aussi. Avec 5 semaines, on ne gagne plus rien : le chemin critique est maintenant A, B, F, G, J, et C n'y est plus.
+
+::: {.attention titre="Le chemin critique n'est pas fixé pour toujours"}
+On le calcule avec les durées du moment. Dès qu'une durée change, il faut refaire le calcul. Avec deux chemins critiques, il faut raccourcir les deux en même temps, ou une tâche commune. Le chapitre 5 en fera une méthode.
+:::
+
+# Suivre le projet {#suivi}
+
+Nous sommes à la semaine 8. La directrice fait le point.
+
+- Les plans A et la commande D sont finis, à la bonne date.
+- L'autorisation B vient d'arriver, avec une semaine de retard. Elle a pris 5 semaines.
+- La livraison E est en cours. Le fournisseur a confirmé ses deux semaines de retard : elle durera 8 semaines.
+- Les autres tâches n'ont pas commencé. Leurs durées prévues ne changent pas.
+
+On refait le calcul avec ces nouvelles durées. Les travaux vont de 8 à 16. La livraison finit à 13. On installe les meubles de 16 à 18. L'équipe est formée à 16. La visite va de 18 à 19.
+
+![Barre fine : le plan. Barre épaisse : ce qui est fait, puis ce qui est prévu maintenant.](../figures/suivi.svg){#dessin-suivi}
+
+Le projet dure **19 semaines**. Le retard de l'autorisation se voit en entier, car B est critique. Le retard de la livraison ne se voit pas.
+
+La marge de E est maintenant de $16-13=3$ semaines. Elle avait 4 semaines, elle en a perdu 2, mais les travaux ont glissé d'une semaine et lui en ont rendu 1.
+
+Peut-on encore ouvrir à la semaine 18 ? Il faut gagner une semaine sur une tâche critique **qui n'est pas finie** : C, H ou J. Par exemple, faire les travaux en 7 semaines suffit.
+
+::: {.content-visible when-format="html"}
+```{=html}
+<div class="essai" id="essai"><p class="essai-t">Essayez : deux retards à la fois</p><p id="es-q">Donnez du retard à deux tâches. La fin du projet recule-t-elle ?</p><div class="arrivees"><label for="es-x">Première tâche : <select id="es-x"><option>A</option><option>B</option><option>C</option><option selected>D</option><option>E</option><option>F</option><option>G</option><option>H</option><option>I</option><option>J</option></select></label><label for="es-r">Retard : <output id="es-ro">4</output><input type="range" id="es-r" min="0" max="8" step="1" value="4"></label></div><div class="arrivees"><label for="es-y">Seconde tâche : <select id="es-y"><option>A</option><option>B</option><option>C</option><option>D</option><option selected>E</option><option>F</option><option>G</option><option>H</option><option>I</option><option>J</option></select></label><label for="es-s">Retard : <output id="es-so">0</output><input type="range" id="es-s" min="0" max="8" step="1" value="0"></label></div><svg id="es-svg" role="img" aria-label="Diagramme en barres de la crèche, avec les marges"></svg><p id="es-lu" aria-live="polite"></p></div>
+<script src="../../_commun/essai-retards.js"></script>
+```
+:::
+
+# Vérifier par le calcul {#calcul}
+
+## Avec R
+
+On reprend le calcul des dates du chapitre 2, et l'on ajoute les deux marges.
+
+```r
+duree <- c(A = 3, B = 4, C = 8, D = 2, E = 6,
+           F = 5, G = 3, H = 2, I = 4, J = 1)
+liens <- c("AB", "AD", "BC", "BF", "BI", "CH",
+           "DE", "EH", "FG", "GJ", "HJ")
+de <- substr(liens, 1, 1); vers <- substr(liens, 2, 2)
+marges <- function(duree) {
+  tot <- tard <- libre <- 0 * duree; x <- names(duree)
+  for (j in x) tot[j] <- max(0, (tot + duree)[de[vers == j]])
+  fin <- max(tot + duree)
+  for (j in rev(x)) {
+    k <- vers[de == j]
+    tard[j]  <- min(fin, tard[k]) - duree[j]
+    libre[j] <- min(fin, tot[k]) - tot[j] - duree[j]
+  }
+  list(fin = fin, dates = rbind(tot, tard,
+                                totale = tard - tot, libre))
+}
+m <- marges(duree); print(m$dates)
+cat("critiques :", names(which(m$dates["totale", ] == 0)), "\n")
+```
+
+::: {.sortie}
+```
+       A B C D E F  G  H  I  J
+tot    0 3 7 3 5 7 12 15  7 17
+tard   0 3 7 7 9 9 14 15 14 17
+totale 0 0 0 4 4 2  2  0  7  0
+libre  0 0 0 0 4 0  2  0  7  0
+critiques : A B C H J
+```
+:::
+
+Les deux dernières lignes sont celles du cours.
+
+## Avec Python
+
+Cette fois, on n'utilise pas la formule. On donne du retard à chaque tâche, une semaine à la fois, et l'on regarde quand la fin bouge. C'est un contrôle du théorème.
+
+```python
+duree = dict(A=3, B=4, C=8, D=2, E=6, F=5, G=3, H=2, I=4, J=1)
+avant = dict(A="", B="A", C="B", D="A", E="D",
+             F="B", G="F", H="CE", I="B", J="GH")
+def fin(**retard):
+    """Durée du projet quand des tâches prennent du retard."""
+    f = {}
+    for x in duree:
+        debut = max([f[p] for p in avant[x]], default=0)
+        f[x] = debut + duree[x] + retard.get(x, 0)
+    return max(f.values())
+def marge(x):
+    """Plus grand retard de x, seule, sans effet sur la fin."""
+    r = 0
+    while fin(**{x: r + 1}) == fin():
+        r += 1
+    return r
+print("marges  ", *[f"{x}{marge(x)}" for x in duree])
+print("E de 2  ", fin(E=2), "   C de 1 ", fin(C=1))
+print("D de 4  ", fin(D=4), "   D et E de 4", fin(D=4, E=4))
+print("semaine 8 :", fin(B=1, E=2))
+print("travaux raccourcis de 1, 2, 3 :",
+      fin(C=-1), fin(C=-2), fin(C=-3))
+```
+
+::: {.sortie}
+```
+marges   A0 B0 C0 D4 E4 F2 G2 H0 I7 J0
+E de 2   18    C de 1  19
+D de 4   18    D et E de 4 22
+semaine 8 : 19
+travaux raccourcis de 1, 2, 3 : 17 16 16
+```
+:::
+
+L'essai retrouve les mêmes marges que la formule. Il retrouve aussi les 22 semaines des deux retards, et les 19 semaines du suivi.
+
+# Synthèse {#synthese}
+
+::: {.retenir}
+| | Marge totale | Marge libre |
+|:----------|:-----------------------|:-----------------------|
+| Compare | ses deux dates | sa fin et la suite |
+| Protège | la fin du projet | les tâches suivantes |
+| L'utiliser | peut décaler la suite | ne décale rien |
+
+- Marge totale : $m_j=T_j-t_j$.
+- Marge libre : $l_j=\min(t_k)-(t_j+d_j)$.
+- Une tâche critique a une marge totale nulle.
+- Un retard seul coûte $\max(0,\ r-m_j)$ semaines.
+- Quand une durée change, on recalcule tout.
+:::
+
+Nous avons supposé que les durées sont connues. Mais qui sait vraiment combien de temps prendra une autorisation ? Trois semaines, si tout va bien. Huit, si un papier manque. Le chapitre 4 donnera une place à ce doute.
+
+# Questions et exercices {#exercices}
+
+## Questions de compréhension
+
+1. Pourquoi un petit retard peut-il être plus grave qu'un grand ?
+2. Quelle est la différence entre « ne pas retarder le projet » et « ne gêner personne » ?
+3. Pourquoi ne peut-on pas additionner les marges de D et de E ?
+4. Pourquoi ne sert-il à rien de raccourcir une tâche non critique ?
+5. Pourquoi faut-il recalculer le chemin critique pendant le projet ?
+
+## Exercices
+
+{{< include ../exercices/_03-enonces.qmd >}}
+
+Les solutions détaillées sont dans un document séparé.
+
+# Références {.unnumbered}
+
+::: {#refs}
+:::
