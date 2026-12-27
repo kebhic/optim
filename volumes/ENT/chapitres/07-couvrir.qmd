@@ -1,0 +1,420 @@
+---
+title: "Couvrir et partitionner"
+chapitre: 7
+metadata-files: [../../../commun/latex/pdf.yml]
+include-before-body:
+  text: '\ouverture{Programmation en nombres entiers, chapitre 7}{Couvrir et\newline partitionner}{Master 1}{Programmation en nombres entiers, chapitre 7}'
+---
+
+::: {.objectifs}
+Après ce chapitre, vous saurez :
+
+- écrire un problème de couverture, de partition ou de choix sans conflit ;
+- simplifier un problème avant de le calculer ;
+- appliquer la règle gloutonne, et dire de combien elle peut se tromper ;
+- prouver une limite avec un prix par quartier ;
+- trouver une coupe avec trois quartiers ;
+- choisir quand le budget ne suffit pas ;
+- dire si un nouveau choix peut être utile, avec les prix.
+
+Il faut connaître les chapitres 2 et 4.
+:::
+
+# Des centres de santé pour six quartiers {#probleme}
+
+Une ville a six quartiers, Q1 à Q6. Elle peut ouvrir des centres de santé sur six sites, S1 à S6. Chaque centre dessert quelques quartiers proches. **Chaque quartier doit être desservi.** Les nombres sont fictifs. Les coûts sont en dizaines de millions de dinars.
+
+| Site | Quartiers desservis | Coût |
+|:--|:--|--:|
+| S1 | Q2, Q3, Q4 | 2 |
+| S2 | Q3, Q4, Q6 | 7 |
+| S3 | Q1, Q2, Q5 | 3 |
+| S4 | Q4, Q5, Q6 | 4 |
+| S5 | Q1, Q3 | 3 |
+| S6 | Q1, Q2 | 2 |
+
+Quels centres faut-il ouvrir, pour payer le moins possible ?
+
+![Une case pleine veut dire : ce site dessert ce quartier.](../figures/tableau-sites.svg)
+
+On pose $x_j=1$ si l'on ouvre le site $j$, et $x_j=0$ sinon. Le quartier Q1 est desservi par S3, S5 et S6. Il faut donc ouvrir au moins un de ces trois sites :
+$$x_3+x_5+x_6\ge1 .$$
+On écrit une ligne comme celle-ci pour chaque quartier.
+
+::: {#defi-couvrir .definition titre="Problème de couverture"}
+Soit $a_{ij}=1$ si le choix $j$ sert le besoin $i$, et $a_{ij}=0$ sinon. Soit $c_j$ le coût du choix $j$. Le problème de **couverture** est
+$$\begin{aligned}&\min\ \sum_jc_jx_j,\qquad x_j\in\{0,1\},\\&\sum_ja_{ij}x_j\ge1\ \text{ pour chaque besoin }i.\end{aligned}$$
+:::
+
+Le tableau ne contient que des 0 et des 1. Pourtant, ce modèle décrit beaucoup de situations : des casernes de pompiers, des équipes de garde, des antennes, des caméras.
+
+# Trois signes, trois problèmes {#trois}
+
+Il suffit de changer un signe pour changer de problème.
+
+| Signe | Chaque quartier est servi | Problème |
+|:-:|:---------------|:-----------|
+| $\ge1$ | au moins une fois | couverture |
+| $=1$ | exactement une fois | partition |
+| $\le1$ | au plus une fois | choix sans conflit |
+
+**Couvrir.** Le meilleur choix est S1, S4 et S6. Il coûte $2+4+2=8$. Les quartiers Q2 et Q4 sont servis deux fois, et ce n'est pas grave.
+
+**Partitionner.** Supposons que chaque quartier doive avoir un seul centre, pour bien suivre les dossiers. Les centres servent deux ou trois quartiers. Pour faire six sans double, il faut deux centres de trois quartiers, ou trois centres de deux quartiers. Mais seuls S5 et S6 servent deux quartiers. Il faut donc deux centres de trois. Or S1 laisse Q1, Q5 et Q6, et aucun site ne sert ces trois quartiers. S4 laisse Q1, Q2 et Q3, et aucun site ne convient. **Il reste une seule partition : S2 et S3.** Elle coûte $7+3=10$.
+
+**Choisir sans conflit.** Changeons d'histoire. Six acheteurs veulent chacun un groupe de terrains. La dernière colonne du tableau est maintenant le prix qu'ils offrent. Un terrain ne peut pas être vendu deux fois, mais il peut rester invendu. On cherche alors un **maximum**. Le meilleur choix est de vendre aux acheteurs S2 et S3, pour 10.
+
+::: {.attention titre="Au moins, ou exactement ?"}
+Une partition est toujours une couverture. Le contraire est faux. Partitionner coûte donc au moins aussi cher que couvrir : ici, 10 contre 8. Quelquefois, aucune partition n'existe. Avant d'écrire « $=1$ », demandez si un double service est vraiment interdit.
+:::
+
+# Simplifier avant de calculer {#simplifier}
+
+Un bon regard sur le tableau évite beaucoup de calculs.
+
+::: {#prop-simplifier .proposition titre="Quatre simplifications"}
+Dans un problème de couverture avec des coûts positifs ou nuls, il reste une solution de même coût minimum si l'on applique ces règles.
+
+1. **Quartier inutile.** Tout site qui sert $i$ sert aussi $k$. On retire $k$.
+2. **Site obligatoire.** Un seul site sert $i$. On l'ouvre, et l'on retire tous ses quartiers.
+3. **Site inutile.** Un autre site sert au moins les mêmes quartiers, sans coûter plus. On retire le premier.
+4. **Site remplaçable.** Un groupe d'autres sites sert au moins les mêmes quartiers, sans coûter plus au total. On retire ce site.
+:::
+
+::: {.preuve}
+Règle 1 : pour servir $i$, on ouvre un site qui sert aussi $k$. La contrainte de $k$ est donc toujours vraie. Règle 2 : sans ce site, $i$ n'est pas servi. Règle 4 : si une solution utilise ce site, on le remplace par le groupe. Tout reste servi, et le coût n'augmente pas. La règle 3 est la règle 4 avec un groupe d'un seul site.
+:::
+
+Appliquons ces règles à la ville.
+
+- S2 et S4 servent Q6, et tous deux servent Q4. **On retire Q4.** (Règle 1.)
+- S2 sert encore Q3 et Q6, pour 7. S1 sert Q3 et S4 sert Q6, pour $2+4=6$. **On retire S2.** (Règle 4.)
+- Seul S4 sert maintenant Q6. **On ouvre S4**, pour 4. Q5 est servi aussi. (Règle 2.)
+- Il reste Q1, Q2 et Q3. S3 sert Q1 et Q2 pour 3. S6 sert les mêmes pour 2. **On retire S3.** (Règle 3.)
+
+Il reste un tout petit problème : S1 sert Q2 et Q3, S5 sert Q1 et Q3, et S6 sert Q1 et Q2. Un seul site ne suffit pas. Deux sites suffisent toujours. Les deux moins chers sont S1 et S6, pour 4. **Le minimum est donc $4+4=8$**, avec S1, S4 et S6.
+
+::: {.attention titre="Seulement pour couvrir"}
+Les règles 3 et 4 sont fausses pour une partition. Ici, on a retiré S2 et S3. Or la seule partition est justement S2 et S3 ! Un remplaçant peut servir un quartier de trop.
+:::
+
+On n'a pas toujours cette chance. Sur un grand tableau, les règles retirent des lignes et des colonnes, puis elles s'arrêtent. Il faut alors d'autres idées.
+
+# La règle gloutonne {#gloutonne}
+
+Voici une méthode rapide. À chaque étape, on ouvre le site qui a le plus petit **coût par quartier nouveau**. On s'arrête quand tout est servi.
+
+| Site | Étape 1 | Étape 2 | Étape 3 |
+|:--|:-:|:-:|:-:|
+| S1 | **2/3** | ouvert | ouvert |
+| S2 | 7/3 | 7/1 | 7/1 |
+| S3 | 3/3 | **3/2** | ouvert |
+| S4 | 4/3 | 4/2 | **4/1** |
+| S5 | 3/2 | 3/1 | – |
+| S6 | 2/2 | 2/1 | – |
+
+On ouvre S1, puis S3, puis S4. On paie $2+3+4=9$. **C'est 1 de trop.** La règle a choisi S3, car il servait Q1 et Q5. Mais S4 a servi Q5 ensuite. S6 suffisait pour Q1.
+
+![À gauche, la règle. À droite, le meilleur choix. Un point marque un quartier servi deux fois.](../figures/regle-et-meilleur.svg)
+
+De combien cette règle peut-elle se tromper ? On note
+$$H(d)=1+\frac12+\frac13+\dots+\frac1d .$$
+
+::: {#th-glouton .theoreme titre="Garantie de la règle gloutonne"}
+Si chaque site sert au plus $d$ quartiers, la règle gloutonne coûte au plus $H(d)$ fois le minimum.
+:::
+
+::: {.preuve}
+Quand la règle ouvre un site, elle partage son coût entre ses quartiers nouveaux. Chaque quartier $i$ reçoit une part $r_i$. La somme de toutes les parts est le coût de la règle.
+
+Prenons un site $j$ quelconque, qui sert $m$ quartiers. Regardons l'ordre dans lequel la règle les sert, et numérotons-les à l'envers : le dernier servi a le numéro 1. Juste avant de servir le quartier de numéro $k$, au moins $k$ quartiers du site $j$ ne sont pas servis. On pouvait ouvrir $j$, pour au plus $c_j/k$ par quartier nouveau. La règle a choisi le moins cher : la part de ce quartier est au plus $c_j/k$. Donc
+$$\sum_{i\text{ servi par }j}r_i\le c_j\Big(1+\frac12+\dots+\frac1m\Big)\le H(d)\,c_j .$$
+Prenons maintenant les sites du meilleur choix. Ils servent tous les quartiers. Donc la somme des parts est au plus la somme de ces nombres, c'est-à-dire $H(d)$ fois le minimum.
+:::
+
+Ici, un site sert au plus trois quartiers, et $H(3)=1+\frac12+\frac13=\frac{11}6$. La règle coûte au plus 1,83 fois le minimum. En réalité, elle coûte $\frac98=1{,}125$ fois le minimum. La garantie parle du pire cas. Souvent, la règle fait bien mieux.
+
+# Un prix par quartier {#prix}
+
+Comment être sûr que l'on ne peut pas payer moins de 8 ? Au chapitre 2, on donnait un prix à chaque commune. Faisons la même chose ici.
+
+::: {#prop-prix .proposition titre="Des prix donnent une limite"}
+Donnons à chaque quartier un prix $y_i\ge0$. Supposons que, pour chaque site, la somme des prix de ses quartiers est au plus son coût. Alors toute couverture coûte au moins $\sum_iy_i$.
+:::
+
+::: {.preuve}
+Dans une couverture, chaque quartier est servi au moins une fois. Donc
+$$\begin{aligned}\sum_iy_i&\le\sum_iy_i\sum_ja_{ij}x_j=\sum_jx_j\sum_ia_{ij}y_i\\&\le\sum_jc_jx_j .\end{aligned}$$
+:::
+
+Voici de bons prix : 1,5 pour Q1, 0,5 pour Q2, 1,5 pour Q3, 0 pour Q4, 1 pour Q5 et 3 pour Q6.
+
+| Site | Somme des prix | Coût |
+|:--|:--------------|--:|
+| S1 | 0,5 + 1,5 + 0 = 2 | 2 |
+| S2 | 1,5 + 0 + 3 = 4,5 | 7 |
+| S3 | 1,5 + 0,5 + 1 = 3 | 3 |
+| S4 | 0 + 1 + 3 = 4 | 4 |
+| S5 | 1,5 + 1,5 = 3 | 3 |
+| S6 | 1,5 + 0,5 = 2 | 2 |
+
+Aucune somme ne dépasse le coût. Toute couverture coûte donc au moins $1{,}5+0{,}5+1{,}5+0+1+3=7{,}5$. **Les coûts sont entiers, donc il faut au moins 8.** Le choix S1, S4 et S6 coûte 8 : c'est le minimum.
+
+![Chaque barre additionne les prix des quartiers. Elle ne dépasse jamais le coût, marqué par un trait. Q4 vaut 0 : on ne le voit pas.](../figures/prix-quartiers.svg)
+
+**Ces prix sont les meilleurs.** La relaxation accepte des fractions de site. Prenons S4 en entier, et la moitié de S1, S5 et S6. Q1 reçoit deux moitiés, Q2 et Q3 aussi. Q4, Q5 et Q6 sont servis par S4. Le coût est $4+1+1{,}5+1=7{,}5$. La limite de la relaxation est donc exactement 7,5.
+
+**Lire les prix.** Q6 est le quartier le plus cher à servir : 3. Q4 vaut 0. Il est servi « gratuitement », avec Q6. C'est le quartier que la section 3 a retiré.
+
+::: {.attention titre="Pour une partition"}
+Dans une partition, le signe est $=1$. Les prix peuvent alors être négatifs. Un prix négatif dit qu'un quartier est servi trop facilement. L'exercice 11 en donne un exemple.
+:::
+
+# Trois quartiers, une coupe {#coupe}
+
+La relaxation utilise trois moitiés, pour Q1, Q2 et Q3. C'est encore un triangle, comme au chapitre 4. Écrivons les trois contraintes et additionnons-les :
+$$\begin{aligned}x_3+x_5+x_6&\ge1,\\x_1+x_3+x_6&\ge1,\\x_1+x_2+x_5&\ge1.\end{aligned}$$
+On obtient $2x_1+x_2+2x_3+2x_5+2x_6\ge3$. On divise par 2 :
+$$x_1+\tfrac12x_2+x_3+x_5+x_6\ge1{,}5 .$$
+On remplace $\frac12$ par 1. La somme peut seulement augmenter. Maintenant, le côté gauche est un nombre entier. S'il est au moins 1,5, il est au moins 2 :
+$$x_1+x_2+x_3+x_5+x_6\ge2 .$$
+
+**En mots : aucun site ne sert à la fois Q1, Q2 et Q3. Il en faut donc au moins deux.** Dans la relaxation, la somme vaut $\frac12+\frac12+\frac12=1{,}5$. La coupe est violée. On l'ajoute, et la limite passe de 7,5 à 8. La solution est S1, S4 et S6, sans fraction.
+
+Cette idée est générale. On prend un groupe de quartiers. Si aucun site ne les sert tous, il faut au moins deux sites parmi ceux qui en servent au moins un.
+
+# Quand le budget manque {#budget}
+
+La ville n'a pas toujours 8. Que faire avec un budget $B$ plus petit ? On change la question : servir **le plus de quartiers possible**.
+
+On ajoute une variable $z_i$ : elle vaut 1 si le quartier $i$ est servi. Le modèle devient
+$$\begin{aligned}&\max\ \sum_iz_i,\qquad x_j,z_i\in\{0,1\},\\&z_i\le\sum_ja_{ij}x_j,\qquad\sum_jc_jx_j\le B.\end{aligned}$$
+La première contrainte dit qu'un quartier est servi seulement si l'on ouvre un de ses sites.
+
+| Budget | Sites | Quartiers servis |
+|--:|:--------|--:|
+| 2 | S1 | 3 |
+| 4 | S1, S6 | 4 |
+| 5 | S1, S3 | 5 |
+| 8 | S1, S4, S6 | 6 |
+
+![Le nombre de quartiers servis monte vite, puis lentement.](../figures/budget-quartiers.svg)
+
+**Les derniers quartiers coûtent cher.** Avec 5, on sert cinq quartiers sur six. Le dernier, Q6, demande 3 de plus.
+
+::: {.attention titre="Le meilleur plan change avec le budget"}
+Avec 5, on ouvre S1 et S3. Avec 8, on ouvre S1, S4 et S6 : S3 n'y est plus. Si l'on ouvre S3 aujourd'hui, et le reste plus tard, on paie 9 au lieu de 8. Quand on construit en plusieurs fois, il faut penser au plan final dès le début.
+:::
+
+On peut aussi donner un poids à chaque quartier, par exemple son nombre d'habitants. L'exercice 8 le fait.
+
+# Quand il y a trop de choix {#colonnes}
+
+Pour une compagnie aérienne, un besoin est un vol. Un choix est une **rotation** : une suite de vols qu'un équipage peut faire. Avec 40 vols, il y a $2^{40}$ groupes de vols, soit plus de mille milliards. Même si l'on garde seulement les rotations permises, on ne peut pas toujours écrire tout le tableau.
+
+L'idée est de commencer avec **quelques colonnes**, et de demander aux prix lesquelles ajouter.
+
+::: {#prop-colonne .proposition titre="Une nouvelle colonne est-elle utile ?"}
+On résout la relaxation avec les choix connus, et l'on obtient les meilleurs prix $y_i$. Soit un nouveau choix, de coût $c$. Si la somme des prix des besoins qu'il sert est au plus $c$, il ne change pas la limite.
+:::
+
+::: {.preuve}
+Les prix respectent encore la règle de la section 5, même pour le nouveau choix. Ils prouvent donc la même limite. Et l'on sait déjà l'atteindre, avec les anciens choix.
+:::
+
+Reprenons la ville. On propose trois nouveaux sites.
+
+| Nouveau site | Coût | Somme des prix | Utile ? |
+|:-----|--:|--:|:-----|
+| Q1 et Q6 | 4 | 1,5 + 3 = 4,5 | peut-être |
+| Q2 et Q5 | 2 | 0,5 + 1 = 1,5 | non |
+| Q3 et Q4 | 1 | 1,5 + 0 = 1,5 | peut-être |
+
+- **Q1 et Q6.** La limite descend de 7,5 à 7,33. Mais le minimum reste 8.
+- **Q2 et Q5.** Rien ne change.
+- **Q3 et Q4.** La limite descend à 7, et le minimum aussi : on ouvre S4, S6 et ce nouveau site.
+
+Le test est donc sûr quand il dit non. Quand il dit oui, il faut recalculer.
+
+::: {.methode titre="Génération de colonnes, première idée"}
+1. Commencer avec quelques colonnes, assez pour servir tous les besoins.
+2. Résoudre la relaxation, et lire les prix.
+3. Chercher une colonne dont le coût est plus petit que la somme de ses prix.
+4. S'il y en a une, l'ajouter et retourner à l'étape 2. Sinon, on a la vraie limite, sans avoir écrit toutes les colonnes.
+:::
+
+L'étape 3 est elle-même un petit problème. Pour couper des barres d'acier, c'est un sac à dos. L'exercice 12 fait un premier exemple. Le volume sur les problèmes de grande taille étudiera la méthode complète.
+
+::: {.reperes titre="Couper du papier, placer des secours"}
+En 1961, Paul Gilmore et Ralph Gomory étudient la découpe de rouleaux avec la programmation linéaire [@gilmore1961]. En 1971, Constantine Toregas et ses collègues cherchent où placer des services d'urgence [@toregas1971]. En 1976, Egon Balas et Manfred Padberg écrivent une synthèse sur la partition [@balas1976]. En 1979, Vašek Chvátal étudie la règle gloutonne pour la couverture [@chvatal1979].
+:::
+
+::: {.content-visible when-format="html"}
+```{=html}
+<div class="essai" id="essai"><p class="essai-t">Essayez : ouvrez des centres de santé</p><p id="es-q">Servez les six quartiers, au moindre coût. Puis essayez de servir chaque quartier une seule fois.</p><div id="es-m" style="display:flex;flex-wrap:wrap;gap:.5rem;margin:.7rem 0"></div><div id="es-l" style="display:flex;flex-wrap:wrap;gap:.5rem;margin:.7rem 0"></div><div id="es-t"></div><p id="es-lu" aria-live="polite"></p><div id="es-b" style="display:flex;flex-wrap:wrap;gap:.5rem;margin-top:.7rem"></div></div>
+<script src="../../_commun/essai-couvrir.js"></script>
+```
+:::
+
+# Vérifier par le calcul {#calcul}
+
+## Avec R
+
+Il y a seulement $2^6=64$ choix. On les essaie tous. Puis on applique la règle gloutonne.
+
+```r
+cout <- c(2, 7, 3, 4, 3, 2)
+sert <- list(2:4, c(3, 4, 6), c(1, 2, 5), 4:6, c(1, 3), 1:2)
+# A[q, s] = 1 si le site s dessert le quartier q
+A <- sapply(sert, function(s) as.integer(1:6 %in% s))
+dimnames(A) <- list(paste0("Q", 1:6), paste0("S", 1:6))
+print(A)
+# les 64 choix possibles, une ligne par choix
+X <- as.matrix(expand.grid(rep(list(0:1), 6)))
+fois <- X %*% t(A)    # combien de fois chaque quartier
+prix <- as.vector(X %*% cout)
+moins_cher <- function(garde) {
+  p <- min(prix[garde]); k <- which(garde & prix == p)
+  cat("cout", p, ":", apply(X[k, , drop = FALSE], 1, function(x)
+    paste0("S", which(x == 1), collapse = " ")), "\n")
+}
+cat("Couvrir      "); moins_cher(rowSums(fois >= 1) == 6)
+cat("Partitionner "); moins_cher(rowSums(fois == 1) == 6)
+# la regle gloutonne
+reste <- 1:6; total <- 0
+while (length(reste) > 0) {
+  neufs <- colSums(A[reste, , drop = FALSE])
+  s <- which.min(cout / neufs)
+  cat("On ouvre", colnames(A)[s],
+      "- nouveaux quartiers :", neufs[s],
+      "- cout de chacun :", round(cout[s] / neufs[s], 2), "\n")
+  total <- total + cout[s]; reste <- setdiff(reste, sert[[s]])
+}
+cat("Cout de la regle :", total, "\n")
+```
+
+::: {.sortie}
+```
+   S1 S2 S3 S4 S5 S6
+Q1  0  0  1  0  1  1
+Q2  1  0  1  0  0  1
+Q3  1  1  0  0  1  0
+Q4  1  1  0  1  0  0
+Q5  0  0  1  1  0  0
+Q6  0  1  0  1  0  0
+Couvrir      cout 8 : S1 S4 S6 
+Partitionner cout 10 : S2 S3 
+On ouvre S1 - nouveaux quartiers : 3 - cout de chacun : 0.67 
+On ouvre S3 - nouveaux quartiers : 2 - cout de chacun : 1.5 
+On ouvre S4 - nouveaux quartiers : 1 - cout de chacun : 4 
+Cout de la regle : 9 
+```
+:::
+
+## Avec Python
+
+On calcule la limite, les prix, la coupe et l'effet d'un nouveau site. Puis on essaie une ville plus grande, tirée au hasard.
+
+```python
+import numpy as np
+from scipy.optimize import Bounds, LinearConstraint, linprog, milp
+cout = np.array([2, 7, 3, 4, 3, 2])
+sert = [(2, 3, 4), (3, 4, 6), (1, 2, 5), (4, 5, 6), (1, 3), (1, 2)]
+A = np.array([[int(q in s) for s in sert] for q in range(1, 7)])
+def limite(A, cout, b=None):
+    """Relaxation : limite, solution et prix des quartiers."""
+    b = np.ones(len(A)) if b is None else b
+    r = linprog(cout, A_ub=-A, b_ub=-b)
+    prix = -r.ineqlin.marginals
+    return round(r.fun, 2), r.x.round(2) + 0, prix.round(2) + 0
+def minimum(A, cout, haut=np.inf):
+    """Coût minimum ; haut = 1 pour partitionner."""
+    r = milp(cout, constraints=LinearConstraint(A, 1, haut),
+             integrality=np.ones(len(cout)), bounds=Bounds(0, 1))
+    return round(r.fun)
+def glouton(A, cout):
+    """Le moins cher par nouveau quartier."""
+    reste, total = np.ones(len(A), dtype=bool), 0
+    while reste.any():
+        neufs = A[reste].sum(axis=0)
+        chacun = np.full(len(cout), np.inf)
+        np.divide(cout, neufs, out=chacun, where=neufs > 0)
+        s = np.argmin(chacun)
+        total += cout[s]
+        reste &= A[:, s] == 0
+    return int(total)
+z, x, y = limite(A, cout)
+print("limite :", z, " sites :", x.tolist())
+print("prix :", y.tolist())
+print("couvrir :", minimum(A, cout),
+      " partitionner :", minimum(A, cout, 1),
+      " règle :", glouton(A, cout))
+# la coupe : au moins deux de ces sites
+coupe = np.array([1, 1, 1, 0, 1, 1])
+z, x, _ = limite(np.vstack([A, coupe]), cout,
+                 np.array([1] * 6 + [2]))
+print("avec la coupe :", z, " sites :", x.tolist())
+# un nouveau site pour Q1 et Q6, coût 4
+nouveau = np.array([1, 0, 0, 0, 0, 1])
+A7, cout7 = np.column_stack([A, nouveau]), np.append(cout, 4)
+print("nouveau site, valeur :", y @ nouveau,
+      " limite :", limite(A7, cout7)[0],
+      " minimum :", minimum(A7, cout7))
+# une grande ville : 80 quartiers, 150 sites
+r = np.random.default_rng(1)
+A = (r.random((80, 150)) < 0.06).astype(int)
+A = A[:, A.sum(axis=0) > 0]
+cout = 3 + A.sum(axis=0) + r.integers(0, 6, A.shape[1])
+print("grande ville : limite", limite(A, cout)[0],
+      " minimum", minimum(A, cout), " règle", glouton(A, cout))
+print("plus grand site :", A.sum(axis=0).max())
+```
+
+::: {.sortie}
+```
+limite : 7.5  sites : [0.5, 0.0, 0.0, 1.0, 0.5, 0.5]
+prix : [1.5, 0.5, 1.5, 0.0, 1.0, 3.0]
+couvrir : 8  partitionner : 10  règle : 9
+avec la coupe : 8.0  sites : [1.0, 0.0, 0.0, 1.0, 0.0, 1.0]
+nouveau site, valeur : 4.5  limite : 7.33  minimum : 8
+grande ville : limite 163.09  minimum 179  règle 202
+plus grand site : 10
+```
+:::
+
+On retrouve les nombres des sections 2 à 8. Dans la grande ville, il y a 80 quartiers et 150 sites. La limite, arrondie, est de 15 sous le minimum. La règle coûte 13 % de trop. La garantie permettait bien plus : un site sert jusqu'à 10 quartiers, et $H(10)\approx2{,}93$.
+
+# Synthèse {#synthese}
+
+::: {.retenir}
+- Au moins une fois, exactement une fois, au plus une fois : trois signes, trois problèmes.
+- On simplifie d'abord. Mais les règles 3 et 4 sont fausses pour une partition.
+- La règle gloutonne est rapide. Elle coûte au plus $H(d)$ fois le minimum.
+- Un prix par quartier prouve une limite.
+- Si aucun site ne sert tout un groupe de quartiers, il faut au moins deux sites.
+- Avec un petit budget, on sert le plus de quartiers possible.
+- Les prix disent quand un nouveau choix est inutile.
+:::
+
+Le chapitre 8 revient aux dépôts. Un dépôt a une taille limitée. Il ne suffit plus de servir une commune : il faut aussi avoir assez de place.
+
+# Questions et exercices {#exercices}
+
+## Questions de compréhension
+
+1. Pourquoi une partition coûte-t-elle au moins aussi cher qu'une couverture ?
+2. Pourquoi peut-on retirer Q4 du problème de la ville ?
+3. Pourquoi la règle gloutonne s'est-elle trompée ?
+4. Que veut dire un prix nul pour un quartier ?
+5. Pourquoi faut-il recalculer quand le test d'une nouvelle colonne dit « peut-être » ?
+
+## Exercices
+
+{{< include ../exercices/_07-enonces.qmd >}}
+
+Les solutions détaillées sont dans un document séparé.
+
+# Références {.unnumbered}
+
+::: {#refs}
+:::
