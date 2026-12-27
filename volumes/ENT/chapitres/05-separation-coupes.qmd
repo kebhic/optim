@@ -1,0 +1,334 @@
+---
+title: "Séparation et coupes"
+chapitre: 5
+metadata-files: [../../../commun/latex/pdf.yml]
+include-before-body:
+  text: '\ouverture{Programmation en nombres entiers, chapitre 5}{Séparation\newline et coupes}{Master 1}{Programmation en nombres entiers, chapitre 5}'
+---
+
+::: {.objectifs}
+Après ce chapitre, vous saurez :
+
+- utiliser ensemble les coupes et les coupures ;
+- compter les cas et les calculs, et comparer deux stratégies ;
+- dire si une coupe est vraie partout, ou seulement dans un cas ;
+- fermer un dépôt pour toujours, avec des prix ;
+- lire le résultat d'un vrai logiciel, et décider quand l'arrêter.
+
+Il faut connaître les chapitres 3 et 4.
+:::
+
+# Deux outils, une question {#probleme}
+
+Nous avons deux outils contre les fractions.
+
+- Une **coupure** partage un cas en deux cas (chapitre 3). Elle finit toujours, mais l'arbre peut être grand.
+- Une **coupe** ajoute une contrainte (chapitre 4). Elle peut finir très vite, mais elle avance parfois à petits pas.
+
+Pour la coopérative, avec le modèle court, il faut 9 cas sans coupes. Avec des coupes seules, il faut trois tours de liens, puis une bonne coupe. Cette bonne coupe n'est pas facile à trouver.
+
+Peut-on utiliser les deux outils ensemble ? Et quand faut-il passer de l'un à l'autre ? La méthode s'appelle **séparation et coupes** (en anglais, *branch and cut*).
+
+# La méthode {#methode}
+
+On garde l'arbre du chapitre 3. Mais avant de couper un cas en deux, on essaie quelques tours de coupes.
+
+::: {.methode titre="Séparation et coupes"}
+Notons $U$ le coût du meilleur plan connu. Pour chaque cas :
+
+1. Résoudre la relaxation. Si le cas est impossible ou trop cher, l'arrêter.
+2. Si la solution est entière, garder ce plan, et arrêter le cas.
+3. Chercher des coupes violées. S'il y en a, et s'il reste des tours, les ajouter, et retourner à l'étape 1.
+4. Sinon, couper le cas en deux.
+:::
+
+Les coupes sont ajoutées à un modèle **commun**. Un lien $x_{ij}\le y_i$ est vrai pour tous les plans. S'il est trouvé dans un cas, il sert aussi dans les cas suivants.
+
+::: {#th-melange .theoreme titre="La méthode est exacte"}
+On suppose que toutes les coupes sont valables, et que le nombre de tours par cas est limité. Alors la recherche s'arrête, et elle trouve le coût minimum.
+:::
+
+::: {.preuve}
+*Elle s'arrête.* Avec $m$ dépôts, on ne peut pas couper plus de $m$ fois de suite. L'arbre est donc fini. Dans chaque cas, le nombre de tours est limité.
+
+*Elle est exacte.* Une coupe valable garde tous les plans entiers. Dans chaque cas, on a donc les mêmes plans qu'avant. La limite d'un cas reste inférieure ou égale au coût de ses plans. La preuve du chapitre 3 utilise seulement ces deux faits. Elle est donc encore vraie.
+:::
+
+# La recherche à la main {#recherche}
+
+Voici la coopérative. Les coûts sont en millions de dinars par an. Ils sont fictifs.
+
+| Dépôt | Ouvrir | C1 | C2 | C3 | C4 | C5 | C6 |
+|:--|--:|--:|--:|--:|--:|--:|--:|
+| D1 | 10 | 3 | 9 | 5 | 2 | 2 | 8 |
+| D2 | 8 | 4 | 10 | 8 | 8 | 8 | 10 |
+| D3 | 9 | 2 | 10 | 6 | 12 | 3 | 4 |
+| D4 | 12 | 8 | 6 | 2 | 2 | 11 | 1 |
+
+On part du modèle court et du plan D1, donc $U=39$. On fait **au plus un tour** de coupes par cas. On garde les règles du chapitre 3 : le dépôt le plus ouvert, et le cas ouvert d'abord.
+
+**Étape 1.** La limite est 25,83. Six liens sont violés : c'est le premier tour du chapitre 4. On les ajoute. La limite monte à 31,83. D1 et D3 sont ouverts à $\frac16$, et D4 en entier. Le tour est fini, donc on coupe. D1 et D3 sont à égalité : on prend D1.
+
+**Étape 2.** D1 est ouvert. La limite est 36,5. Un lien est violé. On l'ajoute, et la limite devient 38. La solution est entière : D1 et D4. Donc $U=38$.
+
+**Étape 3.** D1 est fermé. La limite est 32,47, puis 36,33 après deux nouveaux liens. D3 est ouvert, et D4 à $\frac13$. On coupe sur D4.
+
+**Étapes 4 et 5.** Si D4 est ouvert, on trouve D3 et D4, pour 37. Si D4 est fermé, la limite est 43,33 : c'est trop cher.
+
+| N° | Cas | Avant | Après | Décision |
+|--:|:----|--:|--:|:----|
+| 1 | tout est libre | 25,83 | 31,83 | couper sur D1 |
+| 2 | D1 ouvert | 36,5 | 38 | plan : $U=38$ |
+| 3 | D1 fermé | 32,47 | 36,33 | couper sur D4 |
+| 4 | D4 ouvert et D1 fermé | 37 | – | plan : $U=37$ |
+| 5 | D1 et D4 fermés | 43,33 | – | trop cher |
+
+« Avant » et « après » parlent du tour de coupes. **On étudie 5 cas, au lieu de 9.** On a ajouté 9 liens, sur 24.
+
+![Le même problème, avec aucun, un ou deux tours de coupes par cas.](../figures/trois-arbres.svg)
+
+# Combien de tours ? {#tours}
+
+Moins de cas, est-ce toujours mieux ? Il faut compter aussi les **calculs**. Un calcul est un programme linéaire résolu. Dans la recherche ci-dessus, les cas 1, 2 et 3 demandent deux calculs chacun. Il y a 8 calculs en tout.
+
+| Tours par cas, au plus | Cas | Calculs | Liens |
+|--:|--:|--:|--:|
+| 0 | 9 | 9 | 0 |
+| 1 | 5 | 8 | 9 |
+| 2 | 3 | 7 | 10 |
+| 3 | 3 | 6 | 12 |
+
+![Les cas et les calculs, selon le nombre de tours.](../figures/cas-calculs.svg)
+
+Ici, trois tours sont le meilleur choix parmi les quatre. Peut-on faire mieux avec la coupe du triangle du chapitre 4 ? Après trois tours, on ajoute cette coupe, et l'on trouve 37 : **un seul cas et 5 calculs**. Mais il faut connaître la bonne coupe. Un petit programme a cherché les triangles tout seul. Il en a essayé d'autres d'abord, et il a fait 8 calculs.
+
+::: {.attention titre="Moins de cas, mais pas toujours moins de travail"}
+Chaque tour demande un calcul de plus. Et chaque coupe rend les calculs suivants un peu plus longs. Il faut comparer le travail total.
+:::
+
+Une règle simple aide souvent : **on continue tant que la limite monte bien, et l'on coupe en deux quand elle monte peu.** Au chapitre 4, les trois tours font monter la limite de 6, puis de 3,17, puis de 1.
+
+::: {.content-visible when-format="html"}
+```{=html}
+<div class="essai" id="essai"><p class="essai-t">Essayez : couper ou ajouter ?</p><p id="es-q">On part de 39. À chaque étape, ajoutez des coupes, ou coupez le cas en deux. Essayez d'avoir le moins de calculs possible.</p><div id="es-t"></div><p id="es-lu" aria-live="polite"></p><div id="es-b" style="display:flex;flex-wrap:wrap;gap:.5rem;margin-top:.7rem"></div></div>
+<script src="../../_commun/essai-melange.js"></script>
+```
+:::
+
+# Vraie partout, ou seulement dans un cas ? {#locale}
+
+Reprenons l'atelier du chapitre 4. On fabrique $x$ tables et $y$ armoires, avec $x+3y\le8$ pour le bois et $2x+4y\le11$ pour les heures.
+
+Étudions le cas $y\ge2$. Alors $2x\le11-8=3$, donc $x\le1{,}5$. Comme $x$ est entier, $x\le1$. Dans ce cas, $x\le1$ est une bonne contrainte.
+
+Mais elle est **fausse ailleurs**. Le plan $(3,0)$ est possible : il demande 3 unités de bois et 6 heures. Si l'on garde $x\le1$ dans l'autre cas, on perd de vrais plans.
+
+::: {#defi-locale .definition titre="Coupe globale et coupe locale"}
+Une coupe **globale** est valable pour tous les plans. On peut la garder partout. Une coupe **locale** est valable seulement dans un cas, et dans les cas qui viennent de lui.
+:::
+
+::: {.attention titre="Une erreur dangereuse"}
+Si l'on garde une coupe locale dans tout l'arbre, le résultat peut être faux, et rien ne le montre. Pour chaque coupe, il faut savoir quelles contraintes on a utilisées. Si l'on a utilisé la condition du cas, la coupe est locale.
+:::
+
+Les liens et la coupe du triangle n'utilisent aucune condition d'un cas. Ils sont globaux. On peut parfois rendre une coupe locale vraie partout : l'exercice 10 le montre.
+
+# Que fait un vrai logiciel ? {#logiciel}
+
+Un logiciel suit la même méthode, avec deux idées de plus : il simplifie le modèle, et il cherche vite un bon plan.
+
+![Les quatre étapes. Les trois dernières recommencent pour chaque nouveau cas.](../figures/etapes-logiciel.svg)
+
+**Simplifier.** Avant de chercher, on enlève ce qui est inutile. Voici un exemple avec les prix du chapitre 2. Des prix $v_j$ sont permis si le gain $g_i=\sum_j\max(0,v_j-c_{ij})$ ne dépasse pas $f_i$.
+
+::: {#prop-fermer .proposition titre="Fermer un dépôt avec des prix"}
+Si les prix $v_j$ sont permis, alors tout plan qui ouvre le dépôt $i$ coûte au moins
+$$\sum_jv_j+f_i-g_i.$$
+:::
+
+::: {.preuve}
+Prenons un plan. Il livre chaque commune une fois, par un dépôt ouvert. La commune $j$, livrée par le dépôt $i$, paie $c_{ij}\ge v_j-\max(0,v_j-c_{ij})$. On additionne sur toutes les communes. Les livraisons coûtent au moins $\sum_jv_j$, moins les gains $g_i$ des dépôts ouverts. On ajoute les coûts d'ouverture. Le plan coûte au moins $\sum_jv_j+\sum(f_i-g_i)$, où la dernière somme porte sur les dépôts ouverts. Tous ses termes sont positifs ou nuls. Il suffit donc de garder celui du dépôt $i$.
+:::
+
+Avec $v=(4,9,6,3,9,5)$, la somme est 36. Le dépôt D2 a un gain de 1, et il coûte 8. Un plan qui ouvre D2 coûte donc au moins $36+8-1=43$. Mais on connaît un plan à 39. **On ferme D2 pour toujours.** Il reste trois dépôts à étudier.
+
+**Chercher un bon plan.** Le logiciel utilise des heuristiques, comme les petits changements du chapitre 2. Un bon plan permet d'arrêter plus de cas.
+
+**Ajouter des coupes.** Le logiciel essaie plusieurs familles de coupes, dont celles de Gomory. **Couper en deux.** Il choisit aussi la variable et l'ordre des cas.
+
+# Bien écrire le modèle reste utile {#modele}
+
+Le logiciel ajoute des coupes tout seul. Faut-il encore bien écrire le modèle ? Voici trois problèmes au hasard par taille, avec deux fois plus de communes que de dépôts. Le logiciel est HiGHS, inclus dans `scipy` (version 1.18.1). On compte les cas étudiés.
+
+| Dépôts | Modèle court | Modèle long |
+|--:|--:|--:|
+| 20 | 17 à 59 | 1 à 3 |
+| 30 | 29 à 86 | 1 à 15 |
+| 40 | 57 à 204 | 1 à 13 |
+
+**Le modèle long demande beaucoup moins de cas.** Le logiciel ne devine pas toutes les bonnes contraintes. Avec une autre version, ces nombres peuvent changer.
+
+**Quand l'arrêter ?** Un logiciel donne toujours deux nombres : le meilleur plan $U$ et la limite $L$. L'écart est $\frac{U-L}U$. On peut demander de s'arrêter quand il est assez petit. Pour un des problèmes à 20 dépôts, avec un écart permis de 5 %, le logiciel s'arrête après 9 cas, au lieu de 59. Le plan coûte 292, et la limite est 278,76. L'écart est de 4,5 %. En réalité, 292 est déjà le minimum.
+
+Le choix de l'écart est une décision de gestion. Si les coûts sont connus à 5 % près, il est inutile de demander un écart de 0,01 %.
+
+::: {.reperes titre="Les coupes dans les logiciels"}
+En 1983, Harlan Crowder, Ellis Johnson et Manfred Padberg résolvent de grands problèmes en 0 et 1 avec des coupes et une séparation [@crowder1983]. En 1991, Manfred Padberg et Giovanni Rinaldi décrivent une méthode *branch and cut* pour le voyageur de commerce [@padberg1991]. En 1996, Egon Balas, Sebastián Ceria, Gérard Cornuéjols et N. R. Natraj montrent que les coupes de Gomory sont utiles dans cette méthode [@balas1996].
+:::
+
+# Vérifier par le calcul {#calcul}
+
+## Avec R
+
+On programme la méthode avec `lpSolve`. Le nombre de tours est un choix. Pour chaque cas, on affiche les limites, tour après tour.
+
+```r
+library(lpSolve)
+ouvrir <- c(10, 8, 9, 12)
+livrer <- matrix(c(3,  9, 5,  2,  2,  8,
+                   4, 10, 8,  8,  8, 10,
+                   2, 10, 6, 12,  3,  4,
+                   8,  6, 2,  2, 11,  1), 4, byrow = TRUE)
+X <- function(i, j) 4 + 6 * (i - 1) + j    # place de x_ij
+ligne <- function(k, v) replace(numeric(28), k, v)
+base <- rbind(t(sapply(1:6, function(j) ligne(X(1:4, j), 1))),
+              t(sapply(1:4, function(i)
+                ligne(c(i, X(i, 1:6)), c(-6, rep(1, 6))))))
+chercher <- function(tours, montrer = FALSE) {
+  liens <- NULL; U <- 39; cas <- 0; calculs <- 0
+  attente <- list(rep(NA, 4))        # NA : libre
+  while (length(attente)) {
+    e <- attente[[length(attente)]]
+    attente[[length(attente)]] <- NULL
+    cas <- cas + 1; t <- 0; L <- NULL; f <- which(!is.na(e))
+    repeat {
+      fixe <- t(sapply(f, ligne, v = 1))
+      A <- rbind(base, liens, if (length(f)) fixe)
+      s <- lp("min", c(ouvrir, t(livrer)), A,
+              c(rep(">=", 6), rep("<=", 4 + NROW(liens)),
+                rep("=", length(f))),
+              c(rep(1, 6), rep(0, 4 + NROW(liens)), e[f]))
+      calculs <- calculs + 1; L <- c(L, round(s$objval, 2))
+      y <- s$solution[1:4]
+      x <- matrix(s$solution[-(1:4)], 4, byrow = TRUE)
+      viole <- which(x > y + 1e-6, arr.ind = TRUE)
+      if (ceiling(s$objval - 1e-6) >= U || t == tours ||
+          !nrow(viole)) break
+      for (k in seq_len(nrow(viole))) {
+        i <- viole[k, 1]             # on ajoute x_ij <= y_i
+        liens <- rbind(liens, ligne(c(i, X(i, viole[k, 2])),
+                                    c(-1, 1)))
+      }
+      t <- t + 1
+    }
+    libre <- y > 1e-6 & y < 1 - 1e-6
+    if (montrer) cat("cas", cas, ":", L, "\n")
+    if (ceiling(s$objval - 1e-6) >= U) next
+    if (!any(libre)) { U <- round(s$objval); next }
+    k <- which.max(ifelse(libre, round(y, 6), 0))
+    for (v in 0:1) attente <- c(attente, list(replace(e, k, v)))
+  }
+  cat("tours :", tours, " minimum :", U, " cas :", cas,
+      " calculs :", calculs, "\n")
+}
+chercher(1, montrer = TRUE)
+for (tours in c(0, 2, 3)) chercher(tours)
+```
+
+::: {.sortie}
+```
+cas 1 : 25.83 31.83 
+cas 2 : 36.5 38 
+cas 3 : 32.47 36.33 
+cas 4 : 37 
+cas 5 : 43.33 
+tours : 1  minimum : 37  cas : 5  calculs : 8 
+tours : 0  minimum : 37  cas : 9  calculs : 9 
+tours : 2  minimum : 37  cas : 3  calculs : 7 
+tours : 3  minimum : 37  cas : 3  calculs : 6 
+```
+:::
+
+On retrouve les cinq étapes du tableau, puis les nombres de cas et de calculs.
+
+## Avec Python
+
+Ici, le logiciel fait tout. On lui donne le modèle, et l'on dit quelles variables sont entières.
+
+```python
+import numpy as np
+from scipy.optimize import milp, LinearConstraint, Bounds
+def resoudre(f, C, long, **options):
+    m, n = C.shape
+    X = np.eye(m * n)
+    depot = np.kron(np.eye(m), np.ones((n, 1)))
+    if long:                   # chaque x <= y
+        A = np.hstack([-depot, X])
+    else:                      # somme des x <= n y
+        A = np.hstack([-n * np.eye(m), depot.T])
+    E = np.hstack([np.zeros((n, m)), np.tile(np.eye(n), m)])
+    return milp(np.r_[f, C.ravel()],
+                constraints=[LinearConstraint(A, -np.inf, 0),
+                             LinearConstraint(E, 1, 1)],
+                integrality=np.r_[np.ones(m), np.zeros(m * n)],
+                bounds=Bounds(0, 1), options=options)
+def montrer(nom, r):
+    print(nom, ": coût", round(r.fun), " limite",
+          round(r.mip_dual_bound, 2), " cas", r.mip_node_count)
+ouvrir = np.array([10, 8, 9, 12])
+livrer = np.array([[3, 9, 5, 2, 2, 8],
+                   [4, 10, 8, 8, 8, 10],
+                   [2, 10, 6, 12, 3, 4],
+                   [8, 6, 2, 2, 11, 1]])
+montrer("coopérative", resoudre(ouvrir, livrer, False))
+r = np.random.default_rng(0)       # 20 dépôts, 40 communes
+f, C = r.integers(20, 41, 20), r.integers(1, 31, (20, 40))
+montrer("modèle court", resoudre(f, C, False))
+montrer("modèle long", resoudre(f, C, True))
+montrer("écart de 5 %", resoudre(f, C, False, mip_rel_gap=0.05))
+```
+
+::: {.sortie}
+```
+coopérative : coût 37  limite 37.0  cas 1
+modèle court : coût 292  limite 292.0  cas 59
+modèle long : coût 292  limite 292.0  cas 3
+écart de 5 % : coût 292  limite 278.76  cas 9
+```
+:::
+
+La coopérative est résolue en un seul cas. Pour 20 dépôts, le modèle long demande 3 cas, et le modèle court 59.
+
+# Synthèse {#synthese}
+
+::: {.retenir}
+- On ajoute des coupes pendant quelques tours, puis on coupe le cas en deux.
+- Il faut compter les calculs, et pas seulement les cas.
+- Une coupe globale sert partout. Une coupe locale sert dans un seul cas.
+- Avec des prix, on peut fermer un dépôt pour toujours.
+- Un bon modèle aide même un bon logiciel.
+- On choisit l'écart d'arrêt selon le coût du calcul et la qualité des données.
+:::
+
+Les chapitres suivants étudient des problèmes célèbres. Le premier est simple à écrire, avec une seule contrainte : le sac à dos.
+
+# Questions et exercices {#exercices}
+
+## Questions de compréhension
+
+1. Pourquoi la preuve du chapitre 3 reste-t-elle vraie avec des coupes ?
+2. Pourquoi un lien trouvé dans un cas sert-il dans les autres cas ?
+3. Pourquoi moins de cas ne veut-il pas toujours dire moins de travail ?
+4. Donnez une coupe locale. Où est-elle fausse ?
+5. Que veut dire un écart de 5 % ?
+
+## Exercices
+
+{{< include ../exercices/_05-enonces.qmd >}}
+
+Les solutions détaillées sont dans un document séparé.
+
+# Références {.unnumbered}
+
+::: {#refs}
+:::
