@@ -1,0 +1,437 @@
+---
+title: "Descente de gradient"
+chapitre: 2
+metadata-files: [../../../commun/latex/pdf.yml]
+include-before-body:
+  text: '\ouverture{Algorithmes de l''optimisation non linéaire, chapitre 2}{Descente\newline de gradient}{Master 1}{Optimisation non linéaire, chapitre 2}'
+---
+
+::: {.objectifs}
+Après ce chapitre, vous saurez :
+
+- faire quelques étapes de descente à la main ;
+- choisir un pas, et reconnaître un pas trop grand ;
+- prouver que le coût baisse à chaque étape ;
+- calculer la vitesse de la méthode avec deux courbures ;
+- expliquer le zigzag, et le réduire en changeant d'unité ;
+- programmer un pas qui s'adapte tout seul ;
+- décider quand s'arrêter.
+
+Il faut connaître le chapitre 1 : les pentes, la matrice hessienne et la convexité.
+:::
+
+# Descendre sans connaître l'arrivée {#probleme}
+
+On retrouve le séchoir à figues. Le coût, en milliers de dinars, est
+$$f(x,y)=x+2y+\frac{32}{xy}.$$
+Au chapitre 1, on a résolu deux équations, et l'on a trouvé (4 ; 2). Mais souvent, on ne sait pas résoudre les équations. Il y a parfois mille réglages, et non deux.
+
+On connaît pourtant une chose : les **pentes** au point où l'on est. Le séchoir est réglé sur (2 ; 4). Les pentes sont $-1$ et $1$. Il faut donc monter le chauffage, et baisser la ventilation. **Mais de combien ?**
+
+# La méthode {#methode}
+
+L'idée est simple. On fait un petit déplacement dans le sens contraire des pentes. On calcule les nouvelles pentes. On recommence.
+
+::: {#defi-descente .definition titre="Descente de gradient"}
+On choisit un point de départ $p_0$ et un nombre $\alpha>0$, le **pas**. À chaque étape,
+$$p_{k+1}=p_k-\alpha\,\nabla f(p_k).$$
+:::
+
+Prenons $\alpha=0{,}5$, à partir de (2 ; 4).
+
+**Étape 1.** Les pentes sont $-1$ et $1$. Le nouveau réglage est $2+0{,}5=2{,}5$ et $4-0{,}5=3{,}5$. Le coût est $2{,}5+7+\frac{32}{8{,}75}=13{,}16$.
+
+**Étape 2.** Les pentes en (2,5 ; 3,5) sont
+$$\begin{aligned}1-\frac{32}{2{,}5^2\times3{,}5}&=-0{,}463,\\2-\frac{32}{2{,}5\times3{,}5^2}&=0{,}955 .\end{aligned}$$
+On arrive en (2,73 ; 3,02), pour un coût de 12,65.
+
+| Étape | Réglage | Coût |
+|--:|:----------------|--:|
+| 0 | (2 ; 4) | 14 |
+| 1 | (2,5 ; 3,5) | 13,16 |
+| 2 | (2,73 ; 3,02) | 12,65 |
+| 3 | (2,94 ; 2,66) | 12,35 |
+| 4 | (3,14 ; 2,43) | 12,20 |
+| 5 | (3,31 ; 2,29) | 12,11 |
+
+![La descente de pas 0,5. Les premières étapes sont longues. Près du minimum, les pentes sont petites, et les étapes aussi.](../figures/descente-carte.svg)
+
+On s'approche de (4 ; 2), mais on n'y arrive jamais exactement. On s'arrête donc quand on est assez près. Dans la suite, on demande d'être à moins de 0,01 du meilleur réglage. Ici, il faut 27 étapes.
+
+# Le choix du pas {#pas}
+
+On recommence avec d'autres pas, depuis le même départ.
+
+| Pas | 0,1 | 0,3 | 0,5 | 0,8 | 0,9 | 1 |
+|:--|--:|--:|--:|--:|--:|:--|
+| Étapes | 144 | 46 | 27 | 16 | 16 | n'arrive pas |
+
+- **Trop petit**, le pas est sûr, mais très lent.
+- **Trop grand**, on saute par-dessus le creux. On rebondit d'un bord à l'autre.
+
+![Le coût pour trois pas. Avec 0,1, on descend lentement. Avec 1,2, on descend vite au début, puis on rebondit.](../figures/trois-pas.svg)
+
+Le départ compte aussi. En (1 ; 1), les pentes sont très fortes : $-31$ et $-30$. Avec un pas de 0,8, on saute en (25,8 ; 25). Le coût passe de 35 à 76 !
+
+::: {.attention titre="Un coup de chance"}
+Avec un pas de 2, depuis (2 ; 4), on arrive en $(2+2\,;\,4-2)=(4\,;\,2)$. C'est le minimum, en une seule étape ! Mais c'est un hasard : ici, la flèche des pentes montre exactement le bon point. Depuis un autre départ, un pas de 2 ne marche pas. Un seul essai réussi ne prouve rien.
+:::
+
+# Pourquoi le coût baisse {#theorie}
+
+Le chapitre 1 dit que le coût baisse si le pas est **assez petit**. Mais que veut dire « assez petit » ? La réponse est dans la courbure.
+
+Rappelons que $q(d)$ est la courbure dans la direction $d$. On dit que la courbure est **au plus $\Lambda$** si $q(d)\le\Lambda$ pour toute direction de longueur 1. On note $|g|$ la longueur du gradient, donc $|g|^2$ est la somme des carrés des pentes.
+
+::: {#th-baisse .theoreme titre="Un pas sûr"}
+Soit $g=\nabla f(p)$. On suppose que la courbure est au plus $\Lambda$ entre $p$ et $p-\alpha g$. Alors
+$$f(p-\alpha g)\le f(p)-\alpha\Big(1-\frac{\alpha\Lambda}2\Big)|g|^2 .$$
+Le coût baisse donc si $0<\alpha<\frac2\Lambda$ et $g\ne0$. Avec $\alpha=\frac1\Lambda$, il baisse d'au moins $\frac{|g|^2}{2\Lambda}$.
+:::
+
+::: {.preuve}
+On avance dans la direction $-g$. D'après la formule de Taylor, il existe un point entre $p$ et $p-\alpha g$ où la courbure $q$ vérifie
+$$f(p-\alpha g)=f(p)-\alpha\,g\cdot g+\frac{\alpha^2}2\,q(g).$$
+Or $g\cdot g=|g|^2$. La direction $g$ a la longueur $|g|$, donc $q(g)\le\Lambda\,|g|^2$. On remplace, et l'on met $|g|^2$ en facteur.
+:::
+
+Le théorème explique le choix du pas. Le terme $\alpha\,|g|^2$ est ce que l'on gagne grâce à la pente. Le terme $\frac{\alpha^2}2\Lambda\,|g|^2$ est ce que l'on perd à cause de la courbure. Le gain grandit comme $\alpha$, et la perte comme $\alpha^2$. **Pour un grand pas, la perte gagne.**
+
+Il explique aussi le saut depuis (1 ; 1). En ce point, la première courbure est $\frac{64}{1}=64$. Un pas sûr est donc petit, environ $\frac1{100}$. Un pas de 0,8 est beaucoup trop grand.
+
+# À quelle vitesse ? {#vitesse}
+
+Le coût baisse. Mais combien d'étapes faut-il ? Regardons la distance au minimum.
+
+## Deux courbures décident
+
+Près du minimum, on note $\ell$ la plus petite courbure, et $\Lambda$ la plus grande. Pour une hessienne $\begin{pmatrix}a&b\\b&c\end{pmatrix}$, ce sont les deux solutions de
+$$\lambda^2-(a+c)\,\lambda+(ac-b^2)=0 .$$
+On les appelle les **valeurs propres** de la matrice.
+
+::: {#th-vitesse .theoreme titre="L'erreur diminue à chaque étape"}
+Soit $p^*$ un minimum. On suppose que, dans un disque autour de $p^*$, toutes les courbures sont entre $\ell>0$ et $\Lambda$. On part dans ce disque, avec un pas $\alpha<\frac2\Lambda$. Alors, à chaque étape,
+$$|p_{k+1}-p^*|\le\rho\,|p_k-p^*|,$$
+où $\rho$ est le plus grand des deux nombres $|1-\alpha\ell|$ et $|1-\alpha\Lambda|$. Il est plus petit que 1.
+:::
+
+::: {.preuve}
+Notons $e=p_k-p^*$ l'erreur. Au minimum, les pentes sont nulles. De $p^*$ à $p_k$, les pentes changent donc de 0 à $\nabla f(p_k)$. Ce changement vaut $Me$, où $M$ est la **moyenne** des hessiennes entre les deux points. La courbure de $M$ est une moyenne de courbures : elle est aussi entre $\ell$ et $\Lambda$. La nouvelle erreur est
+$$p_{k+1}-p^*=e-\alpha Me=(I-\alpha M)\,e .$$
+La matrice $I-\alpha M$ est symétrique, et ses courbures sont entre $1-\alpha\Lambda$ et $1-\alpha\ell$. Un résultat d'algèbre linéaire dit qu'une matrice symétrique a des axes perpendiculaires. Sur chaque axe, elle multiplie par une de ses valeurs propres. Elle ne peut donc pas allonger $e$ de plus de $\rho$ fois.
+
+Enfin, $0<\alpha\ell\le\alpha\Lambda<2$, donc $\rho<1$. L'erreur diminue, et l'on reste dans le disque.
+:::
+
+::: {#prop-meilleur-pas .proposition titre="Le meilleur pas fixe"}
+Le nombre $\rho$ est le plus petit pour $\alpha=\frac2{\ell+\Lambda}$. Il vaut alors
+$$\rho=\frac{\Lambda-\ell}{\Lambda+\ell}.$$
+:::
+
+::: {.preuve}
+Quand $\alpha$ monte, $1-\alpha\ell$ descend, et $\alpha\Lambda-1$ monte. Le plus grand des deux est le plus petit quand ils sont égaux : $1-\alpha\ell=\alpha\Lambda-1$. On trouve $\alpha=\frac2{\ell+\Lambda}$, puis $\rho=1-\frac{2\ell}{\ell+\Lambda}$.
+:::
+
+**Pour le séchoir**, la hessienne en (4 ; 2) est $\begin{pmatrix}0{,}5&0{,}5\\0{,}5&2\end{pmatrix}$. On résout $\lambda^2-2{,}5\lambda+0{,}75=0$ :
+$$\lambda=\frac{2{,}5\pm\sqrt{3{,}25}}2 .$$
+Donc $\ell=0{,}35$ et $\Lambda=2{,}15$.
+
+- Le meilleur pas près du minimum est $\frac2{2{,}5}=\mathbf{0{,}8}$.
+- L'erreur est alors multipliée par $\frac{1{,}80}{2{,}5}=0{,}72$ à chaque étape.
+- La limite est $\frac2{2{,}15}=0{,}93$. Au-delà, l'erreur grandit dans la direction la plus courbe. C'est pourquoi le pas de 1 n'arrive jamais.
+
+Vérifions avec les nombres de la descente de pas 0,8. L'erreur est multipliée par 0,60 à la première étape, puis par 0,65, 0,64 et 0,67. Aux dernières étapes, on trouve 0,72. **La théorie décrit bien la fin de la descente.**
+
+## Le rapport des courbures
+
+La vitesse dépend seulement du rapport $\kappa=\frac\Lambda\ell$. On l'appelle le **conditionnement**. En effet, $\rho=\frac{\kappa-1}{\kappa+1}$.
+
+| $\kappa$ | $\rho$ | Étapes pour diviser l'erreur par 10 |
+|--:|--:|--:|
+| 1 | 0 | 1 |
+| 3 | 0,5 | 4 |
+| 6,2 | 0,72 | 8 |
+| 9 | 0,8 | 11 |
+| 100 | 0,980 | 116 |
+| 1 000 | 0,998 | 1 152 |
+
+Un creux rond est facile. Un creux très allongé est difficile, même avec le meilleur pas.
+
+# Le zigzag {#zigzag}
+
+Voici un creux allongé, avec des nombres simples :
+$$h(u,v)=\tfrac12\,(u^2+9v^2).$$
+Les pentes sont $u$ et $9v$. Les courbures sont 1 et 9. Le meilleur pas est $\frac2{10}=0{,}2$. Une étape donne
+$$u\leftarrow0{,}8\,u,\qquad v\leftarrow v-1{,}8\,v=-0{,}8\,v .$$
+
+Partons de (9 ; 1).
+
+| Étape | $u$ | $v$ | $h$ |
+|--:|--:|--:|--:|
+| 0 | 9 | 1 | 45 |
+| 1 | 7,2 | −0,8 | 28,8 |
+| 2 | 5,76 | 0,64 | 18,43 |
+| 3 | 4,61 | −0,51 | 11,80 |
+
+Le nombre $v$ change de signe à chaque étape. **On traverse le creux, encore et encore.** On avance peu dans la bonne direction.
+
+![Le zigzag. Le minimum est au centre. Il faut 21 étapes pour diviser l'erreur par 100.](../figures/zigzag.svg)
+
+Pourquoi ? La flèche des pentes montre la descente la plus raide, tout de suite. Elle ne montre pas le minimum. Quand le creux est allongé, les deux directions sont très différentes.
+
+# Changer d'unité {#unite}
+
+Le séchoir a un creux un peu allongé, avec $\kappa=6{,}2$. Peut-on l'arrondir ? Oui, et c'est gratuit.
+
+Mesurons la ventilation par son **coût**, $v=2y$. Le coût total devient
+$$x+v+\frac{64}{xv}.$$
+Le minimum est en $x=4$, $v=4$. C'est le même réglage. Mais la hessienne est maintenant $\begin{pmatrix}0{,}5&0{,}25\\0{,}25&0{,}5\end{pmatrix}$. Ses valeurs propres sont 0,25 et 0,75. Le rapport est **3**, et le meilleur pas est $\frac2{0{,}25+0{,}75}=2$.
+
+![Le même problème, deux unités. À droite, le creux est plus rond.](../figures/deux-unites.svg)
+
+| Unité de la ventilation | $\kappa$ | Meilleur pas | Étapes |
+|:----------------|--:|--:|--:|
+| $y$ | 6,2 | 0,8 | 16 |
+| $2y$ | 3 | 2 | **10** |
+| $4y$ | 6,2 | 3,2 | 22 |
+
+::: {.methode titre="Choisir ses unités avant de descendre"}
+1. Donner à chaque variable une unité où un changement de 1 a un effet semblable sur le coût.
+2. Avec des données, retirer la moyenne de chaque colonne, puis diviser par son écart-type.
+3. À la fin, revenir aux unités de départ.
+:::
+
+En économie, c'est très utile. Un modèle peut contenir un taux de 0,05 et un revenu de 80 000. Sans changement d'unité, la descente n'avance presque pas.
+
+# Un pas qui s'adapte {#adaptatif}
+
+En pratique, on ne connaît pas les courbures. On ne sait donc pas choisir le pas. Une solution est de l'essayer, et de le corriger.
+
+::: {.methode titre="Le pas divisé par deux"}
+On est en $p$, avec $g=\nabla f(p)$.
+
+1. Commencer avec un grand pas, $t=s$.
+2. Regarder si le coût baisse assez : $f(p-tg)\le f(p)-\frac t2\,|g|^2$.
+3. Si oui, avancer. Sinon, remplacer $t$ par $\frac t2$, et recommencer le point 2.
+:::
+
+Pourquoi demander « assez », et pas seulement une baisse ? Une baisse minuscule à chaque étape ne suffit pas pour arriver.
+
+::: {#prop-arret .proposition titre="La recherche du pas s'arrête"}
+Si la courbure est au plus $\Lambda$ autour de $p$, le test est vrai pour tout $t\le\frac1\Lambda$. Le pas choisi est donc $s$, ou un nombre plus grand que $\frac1{2\Lambda}$.
+:::
+
+::: {.preuve}
+Si $t\le\frac1\Lambda$, alors $1-\frac{t\Lambda}2\ge\frac12$. Le théorème du pas sûr donne une baisse d'au moins $\frac t2\,|g|^2$ : le test est vrai. Si l'on a divisé le pas, alors $2t$ a échoué. Donc $2t>\frac1\Lambda$.
+:::
+
+On ne connaît pas $\Lambda$, mais la méthode trouve toute seule un pas aussi bon que $\frac1\Lambda$, à un facteur 2 près.
+
+**Depuis (1 ; 1)**, avec $s=2$, les premières étapes sont :
+
+| Étape | Pas | Réglage | Coût |
+|--:|--:|:----------------|--:|
+| 0 | | (1 ; 1) | 35 |
+| 1 | 1/64 | (1,48 ; 1,47) | 19,10 |
+| 2 | 1/16 | (2,04 ; 1,97) | 13,95 |
+| 3 | 1/8 | (2,40 ; 2,22) | 12,84 |
+| 4 | 1/4 | (2,78 ; 2,40) | 12,38 |
+| 5 | 1 | (3,51 ; 2,40) | 12,11 |
+
+Au début, la courbure est forte, et le pas est minuscule. Ensuite, le pas grandit. En 12 étapes, on est à 0,01 du meilleur réglage. Aucun pas fixe raisonnable ne fait cela depuis (1 ; 1).
+
+# Quand s'arrêter ? {#arret}
+
+Dans la vraie vie, on ne connaît pas (4 ; 2). On ne peut pas mesurer la distance au but. On regarde donc autre chose.
+
+::: {#prop-garantie .proposition titre="Des pentes petites, un coût presque minimal"}
+Si toutes les courbures sont au moins $\ell>0$, alors
+$$f(p)-f(p^*)\le\frac{|\nabla f(p)|^2}{2\,\ell}.$$
+:::
+
+::: {.preuve}
+Notons $g=\nabla f(p)$ et $d=p^*-p$. La formule de Taylor donne $f(p^*)\ge f(p)+g\cdot d+\frac\ell2|d|^2$. Or
+$$\begin{aligned}g\cdot d+\frac\ell2|d|^2&=\frac\ell2\,\Big|d+\frac g\ell\Big|^2-\frac{|g|^2}{2\ell}\\&\ge-\frac{|g|^2}{2\ell}.\end{aligned}$$
+Donc $f(p^*)\ge f(p)-\frac{|g|^2}{2\ell}$.
+:::
+
+Pour le séchoir, près du minimum, $\ell$ vaut environ 0,35. Si les deux pentes sont sous 0,001, on perd au plus $\frac{2\times10^{-6}}{0{,}7}$, soit environ 3 millionièmes. C'est bien assez.
+
+| Règle | Ce qu'elle dit | Son défaut |
+|:------------------|:--------------------|:--------------------|
+| pentes petites | le coût est presque minimal, si $\ell$ n'est pas trop petit | dans un creux très plat, on peut être encore loin |
+| le coût ne bouge plus | on n'avance plus | le pas est peut-être trop petit |
+| nombre d'étapes fixé | le calcul finit toujours | aucune garantie |
+
+Le bon réflexe est d'utiliser la première règle, et d'ajouter la troisième par sécurité.
+
+::: {.reperes titre="De Cauchy à Armijo"}
+En 1847, Augustin-Louis Cauchy veut calculer l'orbite des astres. Il doit résoudre des systèmes d'équations, et il propose de descendre le long des pentes d'une fonction [@cauchy1847]. Il ne démontre pas vraiment que la méthode arrive au but, comme l'explique Claude Lemaréchal [@lemarechal2012]. En 1944, Haskell Curry reprend la méthode pour des problèmes de minimum [@curry1944]. En 1966, Larry Armijo étudie une règle pour choisir le pas, avec des essais successifs [@armijo1966]. Le livre de Yurii Nesterov donne des résultats plus avancés sur la vitesse de ces méthodes [@nesterov2004].
+:::
+
+::: {.content-visible when-format="html"}
+```{=html}
+<div class="essai" id="essai"><p class="essai-t">Essayez : choisissez le pas</p><p id="es-q">Réglez le pas, puis avancez. Arrivez près de (4 ; 2) avec le moins d'étapes possible.</p><div id="es-l"></div><div id="es-t"></div><p id="es-lu" aria-live="polite"></p><div id="es-b" style="display:flex;flex-wrap:wrap;gap:.5rem;margin-top:.7rem"></div></div>
+<script src="../../_commun/essai-descente.js"></script>
+```
+:::
+
+# Vérifier par le calcul {#calcul}
+
+## Avec R
+
+On programme la descente à pas fixe, puis on compare les pas. À la fin, on calcule les deux courbures.
+
+```r
+f <- function(p) p[1] + 2 * p[2] + 32 / (p[1] * p[2])
+pentes <- function(p) c(1 - 32 / (p[1]^2 * p[2]),
+                        2 - 32 / (p[1] * p[2]^2))
+descendre <- function(p, pas, maxi = 200, montrer = 0) {
+  for (k in 1:maxi) {
+    p <- p - pas * pentes(p)
+    if (min(p) <= 0) return("sort du domaine")
+    if (k <= montrer) cat(sprintf(
+      "etape %d : (%.3f ; %.3f)  cout %.3f\n", k, p[1], p[2], f(p)))
+    if (max(abs(p - c(4, 2))) < 0.01) return(paste(k, "etapes"))
+  }
+  "n'arrive pas"
+}
+r <- descendre(c(2, 4), 0.5, montrer = 5)
+for (pas in c(0.1, 0.3, 0.5, 0.8, 0.9, 1, 3))
+  cat("pas", pas, ":", descendre(c(2, 4), pas), "\n")
+# courbures extremes au minimum, et meilleur pas
+H <- matrix(c(0.5, 0.5, 0.5, 2), 2)
+l <- eigen(H)$values
+cat("courbures :", round(l, 4),
+    " rapport :", round(l[1] / l[2], 2), "\n")
+cat("meilleur pas :", 2 / sum(l), " limite :", round(2 / l[1], 3),
+    " facteur :", round((l[1] - l[2]) / sum(l), 3), "\n")
+```
+
+::: {.sortie}
+```
+etape 1 : (2.500 ; 3.500)  cout 13.157
+etape 2 : (2.731 ; 3.022)  cout 12.652
+etape 3 : (2.941 ; 2.664)  cout 12.353
+etape 4 : (3.135 ; 2.430)  cout 12.196
+etape 5 : (3.305 ; 2.294)  cout 12.114
+pas 0.1 : 144 etapes 
+pas 0.3 : 46 etapes 
+pas 0.5 : 27 etapes 
+pas 0.8 : 16 etapes 
+pas 0.9 : 16 etapes 
+pas 1 : n'arrive pas 
+pas 3 : sort du domaine 
+courbures : 2.1514 0.3486  rapport : 6.17 
+meilleur pas : 0.8  limite : 0.93  facteur : 0.721 
+```
+:::
+
+Avec un pas de 3, on sort du domaine : un réglage devient négatif. Le programme doit le vérifier.
+
+## Avec Python
+
+On programme le pas qui s'adapte. Hors du domaine, la fonction renvoie l'infini : le test échoue, et le pas est divisé. On étudie ensuite plusieurs unités pour la ventilation, $v=cy$.
+
+```python
+import numpy as np
+def f(p):
+    x, y = p
+    return x + 2*y + 32/(x*y) if min(p) > 0 else np.inf
+def pentes(p):
+    x, y = p
+    return np.array([1 - 32/(x*x*y), 2 - 32/(x*y*y)])
+def adaptatif(p, s=2.0, tol=1e-3, maxi=1000):
+    """Pas divisé par deux tant que le coût ne baisse pas assez."""
+    p, essais, trace = np.array(p, float), 0, []
+    for k in range(maxi):
+        g = pentes(p)
+        if np.abs(g).max() < tol:      # arrêt : pentes petites
+            break
+        t = s
+        essais += 1
+        while f(p - t*g) > f(p) - t/2 * (g @ g):
+            t /= 2
+            essais += 1
+        p = p - t*g
+        trace.append((t, p.round(3), round(f(p), 3)))
+    return p, k, essais, trace
+p, k, essais, trace = adaptatif((1, 1))
+for t, q, c in trace[:5]:
+    print("pas", t, " réglage", q, " coût", c)
+print("départ (1, 1) :", k, "étapes,", essais, "essais,",
+      p.round(3), "coût", round(f(p), 5))
+for d in ((8, 4), (9, 0.5), (0.5, 6)):
+    p, k, essais, _ = adaptatif(d)
+    print("départ", d, ":", k, "étapes,", p.round(3))
+# changer d'unité : v = c * y, puis descendre avec le meilleur pas
+def etapes(c):
+    H = np.array([[0.5, 0.5/c], [0.5/c, 2/c**2]])
+    l = np.linalg.eigvalsh(H)
+    pas, q = 2/l.sum(), np.array([2.0, 4.0*c])
+    for k in range(1, 1000):
+        g = pentes((q[0], q[1]/c))
+        q = q - pas*np.array([g[0], g[1]/c])
+        if max(abs(q[0] - 4), abs(q[1]/c - 2)) < 0.01:
+            return l[1]/l[0], pas, k
+for c in (0.5, 1, 2, 4):
+    r, pas, k = etapes(c)
+    print(f"unité {c} : rapport {r:.2f}, pas {pas:.3f}, {k} étapes")
+```
+
+::: {.sortie}
+```
+pas 0.015625  réglage [1.484 1.469]  coût 19.1
+pas 0.0625  réglage [2.04  1.968]  coût 13.946
+pas 0.125  réglage [2.403 2.224]  coût 12.838
+pas 0.25  réglage [2.776 2.397]  coût 12.379
+pas 1.0  réglage [3.508 2.403]  coût 12.11
+départ (1, 1) : 14 étapes, 44 essais, [3.998 2.001] coût 12.0
+départ (8, 4) : 18 étapes, [4.001 1.999]
+départ (9, 0.5) : 21 étapes, [4.001 2.   ]
+départ (0.5, 6) : 15 étapes, [3.998 2.001]
+unité 0.5 : rapport 22.04, pas 0.235, 52 étapes
+unité 1 : rapport 6.17, pas 0.800, 16 étapes
+unité 2 : rapport 3.00, pas 2.000, 10 étapes
+unité 4 : rapport 6.17, pas 3.200, 22 étapes
+```
+:::
+
+Le pas adaptatif arrive depuis les quatre départs, même les plus mauvais. Ici, on s'arrête quand les pentes sont sous 0,001 : c'est un peu plus strict que la règle précédente, donc il faut 14 étapes et non 12. Chaque étape demande environ trois essais du coût.
+
+L'unité $c=2$ est la meilleure. Avec $c=0{,}5$, il faut 52 étapes au lieu de 10, **pour le même problème**.
+
+Peut-on supprimer le zigzag complètement ? Oui, si l'on utilise toutes les courbures à chaque étape. C'est la méthode de Newton, au chapitre 3.
+
+# Synthèse {#synthese}
+
+::: {.retenir}
+- On avance dans le sens contraire des pentes. Le pas décide de tout.
+- Si la courbure est au plus $\Lambda$, un pas de $\frac1\Lambda$ est sûr. Au-delà de $\frac2\Lambda$, on peut rebondir.
+- Le meilleur pas fixe est $\frac2{\ell+\Lambda}$.
+- La vitesse dépend du rapport $\frac\Lambda\ell$. Un creux allongé donne un zigzag.
+- Un bon choix d'unités arrondit le creux.
+- Un pas divisé par deux, quand il le faut, évite de connaître les courbures.
+- On s'arrête quand les pentes sont petites.
+:::
+
+# Questions et exercices {#exercices}
+
+## Questions de compréhension
+
+1. Pourquoi les étapes deviennent-elles plus courtes près du minimum, avec un pas fixe ?
+2. Que voit-on quand le pas est trop grand ?
+3. Pourquoi la descente fait-elle un zigzag ?
+4. Pourquoi changer d'unité peut-il aider, alors que le problème est le même ?
+5. Le coût ne bouge plus. Est-on toujours arrivé ?
+
+## Exercices
+
+{{< include ../exercices/_02-enonces.qmd >}}
+
+Les solutions détaillées sont dans un document séparé.
+
+# Références {.unnumbered}
+
+::: {#refs}
+:::
