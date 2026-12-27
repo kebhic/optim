@@ -1,0 +1,383 @@
+---
+title: "Le sac à dos"
+chapitre: 6
+metadata-files: [../../../commun/latex/pdf.yml]
+include-before-body:
+  text: '\ouverture{Programmation en nombres entiers, chapitre 6}{Le sac\newline à dos}{Master 1}{Programmation en nombres entiers, chapitre 6}'
+---
+
+::: {.objectifs}
+Après ce chapitre, vous saurez :
+
+- reconnaître un problème de sac à dos ;
+- calculer sa relaxation à la main, et garder ou refuser des projets avec un prix ;
+- remplir le tableau de la programmation dynamique, et relire le meilleur choix ;
+- trouver une coupe de couverture ;
+- donner une solution approchée, avec une garantie ;
+- dire ce que vaut un budget plus grand.
+
+Il faut connaître les chapitres 2 à 5. Le chapitre 9 du volume « Gestion de projets » étudie un problème semblable, à un niveau plus simple.
+:::
+
+# Un budget, des projets {#probleme}
+
+Une commune a un budget de 10 millions de dinars. Elle peut financer cinq projets. Chaque projet est financé en entier, ou pas du tout. Les nombres sont fictifs.
+
+| Projet | Coût | Gain | Gain par million |
+|:--|--:|--:|--:|
+| P1 | 2 | 14 | 7 |
+| P2 | 2 | 12 | 6 |
+| P3 | 4 | 17 | 4,25 |
+| P4 | 6 | 21 | 3,5 |
+| P5 | 3 | 8 | 2,67 |
+
+Les cinq projets coûtent 17 millions. Il faut choisir. Notons $p_i$ le coût du projet $i$, $g_i$ son gain et $B$ le budget. On pose $x_i=1$ si l'on finance le projet $i$, et $x_i=0$ sinon :
+$$\max\ \sum_ig_ix_i,\quad\sum_ip_ix_i\le B,\quad x_i\in\{0,1\}.$$
+
+::: {#defi-sac .definition titre="Problème du sac à dos"}
+Un problème de **sac à dos** cherche le plus grand gain avec des variables 0 ou 1 et **une seule** contrainte de budget. On suppose que chaque projet tient seul dans le budget.
+:::
+
+Le nom vient d'une image : on remplit un sac, avec un poids maximum. Un camion à charger est aussi un sac à dos.
+
+# Trois règles, trois erreurs {#regles}
+
+Que ferait une personne pressée ? Voici trois règles naturelles. On prend les projets dans un ordre, et l'on saute ceux qui ne tiennent plus.
+
+| Règle | Projets | Coût | Gain |
+|:-----------------------|:-------------|--:|--:|
+| le plus grand gain d'abord | P4, P3 | 10 | 38 |
+| le moins cher d'abord | P1, P2, P5 | 7 | 34 |
+| le meilleur gain par million | P1, P2, P3 | 8 | 43 |
+| **le meilleur choix** | **P1, P2, P4** | **10** | **47** |
+
+La troisième règle est la meilleure des trois. Mais elle laisse 2 millions sans emploi. Pour trouver 47, il faut refuser P3, qui a pourtant un meilleur rapport que P4.
+
+# Un prix pour chaque million {#relaxation}
+
+Acceptons des fractions : on peut financer une partie d'un projet. On range les projets par gain par million. On prend P1, P2 et P3, pour 8 millions. Avec les 2 millions qui restent, on prend $\frac26$ de P4 :
+$$L=14+12+17+\tfrac26\times21=50 .$$
+
+Prouvons que c'est la limite. Donnons un **prix** à chaque million : $\lambda=3{,}5$, le rapport du projet coupé. Un projet doit payer son coût à ce prix. Il lui reste un **gain net** $g_i-\lambda p_i$.
+
+| Projet | Gain | Coût au prix 3,5 | Gain net |
+|:--|--:|--:|--:|
+| P1 | 14 | 7 | 7 |
+| P2 | 12 | 7 | 5 |
+| P3 | 17 | 14 | 3 |
+| P4 | 21 | 21 | 0 |
+| P5 | 8 | 10,5 | −2,5 |
+
+::: {#prop-prix .proposition titre="Un prix donne une limite"}
+Pour tout prix $\lambda\ge0$, un choix possible gagne au plus
+$$\lambda B+\sum_i\max(0,\,g_i-\lambda p_i).$$
+Si $\lambda$ est le rapport du projet coupé, ce nombre est la limite $L$ de la relaxation.
+:::
+
+::: {.preuve}
+On écrit $\sum_ig_ix_i=\lambda\sum_ip_ix_i+\sum_i(g_i-\lambda p_i)x_i$. La première somme est au plus $\lambda B$. Dans la seconde, on a $0\le x_i\le1$ : chaque terme est au plus $\max(0,g_i-\lambda p_i)$.
+
+Prenons le rapport du projet coupé. Les projets rangés avant lui ont un gain net positif ou nul, et ils sont pris en entier. Les projets rangés après ont un gain net négatif ou nul, et ils sont refusés. Le projet coupé a un gain net nul, et tout le budget est dépensé. Le remplissage atteint donc ce nombre.
+:::
+
+Ici, $3{,}5\times10+7+5+3=50$.
+
+## Décider sans chercher
+
+Le gain net dit aussi ce que coûte un mauvais choix.
+
+::: {#prop-fixer .proposition titre="Garder ou refuser un projet"}
+Un choix possible qui refuse un projet de gain net positif, ou qui prend un projet de gain net négatif, gagne au plus $L-|g_i-\lambda p_i|$.
+:::
+
+::: {.preuve}
+Dans la preuve précédente, le terme du projet $i$ est au plus $\max(0,g_i-\lambda p_i)$. Si l'on refuse un projet de gain net positif, ce terme vaut 0. On perd $g_i-\lambda p_i$. Si l'on prend un projet de gain net négatif, ce terme vaut $g_i-\lambda p_i$ au lieu de 0. On perd aussi sa valeur absolue.
+:::
+
+On connaît un choix à 47. Peut-on faire mieux, donc au moins 48 ?
+
+- Refuser P1 : au plus $50-7=43$. **Il faut garder P1.**
+- Refuser P2 : au plus $50-5=45$. **Il faut garder P2.**
+- Refuser P3 : au plus $50-3=47$. **Il faut garder P3.**
+- Prendre P5 : au plus $50-2{,}5=47{,}5$, donc 47. **Il faut refuser P5.**
+
+Il reste P1, P2 et P3, pour 8 millions. P4 coûte 6 : il ne tient plus. Ce choix gagne 43. **On ne peut donc pas faire mieux que 47.** Un prix et quatre lignes donnent une preuve complète.
+
+Cette preuve ne marche pas toujours aussi bien. Il faut une méthode générale.
+
+# Remplir un tableau {#tableau}
+
+L'idée est d'ajouter les projets un par un, et de garder le meilleur gain pour **chaque** budget. C'est la **programmation dynamique**.
+
+::: {#th-tableau .theoreme titre="La règle du tableau"}
+Soit $V_k(b)$ le meilleur gain avec les $k$ premiers projets et un budget $b$. On a $V_0(b)=0$. Si $b<p_k$, alors $V_k(b)=V_{k-1}(b)$. Sinon,
+$$V_k(b)=\max\big(V_{k-1}(b),\ V_{k-1}(b-p_k)+g_k\big).$$
+:::
+
+::: {.preuve}
+Le meilleur choix refuse le projet $k$, ou il le prend. S'il le refuse, il utilise les $k-1$ premiers projets et le budget $b$ : il gagne au plus $V_{k-1}(b)$. S'il le prend, il reste $b-p_k$ pour les autres : il gagne au plus $V_{k-1}(b-p_k)+g_k$. Ces deux gains sont possibles. Le meilleur est donc le plus grand des deux.
+:::
+
+Dans ce tableau, chaque colonne ajoute un projet.
+
+| Budget | P1 | P2 | P3 | P4 | P5 |
+|--:|--:|--:|--:|--:|--:|
+| 0 | 0 | 0 | 0 | 0 | 0 |
+| 1 | 0 | 0 | 0 | 0 | 0 |
+| 2 | 14 | 14 | 14 | 14 | 14 |
+| 3 | 14 | 14 | 14 | 14 | 14 |
+| 4 | 14 | 26 | 26 | 26 | 26 |
+| 5 | 14 | 26 | 26 | 26 | 26 |
+| 6 | 14 | 26 | 31 | 31 | 31 |
+| 7 | 14 | 26 | 31 | 31 | 34 |
+| 8 | 14 | 26 | 43 | 43 | 43 |
+| 9 | 14 | 26 | 43 | 43 | 43 |
+| 10 | 14 | 26 | 43 | 47 | **47** |
+
+Calculons deux cases.
+
+- **P3, budget 8.** Sans P3 : 26. Avec P3 : il reste 4, et $26+17=43$. On garde 43.
+- **P4, budget 10.** Sans P4 : 43. Avec P4 : il reste 4, et $26+21=47$. On garde 47.
+
+**Relire le choix.** On part de la dernière case, 47.
+
+- P5 : sans lui, on a aussi 47. On refuse P5.
+- P4 : sans lui, on a 43. On garde P4, et il reste 4 millions.
+- P3 : sans lui, on a aussi 26. On refuse P3.
+- P2 : sans lui, on a 14. On garde P2, et il reste 2 millions.
+- P1 : sans lui, on a 0. On garde P1, et il reste 0.
+
+![Le même tableau, une ligne par étape. On relit de bas en haut.](../figures/tableau-sac.svg)
+
+## La taille du tableau
+
+Avec $n$ projets, on remplit environ $n\times B$ cases. Avec 40 projets et un budget de 1 000, il y a plus de mille milliards de choix, mais seulement 40 000 cases.
+
+::: {.attention titre="L'unité change tout"}
+Le même budget de 10 millions fait 10 lignes en millions, 10 000 lignes en milliers de dinars, et 10 millions de lignes en dinars. Le problème est le même, mais le tableau est un million de fois plus grand. La méthode est rapide seulement si le budget est un **petit nombre**, dans une unité où tous les coûts sont entiers.
+:::
+
+# Couper et ajouter {#couper}
+
+Les méthodes des chapitres 3 à 5 marchent aussi. La relaxation est facile, donc chaque cas est rapide. On coupe sur le projet qui est une fraction. Ici, on cherche un maximum : la limite est au-dessus, et on l'arrondit vers le bas.
+
+![Cinq cas, si l'on étudie d'abord « projet pris ».](../figures/arbre-sac.svg)
+
+Le cas 4 a une limite de 46,75, donc 46. C'est moins que 47 : on s'arrête. Si l'on étudie d'abord « projet refusé », il faut 11 cas. On trouve 47 à la fin seulement.
+
+**Une coupe.** Dans la relaxation, P1 et P3 sont pris, et P4 l'est pour un tiers. Mais P1, P3 et P4 coûtent ensemble $2+4+6=12$ millions. On ne peut pas prendre les trois.
+
+::: {#defi-couverture .definition titre="Couverture"}
+Une **couverture** est un groupe $C$ de projets qui coûte plus que le budget. La coupe de couverture dit que l'on ne peut pas les prendre tous :
+$$\sum_{i\in C}x_i\le|C|-1,$$
+où $|C|$ est le nombre de projets du groupe.
+:::
+
+Ici, $x_1+x_3+x_4\le2$. La solution donne $1+1+\frac13$ : la coupe est violée. On l'ajoute, et la limite passe de 50 à 48,33. Il faut chercher des couvertures **minimales** : si l'on enlève un projet, le reste tient dans le budget. Ce sont les plus utiles.
+
+# Une réponse rapide, avec une garantie {#garantie}
+
+Parfois, une bonne réponse suffit. Mais on veut savoir de combien on se trompe.
+
+**Au moins la moitié.** On remplit par gain par million, jusqu'au premier projet qui ne tient pas. On compare ce groupe avec le meilleur projet seul. Le meilleur des deux donne au moins la moitié du maximum. En effet, la limite $L$ est le gain du groupe, plus une partie d'un seul projet. L'un des deux vaut donc au moins $\frac L2$. Ici, on compare 43 et 21, et l'on garde 43.
+
+**Aussi près que l'on veut.** On peut faire mieux, avec un tableau rangé par **gain**. Pour chaque gain possible, on garde le plus petit coût. Les gains sont grands, donc le tableau est grand. On les arrondit : on remplace $g_i$ par $\lfloor g_i/K\rfloor$. Plus $K$ est grand, plus le tableau est petit.
+
+::: {#th-approx .theoreme titre="Ce que coûte l'arrondi"}
+Avec $n$ projets, le meilleur choix pour les gains arrondis $\lfloor g_i/K\rfloor$ perd moins de $nK$ sur le vrai maximum.
+:::
+
+::: {.preuve}
+Soit $S$ le choix trouvé, et $S^*$ le vrai meilleur choix. Pour chaque projet, $g_i-K<K\lfloor g_i/K\rfloor\le g_i$. Donc
+$$\begin{aligned}\sum_{S}g_i&\ge K\sum_{S}\Big\lfloor\frac{g_i}K\Big\rfloor\ge K\sum_{S^*}\Big\lfloor\frac{g_i}K\Big\rfloor\\&>\sum_{S^*}(g_i-K)\ge\sum_{S^*}g_i-nK.\end{aligned}$$
+La deuxième inégalité est vraie car $S$ est le meilleur choix pour les gains arrondis.
+:::
+
+Prenons $K=5$. Les gains 14, 12, 17, 21 et 8 deviennent 2, 2, 3, 4 et 1. Le choix P1, P2 et P4 donne 8. Le choix P1, P2 et P3 donne 7. On trouve encore le bon choix, 47.
+
+Voici un essai avec 40 projets et un budget de 1 000. Les nombres sont tirés au hasard.
+
+| Méthode | Gain | Colonnes |
+|:----------------------|--:|--:|
+| gain par million | 1 561 | – |
+| arrondi avec $K=30$ | 1 525 | 45 |
+| arrondi avec $K=10$ | 1 577 | 150 |
+| sans arrondi | **1 577** | 1 509 |
+
+Avec $K=10$, le tableau est dix fois plus petit, et l'on trouve le maximum. Avec $K=30$, on perd 52. C'est moins bon que la règle simple. Le théorème garantit seulement une perte de moins de $nK$, qui est souvent bien plus grande que la perte réelle.
+
+# Que vaut un million de plus ? {#budget}
+
+La relaxation dit : un million de plus rapporte 3,5, le prix $\lambda$. Le tableau donne la vraie réponse.
+
+| Budget | Meilleur gain | Un million de plus |
+|--:|--:|--:|
+| 8 | 43 | 0 |
+| 9 | 43 | 4 |
+| 10 | 47 | 4 |
+| 11 | 51 | 1 |
+| 12 | 52 | 3 |
+| 13 | 55 | 9 |
+| 14 | 64 | – |
+
+![Le meilleur gain monte par marches. La relaxation est au-dessus.](../figures/valeur-budget.svg)
+
+**Les marches sont irrégulières.** Passer de 8 à 9 millions ne rapporte rien. Passer de 13 à 14 millions rapporte 9, car on peut alors prendre P1, P2, P3 et P4.
+
+Pour un directeur, la leçon est simple. Le prix 3,5 est une bonne moyenne. De 8 à 14 millions, on gagne $64-43=21$, soit 3,5 par million. Mais pour une petite somme, il faut refaire le calcul. Un million de plus peut ne rien changer, ou débloquer un grand projet.
+
+::: {.reperes titre="Du choix des investissements au tableau"}
+En 1955, James Lorie et Leonard Savage étudient le choix des investissements avec un budget limité [@lorie1955]. En 1957, George Dantzig étudie des problèmes avec des variables entières, dont le sac à dos [@dantzig1957]. En 1974, Ellis Horowitz et Sartaj Sahni proposent une méthode qui partage les projets en deux groupes [@horowitz1974]. En 1975, Oscar Ibarra et Chul Kim donnent des méthodes approchées rapides, avec une garantie [@ibarra1975].
+:::
+
+::: {.content-visible when-format="html"}
+```{=html}
+<div class="essai" id="essai"><p class="essai-t">Essayez : que faire avec ce budget ?</p><p id="es-q">Changez le budget et choisissez des projets. Pouvez-vous trouver le meilleur choix&nbsp;?</p><div id="es-t"></div><div id="es-l" style="display:flex;flex-wrap:wrap;gap:.5rem;margin:.7rem 0"></div><p id="es-lu" aria-live="polite"></p><div id="es-b" style="display:flex;flex-wrap:wrap;gap:.5rem;margin-top:.7rem"></div></div>
+<script src="../../_commun/essai-sac.js"></script>
+```
+:::
+
+# Vérifier par le calcul {#calcul}
+
+## Avec R
+
+On remplit le tableau, puis on le relit.
+
+```r
+cout <- c(2, 2, 4, 6, 3); gain <- c(14, 12, 17, 21, 8)
+B <- 10
+# V[b + 1, k + 1] : meilleur gain, budget b, projets 1 a k
+V <- matrix(0, B + 1, 6,
+            dimnames = list(0:B, c("aucun", paste0("P", 1:5))))
+for (k in 1:5) for (b in 0:B) {
+  V[b + 1, k + 1] <- V[b + 1, k]               # sans P_k
+  if (b >= cout[k])                            # avec P_k
+    V[b + 1, k + 1] <- max(V[b + 1, k],
+                           V[b - cout[k] + 1, k] + gain[k])
+}
+print(V)
+# on relit le tableau, du dernier projet au premier
+b <- B; choix <- c()
+for (k in 5:1) if (V[b + 1, k + 1] > V[b + 1, k]) {
+  choix <- c(k, choix); b <- b - cout[k]
+}
+cat("Projets :", paste0("P", choix), " gain :", V[B + 1, 6],
+    " budget non utilise :", b, "\n")
+```
+
+::: {.sortie}
+```
+   aucun P1 P2 P3 P4 P5
+0      0  0  0  0  0  0
+1      0  0  0  0  0  0
+2      0 14 14 14 14 14
+3      0 14 14 14 14 14
+4      0 14 26 26 26 26
+5      0 14 26 26 26 26
+6      0 14 26 31 31 31
+7      0 14 26 31 31 34
+8      0 14 26 43 43 43
+9      0 14 26 43 43 43
+10     0 14 26 43 47 47
+Projets : P1 P2 P4  gain : 47  budget non utilise : 0 
+```
+:::
+
+C'est le tableau de la section 4, avec une colonne de zéros au début.
+
+## Avec Python
+
+On programme la règle simple, le tableau par budget et le tableau par gain. Puis on les compare sur 40 projets.
+
+```python
+import numpy as np
+def regle(cout, gain, B):
+    """Gain par million d'abord. Rend le gain et la limite."""
+    total, reste, limite = 0, B, None
+    for i in np.argsort(-gain / cout, kind="stable"):
+        if cout[i] <= reste:
+            total += gain[i]
+            reste -= cout[i]
+        elif limite is None:       # premier projet trop cher
+            limite = total + gain[i] * reste / cout[i]
+    return int(total), round(float(limite), 2)
+def par_budget(cout, gain, B):
+    """Meilleur gain pour chaque budget de 0 à B."""
+    V = np.zeros(B + 1, dtype=int)
+    for p, g in zip(cout, gain):
+        V[p:] = np.maximum(V[p:], V[:B + 1 - p] + g)
+    return V
+def par_gain(cout, gain, B, K):
+    """Tableau par gain, avec des gains arrondis à K près."""
+    petit = gain // K
+    W = {0: (0, 0)}                # gain arrondi : (coût, vrai gain)
+    for p, g, v in zip(cout, gain, petit):
+        for a, (c, vrai) in sorted(W.items(), reverse=True):
+            n = (c + p, vrai + g)
+            if n[0] <= B and n[0] < W.get(a + v, (B + 1, 0))[0]:
+                W[a + v] = n
+    return int(W[max(W)][1]), len(W)
+cout = np.array([2, 2, 4, 6, 3])
+gain = np.array([14, 12, 17, 21, 8])
+print("règle et limite :", *regle(cout, gain, 10))
+print("budgets 8 à 14 :", par_budget(cout, gain, 14)[8:].tolist())
+print("gains arrondis à 5 près :", par_gain(cout, gain, 10, 5)[0])
+r = np.random.default_rng(1)       # 40 projets, budget 1 000
+cout = r.integers(20, 101, 40)
+gain = cout + r.integers(0, 41, 40)
+print("40 projets, règle et limite :", *regle(cout, gain, 1000))
+print("meilleur gain :", par_budget(cout, gain, 1000)[-1])
+for K in (1, 10, 30):
+    g, cases = par_gain(cout, gain, 1000, K)
+    print("arrondi à", K, ": gain", g, " colonnes", cases)
+```
+
+::: {.sortie}
+```
+règle et limite : 43 50.0
+budgets 8 à 14 : [43, 43, 47, 51, 52, 55, 64]
+gains arrondis à 5 près : 47
+40 projets, règle et limite : 1561 1579.8
+meilleur gain : 1577
+arrondi à 1 : gain 1577  colonnes 1509
+arrondi à 10 : gain 1577  colonnes 150
+arrondi à 30 : gain 1525  colonnes 45
+```
+:::
+
+On retrouve les nombres des sections 3, 6 et 7.
+
+# Synthèse {#synthese}
+
+::: {.retenir}
+- Le sac à dos a une seule contrainte. Les règles simples peuvent se tromper.
+- La relaxation prend les projets par gain par million. Son prix donne une limite.
+- Le gain net permet de garder ou de refuser des projets, sans chercher.
+- Le tableau trouve le maximum. Il est rapide si le budget est un petit nombre.
+- Une couverture donne une coupe.
+- En arrondissant les gains, on choisit entre vitesse et précision.
+- La valeur d'un million de plus est irrégulière.
+:::
+
+Le chapitre 7 étudie d'autres problèmes célèbres. Il ne s'agit plus de remplir un budget, mais de couvrir des besoins : des équipes pour des vols, ou des centres pour des quartiers.
+
+# Questions et exercices {#exercices}
+
+## Questions de compréhension
+
+1. Pourquoi la règle du gain par million peut-elle se tromper ?
+2. Que veut dire un gain net négatif ?
+3. Pourquoi le tableau est-il lent si le budget est écrit en dinars ?
+4. Pourquoi une couverture donne-t-elle une contrainte valable ?
+5. Pourquoi un million de plus peut-il ne rien rapporter ?
+
+## Exercices
+
+{{< include ../exercices/_06-enonces.qmd >}}
+
+Les solutions détaillées sont dans un document séparé.
+
+# Références {.unnumbered}
+
+::: {#refs}
+:::
