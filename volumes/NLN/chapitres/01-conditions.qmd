@@ -1,0 +1,447 @@
+---
+title: "Conditions du premier et du second ordre"
+chapitre: 1
+metadata-files: [../../../commun/latex/pdf.yml]
+include-before-body:
+  text: '\ouverture{Algorithmes de l''optimisation non linéaire, chapitre 1}{Conditions du premier\newline et du second ordre}{Master 1}{Optimisation non linéaire, chapitre 1}'
+---
+
+::: {.objectifs}
+Après ce chapitre, vous saurez :
+
+- lire les pentes d'un coût, et dire dans quelle direction avancer ;
+- chercher un réglage où toutes les pentes sont nulles ;
+- reconnaître un minimum, un maximum et un point selle ;
+- prouver qu'un minimum local est le meilleur de tous ;
+- mesurer ce que coûte une petite erreur de réglage ;
+- calculer une pente par petites différences, sans piège.
+
+Il faut savoir calculer une dérivée, et lire un tableau de quatre nombres.
+:::
+
+# Le séchoir à figues {#probleme}
+
+Une coopérative sèche des figues. Elle règle deux choses : le **chauffage** $x$ et la **ventilation** $y$. Les deux sont des nombres positifs. Le coût d'une journée a trois parts, en milliers de dinars :
+
+- chauffer coûte $x$ ;
+- ventiler coûte $2y$ ;
+- les figues mal séchées se perdent. Cette perte vaut $\frac{32}{xy}$. Elle est grande si l'on règle trop bas.
+
+Le coût total est donc
+$$f(x,y)=x+2y+\frac{32}{xy},\quad x,y>0 .$$
+
+Les nombres sont fictifs. Aujourd'hui, le réglage est $x=2$ et $y=4$. Le coût est $2+8+4=\mathbf{14}$.
+
+Le responsable propose de chauffer un peu moins, et de ventiler un peu plus. **A-t-il raison ?** Et quel est le meilleur réglage ?
+
+Dans ce volume, on cherche toujours un minimum. Pour un maximum, on change le signe de la fonction.
+
+# Le premier ordre : la pente {#pente}
+
+## Une pente par réglage
+
+On change **un seul** réglage, et l'on regarde le coût. C'est une dérivée ordinaire : l'autre réglage est un nombre fixe. On note
+$$\frac{\partial f}{\partial x}=1-\frac{32}{x^2y},\qquad\frac{\partial f}{\partial y}=2-\frac{32}{xy^2}.$$
+
+En (2 ; 4), on trouve $1-\frac{32}{16}=-1$ et $2-\frac{32}{32}=1$.
+
+- Un peu plus de chauffage fait **baisser** le coût.
+- Un peu plus de ventilation le fait **monter**.
+
+Le responsable propose exactement le contraire de ce qu'il faut faire. Vérifions avec un changement de 0,1.
+
+| Réglage | Coût |
+|:------------------------|--:|
+| (1,9 ; 4,1), sa proposition | 14,21 |
+| (2 ; 4), aujourd'hui | 14 |
+| (2,1 ; 3,9), le contraire | 13,81 |
+
+![La carte des coûts. Sur une même courbe, le coût est le même. La flèche rouge monte, la flèche noire descend.](../figures/carte-sechoir.svg)
+
+::: {#defi-gradient .definition titre="Le gradient"}
+Le **gradient** de $f$ en un point est la liste de ses pentes, une par variable. On le note
+$$\nabla f(x,y)=\Big(\frac{\partial f}{\partial x},\ \frac{\partial f}{\partial y}\Big).$$
+Un point où toutes les pentes sont nulles est un **point stationnaire**.
+:::
+
+## Dans quelle direction avancer ?
+
+On part du point $p$. On avance dans la direction $d=(d_1,d_2)$, d'une petite longueur $t$. Le coût devient $f(p+td)$. Sa pente au départ est
+$$\nabla f(p)\cdot d=\frac{\partial f}{\partial x}\,d_1+\frac{\partial f}{\partial y}\,d_2 .$$
+
+Dans tout le chapitre, les dérivées premières et secondes existent et sont continues.
+
+::: {#prop-descente .proposition titre="Une direction qui descend"}
+Si $\nabla f(p)\cdot d<0$, alors $f(p+td)<f(p)$ pour tout $t>0$ assez petit.
+:::
+
+::: {.preuve}
+Posons $\varphi(t)=f(p+td)$. Sa dérivée en 0 est $\nabla f(p)\cdot d$, un nombre négatif. Donc $\frac{\varphi(t)-\varphi(0)}t$ est négatif pour $t$ assez petit. Comme $t>0$, on a $\varphi(t)<\varphi(0)$.
+:::
+
+Pour le séchoir, la proposition du responsable est $d=(-1,1)$. Le calcul donne $(-1)(-1)+1\times1=2$. Le coût monte. Avec $d=(1,-1)$, on trouve $-2$. Le coût descend.
+
+## Le théorème
+
+::: {#defi-minimum .definition titre="Minimum local, minimum global"}
+Un point $p$ est un **minimum local** si aucun point voisin ne fait mieux. C'est un **minimum global** si aucun point permis ne fait mieux.
+:::
+
+::: {#th-premier .theoreme titre="Condition du premier ordre"}
+Soit $p$ un minimum local. Si l'on peut bouger un peu dans toutes les directions autour de $p$, alors $\nabla f(p)=0$.
+:::
+
+::: {.preuve}
+Supposons que le gradient n'est pas nul. On prend la direction contraire, $d=-\nabla f(p)$. Alors
+$$\nabla f(p)\cdot d=-\Big(\frac{\partial f}{\partial x}\Big)^2-\Big(\frac{\partial f}{\partial y}\Big)^2<0 .$$
+D'après la proposition précédente, un point très proche coûte moins. Donc $p$ n'est pas un minimum local.
+:::
+
+**Cherchons le point stationnaire du séchoir.** On veut $x^2y=32$ et $xy^2=16$. On divise la première égalité par la seconde : $\frac xy=2$, donc $x=2y$. On remplace : $2y^3=16$, donc $y=2$ et $x=4$. Le coût est $4+4+4=\mathbf{12}$.
+
+Il y a un seul point stationnaire. Mais est-ce un minimum ? Le théorème ne le dit pas encore.
+
+# Une pente nulle ne suffit pas {#selle}
+
+Deux machines travaillent $x$ et $y$ heures. Elles sont proches, et elles se gênent. Le coût est
+$$\begin{aligned}g(x,y)=\ &10+x^2+y^2+3xy\\&-5x-5y,\qquad x,y\ge0 .\end{aligned}$$
+
+Les pentes sont $2x+3y-5$ et $2y+3x-5$. Au point (1 ; 1), les deux sont nulles. Le coût y est **5**.
+
+**Changeons une seule machine.** On trouve $g(1+s,1)=5+s^2$. Le coût monte toujours. Chaque responsable de machine est content de son réglage.
+
+**Changeons les deux en sens contraire.** On trouve $g(1+s,1-s)=5-s^2$. Le coût descend ! Avec $s=1$, on arrive en (2 ; 0), pour un coût de 4.
+
+![Le même point, deux façons de bouger. Une machine seule : le coût monte. Les deux : il descend.](../figures/selle-coupes.svg)
+
+::: {#defi-selle .definition titre="Point selle"}
+Un **point selle** est un point stationnaire qui n'est ni un minimum local, ni un maximum local. Le plus souvent, le coût monte dans une direction, et descend dans une autre.
+:::
+
+::: {.attention titre="Régler une chose à la fois peut tromper"}
+On essaie souvent de changer un seul réglage. Si rien ne s'améliore, on s'arrête. Ici, ce serait une erreur : il faut changer les deux réglages **ensemble**.
+:::
+
+## Au bord, une pente peut rester
+
+Le meilleur choix est d'arrêter une machine. Avec $y=0$, le coût est $10+x^2-5x$. Il est le plus petit en $x=2{,}5$, et il vaut **3,75**.
+
+En (2,5 ; 0), la pente pour la première machine est nulle. La pente pour la seconde est $3\times2{,}5-5=2{,}5$. Elle n'est pas nulle ! C'est normal. Une pente positive dit qu'il faudrait baisser $y$. Mais $y$ est déjà à 0, et des heures négatives n'existent pas.
+
+::: {#prop-bord .proposition titre="Au bord y = 0"}
+Si $p$ est un minimum local avec $y=0$, et si $x$ peut bouger dans les deux sens, alors la pente en $x$ est nulle, et la pente en $y$ est positive ou nulle.
+:::
+
+::: {.preuve}
+On fait varier $x$ seul : le théorème donne une pente nulle. On fait monter $y$ seul : c'est permis. Si la pente en $y$ était négative, le coût descendrait, d'après la proposition sur les directions. C'est impossible.
+:::
+
+Le chapitre 7 étudiera les contraintes en général.
+
+![La carte des deux machines. Le point (1 ; 1) est une selle. Les deux meilleurs choix sont au bord.](../figures/carte-selle.svg)
+
+# Le second ordre : la courbure {#courbure}
+
+## Les dérivées secondes
+
+La pente dit si l'on monte. La **courbure** dit si la pente change. On dérive donc une deuxième fois.
+
+::: {#defi-hessienne .definition titre="La matrice hessienne"}
+La **matrice hessienne** de $f$ est le tableau de ses dérivées secondes :
+$$H=\begin{pmatrix}a&b\\b&c\end{pmatrix},$$
+où $a=\frac{\partial^2f}{\partial x^2}$, $b=\frac{\partial^2f}{\partial x\,\partial y}$ et $c=\frac{\partial^2f}{\partial y^2}$.
+:::
+
+Le nombre $b$ apparaît deux fois : on peut dériver par $x$ puis par $y$, ou le contraire. Il mesure comment un réglage change la pente de l'autre.
+
+On avance dans la direction $d=(u,v)$. La courbure dans cette direction est
+$$q(u,v)=a\,u^2+2b\,uv+c\,v^2 .$$
+Près d'un point stationnaire $p$, la formule de Taylor dit que
+$$f(p+td)=f(p)+\frac{t^2}2\,q(u,v)+t^2\varepsilon(t),$$
+où $\varepsilon(t)$ devient aussi petit que l'on veut quand $t$ est petit. Le signe de $q$ décide donc de tout.
+
+::: {#th-second .theoreme titre="Conditions du second ordre"}
+Soit $p$ un point stationnaire, où l'on peut bouger dans toutes les directions.
+
+1. Si $p$ est un minimum local, alors $q(u,v)\ge0$ pour toute direction.
+2. Si $q(u,v)>0$ pour toute direction non nulle, alors $p$ est un minimum local.
+3. Si $q$ est positif dans une direction et négatif dans une autre, alors $p$ est un point selle.
+:::
+
+::: {.preuve}
+*Points 1 et 3.* Si $q(u,v)<0$ pour une direction, alors $f(p+td)-f(p)=t^2\big(\frac q2+\varepsilon(t)\big)$ est négatif pour $t$ petit. Donc $p$ n'est pas un minimum local. De même, si $q(u,v)>0$ pour une direction, $p$ n'est pas un maximum local.
+
+*Point 2.* On regarde les directions de longueur 1, avec $u^2+v^2=1$. Elles forment un cercle. La fonction $q$ est continue, donc elle atteint sur ce cercle un plus petit nombre $m$, et $m>0$. Comme les dérivées secondes sont continues, on peut choisir le même petit $t$ pour toutes les directions : il existe une distance $r$ telle que $|\varepsilon(t)|<\frac m2$ si $t<r$. Alors $f(p+td)-f(p)\ge t^2\big(\frac m2-|\varepsilon(t)|\big)>0$ pour $0<t<r$. Aucun voisin ne fait mieux.
+:::
+
+## Un test avec trois nombres
+
+Faut-il essayer toutes les directions ? Non. Avec deux variables, un seul calcul suffit : le **déterminant** $\Delta=ac-b^2$.
+
+::: {#prop-test .proposition titre="Le test pour deux variables"}
+Soit $p$ un point stationnaire, et $\Delta=ac-b^2$.
+
+- Si $\Delta>0$ et $a>0$, c'est un minimum local.
+- Si $\Delta>0$ et $a<0$, c'est un maximum local.
+- Si $\Delta<0$, c'est un point selle.
+- Si $\Delta=0$, le test ne dit rien.
+:::
+
+::: {.preuve}
+Si $a\ne0$, on écrit
+$$\begin{aligned}a\,u^2&+2b\,uv+c\,v^2\\&=a\Big(u+\frac bav\Big)^2+\frac\Delta a\,v^2 .\end{aligned}$$
+Si $\Delta>0$ et $a>0$, c'est une somme de deux carrés avec des nombres positifs. Elle est nulle seulement pour $u=v=0$. Donc $q>0$, et $p$ est un minimum local. Si $\Delta>0$ et $a<0$, on applique ce résultat à $-f$.
+
+Si $\Delta<0$, les deux nombres $a$ et $\frac\Delta a$ ont des signes contraires. La direction $(1,0)$ donne $a$. La direction $\big(-\frac ba,1\big)$ donne $\frac\Delta a$. Donc $q$ prend les deux signes. Si $a=0$, alors $\Delta=-b^2$, donc $b\ne0$, et $q(u,1)=2bu+c$ prend aussi les deux signes. C'est un point selle.
+:::
+
+**Les machines.** La hessienne est $\begin{pmatrix}2&3\\3&2\end{pmatrix}$. Le déterminant est $4-9=-5$. C'est bien un point selle. Les deux courbures $a$ et $c$ sont pourtant positives : c'est le nombre 3, la gêne entre les machines, qui change tout.
+
+**Le séchoir.** Les dérivées secondes sont
+$$a=\frac{64}{x^3y},\qquad b=\frac{32}{x^2y^2},\qquad c=\frac{64}{xy^3}.$$
+En (4 ; 2), on trouve $\begin{pmatrix}0{,}5&0{,}5\\0{,}5&2\end{pmatrix}$. Le déterminant est $1-0{,}25=0{,}75$, et $a>0$. **C'est un minimum local.**
+
+## Quand le test ne dit rien
+
+Prenons des fonctions d'une seule variable, en $t=0$.
+
+| Fonction | Pente | Courbure | En réalité |
+|:--|--:|--:|:--------------------|
+| $t^2$ | 0 | 2 | minimum |
+| $t^4$ | 0 | 0 | minimum |
+| $-t^4$ | 0 | 0 | maximum |
+| $t^3$ | 0 | 0 | ni l'un, ni l'autre |
+
+Quand la courbure est nulle, il faut regarder la fonction de plus près.
+
+# Du minimum local au meilleur de tous {#global}
+
+Le test regarde les voisins. Il ne voit pas loin. Comment savoir qu'il n'y a pas mieux ailleurs ? Voici deux façons de le prouver.
+
+## La convexité
+
+::: {#defi-convexe .definition titre="Fonction convexe"}
+Une fonction est **convexe** si, entre deux points, elle ne dépasse jamais le segment qui les joint. Pour tous les points $p$ et $r$, et tout $t$ entre 0 et 1,
+$$\begin{aligned}f\big((1-t)\,p&+t\,r\big)\\&\le(1-t)\,f(p)+t\,f(r).\end{aligned}$$
+:::
+
+::: {#th-convexe .theoreme titre="Avec la convexité, une pente nulle suffit"}
+Si $f$ est convexe et si $\nabla f(p)=0$, alors $p$ est un minimum global.
+:::
+
+::: {.preuve}
+Soit $r$ un autre point. On avance de $p$ vers $r$. La définition donne, pour $0<t\le1$,
+$$\frac{f\big(p+t(r-p)\big)-f(p)}t\le f(r)-f(p).$$
+Quand $t$ devient très petit, le côté gauche tend vers $\nabla f(p)\cdot(r-p)$, c'est-à-dire 0. Donc $0\le f(r)-f(p)$.
+:::
+
+Pour reconnaître une fonction convexe, on regarde ses courbures.
+
+::: {#prop-courbures .proposition titre="Des courbures positives partout"}
+Si $q(u,v)\ge0$ en tout point et pour toute direction, alors $f$ est convexe.
+:::
+
+::: {.preuve}
+On fixe $p$ et $r$, et l'on pose $\varphi(t)=f\big(p+t(r-p)\big)$. Sa dérivée seconde est la courbure dans la direction $r-p$. Elle est positive ou nulle, donc la pente de $\varphi$ ne diminue jamais. Soit $t$ entre 0 et 1. Avant $t$, la pente moyenne est au plus $\varphi'(t)$. Après $t$, elle est au moins $\varphi'(t)$. Donc
+$$\frac{\varphi(t)-\varphi(0)}t\le\frac{\varphi(1)-\varphi(t)}{1-t}.$$
+On multiplie par $t(1-t)$, et l'on trouve $\varphi(t)\le(1-t)\varphi(0)+t\varphi(1)$.
+:::
+
+**Le séchoir est convexe.** On a $a>0$ partout. Le déterminant est
+$$\Delta=\frac{64^2}{x^4y^4}-\frac{32^2}{x^4y^4}=\frac{3\,072}{x^4y^4}>0 .$$
+Donc $q>0$ partout. **Le réglage (4 ; 2) est le meilleur de tous, et 12 est le minimum.**
+
+## Une preuve sans dérivée
+
+Voici une preuve encore plus simple. Elle utilise une inégalité célèbre.
+
+::: {#prop-moyennes .proposition titre="Trois nombres dont le produit est fixé"}
+Soient $A$, $B$ et $C$ trois nombres positifs. Alors
+$$A+B+C\ge3\sqrt[3]{ABC},$$
+et l'égalité a lieu seulement si $A=B=C$.
+:::
+
+::: {.preuve}
+Posons $A=\alpha^3$, $B=\beta^3$ et $C=\gamma^3$. On développe, et l'on vérifie que
+$$\begin{aligned}\alpha^3&+\beta^3+\gamma^3-3\alpha\beta\gamma\\&=\tfrac12\,(\alpha+\beta+\gamma)\,\big((\alpha-\beta)^2\\&\qquad+(\beta-\gamma)^2+(\gamma-\alpha)^2\big).\end{aligned}$$
+Ce nombre est positif ou nul. Il est nul seulement si $\alpha=\beta=\gamma$.
+:::
+
+Les trois parts du séchoir ont un produit qui ne dépend pas du réglage :
+$$x\times2y\times\frac{32}{xy}=64 .$$
+Leur somme est donc au moins $3\sqrt[3]{64}=3\times4=\mathbf{12}$. Et l'on atteint 12 seulement si chaque part vaut 4 : $x=4$ et $2y=4$. **La preuve tient en deux lignes.**
+
+# Ce que le responsable en retire {#decision}
+
+**1. Au meilleur réglage, les trois parts sont égales.** Chauffer, ventiler et perdre des figues coûtent 4 chacun. C'est une règle facile à contrôler, sans dérivée. Aujourd'hui, ventiler coûte 8 et chauffer coûte 2 : le réglage est mal équilibré.
+
+![Trois réglages. Le coût est le plus bas quand les trois parts sont égales.](../figures/trois-parts.svg)
+
+**2. Une petite erreur coûte peu.** Au minimum, la pente est nulle. Le coût bouge donc très peu.
+
+| Réglage | Coût | En plus |
+|:------------------------|--:|--:|
+| (4 ; 2), le meilleur | 12 | |
+| (4,4 ; 2), 10 % de chauffage en trop | 12,04 | 0,3 % |
+| (4,4 ; 2,2), 10 % en trop partout | 12,11 | 0,9 % |
+| (8 ; 4), deux fois trop partout | 17 | 42 % |
+
+Il est inutile de régler le séchoir au centième. Mais une grosse erreur coûte cher.
+
+**3. Quand un prix change, il faut régler de nouveau.** Le chauffage devient deux fois plus cher. Le produit des trois parts passe à 128. Le minimum est donc $3\sqrt[3]{128}\approx15{,}12$, avec $x=y\approx2{,}52$. Si l'on garde (4 ; 2), on paie 16. Le nouveau réglage fait gagner 0,88.
+
+::: {.reperes titre="De Fermat à la programmation géométrique"}
+Au XVII^e^ siècle, Pierre de Fermat cherche des maximums avant l'invention des dérivées. Il compare la valeur en un point et la valeur juste à côté [@mahoney1994]. En 1759, Joseph-Louis Lagrange publie un mémoire sur les maximums et les minimums [@lagrange1759]. Le déterminant des dérivées secondes porte le nom d'Otto Hesse, qui l'utilise dans ses travaux des années 1840 sur les courbes [@hesse1844]. En 1961, Clarence Zener propose une aide mathématique pour concevoir des machines au moindre coût [@zener1961]. Avec Richard Duffin et Elmor Peterson, il en tire un livre en 1967, sur la programmation géométrique [@duffin1967]. Pour la suite, le livre de Jorge Nocedal et Stephen Wright est une référence [@nocedal2006].
+:::
+
+::: {.content-visible when-format="html"}
+```{=html}
+<div class="essai" id="essai"><p class="essai-t">Essayez : réglez le séchoir</p><p id="es-q">Suivez les pentes. Une pente négative dit : montez ce réglage. Trouvez le coût le plus bas.</p><div id="es-l"></div><div id="es-t"></div><p id="es-lu" aria-live="polite"></p><div id="es-b" style="display:flex;flex-wrap:wrap;gap:.5rem;margin-top:.7rem"></div></div>
+<script src="../../_commun/essai-sechoir.js"></script>
+```
+:::
+
+# Vérifier par le calcul {#calcul}
+
+## Avec R
+
+Souvent, on ne connaît pas la formule de la pente. On la calcule alors par **petites différences** : on change le réglage d'un petit nombre $h$, et l'on divise. On peut avancer d'un côté, ou des deux côtés.
+
+```r
+f <- function(x, y) x + 2 * y + 32 / (x * y)
+# pentes au reglage (2, 4), par petites differences
+cat("pentes exactes :", 1 - 32 / (2^2 * 4), 2 - 32 / (2 * 4^2), "\n")
+for (h in 10^-c(1, 3, 6, 9, 12, 15)) {
+  simple <- (f(2 + h, 4) - f(2, 4)) / h
+  double <- (f(2 + h, 4) - f(2 - h, 4)) / (2 * h)
+  cat(sprintf("h = %.0e : simple %.7f  double %.7f\n",
+              h, simple, double))
+}
+# le cout autour du meilleur reglage
+cat("cout en (4, 2) :", f(4, 2), "\n")
+for (e in c(-0.2, -0.1, 0.1, 0.2))
+  cat(sprintf("erreur de %+.0f %% : cout %.3f, soit %+.1f %%\n",
+              100 * e, f(4 * (1 + e), 2 * (1 + e)),
+              100 * (f(4 * (1 + e), 2 * (1 + e)) / 12 - 1)))
+```
+
+::: {.sortie}
+```
+pentes exactes : -1 1 
+h = 1e-01 : simple -0.9047619  double -1.0050125
+h = 1e-03 : simple -0.9990005  double -1.0000005
+h = 1e-06 : simple -0.9999990  double -1.0000000
+h = 1e-09 : simple -1.0000001  double -1.0000001
+h = 1e-12 : simple -1.0000889  double -1.0000889
+h = 1e-15 : simple -1.7763568  double -0.8881784
+cout en (4, 2) : 12 
+erreur de -20 % : cout 12.650, soit +5.4 %
+erreur de -10 % : cout 12.138, soit +1.2 %
+erreur de +10 % : cout 12.106, soit +0.9 %
+erreur de +20 % : cout 12.378, soit +3.1 %
+```
+:::
+
+Un $h$ trop grand donne une pente fausse. **Un $h$ trop petit aussi.** L'ordinateur garde environ 16 chiffres. Avec $h=10^{-15}$, les deux coûts sont presque égaux, et leur différence n'a plus de chiffre juste. Le calcul des deux côtés est plus précis : avec $h=0{,}001$, il se trompe de moins d'un millionième. L'exercice 10 cherche le meilleur $h$.
+
+## Avec Python
+
+On calcule les pentes et les courbures avec les formules. Puis on confie le problème à `minimize`, une fonction de `scipy`.
+
+```python
+import numpy as np
+from scipy.optimize import minimize
+def f(p):
+    x, y = p
+    return x + 2*y + 32/(x*y)
+def pentes(p):
+    x, y = p
+    return np.array([1 - 32/(x*x*y), 2 - 32/(x*y*y)])
+def courbures(p):
+    x, y = p
+    return 32*np.array([[2/(x**3*y), 1/(x*y)**2],
+                        [1/(x*y)**2, 2/(x*y**3)]])
+def juger(H):
+    """Test du second ordre pour deux variables."""
+    a, d = H[0, 0], np.linalg.det(H)
+    if abs(d) < 1e-9:
+        return "le test ne dit rien"
+    if d < 0:
+        return "point selle"
+    return "minimum local" if a > 0 else "maximum local"
+print("séchoir : pentes", pentes((4, 2)))
+H = courbures((4, 2))
+print(H, round(np.linalg.det(H), 4), juger(H))
+M = np.array([[2., 3.], [3., 2.]])
+print("machines :", round(np.linalg.det(M), 4), juger(M))
+# quatre départs, une seule arrivée
+for d in ((2, 4), (8, 4), (1, 1), (9, 0.5)):
+    r = minimize(f, d, jac=pentes, bounds=[(0.1, 20)]*2)
+    print("départ", d, "arrivée", r.x.round(3),
+          "coût", round(r.fun, 4))
+# le coût n'est jamais sous 12
+r = np.random.default_rng(1)
+x, y = r.uniform(0.1, 20, (2, 1_000_000))
+print("plus petit coût au hasard :", round(f((x, y)).min(), 5))
+# machines : le minimum est au bord
+def machines(p):
+    x, y = p
+    return 10 + x*x + y*y + 3*x*y - 5*x - 5*y
+for d in ((1.1, 1), (1, 1.1)):
+    r = minimize(machines, d, bounds=[(0, 5)]*2)
+    print("départ", d, "arrivée", (r.x + 0).round(3),
+          "coût", round(r.fun, 4))
+```
+
+::: {.sortie}
+```
+séchoir : pentes [0. 0.]
+[[0.5 0.5]
+ [0.5 2. ]] 0.75 minimum local
+machines : -5.0 point selle
+départ (2, 4) arrivée [4. 2.] coût 12.0
+départ (8, 4) arrivée [4. 2.] coût 12.0
+départ (1, 1) arrivée [4. 2.] coût 12.0
+départ (9, 0.5) arrivée [4. 2.] coût 12.0
+plus petit coût au hasard : 12.00002
+départ (1.1, 1) arrivée [2.5 0. ] coût 3.75
+départ (1, 1.1) arrivée [0.  2.5] coût 3.75
+```
+:::
+
+Pour le séchoir, les quatre départs arrivent au même point. C'est l'effet de la convexité. Pour les machines, l'arrivée dépend du départ : il y a deux minimums, un sur chaque bord. **Le logiciel trouve un minimum local. Il ne prouve pas que c'est le meilleur.** Un million d'essais au hasard ne prouvent rien non plus. La preuve, c'est l'inégalité des trois parts.
+
+Mais comment fait `minimize` pour trouver son chemin ? C'est le sujet des chapitres suivants. Le chapitre 2 commence par l'idée la plus simple : suivre la pente.
+
+# Synthèse {#synthese}
+
+::: {.retenir}
+- Le gradient est la liste des pentes. Son signe dit dans quel sens changer chaque réglage.
+- À un minimum, loin des bords, toutes les pentes sont nulles.
+- Une pente nulle ne suffit pas : il peut y avoir un maximum ou un point selle.
+- Le déterminant $ac-b^2$ sépare les minimums des points selles. S'il est nul, il ne dit rien.
+- Si la fonction est convexe, une pente nulle donne le meilleur point de tous.
+- Près du minimum, une petite erreur coûte peu.
+- Pour calculer une pente, il ne faut pas choisir un écart trop petit.
+:::
+
+# Questions et exercices {#exercices}
+
+## Questions de compréhension
+
+1. La pente du chauffage est $-1$. Faut-il chauffer plus, ou moins ?
+2. Pourquoi une pente peut-elle rester positive à un minimum ?
+3. Chaque machine, seule, semble bien réglée. Pourquoi peut-on encore gagner ?
+4. Que veut dire « le test ne dit rien » ?
+5. Pourquoi la convexité est-elle utile ?
+
+## Exercices
+
+{{< include ../exercices/_01-enonces.qmd >}}
+
+Les solutions détaillées sont dans un document séparé.
+
+# Références {.unnumbered}
+
+::: {#refs}
+:::
