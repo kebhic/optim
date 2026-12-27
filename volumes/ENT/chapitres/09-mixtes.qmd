@@ -1,0 +1,397 @@
+---
+title: "Programmes mixtes linéaires"
+chapitre: 9
+metadata-files: [../../../commun/latex/pdf.yml]
+include-before-body:
+  text: '\ouverture{Programmation en nombres entiers, chapitre 9}{Programmes mixtes\newline linéaires}{Master 1}{Programmation en nombres entiers, chapitre 9}'
+---
+
+::: {.objectifs}
+Après ce chapitre, vous saurez :
+
+- écrire un modèle qui mélange des quantités et des décisions « oui ou non » ;
+- trouver le meilleur plan de production, semaine par semaine, à la main ;
+- choisir un bon « grand $M$ » ;
+- écrire un modèle plus fort, et prouver sa limite avec des prix ;
+- ajouter les coupes d'un plan de production ;
+- tenir compte d'une machine limitée, ou d'un lot minimum.
+
+Il faut connaître les chapitres 1, 2 et 4. Le chapitre 6 de l'« Introduction à la recherche opérationnelle » donne un premier exemple, avec une laiterie.
+:::
+
+# Lancer ou garder ? {#probleme}
+
+Une usine vend un produit pendant cinq semaines.
+
+| Semaine | 1 | 2 | 3 | 4 | 5 | Total |
+|:--|--:|--:|--:|--:|--:|--:|
+| Vente | 40 | 50 | 40 | 60 | 40 | 230 |
+
+Avant chaque fabrication, il faut régler les machines. Ce **lancement** coûte 120, pour une petite ou une grande quantité. Garder une unité pendant une semaine coûte 2. Les coûts sont en milliers de dinars. Les nombres sont fictifs.
+
+L'usine hésite entre deux idées.
+
+- **Lancer chaque semaine.** Il n'y a pas de stock. On paie $5\times120=600$.
+- **Lancer une seule fois.** On fabrique 230 unités en semaine 1. On paie un seul lancement, mais on garde beaucoup de stock. Le total est 1 060.
+
+Entre les deux, il y a d'autres plans.
+
+![Le meilleur coût, selon le nombre de lancements.](../figures/nombre-lots.svg)
+
+Le meilleur plan lance en semaines 1, 2 et 4. Il fabrique 40, puis 90, puis 100 unités. On garde 40 unités pendant la semaine 2, et 40 pendant la semaine 4. Le coût est $3\times120+2\times(40+40)=$ **520**.
+
+Notons $d_t$ la vente de la semaine $t$, $f=120$ le coût d'un lancement et $h=2$ le coût du stock. On utilise trois variables par semaine :
+
+- $x_t\ge0$ : la quantité fabriquée ;
+- $s_t\ge0$ : le stock à la fin de la semaine ;
+- $y_t$ : 1 si l'on lance une fabrication, 0 sinon.
+
+::: {#defi-mixte .definition titre="Programme mixte linéaire"}
+Un programme **mixte** contient des variables entières et des variables qui prennent toutes les valeurs. Le plan de production est un exemple :
+$$\begin{aligned}\min\ &\sum_t\,(f\,y_t+h\,s_t),\\&s_{t-1}+x_t=d_t+s_t,\qquad x_t\le M\,y_t,\end{aligned}$$
+avec $s_0=0$, $x_t,s_t\ge0$ et $y_t\in\{0,1\}$.
+:::
+
+Le nombre $M$ doit être assez grand pour ne gêner aucun bon plan. Ici, $M=230$ suffit : on ne fabrique jamais plus que le total.
+
+# Une propriété simple {#propriete}
+
+Il y a une infinité de quantités possibles. Heureusement, on peut en oublier presque toutes.
+
+::: {#th-stock .theoreme titre="Lancer seulement quand le stock est vide"}
+Il existe un meilleur plan où l'on ne lance une fabrication que si le stock est vide au début de la semaine.
+:::
+
+::: {.preuve}
+Parmi les meilleurs plans, prenons celui qui a le plus petit stock total. Supposons qu'il lance en semaine $t$ avec un stock $s_{t-1}>0$. Soit $a$ la semaine du lancement précédent. Entre $a$ et $t$, on ne fabrique rien. Le stock diminue donc, et il reste au moins égal à $s_{t-1}$ pendant tout ce temps.
+
+On fabrique $q$ unités de moins en semaine $a$, et $q$ de plus en semaine $t$, avec $q$ le plus petit des nombres $x_a$ et $s_{t-1}$. Le plan livre toujours tout. Il n'y a pas de lancement de plus. Le coût du stock n'augmente pas, et le stock total diminue. C'est impossible, car on avait pris le plus petit.
+:::
+
+**Un lot sert donc un nombre entier de semaines.** Si l'on fabrique en semaine 2 et de nouveau en semaine 4, le premier lot sert exactement les semaines 2 et 3. Il suffit de choisir les semaines de lancement. La première est toujours choisie. Avec 5 semaines, il reste $2^4=16$ plans.
+
+# Une méthode rapide et exacte {#exacte}
+
+Avec 52 semaines, il y a $2^{51}$ plans : on ne peut pas tout essayer. Mais on peut avancer semaine par semaine. Notons $G(t)$ le meilleur coût pour servir les semaines 1 à $t$, sans stock à la fin.
+
+::: {#th-exacte .theoreme titre="Le meilleur coût, semaine par semaine"}
+On a $G(0)=0$ et
+$$\begin{aligned}G(t)=\min_{1\le a\le t}\Big(&G(a-1)+f\\&+\sum_{k=a}^{t}h\,(k-a)\,d_k\Big).\end{aligned}$$
+:::
+
+::: {.preuve}
+Prenons un meilleur plan pour les semaines 1 à $t$, avec la propriété précédente. Soit $a$ la semaine du dernier lancement. Ce lot sert les semaines $a$ à $t$. Une unité vendue en semaine $k$ attend $k-a$ semaines. C'est la somme de la formule. Avant $a$, le stock est vide à la fin : le reste du plan coûte au moins $G(a-1)$, et l'on peut atteindre cette valeur. On prend le meilleur $a$.
+:::
+
+Calculons. Chaque case est un choix pour le dernier lancement.
+
+| Jusqu'à | 1 | 2 | 3 | 4 | 5 | $G(t)$ |
+|:--|--:|--:|--:|--:|--:|--:|
+| 1 | **120** | | | | | 120 |
+| 2 | **220** | 240 | | | | 220 |
+| 3 | 380 | **320** | 340 | | | 320 |
+| 4 | 740 | 560 | 460 | **440** | | 440 |
+| 5 | 1 060 | 800 | 620 | **520** | 560 | 520 |
+
+Prenons la semaine 5, avec un dernier lancement en semaine 4. On paie $G(3)=320$, puis le lancement, 120, puis 40 unités gardées une semaine, 80. Le total est 520.
+
+**Relire le plan.** Le dernier lot part en semaine 4 et sert les semaines 4 et 5. Il reste à servir les semaines 1 à 3. Le meilleur choix lance en semaine 2. Il reste la semaine 1. On retrouve les lancements 1, 2 et 4.
+
+Pour $n$ semaines, il y a seulement $\frac{n(n+1)}2$ cases. Avec 52 semaines, cela fait 1 378 cases, au lieu de deux millions de milliards de plans.
+
+# Une règle pressée {#regle}
+
+Beaucoup d'ateliers utilisent une règle plus simple. On agrandit le lot, semaine après semaine, tant que le **coût moyen par semaine** n'augmente pas.
+
+- **Semaine 1.** Pour une semaine : 120. Pour deux : $\frac{120+100}2=110$. Pour trois : $\frac{380}3\approx126{,}7$. On s'arrête à deux semaines.
+- **Semaine 3.** Pour une semaine : 120. Pour deux : $\frac{120+120}2=120$. Pour trois : $\frac{400}3\approx133{,}3$. On s'arrête à deux semaines.
+- **Semaine 5.** Il reste une semaine.
+
+La règle lance en semaines 1, 3 et 5, pour **580**. C'est 60 de trop, soit 12 %. Elle décide sans regarder la suite. La méthode exacte est presque aussi rapide.
+
+![Les lots de la règle, et les meilleurs lots.](../figures/lots-semaines.svg)
+
+# Le danger du grand $M$ {#grand-m}
+
+La méthode exacte est parfaite ici. Mais une vraie usine a plusieurs produits et des machines communes. On utilise alors un logiciel, et la qualité du modèle compte. Regardons la relaxation : $y_t$ peut être une fraction.
+
+::: {#prop-m .proposition titre="La limite avec un grand M"}
+Avec $x_t\le M\,y_t$ pour chaque semaine, la limite de la relaxation est $f\times\dfrac{\sum_td_t}{M}$, si $M$ est au moins égal à chaque vente.
+:::
+
+::: {.preuve}
+Dans la relaxation, $y_t\ge\frac{x_t}M$. On fabrique au moins $\sum_td_t$ en tout. Le coût des lancements est donc au moins $f\frac{\sum_td_t}M$, et le stock ne coûte pas moins de 0. On atteint cette valeur : on fabrique $x_t=d_t$, sans stock, avec $y_t=\frac{d_t}M$.
+:::
+
+- Avec $M=2\,300$, « pour être sûr », la limite est **12**.
+- Avec $M=230$, elle est **120**. Le vrai minimum est 520.
+
+On peut choisir un $M$ pour chaque semaine. En semaine 4, il est inutile de fabriquer plus que $60+40=100$. On prend donc 230, 190, 140, 100 et 40. La limite monte à **278,73**. C'est mieux, mais c'est encore loin.
+
+::: {.attention titre="Le plus petit M possible"}
+Un $M$ trop grand donne un modèle juste, mais une limite presque nulle. Le logiciel étudie alors beaucoup de cas pour rien. De plus, un très grand $M$ peut tromper l'ordinateur : un lancement de 0,000001 semble nul, et pourtant il permet de fabriquer. Cherchez toujours le plus petit $M$ qui ne refuse aucun bon plan.
+:::
+
+# Une meilleure écriture {#ecriture}
+
+Au chapitre 2, un lien par livraison donnait une meilleure limite qu'un lien par dépôt. Faisons la même chose ici. **Une semaine de production est comme un dépôt. Une semaine de vente est comme une commune.**
+
+Notons $w_{at}$ la part de la vente de la semaine $t$ qui est fabriquée en semaine $a\le t$. Garder cette vente coûte $h\,(t-a)\,d_t$. Le modèle devient
+$$\begin{aligned}\min\ &\sum_af\,y_a+\sum_{a\le t}h\,(t-a)\,d_t\,w_{at},\\&\sum_{a\le t}w_{at}=1,\qquad 0\le w_{at}\le y_a .\end{aligned}$$
+
+Il y a plus de variables : 15 parts, au lieu de 10 quantités et stocks. Mais la relaxation de ce modèle est remarquable.
+
+::: {#th-parfait .theoreme titre="Une limite parfaite"}
+La limite de la relaxation de ce modèle est égale au minimum entier $G(n)$.
+:::
+
+::: {.preuve}
+On suppose chaque vente positive. On donne à la semaine $t$ le prix $v_t=G(t)-G(t-1)$. La somme des prix est $G(n)$. D'après le chapitre 2, il suffit de montrer que chaque semaine de production $a$ gagne au plus $f$ :
+$$\sum_{t\ge a}\max\big(0,\;v_t-h\,(t-a)\,d_t\big)\le f .$$
+
+*Les gains positifs se suivent.* Posons $r_t=\frac{v_t}{d_t}-h\,t$. Le gain de la semaine $t$ est positif quand $r_t>-h\,a$. Montrons que $r_t$ ne monte jamais. Soit $b$ le dernier lancement d'un meilleur plan pour les semaines 1 à $t$. Si $b<t$, on enlève la vente $t$ de ce lot, donc $v_t\ge h(t-b)d_t$. Si $b=t$, alors $v_t=f\ge0$. Dans les deux cas, $r_t\ge-h\,b$. On peut aussi ajouter la vente $t+1$ au même lot, donc $v_{t+1}\le h(t+1-b)d_{t+1}$, et $r_{t+1}\le-h\,b$. Ainsi $r_{t+1}\le r_t$.
+
+*On additionne.* Pour une semaine $a$, les gains positifs sont donc ceux des semaines $a$ à $c$, pour un certain $c$. Leur somme est
+$$G(c)-G(a-1)-\sum_{t=a}^{c}h\,(t-a)\,d_t .$$
+D'après la formule de $G(c)$, avec un dernier lancement en $a$, ce nombre est au plus $f$.
+:::
+
+Ici, les prix sont $120$, $100$, $100$, $120$ et $80$. Ils se lisent dans le tableau de la section 3. Vérifions-les.
+
+| Production | Gains positifs | Total |
+|:--|:----------------------|--:|
+| semaine 1 | 120 | 120 |
+| semaine 2 | 100 + (100 − 80) | 120 |
+| semaine 3 | 100 | 100 |
+| semaine 4 | 120 | 120 |
+| semaine 5 | 80 | 80 |
+
+Par exemple, si l'on fabrique en semaine 2, la vente de la semaine 3 paie 100, et 40 unités gardées une semaine coûtent 80. Il reste 20. Aucun total ne dépasse 120. La somme des prix est 520. **Aucun plan ne coûte moins de 520.**
+
+![Trois écritures du même problème, et trois limites.](../figures/limites-lots.svg)
+
+# Une famille de coupes {#coupes}
+
+On peut aussi garder le premier modèle, et lui ajouter des coupes. Commençons par la semaine 5. Ce que l'on fabrique cette semaine-là est vendu tout de suite, ou reste en stock. Si l'on ne lance pas, on ne fabrique rien. Donc
+$$x_5\le40\,y_5+s_5 .$$
+Dans la relaxation avec $M=230$, on a $x_5=40$, $s_5=0$ et $y_5=\frac{40}{230}$. Le côté droit vaut environ 7. La coupe est violée.
+
+::: {#th-coupes .theoreme titre="Les coupes d'un plan de production"}
+Choisissons une semaine $b$, et un groupe $S$ de semaines parmi 1 à $b$. Notons $D_{tb}=d_t+\dots+d_b$. Tout plan respecte
+$$\sum_{t\in S}x_t\le\sum_{t\in S}D_{tb}\,y_t+s_b .$$
+:::
+
+::: {.preuve}
+Si aucune semaine de $S$ n'a de lancement, le côté gauche est nul. Sinon, soit $a$ la première semaine de $S$ avec un lancement. Le côté gauche est au plus $x_a+\dots+x_b$. Ces unités, avec le stock $s_{a-1}$, servent les ventes de $a$ à $b$, puis forment le stock $s_b$. Donc $x_a+\dots+x_b\le D_{ab}+s_b$. Et $D_{ab}=D_{ab}\,y_a$ est un des termes du côté droit.
+:::
+
+Il y a beaucoup de groupes $S$. Mais on trouve vite le plus utile : pour chaque semaine $b$, on prend les semaines où $x_t>D_{tb}\,y_t$. On ajoute les coupes violées, on recalcule, et l'on recommence.
+
+| Tour | Coupes ajoutées | Limite |
+|--:|--:|--:|
+| départ | – | 120 |
+| 1 | 5 | 276,8 |
+| 2 | 4 | 382,9 |
+| 3 | 3 | 392,8 |
+| 4 | 2 | 459,13 |
+| 5 | 2 | **520** |
+
+Avec 16 coupes, la limite atteint le minimum. Les variables $y_t$ valent alors 0 ou 1. Les logiciels connaissent cette famille, et l'utilisent sans qu'on le demande.
+
+# Une machine a ses limites {#machine}
+
+Jusqu'ici, un lot pouvait avoir toutes les tailles. Voici deux limites fréquentes.
+
+## Un lot maximum
+
+Supposons qu'une machine fabrique au plus $C$ unités par semaine. On remplace $M$ par $C$.
+
+| Lot maximum | Minimum | Lots |
+|------:|------:|:----------------------------|
+| 100 | 520 | 40, 90, 0, 100, 0 |
+| 90 | 560 | 40, 90, 0, 60, 40 |
+| 80 | 580 | 50, 80, 0, 60, 40 |
+| 60 | 600 | 40, 50, 40, 60, 40 |
+
+Regardez la ligne 80. On fabrique 50 unités en semaine 1, et il en reste 10. Pourtant, on lance encore en semaine 2. **La propriété de la section 2 n'est plus vraie.** En effet, on ne peut plus toujours déplacer des unités vers le lot suivant : il est plein. La méthode de la section 3 ne marche plus telle quelle. Il faut un logiciel, ou une méthode plus lente.
+
+## Un lot minimum
+
+Certaines machines refusent les petits lots. On fabrique zéro, ou au moins $m$ unités. On l'écrit avec la même variable $y_t$ :
+$$m\,y_t\le x_t\le M\,y_t .$$
+Si $y_t=0$, alors $x_t=0$. Si $y_t=1$, alors $x_t$ est entre $m$ et $M$. On dit que $x_t$ est **semi-continue**.
+
+Avec $m=60$, le minimum est 560, avec les lots 60, 70 et 100. On fabrique un peu trop en semaine 1, pour remplir le lot. Là encore, on lance en semaine 2 avec du stock.
+
+::: {.reperes titre="Soixante ans de lots"}
+En 1958, Harvey Wagner et Thomson Whitin étudient des lots quand la demande change avec le temps [@wagner1958]. En 1977, Jakob Krarup et Ole Bilde relient la localisation et la taille des lots [@krarup1977]. En 1980, Michael Florian, Jan Karel Lenstra et Alexander Rinnooy Kan étudient la difficulté de ces problèmes [@florian1980]. En 1984, Imre Barany, Tony Van Roy et Laurence Wolsey proposent des écritures fortes, pour plusieurs produits et des machines limitées [@barany1984].
+:::
+
+::: {.content-visible when-format="html"}
+```{=html}
+<div class="essai" id="essai"><p class="essai-t">Essayez : quand faut-il lancer ?</p><p id="es-q">Choisissez les semaines de lancement. Chaque lot sert les ventes jusqu’au lancement suivant. Trouvez le plan le moins cher.</p><div id="es-l" style="display:flex;flex-wrap:wrap;gap:.5rem;margin:.7rem 0"></div><div id="es-t"></div><p id="es-lu" aria-live="polite"></p><div id="es-b" style="display:flex;flex-wrap:wrap;gap:.5rem;margin-top:.7rem"></div></div>
+<script src="../../_commun/essai-lots.js"></script>
+```
+:::
+
+# Vérifier par le calcul {#calcul}
+
+## Avec R
+
+On programme la méthode exacte de la section 3.
+
+```r
+vente <- c(40, 50, 40, 60, 40); n <- length(vente)
+lancer <- 120; garder <- 2
+# un lot fabrique en semaine a pour les semaines a a b
+lot <- function(a, b) {
+  t <- a:b
+  lancer + sum(garder * (t - a) * vente[t])
+}
+# G[t + 1] : meilleur cout pour les t premieres semaines
+G <- c(0, rep(NA, n)); debut <- rep(NA, n)
+for (b in 1:n) {
+  essai <- sapply(1:b, function(a) G[a] + lot(a, b))
+  G[b + 1] <- min(essai); debut[b] <- which.min(essai)
+  cat("semaine", b, ": essais", essai, " meilleur", G[b + 1], "\n")
+}
+# on relit les lots, du dernier au premier
+b <- n
+while (b > 0) {
+  a <- debut[b]
+  cat("lot en semaine", a, ": quantite", sum(vente[a:b]), "\n")
+  b <- a - 1
+}
+cat("prix des semaines :", diff(G), "\n")
+```
+
+::: {.sortie}
+```
+semaine 1 : essais 120  meilleur 120 
+semaine 2 : essais 220 240  meilleur 220 
+semaine 3 : essais 380 320 340  meilleur 320 
+semaine 4 : essais 740 560 460 440  meilleur 440 
+semaine 5 : essais 1060 800 620 520 560  meilleur 520 
+lot en semaine 4 : quantite 100 
+lot en semaine 2 : quantite 90 
+lot en semaine 1 : quantite 40 
+prix des semaines : 120 100 100 120 80 
+```
+:::
+
+## Avec Python
+
+On écrit le modèle, on change $M$, puis on ajoute les coupes. À la fin, on essaie un lot maximum et un lot minimum.
+
+```python
+import numpy as np
+from scipy.optimize import Bounds, LinearConstraint, milp
+class Usine:
+    """Variables : lots x, stocks s, décisions y."""
+    def __init__(self, vente, lancer=120, garder=2, M=None, mini=0):
+        self.d, n = np.array(vente), len(vente)
+        M = np.broadcast_to(self.d.sum() if M is None else M, n)
+        self.n, self.lignes = n, []
+        self.c = np.r_[np.zeros(n), np.full(n, garder),
+                       np.full(n, lancer)]
+        for t in range(n):
+            x, s, y = np.zeros((3, n))
+            x[t], s[t] = 1, -1
+            if t: s[t - 1] = 1              # le stock d'avant
+            self.ligne(x, s, y, self.d[t], self.d[t])
+            x, y = np.eye(n)[t], np.eye(n)[t]
+            self.ligne(x, 0 * x, -M[t] * y, -np.inf, 0)
+            self.ligne(x, 0 * x, -mini * y, 0, np.inf)
+    def ligne(self, x, s, y, bas, haut):
+        self.lignes.append((np.r_[x, s, y], bas, haut))
+    def calcul(self, entier=True):
+        n = self.n
+        A, bas, haut = map(np.array, zip(*self.lignes))
+        r = milp(self.c, constraints=LinearConstraint(A, bas, haut),
+                 bounds=Bounds(0, np.r_[np.full(2 * n, np.inf),
+                                        np.ones(n)]),
+                 integrality=entier * np.r_[np.zeros(2 * n),
+                                            np.ones(n)])
+        return round(r.fun, 2), *np.split(r.x, 3)
+    def coupes(self):
+        """Ajoute les coupes violées. Rend leur nombre."""
+        _, x, s, y = self.calcul(entier=False)
+        nombre = 0
+        for b in range(self.n):
+            # reste[t] : ventes des semaines t à b
+            reste = np.cumsum(self.d[b::-1])[::-1]
+            S = np.flatnonzero(x[:b + 1] > reste * y[:b + 1] + 1e-7)
+            if x[S].sum() > reste[S] @ y[S] + s[b] + 1e-6:
+                u, v = np.zeros((2, self.n))
+                u[S], v[S] = 1, -reste[S]
+                self.ligne(u, -np.eye(self.n)[b], v, -np.inf, 0)
+                nombre += 1
+        return nombre
+vente = [40, 50, 40, 60, 40]
+for M in (2300, 230, [230, 190, 140, 100, 40]):
+    print("M =", M, ": limite", Usine(vente, M=M).calcul(False)[0])
+u = Usine(vente)
+while k := u.coupes():
+    print(k, "coupes : limite", u.calcul(False)[0])
+z, x, *_ = u.calcul()
+print("minimum :", z, " lots :", x.round() + 0)
+for nom, options in (("au plus 90", dict(M=90)),
+                     ("au plus 80", dict(M=80)),
+                     ("au moins 60", dict(mini=60))):
+    z, x, *_ = Usine(vente, **options).calcul()
+    print(nom, ": minimum", z, " lots :", x.round() + 0)
+```
+
+::: {.sortie}
+```
+M = 2300 : limite 12.0
+M = 230 : limite 120.0
+M = [230, 190, 140, 100, 40] : limite 278.73
+5 coupes : limite 276.8
+4 coupes : limite 382.9
+3 coupes : limite 392.8
+2 coupes : limite 459.13
+2 coupes : limite 520.0
+minimum : 520.0  lots : [ 40.  90.   0. 100.   0.]
+au plus 90 : minimum 560.0  lots : [40. 90.  0. 60. 40.]
+au plus 80 : minimum 580.0  lots : [50. 80.  0. 60. 40.]
+au moins 60 : minimum 560.0  lots : [ 60.  70.   0. 100.   0.]
+```
+:::
+
+On retrouve les nombres des sections 3, 5, 7 et 8.
+
+# Synthèse {#synthese}
+
+::: {.retenir}
+- Un modèle mixte contient des quantités et des décisions.
+- Sans limite de machine, on lance seulement quand le stock est vide.
+- La méthode exacte avance semaine par semaine. Elle est rapide.
+- Le plus petit $M$ possible donne la meilleure limite. Un $M$ énorme ne donne rien.
+- Une écriture plus longue peut donner une limite parfaite.
+- On peut aussi garder le modèle court, et ajouter des coupes.
+- Avec un lot maximum ou un lot minimum, la propriété simple disparaît.
+:::
+
+Le chapitre 10 termine le volume. Les coûts ne sont plus toujours des lignes droites : remises, heures supplémentaires, risques. On garde les décisions « oui ou non », et l'on ajoute des courbes.
+
+# Questions et exercices {#exercices}
+
+## Questions de compréhension
+
+1. Pourquoi un modèle de production est-il « mixte » ?
+2. Pourquoi un lot sert-il un nombre entier de semaines ?
+3. Pourquoi la règle du coût moyen peut-elle se tromper ?
+4. Pourquoi un $M$ très grand est-il dangereux ?
+5. Que change un lot maximum ?
+
+## Exercices
+
+{{< include ../exercices/_09-enonces.qmd >}}
+
+Les solutions détaillées sont dans un document séparé.
+
+# Références {.unnumbered}
+
+::: {#refs}
+:::
