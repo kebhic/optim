@@ -1,0 +1,470 @@
+---
+title: "Programmes mixtes non linéaires"
+chapitre: 10
+metadata-files: [../../../commun/latex/pdf.yml]
+include-before-body:
+  text: '\ouverture{Programmation en nombres entiers, chapitre 10}{Programmes mixtes\newline non linéaires}{Master 1}{Programmation en nombres entiers, chapitre 10}'
+---
+
+::: {.objectifs}
+Après ce chapitre, vous saurez :
+
+- écrire un modèle avec des décisions et des coûts courbes ;
+- répartir une production entre plusieurs centrales ;
+- remplacer une courbe par des segments, et mesurer l'erreur ;
+- utiliser des tangentes comme coupes ;
+- améliorer une limite avec une meilleure écriture ;
+- remplacer un produit de deux décisions par des inégalités ;
+- reconnaître un problème où ces méthodes ne suffisent plus.
+
+Il faut connaître les chapitres 2, 4 et 9, et savoir calculer une dérivée.
+:::
+
+# Trois centrales à allumer {#probleme}
+
+Trois centrales électriques, A, B et C, doivent fournir ensemble **60 mégawatts**. Allumer une centrale a un coût fixe. Ensuite, le coût dépend de la puissance $p$. Il monte de plus en plus vite, car on pousse les machines. Les nombres sont fictifs.
+
+| Centrale | Allumer | Produire $p$ | Maximum |
+|:--|--:|:----------------|--:|
+| A | 160 | $5p+0{,}1p^2$ | 40 |
+| B | 280 | $7p+0{,}2p^2$ | 60 |
+| C | 80 | $7p+0{,}1p^2$ | 60 |
+
+Quelles centrales faut-il allumer ? Et à quelle puissance ?
+
+![Le coût total de chaque centrale. Allumer fait un saut, puis la courbe monte.](../figures/couts-centrales.svg)
+
+Notons $y_i=1$ si l'on allume la centrale $i$, et $p_i$ sa puissance. Notons $f_i$ le coût fixe, $b_i$ et $q_i$ les deux nombres du coût, $u_i$ le maximum et $D=60$ le besoin. Le modèle est
+$$\begin{aligned}\min\ &\sum_i\,(f_iy_i+b_ip_i+q_ip_i^2),\\&\sum_ip_i=D,\qquad0\le p_i\le u_iy_i,\end{aligned}$$
+où chaque $y_i$ vaut 0 ou 1.
+
+::: {#defi-mnl .definition titre="Programme mixte non linéaire"}
+Un programme **mixte non linéaire** contient des décisions entières, des quantités, et au moins une fonction qui n'est pas une droite. Il est **convexe** si, sans la condition « entier », toutes ses courbes de coût sont convexes et toutes ses contraintes sont des droites.
+:::
+
+Une fonction est convexe si sa pente ne diminue jamais. Ici, les trois coûts sont convexes. C'est une grande chance, comme on va le voir.
+
+# Répartir entre les centrales allumées {#repartir}
+
+Commençons par une question plus simple. A et C sont allumées. Comment partager les 60 mégawatts ?
+
+Regardons le **coût d'un mégawatt de plus**. C'est la dérivée. Pour A, elle vaut $5+0{,}2p$. Pour C, elle vaut $7+0{,}2p$.
+
+Essayons A à 40 et C à 20. Un mégawatt de plus coûte 13 chez A, et 11 chez C. Il faut donc déplacer un peu de puissance de A vers C. On continue tant que les deux nombres sont différents. On trouve A à **35** et C à **25** : un mégawatt de plus coûte 12 dans les deux centrales.
+
+::: {#th-partage .theoreme titre="Le même coût pour un mégawatt de plus"}
+Les centrales allumées sont choisies, et leurs coûts sont convexes. Un partage est le meilleur s'il existe un prix $\lambda$ tel que, pour chaque centrale, le coût d'un mégawatt de plus est
+
+- égal à $\lambda$ si la puissance est entre 0 et le maximum ;
+- au plus $\lambda$ si la centrale est au maximum ;
+- au moins $\lambda$ si sa puissance est nulle.
+:::
+
+::: {.preuve}
+Soit $p$ ce partage, et $r$ un autre partage. Notons $c_i$ le coût de production de la centrale $i$. Une courbe convexe est au-dessus de ses tangentes, donc $c_i(r_i)\ge c_i(p_i)+c_i'(p_i)(r_i-p_i)$.
+
+Montrons que $c_i'(p_i)(r_i-p_i)\ge\lambda\,(r_i-p_i)$. Si $c_i'(p_i)=\lambda$, c'est évident. Si la centrale est au maximum, alors $r_i-p_i\le0$ et $c_i'(p_i)\le\lambda$. Si sa puissance est nulle, alors $r_i-p_i\ge0$ et $c_i'(p_i)\ge\lambda$.
+
+On additionne : le coût de $r$ dépasse le coût de $p$ d'au moins $\lambda\sum_i(r_i-p_i)$. Ce nombre est nul, car les deux partages fournissent $D$.
+:::
+
+Il y a sept façons de choisir les centrales. On applique le théorème à chacune.
+
+| Centrales | Puissances | Coût |
+|:--|:--------------|--:|
+| A | trop faible | – |
+| B | 60 | 1 420 |
+| C | 60 | 860 |
+| A et B | 40 et 20 | 1 020 |
+| **A et C** | **35 et 25** | **775** |
+| B et C | 20 et 40 | 1 020 |
+| A, B et C | 30, 10 et 20 | 1 030 |
+
+Vérifions la meilleure ligne. Allumer coûte $160+80=240$. A produit pour $5\times35+0{,}1\times35^2=297{,}5$. C produit pour $7\times25+0{,}1\times25^2=237{,}5$. Le total est **775**.
+
+Avec 3 centrales, on peut tout essayer. Avec 50 centrales, il y a plus d'un million de milliards de choix. Il faut une méthode.
+
+# Remplacer la courbe par des segments {#segments}
+
+Les logiciels des chapitres précédents aiment les droites. Une première idée est de remplacer la courbe par des **segments**.
+
+![La courbe et deux segments. Les segments sont toujours au-dessus.](../figures/segments-courbe.svg)
+
+::: {#prop-erreur .proposition titre="L'erreur d'un segment"}
+Sur un intervalle de longueur $L$, le segment qui remplace $q\,p^2$ se trompe d'au plus $q\,\frac{L^2}4$. Il donne toujours un coût trop grand.
+:::
+
+::: {.preuve}
+Soit $a$ et $e$ les deux bouts, avec $e-a=L$. Le segment vaut $q\,((a+e)p-ae)$. La différence avec la courbe est $q\,(p-a)(e-p)$. Ce produit est positif ou nul entre $a$ et $e$. Il est le plus grand au milieu, où il vaut $q\,\frac{L^2}4$.
+:::
+
+**Deux fois plus de segments, quatre fois moins d'erreur.** On coupe l'intervalle de chaque centrale en parts égales, et l'on résout le modèle avec des droites.
+
+| Segments | 1 | 2 | 3 | 6 | 10 |
+|:--|--:|--:|--:|--:|--:|
+| Coût du modèle | 860 | 790 | 780 | 777,78 | 775,2 |
+
+Avec 10 segments, on est à 0,2 du vrai minimum.
+
+**Aucune décision de plus.** La courbe est convexe : les pentes des segments augmentent. Une courbe faite de segments est alors le plus grand de plusieurs droites. On ajoute une variable $w$, et l'on écrit que $w$ est au-dessus de **chaque** droite. Comme on cherche un minimum, $w$ se pose tout seul sur la bonne.
+
+# Quand le coût monte de moins en moins vite {#remise}
+
+Un fournisseur fait une remise. Les 40 premières tonnes coûtent 10 chacune. Les tonnes suivantes coûtent 6. La pente **diminue** : la courbe n'est plus convexe.
+
+On coupe l'achat en deux parties, $t_1\le40$ au prix de 10, et $t_2$ au prix de 6. Demandons 45 tonnes au modèle, sans autre règle. Il répond : $t_1=0$ et $t_2=45$, pour 270. **C'est faux.** Il prend la remise sans avoir acheté les 40 premières tonnes. Le vrai prix est $400+30=430$.
+
+Il faut une décision. On pose $z=1$ si l'on dépasse 40 tonnes, et l'on écrit
+$$40\,z\le t_1\le40,\qquad0\le t_2\le M\,z .$$
+Si $z=0$, alors $t_2=0$ : pas de remise. Si $z=1$, alors $t_1=40$ : la première partie est pleine. En général, il faut une décision pour chaque changement de pente.
+
+::: {.attention titre="La forme de la courbe décide de la difficulté"}
+On cherche un minimum. Si la pente augmente, des droites suffisent. Si la pente diminue, il faut des décisions « oui ou non ». Pour un maximum, c'est le contraire.
+:::
+
+# Des tangentes comme coupes {#tangentes}
+
+Les segments donnent un coût trop grand. Les **tangentes** donnent un coût trop petit : c'est donc une limite. Pour tout nombre $t$,
+$$p^2\ge2t\,p-t^2,$$
+car $(p-t)^2\ge0$. C'est une coupe, comme au chapitre 4. Mais ici, on coupe sous une courbe.
+
+## Une seule variable
+
+A et C sont allumées, et C complète A. Le coût total dépend de la puissance $p$ de A :
+$$F(p)=1\,020-14p+0{,}2p^2,\qquad0\le p\le40 .$$
+
+On part de la tangente en 0, et l'on cherche son point le plus bas. On ajoute la tangente en ce point, et l'on recommence.
+
+| Tour | Limite | Trouvée en $p$ | Vrai coût |
+|--:|--:|--:|--:|
+| 1 | 460 | 40 | 780 |
+| 2 | 740 | 20 | 820 |
+| 3 | 760 | 30 | 780 |
+| 4 | 770 | 35 | 775 |
+| 5 | **775** | 35 | 775 |
+
+La limite monte, et le meilleur coût descend. Quand ils se touchent, c'est fini.
+
+![Quatre tangentes sous la courbe. Leur point le plus bas monte à chaque tour.](../figures/tangentes-courbe.svg)
+
+## Avec des décisions
+
+Revenons au problème complet. On mélange les tangentes et les décisions.
+
+::: {.methode titre="Tangentes et décisions"}
+1. Résoudre le modèle avec les tangentes connues. Il contient des droites et des décisions. On obtient une limite, et un choix de centrales.
+2. Calculer le meilleur partage pour ce choix, avec le théorème de la section 2. On obtient un vrai plan.
+3. Si le meilleur vrai plan est égal à la limite, c'est fini. Sinon, ajouter les tangentes de ce partage, et recommencer.
+:::
+
+| Tour | Limite | Choix | Vrai coût | Meilleur plan |
+|--:|--:|:--|--:|--:|
+| 1 | 500 | C | 860 | 860 |
+| 2 | 580 | A, C | 775 | 775 |
+| 3 | 700 | B | 1 420 | 775 |
+| 4 | **775** | A, C | 775 | **775** |
+
+Au tour 1, on ne connaît aucune tangente : le modèle oublie les carrés. Il croit que C seule coûte $80+7\times60=500$. Au tour 4, la limite rejoint le meilleur plan. Quatre calculs suffisent.
+
+![La limite monte, le meilleur plan descend. Ils se rejoignent au tour 4.](../figures/tours-limite.svg)
+
+::: {#th-tours .theoreme titre="La méthode s'arrête"}
+Si les coûts sont convexes, la méthode ne choisit jamais deux fois les mêmes centrales sans s'arrêter. Elle s'arrête donc toujours, sur un meilleur plan.
+:::
+
+::: {.preuve}
+Supposons que le choix $S$ revienne. On a déjà calculé son meilleur partage $p$, et ajouté ses tangentes. Pour tout partage $r$ entre les centrales de $S$, le modèle compte au moins
+$$\sum_{i\in S}\big(f_i+c_i(p_i)+c_i'(p_i)(r_i-p_i)\big).$$
+Dans la preuve du théorème de la section 2, on a vu que $\sum_ic_i'(p_i)(r_i-p_i)\ge0$. Le modèle compte donc au moins le vrai coût de $S$. La limite est alors au moins égale au coût d'un vrai plan : elle lui est égale, et l'on s'arrête. Il y a un nombre fini de choix, donc un nombre fini de tours.
+:::
+
+# Une meilleure écriture {#ecriture}
+
+Regardons la relaxation : une centrale peut être allumée à moitié. Avec les vraies courbes, la limite est **690,44**. C'est loin de 775.
+
+Où est le problème ? A produit environ 25 mégawatts, et elle est allumée à 63 %. Le modèle paie 63 % du coût fixe. Mais il paie le carré comme si toute la centrale travaillait. Or 63 % d'une centrale qui produit 25 travaille aussi dur qu'une centrale entière qui produit 40. **Il faut compter le carré de $\frac py$, et non celui de $p$.**
+
+::: {#prop-persp .proposition titre="Diviser par la décision"}
+On remplace $p^2$ par $\frac{p^2}y$ (et par 0 si $p=y=0$). Les vrais plans gardent le même coût. Si $0<y<1$, le coût ne diminue jamais.
+:::
+
+::: {.preuve}
+Si $y=1$, alors $\frac{p^2}y=p^2$. Si $y=0$, alors $p=0$, et le coût est nul dans les deux cas. Si $0<y<1$, alors $\frac1y>1$, donc $\frac{p^2}y\ge p^2$.
+:::
+
+Un vrai plan coûte toujours pareil. Seules les fractions deviennent plus chères. La limite monte à **770**. On l'atteint avec $y_A=0{,}75$ et $y_C=1$, et 30 mégawatts chacune.
+
+## Un prix pour l'électricité
+
+Prouvons cette limite à la main. Donnons un prix $\lambda$ au mégawatt, et laissons chaque centrale choisir sa puissance. Elle gagne $\lambda p$, et elle paie ses coûts. Si elle ne peut rien gagner, elle reste éteinte.
+
+::: {#prop-prix .proposition titre="Un prix donne une limite"}
+Soit $G_i(\lambda)$ le plus grand gain de la centrale $i$ si elle s'allume. Tout plan coûte au moins
+$$\lambda D-\sum_i\max\big(0,\,G_i(\lambda)\big).$$
+:::
+
+::: {.preuve}
+Dans un plan, une centrale allumée gagne au plus $G_i(\lambda)$, et une centrale éteinte gagne 0. La somme des gains est $\lambda D$ moins le coût du plan. Elle est donc au plus $\sum_i\max(0,G_i(\lambda))$.
+:::
+
+Prenons $\lambda=13$.
+
+| Centrale | Puissance | Gain |
+|:--|--:|--:|
+| A | 40 | 520 − 520 = 0 |
+| B | 15 | 195 − 430 = −235 |
+| C | 30 | 390 − 380 = 10 |
+
+La limite est $13\times60-10=770$. **À ce prix, A hésite : elle gagne exactement 0.** Si elle s'allume, elle produit 40, et il y a trop d'électricité. Si elle s'éteint, il en manque. Aucun prix ne règle tout, et il reste un écart de 5. C'est le prix du « oui ou non ».
+
+| Écriture | Limite | Écart avec 775 |
+|:----------------|--:|--:|
+| avec $p^2$ | 690,44 | 11 % |
+| avec $\frac{p^2}y$ | 770 | 0,6 % |
+
+Les tangentes marchent aussi avec cette écriture. Pour tout $t$, on a $\frac{p^2}y\ge2t\,p-t^2y$. On multiplie simplement $t^2$ par $y$. L'exercice 10 le démontre.
+
+# Multiplier deux décisions {#produits}
+
+Un maire a un budget de 10. Trois projets coûtent 4, 5 et 6, et rapportent 10, 12 et 14 points. Si l'on fait **ensemble** les projets 1 et 2, on gagne 6 points de plus. L'objectif contient un produit :
+$$10y_1+12y_2+14y_3+6\,y_1y_2 .$$
+
+On remplace le produit par une variable $w$, avec trois inégalités.
+
+::: {#prop-produit .proposition titre="Remplacer un produit de décisions"}
+Si $y_1$ et $y_2$ valent 0 ou 1, et si $w\ge0$, alors
+$$w\le y_1,\qquad w\le y_2,\qquad w\ge y_1+y_2-1$$
+obligent $w$ à être égal à $y_1y_2$.
+:::
+
+::: {.preuve}
+Si une des deux décisions vaut 0, les deux premières inégalités donnent $w\le0$, donc $w=0$. Si les deux valent 1, elles donnent $w\le1$, et la troisième donne $w\ge1$. Donc $w=1$.
+:::
+
+Sans le supplément, on choisit les projets 1 et 3, pour 24. Avec le supplément, les projets 1 et 2 donnent $10+12+6=28$. **Le meilleur choix change.**
+
+On fait de même pour une décision $y$ multipliée par une quantité $x$, avec $0\le x\le u$ :
+$$0\le w\le u\,y,\qquad x-u\,(1-y)\le w\le x .$$
+Si $y=0$, alors $w=0$. Si $y=1$, alors $w=x$.
+
+# Quand la courbe a plusieurs creux {#creux}
+
+Tout ce chapitre utilise la convexité. Voici ce qui arrive sans elle. Cherchons le minimum de
+$$g(x)=\frac{(x-1)^2(x-5)^2}8+x,\qquad0\le x\le6 .$$
+
+![Deux creux. La tangente en 4 passe au-dessus du vrai minimum.](../figures/deux-creux.svg)
+
+La courbe a deux creux. Le plus bas est près de $x=0{,}79$, avec un coût de 0,89. L'autre est près de $x=4{,}68$, avec un coût de 4,85.
+
+- **Une recherche locale se trompe.** Si l'on part de $x=4$ et si l'on descend, on arrive au mauvais creux.
+- **Une tangente se trompe.** En $x=4$, elle dit que le coût en 0,79 est au moins 6,73. Le vrai coût est 0,89. Cette « coupe » élimine le meilleur point.
+
+Il faut alors couper l'intervalle en morceaux, avec une décision pour chaque morceau, et chercher une limite dans chacun. C'est encore l'idée du chapitre 3 : couper, limiter, comparer. Le volume « Optimisation non convexe et globale » étudiera ces problèmes.
+
+::: {.reperes titre="Des tangentes aux logiciels"}
+En 1960, James Kelley étudie des coupes pour des problèmes convexes [@kelley1960]. En 1976, Garth McCormick encadre des fonctions qui ne sont pas convexes [@mccormick1976]. En 1986, Marco Duran et Ignacio Grossmann proposent une méthode avec des approximations extérieures et des décisions entières [@duran1986]. En 2006, Antonio Frangioni et Claudio Gentile étudient des coupes pour des coûts convexes avec des décisions 0 ou 1 [@frangioni2006]. En 2013, Pietro Belotti et ses collègues écrivent une synthèse du domaine [@belotti2013].
+:::
+
+::: {.content-visible when-format="html"}
+```{=html}
+<div class="essai" id="essai"><p class="essai-t">Essayez : fournissez 60 mégawatts</p><p id="es-q">Réglez la puissance de chaque centrale. À 0, la centrale est éteinte. Trouvez le plan le moins cher.</p><div id="es-l"></div><div id="es-t"></div><p id="es-lu" aria-live="polite"></p><div id="es-b" style="display:flex;flex-wrap:wrap;gap:.5rem;margin-top:.7rem"></div></div>
+<script src="../../_commun/essai-centrales.js"></script>
+```
+:::
+
+# Vérifier par le calcul {#calcul}
+
+## Avec R
+
+On cherche le prix qui donne la bonne puissance, pour chaque choix de centrales. Puis on calcule la limite pour trois prix.
+
+```r
+fixe <- c(A = 160, B = 280, C = 80); b <- c(5, 7, 7)
+q <- c(0.1, 0.2, 0.1); maxi <- c(40, 60, 60); besoin <- 60
+# puissance de chaque centrale quand un megawatt de plus vaut prix
+puissance <- function(prix, S)
+  pmin(maxi[S], pmax(0, (prix - b[S]) / (2 * q[S])))
+# on cherche le prix qui donne la puissance voulue
+repartir <- function(S) {
+  if (sum(maxi[S]) < besoin) return(NULL)
+  bas <- 0; haut <- 100
+  for (k in 1:60) {
+    m <- (bas + haut) / 2
+    if (sum(puissance(m, S)) < besoin) bas <- m else haut <- m
+  }
+  p <- puissance(haut, S)
+  list(p = p, cout = sum(fixe[S] + b[S] * p + q[S] * p^2))
+}
+for (n in 1:7) {               # les 7 choix de centrales
+  S <- which(bitwAnd(n, c(1, 2, 4)) > 0)
+  r <- repartir(S)
+  nom <- paste(names(fixe)[S], collapse = " ")
+  if (is.null(r)) cat(nom, ": pas assez de puissance\n") else
+    cat(nom, ": puissances", round(r$p, 2),
+        " cout", round(r$cout, 2), "\n")
+}
+# la limite donnee par un prix : prix * besoin - gains positifs
+limite <- function(prix) {
+  p <- puissance(prix, 1:3)
+  gain <- prix * p - (fixe + b * p + q * p^2)
+  prix * besoin - sum(pmax(0, gain))
+}
+for (prix in 12:14) cat("prix", prix, ": limite", limite(prix), "\n")
+```
+
+::: {.sortie}
+```
+A : pas assez de puissance
+B : puissances 60  cout 1420 
+A B : puissances 40 20  cout 1020 
+C : puissances 60  cout 860 
+A C : puissances 35 25  cout 775 
+B C : puissances 20 40  cout 1020 
+A B C : puissances 30 10 20  cout 1030 
+prix 12 : limite 720 
+prix 13 : limite 770 
+prix 14 : limite 757.5 
+```
+:::
+
+## Avec Python
+
+On programme les tangentes avec les décisions, puis les deux relaxations. À la fin, on essaie 12 centrales, tirées au hasard.
+
+```python
+import numpy as np
+from scipy.optimize import Bounds, LinearConstraint, milp
+def modele(centrales, besoin, tangentes, entier, forte):
+    """Variables : puissances p, décisions y, carrés estimés w."""
+    fixe, b, q, maxi = centrales
+    n = len(fixe)
+    I, O = np.eye(n), np.zeros((n, n))
+    A = [np.r_[np.ones(n), np.zeros(2 * n)],
+         *np.hstack([I, -maxi * I, O])]
+    bas = [besoin] + [-np.inf] * n
+    haut = [besoin] + [0] * n
+    for i, t in tangentes:         # w >= 2 t p - t² (ou t² y)
+        A.append(np.r_[2 * t * I[i], -t * t * forte * I[i], -I[i]])
+        bas.append(-np.inf)
+        haut.append(0 if forte else t * t)
+    r = milp(np.r_[b, fixe, q],
+             constraints=LinearConstraint(np.array(A), bas, haut),
+             bounds=Bounds(0, np.r_[maxi, np.ones(n),
+                                    np.full(n, np.inf)]),
+             integrality=entier * np.repeat([0, 1, 0], n))
+    return r.fun, *np.split(r.x, 3)
+def repartir(centrales, besoin, S):
+    """Meilleure répartition entre les centrales de S."""
+    fixe, b, q, maxi = (v[S] for v in centrales)
+    if maxi.sum() < besoin:
+        return None
+    bas, haut = 0.0, 1000.0
+    for _ in range(80):
+        m = (bas + haut) / 2
+        p = np.clip((m - b) / (2 * q), 0, maxi)
+        bas, haut = (m, haut) if p.sum() < besoin else (bas, m)
+    return p, (fixe + b * p + q * p * p).sum()
+def tours(centrales, besoin, forte, montrer=False):
+    """Tangentes et décisions, tour après tour."""
+    T, mieux, k = [], np.inf, 0
+    while True:
+        k += 1
+        z, p, y, w = modele(centrales, besoin, T, 1, forte)
+        S = np.flatnonzero(y > 0.5)
+        p, cout = repartir(centrales, besoin, S)
+        mieux = min(mieux, cout)
+        if montrer:
+            print("tour", k, ": limite", round(z, 2), " centrales",
+                  "".join("ABC"[i] for i in S),
+                  " coût", round(cout, 2))
+        if mieux - z < 1e-4:
+            return round(float(mieux), 2), k
+        T += list(zip(S, p))
+def relaxation(centrales, besoin, forte):
+    """Limite sans décisions, avec beaucoup de tangentes."""
+    T = [(i, t) for i, u in enumerate(centrales[3])
+         for t in np.linspace(0, u, 241)]
+    return round(modele(centrales, besoin, T, 0, forte)[0], 2)
+C = tuple(map(np.array, ([160, 280, 80], [5, 7, 7], [0.1, 0.2, 0.1],
+                         [40.0, 60, 60])))
+print("minimum et tours :", tours(C, 60, False, montrer=True))
+print("limite simple :", relaxation(C, 60, False),
+      " limite forte :", relaxation(C, 60, True))
+r = np.random.default_rng(4)       # 12 centrales, 300 mégawatts
+C = (r.integers(80, 400, 12), r.integers(4, 10, 12),
+     r.integers(5, 25, 12) / 100, r.integers(4, 9, 12) * 10.0)
+print("12 centrales : limites", relaxation(C, 300, False), "et",
+      relaxation(C, 300, True))
+for forte in (False, True):
+    z, k = tours(C, 300, forte)
+    print("tangentes", "fortes" if forte else "simples", ": minimum",
+          z, " tours", k)
+```
+
+::: {.sortie}
+```
+tour 1 : limite 500.0  centrales C  coût 860.0
+tour 2 : limite 580.0  centrales AC  coût 775.0
+tour 3 : limite 700.0  centrales B  coût 1420.0
+tour 4 : limite 775.0  centrales AC  coût 775.0
+minimum et tours : (775.0, 4)
+limite simple : 690.44  limite forte : 770.0
+12 centrales : limites 4692.65 et 5358.01
+tangentes simples : minimum 5362.19  tours 7
+tangentes fortes : minimum 5362.19  tours 7
+```
+:::
+
+On retrouve les nombres des sections 2, 5 et 6. Avec 12 centrales, la limite simple est à 12 % du minimum. La limite forte est à moins de 0,1 %. **Diviser par $y$ change presque toute la limite.** Le nombre de tours est pourtant le même, 7 : la méthode des tangentes travaille avec des décisions entières, et la division compte surtout pour les fractions.
+
+# Le volume en un tableau {#volume}
+
+Ce chapitre termine le volume. Voici les grandes idées, et l'endroit où les retrouver.
+
+| Question | Idée | Chapitre |
+|:------------------------|:------------------------|--:|
+| Dire « oui ou non » | des variables 0 ou 1 | 1 |
+| Savoir si un plan est bon | la relaxation et les prix | 2 |
+| Prouver le minimum | couper en cas | 3 |
+| Améliorer la limite | des coupes | 4 |
+| Aller vite | cas et coupes ensemble | 5 |
+| Choisir avec un budget | un tableau, un prix | 6 |
+| Servir tout le monde | couvrir, partitionner | 7 |
+| Placer des dépôts | des tailles, un partage | 8 |
+| Produire par lots | un bon $M$, une bonne écriture | 9 |
+| Des coûts courbes | des tangentes, diviser par $y$ | 10 |
+
+Une idée revient partout. **Une méthode exacte a deux mains.** L'une cherche un bon plan. L'autre prouve qu'il n'y a pas mieux.
+
+# Synthèse {#synthese}
+
+::: {.retenir}
+- Entre les centrales allumées, un mégawatt de plus doit coûter autant partout.
+- Des segments donnent un coût trop grand. Des tangentes donnent une limite.
+- Si la pente augmente, des droites suffisent. Si elle diminue, il faut des décisions.
+- On ajoute des tangentes tour après tour, jusqu'à ce que la limite touche le meilleur plan.
+- Remplacer $p^2$ par $\frac{p^2}y$ donne une bien meilleure limite.
+- Un produit de décisions devient trois inégalités.
+- Sans convexité, une tangente peut éliminer le meilleur point.
+:::
+
+# Questions et exercices {#exercices}
+
+## Questions de compréhension
+
+1. Pourquoi un mégawatt de plus doit-il coûter autant chez A et chez C ?
+2. Pourquoi une tangente donne-t-elle une limite, et un segment non ?
+3. Pourquoi une remise demande-t-elle une décision « oui ou non » ?
+4. Que veut dire un écart de 5 entre 770 et 775 ?
+5. Pourquoi la convexité est-elle importante pour les tangentes ?
+
+## Exercices
+
+{{< include ../exercices/_10-enonces.qmd >}}
+
+Les solutions détaillées sont dans un document séparé.
+
+# Références {.unnumbered}
+
+::: {#refs}
+:::
