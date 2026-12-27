@@ -1,0 +1,1703 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="fr" xml:lang="fr"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.11.10">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+<meta name="description" content="Programmation en nombres entiers, chapitre 4.">
+
+<title>Plans coupants – OPTIM</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+/* CSS for citations */
+div.csl-bib-body { }
+div.csl-entry {
+  clear: both;
+  margin-bottom: 0em;
+}
+.hanging-indent div.csl-entry {
+  margin-left:2em;
+  text-indent:-2em;
+}
+div.csl-left-margin {
+  min-width:2em;
+  float:left;
+}
+div.csl-right-inline {
+  margin-left:2em;
+  padding-left:1em;
+}
+div.csl-indent {
+  margin-left: 2em;
+}</style>
+
+
+<script src="../../site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="../../site_libs/quarto-nav/headroom.min.js"></script>
+<script src="../../site_libs/clipboard/clipboard.min.js"></script>
+<script src="../../site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="../../site_libs/quarto-search/fuse.min.js"></script>
+<script src="../../site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="../../">
+<script src="../../site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="../../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="../../site_libs/quarto-html/scrollable-regions/scrollable-regions.js" type="module"></script>
+<script src="../../site_libs/quarto-html/popper.min.js"></script>
+<script src="../../site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="../../site_libs/quarto-html/anchor.min.js"></script>
+<link href="../../site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="../../site_libs/quarto-html/quarto-syntax-highlighting-f464d875ff700da5945df5f7ee5c383a.css" rel="stylesheet" class="quarto-color-scheme" id="quarto-text-highlighting-styles">
+<link href="../../site_libs/quarto-html/quarto-syntax-highlighting-dark-415d9d4835c8cb3f7f86b86795a7156b.css" rel="stylesheet" class="quarto-color-scheme quarto-color-alternate" id="quarto-text-highlighting-styles">
+<link href="../../site_libs/quarto-html/quarto-syntax-highlighting-f464d875ff700da5945df5f7ee5c383a.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
+<script src="../../site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="../../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="../../site_libs/bootstrap/bootstrap-3a33d8d969700d01769455d857638825.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="../../site_libs/bootstrap/bootstrap-dark-b1ff1ba9860619438314f42559710dbe.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<link href="../../site_libs/bootstrap/bootstrap-3a33d8d969700d01769455d857638825.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "navbar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "end",
+  "type": "overlay",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "language": {
+    "search-no-results-text": "Pas de résultats",
+    "search-matching-documents-text": "documents trouvés",
+    "search-copy-link-title": "Copier le lien vers la recherche",
+    "search-hide-matches-text": "Cacher les correspondances additionnelles",
+    "search-more-match-text": "correspondance de plus dans ce document",
+    "search-more-matches-text": "correspondances de plus dans ce document",
+    "search-clear-button-title": "Effacer",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Annuler",
+    "search-submit-button-title": "Envoyer",
+    "search-label": "Recherche"
+  }
+}</script>
+
+
+<link rel="stylesheet" href="../../_commun/jetons.css">
+<link rel="stylesheet" href="../../_commun/site.css">
+<link rel="canonical" href="https://kebhic.github.io/optim/lire/ent/04-coupes.html">
+</head>
+
+<body class="nav-fixed chapitre lecture quarto-light"><a id="quarto-skip-link" class="visually-hidden-focusable" href="#quarto-document-content">Aller au contenu principal</a><script id="quarto-html-before-body" type="application/javascript">
+    const toggleBodyColorMode = (bsSheetEl) => {
+      const mode = bsSheetEl.getAttribute("data-mode");
+      const bodyEl = window.document.querySelector("body");
+      if (mode === "dark") {
+        bodyEl.classList.add("quarto-dark");
+        bodyEl.classList.remove("quarto-light");
+      } else {
+        bodyEl.classList.add("quarto-light");
+        bodyEl.classList.remove("quarto-dark");
+      }
+    }
+    const toggleBodyColorPrimary = () => {
+      const bsSheetEl = window.document.querySelector("link#quarto-bootstrap:not([rel=disabled-stylesheet])");
+      if (bsSheetEl) {
+        toggleBodyColorMode(bsSheetEl);
+      }
+    }
+    const setColorSchemeToggle = (alternate) => {
+      const toggles = window.document.querySelectorAll('.quarto-color-scheme-toggle');
+      for (let i=0; i < toggles.length; i++) {
+        const toggle = toggles[i];
+        if (toggle) {
+          toggle.setAttribute("aria-checked", alternate ? "true" : "false");
+          if (alternate) {
+            toggle.classList.add("alternate");
+          } else {
+            toggle.classList.remove("alternate");
+          }
+        }
+      }
+    };
+    const toggleColorMode = (alternate) => {
+      // Switch the stylesheets
+      const primaryStylesheets = window.document.querySelectorAll('link.quarto-color-scheme:not(.quarto-color-alternate)');
+      const alternateStylesheets = window.document.querySelectorAll('link.quarto-color-scheme.quarto-color-alternate');
+      manageTransitions('#quarto-margin-sidebar .nav-link', false);
+      if (alternate) {
+        // note: dark is layered on light, we don't disable primary!
+        enableStylesheet(alternateStylesheets);
+        for (const sheetNode of alternateStylesheets) {
+          if (sheetNode.id === "quarto-bootstrap") {
+            toggleBodyColorMode(sheetNode);
+          }
+        }
+      } else {
+        disableStylesheet(alternateStylesheets);
+        enableStylesheet(primaryStylesheets)
+        toggleBodyColorPrimary();
+      }
+      manageTransitions('#quarto-margin-sidebar .nav-link', true);
+      // Switch the toggles
+      setColorSchemeToggle(alternate)
+    }
+    // Hack to workaround the fact that safari doesn't
+    // properly recolor the scrollbar when toggling (#1455).
+    // Not run on load: stylesheets are set before first paint there, and
+    // scrolling would undo the scroll to a URL fragment (#14973).
+    // The one pixel nudge keeps the reader where they were.
+    const refreshSafariScrollbar = () => {
+      if (navigator.userAgent.indexOf('Safari') > 0 && navigator.userAgent.indexOf('Chrome') == -1) {
+        manageTransitions("body", false);
+        const scrollY = window.scrollY;
+        window.scrollTo(0, scrollY > 0 ? scrollY - 1 : 1);
+        setTimeout(() => {
+          window.scrollTo(0, scrollY);
+          manageTransitions("body", true);
+        }, 40);
+      }
+    }
+    const disableStylesheet = (stylesheets) => {
+      for (let i=0; i < stylesheets.length; i++) {
+        const stylesheet = stylesheets[i];
+        stylesheet.rel = 'disabled-stylesheet';
+      }
+    }
+    const enableStylesheet = (stylesheets) => {
+      for (let i=0; i < stylesheets.length; i++) {
+        const stylesheet = stylesheets[i];
+        if(stylesheet.rel !== 'stylesheet') { // for Chrome, which will still FOUC without this check
+          stylesheet.rel = 'stylesheet';
+        }
+      }
+    }
+    const manageTransitions = (selector, allowTransitions) => {
+      const els = window.document.querySelectorAll(selector);
+      for (let i=0; i < els.length; i++) {
+        const el = els[i];
+        if (allowTransitions) {
+          el.classList.remove('notransition');
+        } else {
+          el.classList.add('notransition');
+        }
+      }
+    }
+    const isFileUrl = () => {
+      return window.location.protocol === 'file:';
+    }
+    const hasAlternateSentinel = () => {
+      let styleSentinel = getColorSchemeSentinel();
+      if (styleSentinel !== null) {
+        return styleSentinel === "alternate";
+      } else {
+        return false;
+      }
+    }
+    const setStyleSentinel = (alternate) => {
+      const value = alternate ? "alternate" : "default";
+      if (!isFileUrl()) {
+        window.localStorage.setItem("quarto-color-scheme", value);
+      } else {
+        localAlternateSentinel = value;
+      }
+    }
+    const getColorSchemeSentinel = () => {
+      if (!isFileUrl()) {
+        const storageValue = window.localStorage.getItem("quarto-color-scheme");
+        return storageValue != null ? storageValue : localAlternateSentinel;
+      } else {
+        return localAlternateSentinel;
+      }
+    }
+    const toggleGiscusIfUsed = (isAlternate, darkModeDefault) => {
+      const baseTheme = document.querySelector('#giscus-base-theme')?.value ?? 'light';
+      const alternateTheme = document.querySelector('#giscus-alt-theme')?.value ?? 'dark';
+      let newTheme = '';
+      if(authorPrefersDark) {
+        newTheme = isAlternate ? baseTheme : alternateTheme;
+      } else {
+        newTheme = isAlternate ? alternateTheme : baseTheme;
+      }
+      const changeGiscusTheme = () => {
+        // From: https://github.com/giscus/giscus/issues/336
+        const sendMessage = (message) => {
+          const iframe = document.querySelector('iframe.giscus-frame');
+          if (!iframe) return;
+          iframe.contentWindow.postMessage({ giscus: message }, 'https://giscus.app');
+        }
+        sendMessage({
+          setConfig: {
+            theme: newTheme
+          }
+        });
+      }
+      const isGiscussLoaded = window.document.querySelector('iframe.giscus-frame') !== null;
+      if (isGiscussLoaded) {
+        changeGiscusTheme();
+      }
+    };
+    const authorPrefersDark = false;
+    const queryPrefersDark = window.matchMedia('(prefers-color-scheme: dark)');
+    const darkModeDefault = queryPrefersDark.matches;
+      document.querySelector('link#quarto-text-highlighting-styles.quarto-color-scheme-extra').rel = 'disabled-stylesheet';
+      document.querySelector('link#quarto-bootstrap.quarto-color-scheme-extra').rel = 'disabled-stylesheet';
+    let localAlternateSentinel = darkModeDefault ? 'alternate' : 'default';
+    // Dark / light mode switch
+    window.quartoToggleColorScheme = () => {
+      // Read the current dark / light value
+      let toAlternate = !hasAlternateSentinel();
+      toggleColorMode(toAlternate);
+      refreshSafariScrollbar();
+      setStyleSentinel(toAlternate);
+      toggleGiscusIfUsed(toAlternate, darkModeDefault);
+      window.dispatchEvent(new Event('resize'));
+    };
+    queryPrefersDark.addEventListener("change", e => {
+      if(window.localStorage.getItem("quarto-color-scheme") !== null)
+        return;
+      const alternate = e.matches
+      toggleColorMode(alternate);
+      refreshSafariScrollbar();
+      localAlternateSentinel = e.matches ? 'alternate' : 'default'; // this is used alongside local storage!
+      toggleGiscusIfUsed(alternate, darkModeDefault);
+    });
+    // Switch to dark mode if need be
+    if (hasAlternateSentinel()) {
+      toggleColorMode(true);
+    } else {
+      toggleColorMode(false);
+    }
+  </script>
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+    <nav class="navbar navbar-expand-lg " data-bs-theme="dark" aria-label="Site web">
+      <div class="navbar-container container-fluid">
+      <div class="navbar-brand-container mx-auto">
+    <a class="navbar-brand" href="../../index.html">
+    <span class="navbar-title">OPTIM</span>
+    </a>
+  </div>
+          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" aria-expanded="false" aria-label="Basculer la navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+  <span class="navbar-toggler-icon"></span>
+</button>
+          <div class="collapse navbar-collapse" id="navbarCollapse">
+            <ul class="navbar-nav navbar-nav-scroll me-auto">
+  <li class="nav-item">
+    <a class="nav-link" href="../../collections/index.html"> 
+<span class="menu-text">Collections</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../parcours.html"> 
+<span class="menu-text">Parcours</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../applications.html"> 
+<span class="menu-text">Applications</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../logiciels.html"> 
+<span class="menu-text">Logiciels</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../documents.html"> 
+<span class="menu-text">Documents</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../projet/index.html"> 
+<span class="menu-text">Le projet</span></a>
+  </li>  
+</ul>
+          </div> <!-- /navcollapse -->
+            <div class="quarto-navbar-tools">
+  <button type="button" role="switch" aria-checked="false" class="quarto-color-scheme-toggle quarto-navigation-tool  px-1" onclick="window.quartoToggleColorScheme(); return false;" title="Basculer le mode sombre" aria-label="Basculer le mode sombre"><i class="bi"></i></button>
+</div>
+            <div id="quarto-search" class="" title="Recherche"></div>
+      </div> <!-- /container-fluid -->
+    </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article page-navbar">
+<!-- sidebar -->
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" aria-labelledby="toc-title" class="toc-active">
+    <h2 id="toc-title">Dans ce chapitre</h2>
+   
+  <ul class="collapse">
+  <li><a href="#probleme" id="toc-probleme" class="nav-link active" data-scroll-target="#probleme">Une autre idée</a></li>
+  <li><a href="#coupe" id="toc-coupe" class="nav-link" data-scroll-target="#coupe">Enlever une fraction, garder tous les plans</a></li>
+  <li><a href="#gomory" id="toc-gomory" class="nav-link" data-scroll-target="#gomory">La coupe de Gomory</a></li>
+  <li><a href="#arrondir" id="toc-arrondir" class="nav-link" data-scroll-target="#arrondir">Additionner, puis arrondir</a></li>
+  <li><a href="#liens" id="toc-liens" class="nav-link" data-scroll-target="#liens">Retour aux dépôts&nbsp;: seulement les liens utiles</a></li>
+  <li><a href="#triangle" id="toc-triangle" class="nav-link" data-scroll-target="#triangle">Une coupe qui finit le travail</a></li>
+  <li><a href="#limites" id="toc-limites" class="nav-link" data-scroll-target="#limites">Les coupes suffisent-elles&nbsp;?</a></li>
+  <li><a href="#calcul" id="toc-calcul" class="nav-link" data-scroll-target="#calcul">Vérifier par le calcul</a>
+  <ul class="collapse">
+  <li><a href="#avec-r" id="toc-avec-r" class="nav-link" data-scroll-target="#avec-r">Avec R</a></li>
+  <li><a href="#avec-python" id="toc-avec-python" class="nav-link" data-scroll-target="#avec-python">Avec Python</a></li>
+  </ul></li>
+  <li><a href="#synthese" id="toc-synthese" class="nav-link" data-scroll-target="#synthese">Synthèse</a></li>
+  <li><a href="#exercices" id="toc-exercices" class="nav-link" data-scroll-target="#exercices">Questions et exercices</a>
+  <ul class="collapse">
+  <li><a href="#questions-de-compréhension" id="toc-questions-de-compréhension" class="nav-link" data-scroll-target="#questions-de-compréhension">Questions de compréhension</a></li>
+  <li><a href="#exercices-1" id="toc-exercices-1" class="nav-link" data-scroll-target="#exercices-1">Exercices</a></li>
+  </ul></li>
+  <li><a href="#références" id="toc-références" class="nav-link" data-scroll-target="#références">Références</a></li>
+  </ul>
+</nav>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content" tabindex="-1">
+
+
+<header id="title-block-header" class="quarto-title-block default">
+<div class="quarto-title">
+<h1 class="title">Plans coupants</h1>
+</div>
+
+<div>
+  <div class="description">
+    Programmation en nombres entiers, chapitre 4.
+  </div>
+</div>
+
+
+<div class="quarto-title-meta">
+
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<nav class="langues" aria-label="Langue"><ul><li><span aria-current="true" lang="fr">FR</span></li><li><a href="../../en/index.html" lang="en" hreflang="en" title="English">EN</a></li></ul></nav><nav class="fil" aria-label="Fil d’Ariane"><ol><li><a href="../../volumes/ent.html">Programmation en nombres entiers</a></li><li aria-current="page">Plans coupants</li></ol></nav><script defer="" src="../../_commun/site.js"></script>
+<div class="autour"><a class="bt bt-1" href="../../telechargements/ENT-04-NOT.pdf">Télécharger le PDF</a><a href="../../documents/ent-04-bea.html">Beamer</a><a href="../../documents/ent-04-ani.html">Animation</a><a href="../../documents/ent-04-exe.html">Exercices</a><a href="../../documents/ent-04-cor.html">Corrigés</a><a href="../../documents/ent-04-cod.html">Code</a></div>
+<div class="objectifs enonce">
+<p>Objectifs</p>
+<p>Après ce chapitre, vous saurez&nbsp;:</p>
+<ul>
+<li>dire si une contrainte est une coupe&nbsp;;</li>
+<li>lire une coupe de Gomory dans une ligne du simplexe&nbsp;;</li>
+<li>trouver une coupe en additionnant des contraintes, puis en arrondissant&nbsp;;</li>
+<li>ajouter seulement les contraintes utiles, tour par tour&nbsp;;</li>
+<li>expliquer pourquoi les coupes ne suffisent pas toujours.</li>
+</ul>
+<p>Il faut connaître la limite faible et la limite forte du chapitre 2. La section 3 utilise les équations du simplexe, du volume «&nbsp;Programmation linéaire&nbsp;».</p>
+</div>
+<section id="probleme" class="level1">
+<h1>Une autre idée</h1>
+<p>Au chapitre 3, une fraction gênait. Nous avons coupé le problème en deux cas. Il y a une autre idée&nbsp;: <strong>ajouter une contrainte</strong> qui enlève la fraction, et qui garde tous les plans entiers. On n’a alors qu’un seul problème.</p>
+<div class="attention enonce">
+<p>Attention <em>Coupure ou coupe ?</em></p>
+<p>Une <strong>coupure</strong> (chapitre 3) partage un cas en deux cas. Une <strong>coupe</strong> (ce chapitre) ajoute une contrainte. Les deux mots se ressemblent, mais les idées sont différentes.</p>
+</div>
+<p>Commençons par un petit exemple. Un atelier fabrique <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>x</mi><annotation encoding="application/x-tex">x</annotation></semantics></math> tables et <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>y</mi><annotation encoding="application/x-tex">y</annotation></semantics></math> armoires par jour. Les nombres sont fictifs.</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th style="text-align: left;"></th>
+<th style="text-align: right;">Table</th>
+<th style="text-align: right;">Armoire</th>
+<th style="text-align: right;">Disponible</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Bois</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">8</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Heures</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">11</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Gain</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">5</td>
+<td style="text-align: right;"></td>
+</tr>
+</tbody>
+</table>
+<p>On veut le plus grand gain&nbsp;: <math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mtable><mtr><mtd columnalign="right" style="text-align: right; padding-right: 0"><mrow><mi mathvariant="normal">max</mi><mo>⁡</mo></mrow><mspace width="0.222em"></mspace></mtd><mtd columnalign="left" style="text-align: left; padding-left: 0"><mn>2</mn><mi>x</mi><mo>+</mo><mn>5</mn><mi>y</mi></mtd></mtr><mtr><mtd columnalign="right" style="text-align: right; padding-right: 0"></mtd><mtd columnalign="left" style="text-align: left; padding-left: 0"><mi>x</mi><mo>+</mo><mn>3</mn><mi>y</mi><mo>≤</mo><mn>8</mn><mo>,</mo><mspace width="1.0em"></mspace><mn>2</mn><mi>x</mi><mo>+</mo><mn>4</mn><mi>y</mi><mo>≤</mo><mn>11</mn><mo>,</mo></mtd></mtr><mtr><mtd columnalign="right" style="text-align: right; padding-right: 0"></mtd><mtd columnalign="left" style="text-align: left; padding-left: 0"><mi>x</mi><mo>,</mo><mi>y</mi><mo>≥</mo><mn>0</mn><mspace width="0.222em"></mspace><mtext mathvariant="normal">entiers</mtext><mi>.</mi></mtd></mtr></mtable><annotation encoding="application/x-tex">\begin{aligned}\max\ &amp;2x+5y\\&amp;x+3y\le8,\quad 2x+4y\le11,\\&amp;x,y\ge0\ \text{entiers}.\end{aligned}</annotation></semantics></math></p>
+<p>Sans la condition «&nbsp;entiers&nbsp;», la meilleure solution est <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi><mo>=</mo><mtext mathvariant="normal">0,5</mtext></mrow><annotation encoding="application/x-tex">x=\text{0,5}</annotation></semantics></math> et <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>y</mi><mo>=</mo><mtext mathvariant="normal">2,5</mtext></mrow><annotation encoding="application/x-tex">y=\text{2,5}</annotation></semantics></math>, pour un gain de 13,5. On ne peut pas fabriquer une demi-table. Ici, on cherche un maximum. La relaxation donne donc une borne <strong>haute</strong>&nbsp;: personne ne gagne plus de 13,5.</p>
+</section>
+<section id="coupe" class="level1">
+<h1>Enlever une fraction, garder tous les plans</h1>
+<div id="defi-coupe" class="definition enonce">
+<p>Définition 4.1 <em>Contrainte valable et coupe</em></p>
+<p>Une contrainte est <strong>valable</strong> si tous les plans entiers la respectent. Une <strong>coupe</strong> est une contrainte valable que la solution de la relaxation ne respecte pas.</p>
+</div>
+<p>Il faut donc vérifier deux choses. La contrainte garde <strong>tous</strong> les plans entiers. Et elle enlève la fraction.</p>
+<p><strong>Une première coupe.</strong> Avec des nombres entiers, <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><mi>x</mi><mo>+</mo><mn>4</mn><mi>y</mi></mrow><annotation encoding="application/x-tex">2x+4y</annotation></semantics></math> est un nombre pair. Il ne peut pas valoir 11. Il vaut donc au plus 10, et <math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi><mo>+</mo><mn>2</mn><mi>y</mi><mo>≤</mo><mn>5</mn><mi>.</mi></mrow><annotation encoding="application/x-tex">x+2y\le5.</annotation></semantics></math> Tous les plans entiers la respectent. La solution <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mtext mathvariant="normal">0,5</mtext><mspace width="0.167em"></mspace><mo>;</mo><mtext mathvariant="normal">2,5</mtext><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(\text{0,5}\,;\text{2,5})</annotation></semantics></math> donne <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mtext mathvariant="normal">0,5</mtext><mo>+</mo><mn>5</mn><mo>=</mo><mtext mathvariant="normal">5,5</mtext><mo>&gt;</mo><mn>5</mn></mrow><annotation encoding="application/x-tex">\text{0,5}+5=\text{5,5}&gt;5</annotation></semantics></math>. C’est une coupe.</p>
+<p>On ajoute cette contrainte. La nouvelle solution est <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">x=0</annotation></semantics></math> et <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>y</mi><mo>=</mo><mtext mathvariant="normal">2,5</mtext></mrow><annotation encoding="application/x-tex">y=\text{2,5}</annotation></semantics></math>, pour un gain de 12,5.</p>
+<p><strong>Une deuxième coupe.</strong> Le bois donne <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>3</mn><mi>y</mi><mo>≤</mo><mn>8</mn></mrow><annotation encoding="application/x-tex">3y\le8</annotation></semantics></math>, donc <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>y</mi><mo>≤</mo><mtext mathvariant="normal">2,67</mtext></mrow><annotation encoding="application/x-tex">y\le\text{2,67}</annotation></semantics></math>. Avec <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>y</mi><annotation encoding="application/x-tex">y</annotation></semantics></math> entier, <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>y</mi><mo>≤</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">y\le2</annotation></semantics></math>. C’est une coupe, car <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mtext mathvariant="normal">2,5</mtext><mo>&gt;</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">\text{2,5}&gt;2</annotation></semantics></math>. La nouvelle solution est <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">x=1</annotation></semantics></math> et <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>y</mi><mo>=</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">y=2</annotation></semantics></math>, pour un gain de 12.</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th style="text-align: right;">Étape</th>
+<th style="text-align: left;">Coupe ajoutée</th>
+<th style="text-align: right;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>x</mi><annotation encoding="application/x-tex">x</annotation></semantics></math></th>
+<th style="text-align: right;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>y</mi><annotation encoding="application/x-tex">y</annotation></semantics></math></th>
+<th style="text-align: right;">Gain</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: right;">0</td>
+<td style="text-align: left;">aucune</td>
+<td style="text-align: right;">0,5</td>
+<td style="text-align: right;">2,5</td>
+<td style="text-align: right;">13,5</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">1</td>
+<td style="text-align: left;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi><mo>+</mo><mn>2</mn><mi>y</mi><mo>≤</mo><mn>5</mn></mrow><annotation encoding="application/x-tex">x+2y\le5</annotation></semantics></math></td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">2,5</td>
+<td style="text-align: right;">12,5</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">2</td>
+<td style="text-align: left;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>y</mi><mo>≤</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">y\le2</annotation></semantics></math></td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">12</td>
+</tr>
+</tbody>
+</table>
+<figure id="" class="figure"><svg xmlns="http://www.w3.org/2000/svg" class="fig" viewbox="0 0 760 232" role="img" aria-label="Trois dessins du domaine : deux coupes enlèvent les solutions en fractions et gardent les 12 points entiers"><polygon points="26.0,196.0 229.5,196.0 44.5,78.5 26.0,70.7" fill="var(--domaine)" fill-opacity="0.22"></polygon><polyline points="26.0,196.0 229.5,196.0 44.5,78.5 26.0,70.7 26.0,196.0" fill="none" stroke="var(--domaine)" stroke-width="3" stroke-linejoin="round"></polyline><circle cx="26.0" cy="196.0" r="5" fill="var(--texte)"></circle><circle cx="26.0" cy="149.0" r="5" fill="var(--texte)"></circle><circle cx="26.0" cy="102.0" r="5" fill="var(--texte)"></circle><circle cx="63.0" cy="196.0" r="5" fill="var(--texte)"></circle><circle cx="63.0" cy="149.0" r="5" fill="var(--texte)"></circle><circle cx="63.0" cy="102.0" r="5" fill="var(--texte)"></circle><circle cx="100.0" cy="196.0" r="5" fill="var(--texte)"></circle><circle cx="100.0" cy="149.0" r="5" fill="var(--texte)"></circle><circle cx="137.0" cy="196.0" r="5" fill="var(--texte)"></circle><circle cx="137.0" cy="149.0" r="5" fill="var(--texte)"></circle><circle cx="174.0" cy="196.0" r="5" fill="var(--texte)"></circle><circle cx="211.0" cy="196.0" r="5" fill="var(--texte)"></circle><circle cx="44.5" cy="78.5" r="8.5" fill="var(--fond)" stroke="var(--erreur)" stroke-width="3"></circle><text x="26.0" y="26.0" text-anchor="start" style="font:600 18px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">Au départ</text><text x="26.0" y="48.0" text-anchor="start" style="font:400 17px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte2)">gain 13,5</text><text x="26.0" y="220.0" text-anchor="middle" style="font:400 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte2)">0</text><text x="63.0" y="220.0" text-anchor="middle" style="font:400 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte2)">1</text><text x="100.0" y="220.0" text-anchor="middle" style="font:400 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte2)">2</text><text x="137.0" y="220.0" text-anchor="middle" style="font:400 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte2)">3</text><text x="174.0" y="220.0" text-anchor="middle" style="font:400 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte2)">4</text><text x="211.0" y="220.0" text-anchor="middle" style="font:400 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte2)">5</text><polyline points="278.0,196.0 481.5,196.0 296.5,78.5 278.0,70.7 278.0,196.0" fill="none" stroke="var(--texte2)" stroke-width="1.5" stroke-dasharray="5 4" stroke-linejoin="round"></polyline><polygon points="278.0,196.0 463.0,196.0 278.0,78.5" fill="var(--domaine)" fill-opacity="0.22"></polygon><polyline points="278.0,196.0 463.0,196.0 278.0,78.5 278.0,196.0" fill="none" stroke="var(--domaine)" stroke-width="3" stroke-linejoin="round"></polyline><circle cx="278.0" cy="196.0" r="5" fill="var(--texte)"></circle><circle cx="278.0" cy="149.0" r="5" fill="var(--texte)"></circle><circle cx="278.0" cy="102.0" r="5" fill="var(--texte)"></circle><circle cx="315.0" cy="196.0" r="5" fill="var(--texte)"></circle><circle cx="315.0" cy="149.0" r="5" fill="var(--texte)"></circle><circle cx="315.0" cy="102.0" r="5" fill="var(--texte)"></circle><circle cx="352.0" cy="196.0" r="5" fill="var(--texte)"></circle><circle cx="352.0" cy="149.0" r="5" fill="var(--texte)"></circle><circle cx="389.0" cy="196.0" r="5" fill="var(--texte)"></circle><circle cx="389.0" cy="149.0" r="5" fill="var(--texte)"></circle><circle cx="426.0" cy="196.0" r="5" fill="var(--texte)"></circle><circle cx="463.0" cy="196.0" r="5" fill="var(--texte)"></circle><circle cx="278.0" cy="78.5" r="8.5" fill="var(--fond)" stroke="var(--erreur)" stroke-width="3"></circle><text x="278.0" y="26.0" text-anchor="start" style="font:600 18px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">x + 2y ≤ 5</text><text x="278.0" y="48.0" text-anchor="start" style="font:400 17px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte2)">gain 12,5</text><text x="278.0" y="220.0" text-anchor="middle" style="font:400 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte2)">0</text><text x="315.0" y="220.0" text-anchor="middle" style="font:400 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte2)">1</text><text x="352.0" y="220.0" text-anchor="middle" style="font:400 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte2)">2</text><text x="389.0" y="220.0" text-anchor="middle" style="font:400 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte2)">3</text><text x="426.0" y="220.0" text-anchor="middle" style="font:400 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte2)">4</text><text x="463.0" y="220.0" text-anchor="middle" style="font:400 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte2)">5</text><polyline points="530.0,196.0 715.0,196.0 530.0,78.5 530.0,196.0" fill="none" stroke="var(--texte2)" stroke-width="1.5" stroke-dasharray="5 4" stroke-linejoin="round"></polyline><polygon points="530.0,196.0 715.0,196.0 567.0,102.0 530.0,102.0" fill="var(--domaine)" fill-opacity="0.22"></polygon><polyline points="530.0,196.0 715.0,196.0 567.0,102.0 530.0,102.0 530.0,196.0" fill="none" stroke="var(--domaine)" stroke-width="3" stroke-linejoin="round"></polyline><circle cx="530.0" cy="196.0" r="5" fill="var(--texte)"></circle><circle cx="530.0" cy="149.0" r="5" fill="var(--texte)"></circle><circle cx="530.0" cy="102.0" r="5" fill="var(--texte)"></circle><circle cx="567.0" cy="196.0" r="5" fill="var(--texte)"></circle><circle cx="567.0" cy="149.0" r="5" fill="var(--texte)"></circle><circle cx="567.0" cy="102.0" r="5" fill="var(--texte)"></circle><circle cx="604.0" cy="196.0" r="5" fill="var(--texte)"></circle><circle cx="604.0" cy="149.0" r="5" fill="var(--texte)"></circle><circle cx="641.0" cy="196.0" r="5" fill="var(--texte)"></circle><circle cx="641.0" cy="149.0" r="5" fill="var(--texte)"></circle><circle cx="678.0" cy="196.0" r="5" fill="var(--texte)"></circle><circle cx="715.0" cy="196.0" r="5" fill="var(--texte)"></circle><circle cx="567.0" cy="102.0" r="8.5" fill="var(--optimum)" stroke="var(--suropt)" stroke-width="3"></circle><text x="530.0" y="26.0" text-anchor="start" style="font:600 18px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">y ≤ 2</text><text x="530.0" y="48.0" text-anchor="start" style="font:400 17px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte2)">gain 12</text><text x="530.0" y="220.0" text-anchor="middle" style="font:400 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte2)">0</text><text x="567.0" y="220.0" text-anchor="middle" style="font:400 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte2)">1</text><text x="604.0" y="220.0" text-anchor="middle" style="font:400 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte2)">2</text><text x="641.0" y="220.0" text-anchor="middle" style="font:400 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte2)">3</text><text x="678.0" y="220.0" text-anchor="middle" style="font:400 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte2)">4</text><text x="715.0" y="220.0" text-anchor="middle" style="font:400 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte2)">5</text></svg><figcaption>
+<strong>Figure&nbsp;4.1.</strong> Les deux coupes. Les douze points entiers restent toujours dans le domaine.
+</figcaption></figure>
+<p>La solution est entière. <strong>C’est donc le meilleur plan entier.</strong> On peut le vérifier en une ligne&nbsp;: <math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><mi>x</mi><mo>+</mo><mn>5</mn><mi>y</mi><mo>=</mo><mn>2</mn><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo>+</mo><mn>2</mn><mi>y</mi><mo stretchy="false" form="postfix">)</mo><mo>+</mo><mi>y</mi><mo>≤</mo><mn>2</mn><mo>×</mo><mn>5</mn><mo>+</mo><mn>2</mn><mo>=</mo><mn>12</mn><mi>.</mi></mrow><annotation encoding="application/x-tex">2x+5y=2(x+2y)+y\le2\times5+2=12.</annotation></semantics></math></p>
+<p>Ici, nous avons trouvé les coupes avec une astuce. Il nous faut une méthode.</p>
+</section>
+<section id="gomory" class="level1">
+<h1>La coupe de Gomory</h1>
+<p>Dans le simplexe, on ajoute des <strong>écarts</strong>. Soit <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>s</mi><annotation encoding="application/x-tex">s</annotation></semantics></math> le bois qui reste, et <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>t</mi><annotation encoding="application/x-tex">t</annotation></semantics></math> les heures qui restent&nbsp;: <math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi><mo>+</mo><mn>3</mn><mi>y</mi><mo>+</mo><mi>s</mi><mo>=</mo><mn>8</mn><mo>,</mo><mspace width="2.0em"></mspace><mn>2</mn><mi>x</mi><mo>+</mo><mn>4</mn><mi>y</mi><mo>+</mo><mi>t</mi><mo>=</mo><mn>11</mn><mi>.</mi></mrow><annotation encoding="application/x-tex">x+3y+s=8,\qquad 2x+4y+t=11.</annotation></semantics></math> Si <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>x</mi><annotation encoding="application/x-tex">x</annotation></semantics></math> et <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>y</mi><annotation encoding="application/x-tex">y</annotation></semantics></math> sont entiers, <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>s</mi><annotation encoding="application/x-tex">s</annotation></semantics></math> et <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>t</mi><annotation encoding="application/x-tex">t</annotation></semantics></math> sont entiers aussi.</p>
+<p>À la solution <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mtext mathvariant="normal">0,5</mtext><mspace width="0.167em"></mspace><mo>;</mo><mtext mathvariant="normal">2,5</mtext><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(\text{0,5}\,;\text{2,5})</annotation></semantics></math>, on utilise tout&nbsp;: <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>s</mi><mo>=</mo><mi>t</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">s=t=0</annotation></semantics></math>. Écrivons <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>y</mi><annotation encoding="application/x-tex">y</annotation></semantics></math> avec <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>s</mi><annotation encoding="application/x-tex">s</annotation></semantics></math> et <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>t</mi><annotation encoding="application/x-tex">t</annotation></semantics></math>. On prend deux fois la première équation, moins la seconde&nbsp;: <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><mi>y</mi><mo>+</mo><mn>2</mn><mi>s</mi><mo>−</mo><mi>t</mi><mo>=</mo><mn>5</mn></mrow><annotation encoding="application/x-tex">2y+2s-t=5</annotation></semantics></math>. Donc <math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>y</mi><mo>+</mo><mi>s</mi><mo>−</mo><mstyle displaystyle="false"><mfrac><mn>1</mn><mn>2</mn></mfrac></mstyle><mi>t</mi><mo>=</mo><mstyle displaystyle="false"><mfrac><mn>5</mn><mn>2</mn></mfrac></mstyle><mi>.</mi></mrow><annotation encoding="application/x-tex">y+s-\tfrac12t=\tfrac52.</annotation></semantics></math></p>
+<p>Séparons chaque nombre en deux&nbsp;: un entier, et une partie entre 0 et 1. On écrit <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><mfrac><mn>1</mn><mn>2</mn></mfrac><mo>=</mo><mi>−</mi><mn>1</mn><mo>+</mo><mfrac><mn>1</mn><mn>2</mn></mfrac></mrow><annotation encoding="application/x-tex">-\frac12=-1+\frac12</annotation></semantics></math> et <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mfrac><mn>5</mn><mn>2</mn></mfrac><mo>=</mo><mn>2</mn><mo>+</mo><mfrac><mn>1</mn><mn>2</mn></mfrac></mrow><annotation encoding="application/x-tex">\frac52=2+\frac12</annotation></semantics></math>. On met les entiers à gauche&nbsp;: <math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>y</mi><mo>+</mo><mi>s</mi><mo>−</mo><mi>t</mi><mo>−</mo><mn>2</mn><mo>=</mo><mstyle displaystyle="false"><mfrac><mn>1</mn><mn>2</mn></mfrac></mstyle><mo>−</mo><mstyle displaystyle="false"><mfrac><mn>1</mn><mn>2</mn></mfrac></mstyle><mi>t</mi><mi>.</mi></mrow><annotation encoding="application/x-tex">y+s-t-2=\tfrac12-\tfrac12t.</annotation></semantics></math></p>
+<p>À gauche, le nombre est entier. À droite, il est au plus <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mfrac><mn>1</mn><mn>2</mn></mfrac><annotation encoding="application/x-tex">\frac12</annotation></semantics></math>, car <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>t</mi><mo>≥</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">t\ge0</annotation></semantics></math>. <strong>Un entier qui est au plus <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mfrac><mn>1</mn><mn>2</mn></mfrac><annotation encoding="application/x-tex">\frac12</annotation></semantics></math> est au plus 0.</strong> Donc <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mfrac><mn>1</mn><mn>2</mn></mfrac><mo>−</mo><mfrac><mn>1</mn><mn>2</mn></mfrac><mi>t</mi><mo>≤</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">\frac12-\frac12t\le0</annotation></semantics></math>, c’est-à-dire <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>t</mi><mo>≥</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">t\ge1</annotation></semantics></math>.</p>
+<p>Que veut dire <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>t</mi><mo>≥</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">t\ge1</annotation></semantics></math>&nbsp;? Il reste au moins une heure. Donc <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><mi>x</mi><mo>+</mo><mn>4</mn><mi>y</mi><mo>≤</mo><mn>10</mn></mrow><annotation encoding="application/x-tex">2x+4y\le10</annotation></semantics></math>, et <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi><mo>+</mo><mn>2</mn><mi>y</mi><mo>≤</mo><mn>5</mn></mrow><annotation encoding="application/x-tex">x+2y\le5</annotation></semantics></math>. <strong>C’est notre première coupe.</strong></p>
+<p>Notons <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">⌊</mo><mi>a</mi><mo stretchy="false" form="postfix">⌋</mo></mrow><annotation encoding="application/x-tex">\lfloor a\rfloor</annotation></semantics></math> le plus grand entier inférieur ou égal à <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>a</mi><annotation encoding="application/x-tex">a</annotation></semantics></math>, et <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">{</mo><mi>a</mi><mo stretchy="false" form="postfix">}</mo><mo>=</mo><mi>a</mi><mo>−</mo><mo stretchy="false" form="prefix">⌊</mo><mi>a</mi><mo stretchy="false" form="postfix">⌋</mo></mrow><annotation encoding="application/x-tex">\{a\}=a-\lfloor a\rfloor</annotation></semantics></math> sa <strong>partie fractionnaire</strong>. Par exemple, <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">{</mo><mfrac><mn>5</mn><mn>2</mn></mfrac><mo stretchy="false" form="postfix">}</mo><mo>=</mo><mfrac><mn>1</mn><mn>2</mn></mfrac></mrow><annotation encoding="application/x-tex">\{\frac52\}=\frac12</annotation></semantics></math> et <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">{</mo><mi>−</mi><mfrac><mn>1</mn><mn>2</mn></mfrac><mo stretchy="false" form="postfix">}</mo><mo>=</mo><mfrac><mn>1</mn><mn>2</mn></mfrac></mrow><annotation encoding="application/x-tex">\{-\frac12\}=\frac12</annotation></semantics></math>.</p>
+<div id="th-gomory" class="theoreme enonce">
+<p>Théorème 4.2 <em>La coupe de Gomory</em></p>
+<p>On a une ligne du simplexe <math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>z</mi><mo>+</mo><munder><mo>∑</mo><mi>j</mi></munder><msub><mi>a</mi><mi>j</mi></msub><msub><mi>s</mi><mi>j</mi></msub><mo>=</mo><mi>b</mi><mo>,</mo></mrow><annotation encoding="application/x-tex">z+\sum_ja_js_j=b,</annotation></semantics></math> où <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>z</mi><annotation encoding="application/x-tex">z</annotation></semantics></math> et les <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>s</mi><mi>j</mi></msub><annotation encoding="application/x-tex">s_j</annotation></semantics></math> sont des entiers positifs ou nuls pour tout plan entier. Si <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>b</mi><annotation encoding="application/x-tex">b</annotation></semantics></math> n’est pas entier, alors <math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><munder><mo>∑</mo><mi>j</mi></munder><mo stretchy="false" form="prefix">{</mo><msub><mi>a</mi><mi>j</mi></msub><mo stretchy="false" form="postfix">}</mo><mspace width="0.167em"></mspace><msub><mi>s</mi><mi>j</mi></msub><mo>≥</mo><mo stretchy="false" form="prefix">{</mo><mi>b</mi><mo stretchy="false" form="postfix">}</mo></mrow><annotation encoding="application/x-tex">\sum_j\{a_j\}\,s_j\ge\{b\}</annotation></semantics></math> est une coupe.</p>
+</div>
+<div class="preuve enonce">
+<p>Démonstration</p>
+<p><em>Elle est valable.</em> On sépare les parties entières&nbsp;: <math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>z</mi><mo>+</mo><munder><mo>∑</mo><mi>j</mi></munder><mo stretchy="false" form="prefix">⌊</mo><msub><mi>a</mi><mi>j</mi></msub><mo stretchy="false" form="postfix">⌋</mo><msub><mi>s</mi><mi>j</mi></msub><mo>−</mo><mo stretchy="false" form="prefix">⌊</mo><mi>b</mi><mo stretchy="false" form="postfix">⌋</mo><mo>=</mo><mo stretchy="false" form="prefix">{</mo><mi>b</mi><mo stretchy="false" form="postfix">}</mo><mo>−</mo><munder><mo>∑</mo><mi>j</mi></munder><mo stretchy="false" form="prefix">{</mo><msub><mi>a</mi><mi>j</mi></msub><mo stretchy="false" form="postfix">}</mo><msub><mi>s</mi><mi>j</mi></msub><mi>.</mi></mrow><annotation encoding="application/x-tex">z+\sum_j\lfloor a_j\rfloor s_j-\lfloor b\rfloor=\{b\}-\sum_j\{a_j\}s_j.</annotation></semantics></math> À gauche, le nombre est entier pour tout plan entier. À droite, il est au plus <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">{</mo><mi>b</mi><mo stretchy="false" form="postfix">}</mo></mrow><annotation encoding="application/x-tex">\{b\}</annotation></semantics></math>, donc plus petit que 1. Il est donc au plus 0.</p>
+<p><em>Elle enlève la solution.</em> Dans la solution du simplexe, tous les <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>s</mi><mi>j</mi></msub><annotation encoding="application/x-tex">s_j</annotation></semantics></math> de la ligne valent 0. À gauche, on trouve 0. Mais <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">{</mo><mi>b</mi><mo stretchy="false" form="postfix">}</mo><mo>&gt;</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">\{b\}&gt;0</annotation></semantics></math>. La contrainte n’est pas respectée.</p>
+</div>
+<p><strong>La deuxième coupe.</strong> Soit <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>v</mi><mo>=</mo><mn>5</mn><mo>−</mo><mi>x</mi><mo>−</mo><mn>2</mn><mi>y</mi></mrow><annotation encoding="application/x-tex">v=5-x-2y</annotation></semantics></math> l’écart de la première coupe. À la solution <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mn>0</mn><mspace width="0.167em"></mspace><mo>;</mo><mtext mathvariant="normal">2,5</mtext><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(0\,;\text{2,5})</annotation></semantics></math>, on a <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">x=0</annotation></semantics></math> et <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>v</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">v=0</annotation></semantics></math>. La ligne de <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>y</mi><annotation encoding="application/x-tex">y</annotation></semantics></math> est <math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>y</mi><mo>+</mo><mstyle displaystyle="false"><mfrac><mn>1</mn><mn>2</mn></mfrac></mstyle><mi>x</mi><mo>+</mo><mstyle displaystyle="false"><mfrac><mn>1</mn><mn>2</mn></mfrac></mstyle><mi>v</mi><mo>=</mo><mstyle displaystyle="false"><mfrac><mn>5</mn><mn>2</mn></mfrac></mstyle><mi>.</mi></mrow><annotation encoding="application/x-tex">y+\tfrac12x+\tfrac12v=\tfrac52.</annotation></semantics></math> La coupe est <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mfrac><mn>1</mn><mn>2</mn></mfrac><mi>x</mi><mo>+</mo><mfrac><mn>1</mn><mn>2</mn></mfrac><mi>v</mi><mo>≥</mo><mfrac><mn>1</mn><mn>2</mn></mfrac></mrow><annotation encoding="application/x-tex">\frac12x+\frac12v\ge\frac12</annotation></semantics></math>, soit <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi><mo>+</mo><mi>v</mi><mo>≥</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">x+v\ge1</annotation></semantics></math>. On remplace <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>v</mi><annotation encoding="application/x-tex">v</annotation></semantics></math>&nbsp;: <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi><mo>+</mo><mn>5</mn><mo>−</mo><mi>x</mi><mo>−</mo><mn>2</mn><mi>y</mi><mo>≥</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">x+5-x-2y\ge1</annotation></semantics></math>, donc <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>y</mi><mo>≤</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">y\le2</annotation></semantics></math>. <strong>C’est notre deuxième coupe.</strong></p>
+</section>
+<section id="arrondir" class="level1">
+<h1>Additionner, puis arrondir</h1>
+<p>Il y a une autre façon de trouver ces coupes. Elle est souvent plus simple à la main.</p>
+<div id="prop-arrondi" class="proposition enonce">
+<p>Proposition 4.3 <em>Coupe par arrondi</em></p>
+<p>On cherche des entiers <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>x</mi><mi>j</mi></msub><mo>≥</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">x_j\ge0</annotation></semantics></math>. On multiplie des contraintes <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mo>≤</mo><annotation encoding="application/x-tex">\le</annotation></semantics></math> par des nombres positifs, et l’on additionne. On trouve <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mo>∑</mo><mi>j</mi></msub><msub><mi>a</mi><mi>j</mi></msub><msub><mi>x</mi><mi>j</mi></msub><mo>≤</mo><mi>b</mi></mrow><annotation encoding="application/x-tex">\sum_ja_jx_j\le b</annotation></semantics></math>. Alors la contrainte <math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><munder><mo>∑</mo><mi>j</mi></munder><mo stretchy="false" form="prefix">⌊</mo><msub><mi>a</mi><mi>j</mi></msub><mo stretchy="false" form="postfix">⌋</mo><msub><mi>x</mi><mi>j</mi></msub><mo>≤</mo><mo stretchy="false" form="prefix">⌊</mo><mi>b</mi><mo stretchy="false" form="postfix">⌋</mo></mrow><annotation encoding="application/x-tex">\sum_j\lfloor a_j\rfloor x_j\le\lfloor b\rfloor</annotation></semantics></math> est valable.</p>
+</div>
+<div class="preuve enonce">
+<p>Démonstration</p>
+<p>Comme <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>x</mi><mi>j</mi></msub><mo>≥</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">x_j\ge0</annotation></semantics></math>, on a <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">⌊</mo><msub><mi>a</mi><mi>j</mi></msub><mo stretchy="false" form="postfix">⌋</mo><msub><mi>x</mi><mi>j</mi></msub><mo>≤</mo><msub><mi>a</mi><mi>j</mi></msub><msub><mi>x</mi><mi>j</mi></msub></mrow><annotation encoding="application/x-tex">\lfloor a_j\rfloor x_j\le a_jx_j</annotation></semantics></math>. Donc <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mo>∑</mo><mi>j</mi></msub><mo stretchy="false" form="prefix">⌊</mo><msub><mi>a</mi><mi>j</mi></msub><mo stretchy="false" form="postfix">⌋</mo><msub><mi>x</mi><mi>j</mi></msub><mo>≤</mo><mi>b</mi></mrow><annotation encoding="application/x-tex">\sum_j\lfloor a_j\rfloor x_j\le b</annotation></semantics></math>. À gauche, le nombre est entier. Il est donc au plus <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">⌊</mo><mi>b</mi><mo stretchy="false" form="postfix">⌋</mo></mrow><annotation encoding="application/x-tex">\lfloor b\rfloor</annotation></semantics></math>.</p>
+</div>
+<p>Dans l’atelier&nbsp;:</p>
+<ul>
+<li>on multiplie les heures par <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mfrac><mn>1</mn><mn>2</mn></mfrac><annotation encoding="application/x-tex">\frac12</annotation></semantics></math>&nbsp;: <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi><mo>+</mo><mn>2</mn><mi>y</mi><mo>≤</mo><mtext mathvariant="normal">5,5</mtext></mrow><annotation encoding="application/x-tex">x+2y\le\text{5,5}</annotation></semantics></math>, donc <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi><mo>+</mo><mn>2</mn><mi>y</mi><mo>≤</mo><mn>5</mn></mrow><annotation encoding="application/x-tex">x+2y\le5</annotation></semantics></math>&nbsp;;</li>
+<li>on multiplie le bois par <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mfrac><mn>1</mn><mn>3</mn></mfrac><annotation encoding="application/x-tex">\frac13</annotation></semantics></math>&nbsp;: <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mfrac><mn>1</mn><mn>3</mn></mfrac><mi>x</mi><mo>+</mo><mi>y</mi><mo>≤</mo><mtext mathvariant="normal">2,67</mtext></mrow><annotation encoding="application/x-tex">\frac13x+y\le\text{2,67}</annotation></semantics></math>, donc <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0</mn><mspace width="0.167em"></mspace><mi>x</mi><mo>+</mo><mi>y</mi><mo>≤</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">0\,x+y\le2</annotation></semantics></math>.</li>
+</ul>
+<div class="attention enonce">
+<p>Attention <em>Valable ne veut pas dire utile</em></p>
+<p>Cette méthode donne toujours une contrainte valable. Mais elle n’enlève pas toujours la fraction. Il faut le vérifier avec la solution.</p>
+</div>
+<div class="essai" id="essai"><p class="essai-t">Essayez : proposez une coupe</p><p id="es-q">Choisissez trois nombres pour la contrainte. Elle doit enlever la solution en fractions et garder les douze plans.</p><div id="es-t" style="display:flex;flex-wrap:wrap;align-items:center;gap:.4rem;margin:.7rem 0"></div><div id="es-g"></div><p id="es-lu" aria-live="polite"></p><div id="es-b" style="display:flex;flex-wrap:wrap;gap:.5rem;margin-top:.7rem"></div></div>
+<script src="../../_commun/essai-coupe.js"></script>
+</section>
+<section id="liens" class="level1">
+<h1>Retour aux dépôts&nbsp;: seulement les liens utiles</h1>
+<p>Revenons à la coopérative. Les coûts sont en millions de dinars par an. Ils sont fictifs.</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th style="text-align: left;">Dépôt</th>
+<th style="text-align: right;">Ouvrir</th>
+<th style="text-align: right;">C1</th>
+<th style="text-align: right;">C2</th>
+<th style="text-align: right;">C3</th>
+<th style="text-align: right;">C4</th>
+<th style="text-align: right;">C5</th>
+<th style="text-align: right;">C6</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">D1</td>
+<td style="text-align: right;">10</td>
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">9</td>
+<td style="text-align: right;">5</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">8</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">D2</td>
+<td style="text-align: right;">8</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">10</td>
+<td style="text-align: right;">8</td>
+<td style="text-align: right;">8</td>
+<td style="text-align: right;">8</td>
+<td style="text-align: right;">10</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">D3</td>
+<td style="text-align: right;">9</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">10</td>
+<td style="text-align: right;">6</td>
+<td style="text-align: right;">12</td>
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">4</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">D4</td>
+<td style="text-align: right;">12</td>
+<td style="text-align: right;">8</td>
+<td style="text-align: right;">6</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">11</td>
+<td style="text-align: right;">1</td>
+</tr>
+</tbody>
+</table>
+<p>Le modèle court a 4 liens, et une limite de 25,83. Le modèle long a 24 liens <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>x</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mo>≤</mo><msub><mi>y</mi><mi>i</mi></msub></mrow><annotation encoding="application/x-tex">x_{ij}\le y_i</annotation></semantics></math>, et une limite de 36. Faut-il écrire les 24 liens&nbsp;?</p>
+<p>Chaque lien <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>x</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mo>≤</mo><msub><mi>y</mi><mi>i</mi></msub></mrow><annotation encoding="application/x-tex">x_{ij}\le y_i</annotation></semantics></math> est valable. Il est donc une coupe s’il est <strong>violé</strong> par la solution. On peut ajouter seulement les liens violés.</p>
+<div class="methode enonce">
+<p>Méthode <em>Ajouter les contraintes violées</em></p>
+<ol type="1">
+<li>Résoudre la relaxation avec peu de contraintes.</li>
+<li>Chercher les contraintes valables que la solution ne respecte pas.</li>
+<li>S’il y en a, les ajouter, et retourner à l’étape 1.</li>
+<li>Sinon, s’arrêter.</li>
+</ol>
+</div>
+<p><strong>Premier tour.</strong> La solution faible ouvre <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mfrac><mn>1</mn><mn>3</mn></mfrac><annotation encoding="application/x-tex">\frac13</annotation></semantics></math> de D1, <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mfrac><mn>1</mn><mn>6</mn></mfrac><annotation encoding="application/x-tex">\frac16</annotation></semantics></math> de D3 et <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mfrac><mn>1</mn><mn>2</mn></mfrac><annotation encoding="application/x-tex">\frac12</annotation></semantics></math> de D4. Mais D1 livre C4 et C5 en entier. Les liens <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>x</mi><mn>14</mn></msub><mo>≤</mo><msub><mi>y</mi><mn>1</mn></msub></mrow><annotation encoding="application/x-tex">x_{14}\le y_1</annotation></semantics></math> et <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>x</mi><mn>15</mn></msub><mo>≤</mo><msub><mi>y</mi><mn>1</mn></msub></mrow><annotation encoding="application/x-tex">x_{15}\le y_1</annotation></semantics></math> sont donc violés. D3 livre C1 en entier, et D4 livre C2, C3 et C6. On ajoute ces six liens.</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th style="text-align: right;">Tour</th>
+<th style="text-align: left;">Liens violés, que l’on ajoute</th>
+<th style="text-align: right;">Total</th>
+<th style="text-align: right;">Limite</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: right;">0</td>
+<td style="text-align: left;">D1C4, D1C5, D3C1, D4C2, D4C3, D4C6</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">25,83</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">1</td>
+<td style="text-align: left;">D1C1, D3C5</td>
+<td style="text-align: right;">6</td>
+<td style="text-align: right;">31,83</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">2</td>
+<td style="text-align: left;">D1C2, D1C3, D3C6, D4C4</td>
+<td style="text-align: right;">8</td>
+<td style="text-align: right;">35</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">3</td>
+<td style="text-align: left;">aucun</td>
+<td style="text-align: right;">12</td>
+<td style="text-align: right;">36</td>
+</tr>
+</tbody>
+</table>
+<p>La limite de chaque ligne est calculée avec le total de liens de la même ligne. <strong>Douze liens suffisent pour retrouver la limite forte.</strong> Les douze autres sont respectés sans qu’on les écrive.</p>
+<p>Sur de grands problèmes, on gagne plus. Voici trois tirages au hasard par taille, avec deux fois plus de communes que de dépôts.</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th style="text-align: right;">Dépôts</th>
+<th style="text-align: right;">Liens possibles</th>
+<th style="text-align: right;">Liens ajoutés</th>
+<th style="text-align: right;">Tours</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: right;">10</td>
+<td style="text-align: right;">200</td>
+<td style="text-align: right;">39 à 55</td>
+<td style="text-align: right;">3 à 7</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">15</td>
+<td style="text-align: right;">450</td>
+<td style="text-align: right;">104 à 122</td>
+<td style="text-align: right;">6 à 7</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">20</td>
+<td style="text-align: right;">800</td>
+<td style="text-align: right;">170 à 182</td>
+<td style="text-align: right;">7 à 9</td>
+</tr>
+</tbody>
+</table>
+<p>On écrit moins d’un tiers des liens. Mais il faut résoudre plusieurs fois.</p>
+</section>
+<section id="triangle" class="level1">
+<h1>Une coupe qui finit le travail</h1>
+<p>La limite est 36, et la solution ouvre une moitié de D1, de D3 et de D4. Tous les liens sont respectés. Peut-on trouver une coupe nouvelle&nbsp;?</p>
+<p>Regardons C1, C4 et C6. Chacune est livrée à moitié par deux dépôts. Les trois dépôts et les trois communes forment un triangle.</p>
+<figure id="" class="figure"><svg xmlns="http://www.w3.org/2000/svg" class="fig" viewbox="0 0 760 336" role="img" aria-label="Un triangle : D1 et D3 livrent chacun une moitié de C1, D1 et D4 une moitié de C4, D3 et D4 une moitié de C6"><polyline points="380.0,48.0 275.0,174.0" fill="none" stroke="var(--domaine)" stroke-width="3.5" stroke-dasharray="9 6" stroke-linejoin="round"></polyline><polyline points="170.0,300.0 275.0,174.0" fill="none" stroke="var(--domaine)" stroke-width="3.5" stroke-dasharray="9 6" stroke-linejoin="round"></polyline><polyline points="380.0,48.0 485.0,174.0" fill="none" stroke="var(--domaine)" stroke-width="3.5" stroke-dasharray="9 6" stroke-linejoin="round"></polyline><polyline points="590.0,300.0 485.0,174.0" fill="none" stroke="var(--domaine)" stroke-width="3.5" stroke-dasharray="9 6" stroke-linejoin="round"></polyline><polyline points="170.0,300.0 380.0,300.0" fill="none" stroke="var(--domaine)" stroke-width="3.5" stroke-dasharray="9 6" stroke-linejoin="round"></polyline><polyline points="590.0,300.0 380.0,300.0" fill="none" stroke="var(--domaine)" stroke-width="3.5" stroke-dasharray="9 6" stroke-linejoin="round"></polyline><rect x="346" y="24" width="68" height="48" fill="var(--fond)" stroke="var(--domaine)" stroke-width="2.5"></rect><rect x="346" y="48" width="68" height="24" fill="var(--domaine)" fill-opacity=".45"></rect><text x="380.0" y="55.0" text-anchor="middle" style="font:600 20px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">D1</text><rect x="136" y="276" width="68" height="48" fill="var(--fond)" stroke="var(--domaine)" stroke-width="2.5"></rect><rect x="136" y="300" width="68" height="24" fill="var(--domaine)" fill-opacity=".45"></rect><text x="170.0" y="307.0" text-anchor="middle" style="font:600 20px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">D3</text><rect x="556" y="276" width="68" height="48" fill="var(--fond)" stroke="var(--domaine)" stroke-width="2.5"></rect><rect x="556" y="300" width="68" height="24" fill="var(--domaine)" fill-opacity=".45"></rect><text x="590.0" y="307.0" text-anchor="middle" style="font:600 20px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">D4</text><circle cx="275" cy="174" r="21" fill="var(--texte)"></circle><text x="275.0" y="180.0" text-anchor="middle" style="font:600 17px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--fond)">C1</text><circle cx="485" cy="174" r="21" fill="var(--texte)"></circle><text x="485.0" y="180.0" text-anchor="middle" style="font:600 17px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--fond)">C4</text><circle cx="380" cy="300" r="21" fill="var(--texte)"></circle><text x="380.0" y="306.0" text-anchor="middle" style="font:600 17px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--fond)">C6</text></svg><figcaption>
+<strong>Figure&nbsp;4.2.</strong> Trois dépôts et trois communes. Chaque trait est une demi-livraison.
+</figcaption></figure>
+<p>Additionnons neuf contraintes valables&nbsp;:</p>
+<ul>
+<li>six liens&nbsp;: <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>x</mi><mn>11</mn></msub><mo>≤</mo><msub><mi>y</mi><mn>1</mn></msub></mrow><annotation encoding="application/x-tex">x_{11}\le y_1</annotation></semantics></math>, <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>x</mi><mn>14</mn></msub><mo>≤</mo><msub><mi>y</mi><mn>1</mn></msub></mrow><annotation encoding="application/x-tex">x_{14}\le y_1</annotation></semantics></math>, <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>x</mi><mn>31</mn></msub><mo>≤</mo><msub><mi>y</mi><mn>3</mn></msub></mrow><annotation encoding="application/x-tex">x_{31}\le y_3</annotation></semantics></math>, <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>x</mi><mn>36</mn></msub><mo>≤</mo><msub><mi>y</mi><mn>3</mn></msub></mrow><annotation encoding="application/x-tex">x_{36}\le y_3</annotation></semantics></math>, <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>x</mi><mn>44</mn></msub><mo>≤</mo><msub><mi>y</mi><mn>4</mn></msub></mrow><annotation encoding="application/x-tex">x_{44}\le y_4</annotation></semantics></math>, <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>x</mi><mn>46</mn></msub><mo>≤</mo><msub><mi>y</mi><mn>4</mn></msub></mrow><annotation encoding="application/x-tex">x_{46}\le y_4</annotation></semantics></math>&nbsp;;</li>
+<li>trois livraisons&nbsp;: <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>x</mi><mn>11</mn></msub><mo>+</mo><msub><mi>x</mi><mn>31</mn></msub><mo>≤</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">x_{11}+x_{31}\le1</annotation></semantics></math>, <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>x</mi><mn>14</mn></msub><mo>+</mo><msub><mi>x</mi><mn>44</mn></msub><mo>≤</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">x_{14}+x_{44}\le1</annotation></semantics></math>, <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>x</mi><mn>36</mn></msub><mo>+</mo><msub><mi>x</mi><mn>46</mn></msub><mo>≤</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">x_{36}+x_{46}\le1</annotation></semantics></math>.</li>
+</ul>
+<p>Notons <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>S</mi><mo>=</mo><msub><mi>x</mi><mn>11</mn></msub><mo>+</mo><msub><mi>x</mi><mn>31</mn></msub><mo>+</mo><msub><mi>x</mi><mn>14</mn></msub><mo>+</mo><msub><mi>x</mi><mn>44</mn></msub><mo>+</mo><msub><mi>x</mi><mn>36</mn></msub><mo>+</mo><msub><mi>x</mi><mn>46</mn></msub></mrow><annotation encoding="application/x-tex">S=x_{11}+x_{31}+x_{14}+x_{44}+x_{36}+x_{46}</annotation></semantics></math>. Chaque livraison apparaît deux fois, et chaque dépôt aussi. On trouve <math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><mi>S</mi><mo>≤</mo><mn>2</mn><mo stretchy="false" form="prefix">(</mo><msub><mi>y</mi><mn>1</mn></msub><mo>+</mo><msub><mi>y</mi><mn>3</mn></msub><mo>+</mo><msub><mi>y</mi><mn>4</mn></msub><mo stretchy="false" form="postfix">)</mo><mo>+</mo><mn>3</mn><mi>.</mi></mrow><annotation encoding="application/x-tex">2S\le2(y_1+y_3+y_4)+3.</annotation></semantics></math> On divise par 2, et l’on arrondit <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mfrac><mn>3</mn><mn>2</mn></mfrac><annotation encoding="application/x-tex">\frac32</annotation></semantics></math> vers le bas&nbsp;: <math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>S</mi><mo>≤</mo><msub><mi>y</mi><mn>1</mn></msub><mo>+</mo><msub><mi>y</mi><mn>3</mn></msub><mo>+</mo><msub><mi>y</mi><mn>4</mn></msub><mo>+</mo><mn>1</mn><mi>.</mi></mrow><annotation encoding="application/x-tex">S\le y_1+y_3+y_4+1.</annotation></semantics></math></p>
+<div class="preuve enonce">
+<p>Démonstration <em>Pourquoi peut-on arrondir ?</em></p>
+<p>Dans un plan entier, chaque livraison peut venir d’un seul dépôt, celui qui est le moins cher. Les <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>x</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><annotation encoding="application/x-tex">x_{ij}</annotation></semantics></math> sont donc entiers. Le nombre <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>S</mi><mo>−</mo><msub><mi>y</mi><mn>1</mn></msub><mo>−</mo><msub><mi>y</mi><mn>3</mn></msub><mo>−</mo><msub><mi>y</mi><mn>4</mn></msub></mrow><annotation encoding="application/x-tex">S-y_1-y_3-y_4</annotation></semantics></math> est entier, et il est au plus <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mfrac><mn>3</mn><mn>2</mn></mfrac><annotation encoding="application/x-tex">\frac32</annotation></semantics></math>. Il est donc au plus 1.</p>
+</div>
+<p>Dans la solution en moitiés, <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>S</mi><mo>=</mo><mn>6</mn><mo>×</mo><mfrac><mn>1</mn><mn>2</mn></mfrac><mo>=</mo><mn>3</mn></mrow><annotation encoding="application/x-tex">S=6\times\frac12=3</annotation></semantics></math>, et la partie droite vaut <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mtext mathvariant="normal">1,5</mtext><mo>+</mo><mn>1</mn><mo>=</mo><mtext mathvariant="normal">2,5</mtext></mrow><annotation encoding="application/x-tex">\text{1,5}+1=\text{2,5}</annotation></semantics></math>. La coupe est violée. On l’ajoute, et l’on résout&nbsp;: <strong>la limite devient 37</strong>, avec D3 et D4 ouverts. La solution est entière.</p>
+<figure id="" class="figure"><svg xmlns="http://www.w3.org/2000/svg" class="fig" viewbox="0 0 760 290" role="img" aria-label="La limite monte de 25,83 à 31,83, 35 et 36 avec douze liens, puis à 37 avec une coupe de plus"><polyline points="70.0,36.1 735.0,36.1" fill="none" stroke="var(--texte2)" stroke-width="2" stroke-dasharray="6 5" stroke-linejoin="round"></polyline><text x="70.0" y="24.1" text-anchor="start" style="font:400 17px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte2)">le minimum : 37</text><polyline points="70.0,250.0 735.0,250.0" fill="none" stroke="var(--texte)" stroke-width="2" stroke-linejoin="round"></polyline><polyline points="120.0,209.2 265.0,116.2 410.0,67.1 555.0,51.6 700.0,36.1" fill="none" stroke="var(--domaine)" stroke-width="3.5" stroke-linejoin="round"></polyline><circle cx="120" cy="209.2" r="8" fill="var(--domaine)"></circle><text x="130.0" y="233.2" text-anchor="start" style="font:600 19px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">25,83</text><text x="120.0" y="276.0" text-anchor="middle" style="font:400 16px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">aucun lien</text><circle cx="265" cy="116.2" r="8" fill="var(--domaine)"></circle><text x="275.0" y="140.2" text-anchor="start" style="font:600 19px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">31,83</text><text x="265.0" y="276.0" text-anchor="middle" style="font:400 16px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">6 liens</text><circle cx="410" cy="67.1" r="8" fill="var(--domaine)"></circle><text x="420.0" y="91.1" text-anchor="start" style="font:600 19px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">35</text><text x="410.0" y="276.0" text-anchor="middle" style="font:400 16px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">8 liens</text><circle cx="555" cy="51.6" r="8" fill="var(--domaine)"></circle><text x="565.0" y="75.6" text-anchor="start" style="font:600 19px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">36</text><text x="555.0" y="276.0" text-anchor="middle" style="font:400 16px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">12 liens</text><circle cx="700" cy="36.1" r="9" fill="var(--optimum)" stroke="var(--suropt)" stroke-width="2"></circle><text x="700.0" y="70.1" text-anchor="middle" style="font:600 19px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">37</text><text x="700.0" y="276.0" text-anchor="middle" style="font:400 16px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">1 coupe de plus</text></svg><figcaption>
+<strong>Figure&nbsp;4.3.</strong> La limite monte tour après tour, jusqu’au minimum.
+</figcaption></figure>
+<p><strong>Le minimum est 37, et l’on n’a pas coupé le problème en deux.</strong> Au chapitre 3, il fallait neuf cas avec le modèle court, et trois cas avec le modèle long.</p>
+<p>Toutes les coupes ne sont pas aussi bonnes. Avec C1, C2 et C6, on trouve une coupe semblable. Mais la limite monte seulement à 36,5.</p>
+</section>
+<section id="limites" class="level1">
+<h1>Les coupes suffisent-elles&nbsp;?</h1>
+<p>Avec des règles précises, la méthode de Gomory se termine toujours. Mais elle peut être longue. Voici un exemple simple. Soit <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>k</mi><annotation encoding="application/x-tex">k</annotation></semantics></math> un entier. On cherche <math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mtable><mtr><mtd columnalign="right" style="text-align: right; padding-right: 0"><mrow><mi mathvariant="normal">max</mi><mo>⁡</mo></mrow><mspace width="0.222em"></mspace></mtd><mtd columnalign="left" style="text-align: left; padding-left: 0"><mi>y</mi></mtd></mtr><mtr><mtd columnalign="right" style="text-align: right; padding-right: 0"></mtd><mtd columnalign="left" style="text-align: left; padding-left: 0"><mi>y</mi><mo>≤</mo><mn>2</mn><mi>k</mi><mi>x</mi><mo>,</mo><mspace width="1.0em"></mspace><mi>y</mi><mo>≤</mo><mn>2</mn><mi>k</mi><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo>−</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo><mo>,</mo></mtd></mtr><mtr><mtd columnalign="right" style="text-align: right; padding-right: 0"></mtd><mtd columnalign="left" style="text-align: left; padding-left: 0"><mi>x</mi><mo>,</mo><mi>y</mi><mo>≥</mo><mn>0</mn><mspace width="0.222em"></mspace><mtext mathvariant="normal">entiers</mtext><mi>.</mi></mtd></mtr></mtable><annotation encoding="application/x-tex">\begin{aligned}\max\ &amp;y\\&amp;y\le2kx,\quad y\le2k(1-x),\\&amp;x,y\ge0\ \text{entiers}.\end{aligned}</annotation></semantics></math></p>
+<p>Le domaine est un triangle pointu. Son sommet est <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi><mo>=</mo><mfrac><mn>1</mn><mn>2</mn></mfrac></mrow><annotation encoding="application/x-tex">x=\frac12</annotation></semantics></math>, <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>y</mi><mo>=</mo><mi>k</mi></mrow><annotation encoding="application/x-tex">y=k</annotation></semantics></math>. Mais les seuls plans entiers sont <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mn>0</mn><mo>,</mo><mn>0</mn><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(0,0)</annotation></semantics></math> et <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo>,</mo><mn>0</mn><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(1,0)</annotation></semantics></math>. Le maximum est donc 0.</p>
+<p>Comptons les coupes de Gomory. À chaque tour, on prend la ligne qui a la plus grande partie fractionnaire. Comptons aussi les cas du chapitre 3.</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th style="text-align: right;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>k</mi><annotation encoding="application/x-tex">k</annotation></semantics></math></th>
+<th style="text-align: right;">Coupes de Gomory</th>
+<th style="text-align: right;">Cas, avec une coupure sur <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>x</mi><annotation encoding="application/x-tex">x</annotation></semantics></math></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">3</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">3</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">8</td>
+<td style="text-align: right;">3</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">8</td>
+<td style="text-align: right;">20</td>
+<td style="text-align: right;">3</td>
+</tr>
+</tbody>
+</table>
+<p>Une seule coupure règle le problème&nbsp;: si <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">x=0</annotation></semantics></math> ou <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">x=1</annotation></semantics></math>, alors <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>y</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">y=0</annotation></semantics></math>. Les coupes, elles, avancent par petits pas.</p>
+<p>Il y a deux autres difficultés&nbsp;:</p>
+<ul>
+<li><strong>les erreurs d’arrondi.</strong> L’ordinateur calcule avec un nombre limité de chiffres. Après beaucoup de coupes, il peut prendre 2,999999 pour une fraction, et ajouter une coupe fausse&nbsp;;</li>
+<li><strong>la taille.</strong> Chaque coupe ajoute une ligne. Le programme linéaire devient plus lent.</li>
+</ul>
+<p>Les coupes sont donc fortes au début, et faibles à la fin. La séparation est lente au début, mais elle finit toujours. <strong>Les bons logiciels utilisent les deux ensemble.</strong> C’est le sujet du chapitre 5.</p>
+<div class="reperes enonce">
+<p>Repères <em>Du voyageur de commerce à Gomory</em></p>
+<p>En 1954, George Dantzig, Ray Fulkerson et Selmer Johnson résolvent un problème de voyageur de commerce avec 49 villes. Ils ajoutent seulement les contraintes utiles <span class="citation" data-cites="dantzig1954tsp">(<a href="#ref-dantzig1954tsp" role="doc-biblioref">Dantzig et al., 1954</a>)</span>. En 1958, Ralph Gomory décrit une méthode générale pour les programmes en nombres entiers <span class="citation" data-cites="gomory1958">(<a href="#ref-gomory1958" role="doc-biblioref">Gomory, 1958</a>)</span>. En 1973, Vašek Chvátal étudie les coupes que l’on trouve par additions et arrondis <span class="citation" data-cites="chvatal1973">(<a href="#ref-chvatal1973" role="doc-biblioref">Chvátal, 1973</a>)</span>.</p>
+</div>
+</section>
+<section id="calcul" class="level1">
+<h1>Vérifier par le calcul</h1>
+<section id="avec-r" class="level2">
+<h2 class="anchored" data-anchor-id="avec-r">Avec R</h2>
+<p>On lit les deux coupes de l’atelier dans les équations du simplexe. La fonction <code>gomory</code> calcule une ligne, puis garde les parties fractionnaires.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="co"># x + 3y + s = 8 (bois), 2x + 4y + t = 11 (heures)</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="co"># x + 2y + v = 5 (premiere coupe)</span></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>A <span class="ot">&lt;-</span> <span class="fu">rbind</span>(<span class="at">bois   =</span> <span class="fu">c</span>(<span class="at">x =</span> <span class="dv">1</span>, <span class="at">y =</span> <span class="dv">3</span>, <span class="at">s =</span> <span class="dv">1</span>, <span class="at">t =</span> <span class="dv">0</span>, <span class="at">v =</span> <span class="dv">0</span>),</span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>           <span class="at">heures =</span> <span class="fu">c</span>(    <span class="dv">2</span>,     <span class="dv">4</span>,     <span class="dv">0</span>,     <span class="dv">1</span>,     <span class="dv">0</span>),</span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>           <span class="at">coupe  =</span> <span class="fu">c</span>(    <span class="dv">1</span>,     <span class="dv">2</span>,     <span class="dv">0</span>,     <span class="dv">0</span>,     <span class="dv">1</span>))</span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>b <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="dv">8</span>, <span class="dv">11</span>, <span class="dv">5</span>); gain <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="dv">2</span>, <span class="dv">5</span>)</span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>part <span class="ot">&lt;-</span> <span class="cf">function</span>(a) <span class="fu">round</span>(a <span class="sc">-</span> <span class="fu">floor</span>(a <span class="sc">+</span> <span class="fl">1e-9</span>), <span class="dv">9</span>)</span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>gomory <span class="ot">&lt;-</span> <span class="cf">function</span>(lignes, base, ligne) {</span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a>  A <span class="ot">&lt;-</span> A[lignes, ]; b <span class="ot">&lt;-</span> b[lignes]</span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a>  hors <span class="ot">&lt;-</span> <span class="fu">setdiff</span>(<span class="fu">c</span>(<span class="st">"x"</span>, <span class="st">"y"</span>, <span class="st">"s"</span>, <span class="st">"t"</span>, <span class="st">"v"</span>)[<span class="dv">1</span><span class="sc">:</span>(<span class="dv">2</span> <span class="sc">+</span> <span class="fu">length</span>(b))],</span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a>                  base)</span>
+<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a>  B <span class="ot">&lt;-</span> <span class="fu">solve</span>(A[, base])               <span class="co"># inverse de la base</span></span>
+<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a>  a <span class="ot">&lt;-</span> (B <span class="sc">%*%</span> A[, hors])[ligne, ]; d <span class="ot">&lt;-</span> (B <span class="sc">%*%</span> b)[ligne, ]</span>
+<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a>  <span class="fu">cat</span>(<span class="st">"ligne :"</span>, ligne, <span class="st">"+"</span>, <span class="fu">paste</span>(<span class="fu">round</span>(a, <span class="dv">2</span>), <span class="fu">names</span>(a),</span>
+<span id="cb1-15"><a href="#cb1-15" aria-hidden="true" tabindex="-1"></a>      <span class="at">collapse =</span> <span class="st">" + "</span>), <span class="st">"="</span>, d, <span class="st">"</span><span class="sc">\n</span><span class="st">"</span>)</span>
+<span id="cb1-16"><a href="#cb1-16" aria-hidden="true" tabindex="-1"></a>  <span class="fu">cat</span>(<span class="st">"coupe :"</span>, <span class="fu">paste</span>(<span class="fu">part</span>(a), <span class="fu">names</span>(a), <span class="at">collapse =</span> <span class="st">" + "</span>),</span>
+<span id="cb1-17"><a href="#cb1-17" aria-hidden="true" tabindex="-1"></a>      <span class="st">"&gt;="</span>, <span class="fu">part</span>(d), <span class="st">"</span><span class="sc">\n</span><span class="st">"</span>)</span>
+<span id="cb1-18"><a href="#cb1-18" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb1-19"><a href="#cb1-19" aria-hidden="true" tabindex="-1"></a><span class="fu">gomory</span>(<span class="dv">1</span><span class="sc">:</span><span class="dv">2</span>, <span class="fu">c</span>(<span class="st">"x"</span>, <span class="st">"y"</span>), <span class="st">"y"</span>)         <span class="co"># solution (0,5 ; 2,5)</span></span>
+<span id="cb1-20"><a href="#cb1-20" aria-hidden="true" tabindex="-1"></a><span class="fu">gomory</span>(<span class="dv">1</span><span class="sc">:</span><span class="dv">3</span>, <span class="fu">c</span>(<span class="st">"y"</span>, <span class="st">"s"</span>, <span class="st">"t"</span>), <span class="st">"y"</span>)    <span class="co"># solution (0 ; 2,5)</span></span>
+<span id="cb1-21"><a href="#cb1-21" aria-hidden="true" tabindex="-1"></a><span class="co"># tous les plans entiers : verifie-t-on les deux coupes ?</span></span>
+<span id="cb1-22"><a href="#cb1-22" aria-hidden="true" tabindex="-1"></a>P <span class="ot">&lt;-</span> <span class="fu">expand.grid</span>(<span class="at">x =</span> <span class="dv">0</span><span class="sc">:</span><span class="dv">5</span>, <span class="at">y =</span> <span class="dv">0</span><span class="sc">:</span><span class="dv">2</span>)</span>
+<span id="cb1-23"><a href="#cb1-23" aria-hidden="true" tabindex="-1"></a>P <span class="ot">&lt;-</span> P[P<span class="sc">$</span>x <span class="sc">+</span> <span class="dv">3</span> <span class="sc">*</span> P<span class="sc">$</span>y <span class="sc">&lt;=</span> <span class="dv">8</span> <span class="sc">&amp;</span> <span class="dv">2</span> <span class="sc">*</span> P<span class="sc">$</span>x <span class="sc">+</span> <span class="dv">4</span> <span class="sc">*</span> P<span class="sc">$</span>y <span class="sc">&lt;=</span> <span class="dv">11</span>, ]</span>
+<span id="cb1-24"><a href="#cb1-24" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span>(<span class="fu">nrow</span>(P), <span class="st">"plans, coupes vraies :"</span>,</span>
+<span id="cb1-25"><a href="#cb1-25" aria-hidden="true" tabindex="-1"></a>    <span class="fu">all</span>(P<span class="sc">$</span>x <span class="sc">+</span> <span class="dv">2</span> <span class="sc">*</span> P<span class="sc">$</span>y <span class="sc">&lt;=</span> <span class="dv">5</span> <span class="sc">&amp;</span> P<span class="sc">$</span>y <span class="sc">&lt;=</span> <span class="dv">2</span>), <span class="st">"</span><span class="sc">\n</span><span class="st">"</span>)</span>
+<span id="cb1-26"><a href="#cb1-26" aria-hidden="true" tabindex="-1"></a>P<span class="sc">$</span>gain <span class="ot">&lt;-</span> <span class="dv">2</span> <span class="sc">*</span> P<span class="sc">$</span>x <span class="sc">+</span> <span class="dv">5</span> <span class="sc">*</span> P<span class="sc">$</span>y</span>
+<span id="cb1-27"><a href="#cb1-27" aria-hidden="true" tabindex="-1"></a><span class="fu">print</span>(P[<span class="fu">which.max</span>(P<span class="sc">$</span>gain), ], <span class="at">row.names =</span> <span class="cn">FALSE</span>)</span></code></pre></div><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></div>
+<pre class="sortie">ligne : y + 1 s + -0.5 t = 2.5 
+coupe : 0 s + 0.5 t &gt;= 0.5 
+ligne : y + 0.5 x + 0.5 v = 2.5 
+coupe : 0.5 x + 0.5 v &gt;= 0.5 
+12 plans, coupes vraies : TRUE 
+ x y gain
+ 1 2   12</pre>
+<p>La première coupe est <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mtext mathvariant="normal">0,5</mtext><mspace width="0.167em"></mspace><mi>t</mi><mo>≥</mo><mtext mathvariant="normal">0,5</mtext></mrow><annotation encoding="application/x-tex">\text{0,5}\,t\ge\text{0,5}</annotation></semantics></math>, donc <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>t</mi><mo>≥</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">t\ge1</annotation></semantics></math>. La seconde est <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mtext mathvariant="normal">0,5</mtext><mspace width="0.167em"></mspace><mi>x</mi><mo>+</mo><mtext mathvariant="normal">0,5</mtext><mspace width="0.167em"></mspace><mi>v</mi><mo>≥</mo><mtext mathvariant="normal">0,5</mtext></mrow><annotation encoding="application/x-tex">\text{0,5}\,x+\text{0,5}\,v\ge\text{0,5}</annotation></semantics></math>. Ce sont les deux coupes de la section 3.</p>
+</section>
+<section id="avec-python" class="level2">
+<h2 class="anchored" data-anchor-id="avec-python">Avec Python</h2>
+<p>On ajoute les liens violés, tour par tour. Puis on ajoute la coupe du triangle.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> scipy.optimize <span class="im">import</span> linprog</span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>ouvrir <span class="op">=</span> np.array([<span class="dv">10</span>, <span class="dv">8</span>, <span class="dv">9</span>, <span class="dv">12</span>])</span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a>livrer <span class="op">=</span> np.array([[<span class="dv">3</span>, <span class="dv">9</span>, <span class="dv">5</span>, <span class="dv">2</span>, <span class="dv">2</span>, <span class="dv">8</span>],</span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a>                   [<span class="dv">4</span>, <span class="dv">10</span>, <span class="dv">8</span>, <span class="dv">8</span>, <span class="dv">8</span>, <span class="dv">10</span>],</span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a>                   [<span class="dv">2</span>, <span class="dv">10</span>, <span class="dv">6</span>, <span class="dv">12</span>, <span class="dv">3</span>, <span class="dv">4</span>],</span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a>                   [<span class="dv">8</span>, <span class="dv">6</span>, <span class="dv">2</span>, <span class="dv">2</span>, <span class="dv">11</span>, <span class="dv">1</span>]])</span>
+<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a>m, n <span class="op">=</span> livrer.shape</span>
+<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a>c <span class="op">=</span> np.r_[ouvrir, livrer.ravel()]</span>
+<span id="cb2-10"><a href="#cb2-10" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> ligne(depots, livraisons, poids<span class="op">=</span><span class="dv">1</span>):</span>
+<span id="cb2-11"><a href="#cb2-11" aria-hidden="true" tabindex="-1"></a>    a <span class="op">=</span> np.zeros(m <span class="op">+</span> m <span class="op">*</span> n)            <span class="co"># somme des x - somme des y</span></span>
+<span id="cb2-12"><a href="#cb2-12" aria-hidden="true" tabindex="-1"></a>    a[<span class="bu">list</span>(depots)] <span class="op">=</span> <span class="op">-</span>poids</span>
+<span id="cb2-13"><a href="#cb2-13" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> i, j <span class="kw">in</span> livraisons:</span>
+<span id="cb2-14"><a href="#cb2-14" aria-hidden="true" tabindex="-1"></a>        a[m <span class="op">+</span> i <span class="op">*</span> n <span class="op">+</span> j] <span class="op">=</span> <span class="dv">1</span></span>
+<span id="cb2-15"><a href="#cb2-15" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> a</span>
+<span id="cb2-16"><a href="#cb2-16" aria-hidden="true" tabindex="-1"></a>E <span class="op">=</span> np.hstack([np.zeros((n, m)), np.tile(np.eye(n), m)])</span>
+<span id="cb2-17"><a href="#cb2-17" aria-hidden="true" tabindex="-1"></a>A <span class="op">=</span> [ligne([i], [(i, j) <span class="cf">for</span> j <span class="kw">in</span> <span class="bu">range</span>(n)], n) <span class="cf">for</span> i <span class="kw">in</span> <span class="bu">range</span>(m)]</span>
+<span id="cb2-18"><a href="#cb2-18" aria-hidden="true" tabindex="-1"></a>b <span class="op">=</span> [<span class="dv">0</span>] <span class="op">*</span> m                            <span class="co"># les 4 liens du départ</span></span>
+<span id="cb2-19"><a href="#cb2-19" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> resoudre():</span>
+<span id="cb2-20"><a href="#cb2-20" aria-hidden="true" tabindex="-1"></a>    s <span class="op">=</span> linprog(c, np.array(A), b, E, np.ones(n), bounds<span class="op">=</span>(<span class="dv">0</span>, <span class="dv">1</span>))</span>
+<span id="cb2-21"><a href="#cb2-21" aria-hidden="true" tabindex="-1"></a>    y, x <span class="op">=</span> s.x[:m], s.x[m:].reshape(m, n)</span>
+<span id="cb2-22"><a href="#cb2-22" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="bu">round</span>(s.fun, <span class="dv">2</span>), <span class="bu">abs</span>(y).<span class="bu">round</span>(<span class="dv">2</span>).tolist(),</span>
+<span id="cb2-23"><a href="#cb2-23" aria-hidden="true" tabindex="-1"></a>          <span class="st">"contraintes ajoutées :"</span>, <span class="bu">len</span>(A) <span class="op">-</span> m)</span>
+<span id="cb2-24"><a href="#cb2-24" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> y, x</span>
+<span id="cb2-25"><a href="#cb2-25" aria-hidden="true" tabindex="-1"></a><span class="cf">while</span> <span class="va">True</span>:                            <span class="co"># tours de liens violés</span></span>
+<span id="cb2-26"><a href="#cb2-26" aria-hidden="true" tabindex="-1"></a>    y, x <span class="op">=</span> resoudre()</span>
+<span id="cb2-27"><a href="#cb2-27" aria-hidden="true" tabindex="-1"></a>    V <span class="op">=</span> [(i, j) <span class="cf">for</span> i <span class="kw">in</span> <span class="bu">range</span>(m) <span class="cf">for</span> j <span class="kw">in</span> <span class="bu">range</span>(n)</span>
+<span id="cb2-28"><a href="#cb2-28" aria-hidden="true" tabindex="-1"></a>         <span class="cf">if</span> x[i, j] <span class="op">&gt;</span> y[i] <span class="op">+</span> <span class="fl">1e-6</span>]</span>
+<span id="cb2-29"><a href="#cb2-29" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="kw">not</span> V:</span>
+<span id="cb2-30"><a href="#cb2-30" aria-hidden="true" tabindex="-1"></a>        <span class="cf">break</span></span>
+<span id="cb2-31"><a href="#cb2-31" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> i, j <span class="kw">in</span> V:</span>
+<span id="cb2-32"><a href="#cb2-32" aria-hidden="true" tabindex="-1"></a>        A.append(ligne([i], [(i, j)]))</span>
+<span id="cb2-33"><a href="#cb2-33" aria-hidden="true" tabindex="-1"></a>        b.append(<span class="dv">0</span>)</span>
+<span id="cb2-34"><a href="#cb2-34" aria-hidden="true" tabindex="-1"></a><span class="co"># une coupe pour trois dépôts p, q, r et trois communes</span></span>
+<span id="cb2-35"><a href="#cb2-35" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> triangle(p, q, r, communes):</span>
+<span id="cb2-36"><a href="#cb2-36" aria-hidden="true" tabindex="-1"></a>    u, v, w <span class="op">=</span> communes</span>
+<span id="cb2-37"><a href="#cb2-37" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> ligne([p, q, r], [(p, u), (q, u), (p, v), (r, v),</span>
+<span id="cb2-38"><a href="#cb2-38" aria-hidden="true" tabindex="-1"></a>                             (q, w), (r, w)])</span>
+<span id="cb2-39"><a href="#cb2-39" aria-hidden="true" tabindex="-1"></a>A.append(triangle(<span class="dv">0</span>, <span class="dv">2</span>, <span class="dv">3</span>, (<span class="dv">0</span>, <span class="dv">3</span>, <span class="dv">5</span>)))   <span class="co"># C1, C4 et C6</span></span>
+<span id="cb2-40"><a href="#cb2-40" aria-hidden="true" tabindex="-1"></a>b.append(<span class="dv">1</span>)</span>
+<span id="cb2-41"><a href="#cb2-41" aria-hidden="true" tabindex="-1"></a>resoudre()</span></code></pre></div><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></div>
+<pre class="sortie">25.83 [0.33, 0.0, 0.17, 0.5] contraintes ajoutées : 0
+31.83 [0.17, 0.0, 0.17, 1.0] contraintes ajoutées : 6
+35.0 [0.77, 0.0, 0.23, 0.08] contraintes ajoutées : 8
+36.0 [0.5, 0.0, 0.5, 0.5] contraintes ajoutées : 12
+37.0 [0.0, 0.0, 1.0, 1.0] contraintes ajoutées : 13</pre>
+<p>On retrouve les limites 25,83, 31,83, 35 et 36, puis 37 avec la dernière coupe.</p>
+</section>
+</section>
+<section id="synthese" class="level1">
+<h1>Synthèse</h1>
+<div class="retenir enonce">
+<p>À retenir</p>
+<ul>
+<li>Une coupe garde tous les plans entiers et enlève la fraction.</li>
+<li>La coupe de Gomory garde les parties fractionnaires d’une ligne du simplexe.</li>
+<li>On peut aussi additionner des contraintes, puis arrondir.</li>
+<li>Il est inutile d’écrire toutes les contraintes&nbsp;: on ajoute celles qui sont violées.</li>
+<li>Une bonne coupe peut finir le travail. Mais les coupes seules sont parfois très lentes.</li>
+</ul>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th style="text-align: left;">Modèle des dépôts</th>
+<th style="text-align: right;">Contraintes ajoutées</th>
+<th style="text-align: right;">Limite</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Modèle court</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">25,83</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Liens violés</td>
+<td style="text-align: right;">12</td>
+<td style="text-align: right;">36</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Avec la coupe du triangle</td>
+<td style="text-align: right;">13</td>
+<td style="text-align: right;">37</td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+<section id="exercices" class="level1">
+<h1>Questions et exercices</h1>
+<section id="questions-de-compréhension" class="level2">
+<h2 class="anchored" data-anchor-id="questions-de-compréhension">Questions de compréhension</h2>
+<ol type="1">
+<li>Quelles sont les deux conditions pour être une coupe&nbsp;?</li>
+<li>Quelle est la différence entre une coupe et une coupure&nbsp;?</li>
+<li>Pourquoi peut-on arrondir vers le bas le nombre à droite&nbsp;?</li>
+<li>Pourquoi n’écrit-on pas toujours tous les liens&nbsp;?</li>
+<li>Quand une coupure est-elle meilleure que des coupes&nbsp;?</li>
+</ol>
+</section>
+<section id="exercices-1" class="level2">
+<h2 class="anchored" data-anchor-id="exercices-1">Exercices</h2>
+<div class="exercice enonce">
+<p>Exercice 4.1 <em>Facile</em></p>
+<p><strong>Coupe ou pas&nbsp;?</strong> Dans l’atelier du cours, la relaxation donne <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mtext mathvariant="normal">0,5</mtext><mspace width="0.167em"></mspace><mo>;</mo><mtext mathvariant="normal">2,5</mtext><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(\text{0,5}\,;\text{2,5})</annotation></semantics></math>. Voici quatre contraintes&nbsp;: (a) <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>y</mi><mo>≤</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">y\le2</annotation></semantics></math>, (b) <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi><mo>≤</mo><mn>5</mn></mrow><annotation encoding="application/x-tex">x\le5</annotation></semantics></math>, (c) <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi><mo>+</mo><mn>2</mn><mi>y</mi><mo>≤</mo><mn>4</mn></mrow><annotation encoding="application/x-tex">x+2y\le4</annotation></semantics></math> et (d) <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi><mo>+</mo><mi>y</mi><mo>≤</mo><mn>4</mn></mrow><annotation encoding="application/x-tex">x+y\le4</annotation></semantics></math>.</p>
+<ol type="1">
+<li>Lesquelles sont valables&nbsp;?</li>
+<li>Lesquelles enlèvent la solution&nbsp;?</li>
+<li>Lesquelles sont des coupes&nbsp;?</li>
+</ol>
+</div>
+<div class="exercice enonce">
+<p>Exercice 4.2 <em>Facile</em></p>
+<p><strong>Arrondir.</strong> Les nombres <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>x</mi><annotation encoding="application/x-tex">x</annotation></semantics></math> et <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>y</mi><annotation encoding="application/x-tex">y</annotation></semantics></math> sont des entiers positifs ou nuls. Dans chaque cas, multipliez, puis arrondissez.</p>
+<ol type="1">
+<li><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>3</mn><mi>x</mi><mo>+</mo><mn>6</mn><mi>y</mi><mo>≤</mo><mn>14</mn></mrow><annotation encoding="application/x-tex">3x+6y\le14</annotation></semantics></math>, multipliée par <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mfrac><mn>1</mn><mn>3</mn></mfrac><annotation encoding="application/x-tex">\frac13</annotation></semantics></math>.</li>
+<li><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>4</mn><mi>x</mi><mo>+</mo><mn>2</mn><mi>y</mi><mo>≤</mo><mn>9</mn></mrow><annotation encoding="application/x-tex">4x+2y\le9</annotation></semantics></math>, multipliée par <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mfrac><mn>1</mn><mn>2</mn></mfrac><annotation encoding="application/x-tex">\frac12</annotation></semantics></math>.</li>
+<li><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><mi>x</mi><mo>+</mo><mn>3</mn><mi>y</mi><mo>≤</mo><mn>7</mn></mrow><annotation encoding="application/x-tex">2x+3y\le7</annotation></semantics></math>, multipliée par <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mfrac><mn>1</mn><mn>2</mn></mfrac><annotation encoding="application/x-tex">\frac12</annotation></semantics></math>.</li>
+<li>Le point <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mtext mathvariant="normal">3,5</mtext><mspace width="0.167em"></mspace><mo>;</mo><mn>0</mn><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(\text{3,5}\,;0)</annotation></semantics></math> respecte la troisième contrainte de départ. Respecte-t-il la nouvelle&nbsp;?</li>
+</ol>
+</div>
+<div class="exercice enonce">
+<p>Exercice 4.3 <em>Facile</em></p>
+<p><strong>Lire une ligne.</strong> Un simplexe donne la ligne <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi><mo>+</mo><mfrac><mn>5</mn><mn>3</mn></mfrac><mi>s</mi><mo>−</mo><mfrac><mn>1</mn><mn>4</mn></mfrac><mi>t</mi><mo>=</mo><mfrac><mn>7</mn><mn>2</mn></mfrac></mrow><annotation encoding="application/x-tex">x+\frac53s-\frac14t=\frac72</annotation></semantics></math>, avec <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>s</mi><mo>=</mo><mi>t</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">s=t=0</annotation></semantics></math>. Toutes les variables sont entières.</p>
+<ol type="1">
+<li>Calculez les parties fractionnaires de <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mfrac><mn>5</mn><mn>3</mn></mfrac><annotation encoding="application/x-tex">\frac53</annotation></semantics></math>, <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><mfrac><mn>1</mn><mn>4</mn></mfrac></mrow><annotation encoding="application/x-tex">-\frac14</annotation></semantics></math> et <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mfrac><mn>7</mn><mn>2</mn></mfrac><annotation encoding="application/x-tex">\frac72</annotation></semantics></math>.</li>
+<li>Écrivez la coupe de Gomory.</li>
+<li>Vérifiez que la solution ne la respecte pas.</li>
+</ol>
+</div>
+<div class="exercice enonce">
+<p>Exercice 4.4 <em>Facile</em></p>
+<p><strong>Chercher les liens violés.</strong> Une solution ouvre <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>y</mi><mo>=</mo><mo stretchy="false" form="prefix">(</mo><mtext mathvariant="normal">0,5</mtext><mspace width="0.167em"></mspace><mo>;</mo><mn>0</mn><mspace width="0.167em"></mspace><mo>;</mo><mtext mathvariant="normal">0,25</mtext><mspace width="0.167em"></mspace><mo>;</mo><mn>1</mn><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">y=(\text{0,5}\,;0\,;\text{0,25}\,;1)</annotation></semantics></math>. Voici les livraisons.</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th style="text-align: left;">Dépôt</th>
+<th style="text-align: right;">C1</th>
+<th style="text-align: right;">C2</th>
+<th style="text-align: right;">C3</th>
+<th style="text-align: right;">C4</th>
+<th style="text-align: right;">C5</th>
+<th style="text-align: right;">C6</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">D1</td>
+<td style="text-align: right;">0,25</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0,2</td>
+<td style="text-align: right;">0,5</td>
+<td style="text-align: right;">0,75</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">D3</td>
+<td style="text-align: right;">0,75</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0,25</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">D4</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">0,8</td>
+<td style="text-align: right;">0,5</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">1</td>
+</tr>
+</tbody>
+</table>
+<ol type="1">
+<li>Quels liens <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>x</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mo>≤</mo><msub><mi>y</mi><mi>i</mi></msub></mrow><annotation encoding="application/x-tex">x_{ij}\le y_i</annotation></semantics></math> sont violés&nbsp;?</li>
+<li>Lequel est le plus violé&nbsp;?</li>
+<li>Pourquoi aucun lien de D4 n’est-il violé&nbsp;?</li>
+</ol>
+</div>
+<div class="exercice enonce">
+<p>Exercice 4.5 <em>Moyen</em></p>
+<p><strong>Un autre atelier.</strong> On maximise <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><mi>x</mi><mo>+</mo><mn>5</mn><mi>y</mi></mrow><annotation encoding="application/x-tex">2x+5y</annotation></semantics></math>, avec <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi><mo>+</mo><mn>3</mn><mi>y</mi><mo>≤</mo><mn>11</mn></mrow><annotation encoding="application/x-tex">x+3y\le11</annotation></semantics></math> et <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><mi>x</mi><mo>+</mo><mn>4</mn><mi>y</mi><mo>≤</mo><mn>15</mn></mrow><annotation encoding="application/x-tex">2x+4y\le15</annotation></semantics></math>. Les nombres <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>x</mi><annotation encoding="application/x-tex">x</annotation></semantics></math> et <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>y</mi><annotation encoding="application/x-tex">y</annotation></semantics></math> sont entiers.</p>
+<ol type="1">
+<li>La relaxation donne <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi><mo>=</mo><mtext mathvariant="normal">0,5</mtext></mrow><annotation encoding="application/x-tex">x=\text{0,5}</annotation></semantics></math> et <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>y</mi><mo>=</mo><mtext mathvariant="normal">3,5</mtext></mrow><annotation encoding="application/x-tex">y=\text{3,5}</annotation></semantics></math>. Calculez le gain.</li>
+<li>Écrivez la ligne de <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>y</mi><annotation encoding="application/x-tex">y</annotation></semantics></math> avec les écarts <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>s</mi><annotation encoding="application/x-tex">s</annotation></semantics></math> et <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>t</mi><annotation encoding="application/x-tex">t</annotation></semantics></math>. Donnez la coupe de Gomory, puis écrivez-la avec <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>x</mi><annotation encoding="application/x-tex">x</annotation></semantics></math> et <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>y</mi><annotation encoding="application/x-tex">y</annotation></semantics></math>.</li>
+<li>La nouvelle solution est <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mn>0</mn><mspace width="0.167em"></mspace><mo>;</mo><mtext mathvariant="normal">3,5</mtext><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(0\,;\text{3,5})</annotation></semantics></math>. Trouvez une coupe avec la première contrainte.</li>
+<li>La solution devient <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mspace width="0.167em"></mspace><mo>;</mo><mn>3</mn><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(1\,;3)</annotation></semantics></math>. Prouvez en une ligne qu’elle est la meilleure.</li>
+</ol>
+</div>
+<div class="exercice enonce">
+<p>Exercice 4.6 <em>Moyen</em></p>
+<p><strong>Trois gardes, avec une coupe.</strong> On reprend un exercice du chapitre 2. Il faut <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>y</mi><mi>A</mi></msub><mo>+</mo><msub><mi>y</mi><mi>C</mi></msub><mo>≥</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">y_A+y_C\ge1</annotation></semantics></math>, <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>y</mi><mi>A</mi></msub><mo>+</mo><msub><mi>y</mi><mi>B</mi></msub><mo>≥</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">y_A+y_B\ge1</annotation></semantics></math> et <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>y</mi><mi>B</mi></msub><mo>+</mo><msub><mi>y</mi><mi>C</mi></msub><mo>≥</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">y_B+y_C\ge1</annotation></semantics></math>. On veut le moins de gardes possible. La relaxation donne trois moitiés, soit 1,5.</p>
+<ol type="1">
+<li>Additionnez les trois contraintes, puis divisez par 2.</li>
+<li>Arrondissez. Dans quel sens, et pourquoi&nbsp;?</li>
+<li>Que vaut la limite avec cette coupe&nbsp;? Concluez.</li>
+</ol>
+</div>
+<div class="exercice enonce">
+<p>Exercice 4.7 <em>Moyen</em></p>
+<p><strong>Le problème qui résiste.</strong> Au chapitre 3, on cherchait le plus petit <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>z</mi><annotation encoding="application/x-tex">z</annotation></semantics></math>, avec <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><msub><mi>x</mi><mn>1</mn></msub><mo>+</mo><mi>…</mi><mo>+</mo><mn>2</mn><msub><mi>x</mi><mi>n</mi></msub><mo>+</mo><mi>z</mi><mo>=</mo><mi>n</mi></mrow><annotation encoding="application/x-tex">2x_1+\dots+2x_n+z=n</annotation></semantics></math>, où <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>n</mi><annotation encoding="application/x-tex">n</annotation></semantics></math> est impair, et des variables égales à 0 ou 1. La séparation demandait au moins <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mn>2</mn><mrow><mo stretchy="false" form="prefix">(</mo><mi>n</mi><mo>+</mo><mn>1</mn><mo stretchy="false" form="postfix">)</mo><mi>/</mi><mn>2</mn></mrow></msup><annotation encoding="application/x-tex">2^{(n+1)/2}</annotation></semantics></math> cas.</p>
+<ol type="1">
+<li>Montrez que <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><msub><mi>x</mi><mn>1</mn></msub><mo>+</mo><mi>…</mi><mo>+</mo><mn>2</mn><msub><mi>x</mi><mi>n</mi></msub><mo>+</mo><mi>z</mi><mo>≤</mo><mi>n</mi></mrow><annotation encoding="application/x-tex">2x_1+\dots+2x_n+z\le n</annotation></semantics></math>. Multipliez par <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mfrac><mn>1</mn><mn>2</mn></mfrac><annotation encoding="application/x-tex">\frac12</annotation></semantics></math>, puis arrondissez.</li>
+<li>Déduisez-en que <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>z</mi><mo>≥</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">z\ge1</annotation></semantics></math>.</li>
+<li>Combien de coupes faut-il&nbsp;? Comparez avec la séparation pour <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mo>=</mo><mn>61</mn></mrow><annotation encoding="application/x-tex">n=61</annotation></semantics></math>.</li>
+</ol>
+</div>
+<div class="exercice enonce">
+<p>Exercice 4.8 <em>Moyen</em></p>
+<p><strong>Charger un camion, avec des coupes.</strong> On reprend l’exercice du chapitre 3. Le camion porte 8 tonnes.</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th style="text-align: left;">Colis</th>
+<th style="text-align: right;">A</th>
+<th style="text-align: right;">B</th>
+<th style="text-align: right;">C</th>
+<th style="text-align: right;">D</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Poids (tonnes)</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">6</td>
+<td style="text-align: right;">5</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Gain</td>
+<td style="text-align: right;">20</td>
+<td style="text-align: right;">8</td>
+<td style="text-align: right;">18</td>
+<td style="text-align: right;">10</td>
+</tr>
+</tbody>
+</table>
+<p>La relaxation prend A, B et un tiers de C, pour un gain de 34.</p>
+<ol type="1">
+<li>Pourquoi la contrainte <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>x</mi><mi>A</mi></msub><mo>+</mo><msub><mi>x</mi><mi>C</mi></msub><mo>≤</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">x_A+x_C\le1</annotation></semantics></math> est-elle valable&nbsp;? Est-ce une coupe&nbsp;?</li>
+<li>Montrez que <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>x</mi><mi>A</mi></msub><mo>+</mo><msub><mi>x</mi><mi>C</mi></msub><mo>+</mo><msub><mi>x</mi><mi>D</mi></msub><mo>≤</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">x_A+x_C+x_D\le1</annotation></semantics></math> est aussi valable. Pourquoi est-elle meilleure&nbsp;?</li>
+<li>Avec la seconde contrainte, prouvez que personne ne gagne plus de 28. Donnez le meilleur chargement.</li>
+</ol>
+</div>
+<div class="exercice enonce">
+<p>Exercice 4.9 <em>Moyen</em></p>
+<p><strong>Une heure de plus.</strong> Dans l’atelier du cours, on peut acheter une heure de travail. On a alors <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><mi>x</mi><mo>+</mo><mn>4</mn><mi>y</mi><mo>≤</mo><mn>12</mn></mrow><annotation encoding="application/x-tex">2x+4y\le12</annotation></semantics></math>.</p>
+<ol type="1">
+<li>D’après la relaxation du cours, une heure de plus augmente le gain de 0,5. Le nouveau plan <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mn>2</mn><mo>,</mo><mn>2</mn><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(2,2)</annotation></semantics></math> est-il possible&nbsp;? Combien gagne-t-il&nbsp;?</li>
+<li>Prouvez que <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mn>2</mn><mo>,</mo><mn>2</mn><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(2,2)</annotation></semantics></math> est le meilleur plan avec 12 heures. On peut utiliser <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><mi>x</mi><mo>+</mo><mn>5</mn><mi>y</mi><mo>=</mo><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo>+</mo><mn>3</mn><mi>y</mi><mo stretchy="false" form="postfix">)</mo><mo>+</mo><mfrac><mn>1</mn><mn>2</mn></mfrac><mo stretchy="false" form="prefix">(</mo><mn>2</mn><mi>x</mi><mo>+</mo><mn>4</mn><mi>y</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">2x+5y=(x+3y)+\frac12(2x+4y)</annotation></semantics></math>.</li>
+<li>Combien peut-on payer cette heure, au maximum&nbsp;? Comparez avec 0,5.</li>
+<li>On perd une heure&nbsp;: il en reste 10. Quel est le meilleur plan&nbsp;?</li>
+</ol>
+</div>
+<div class="exercice enonce">
+<p>Exercice 4.10 <em>Avancé</em></p>
+<p><strong>Des villes en cercle.</strong> Il y a <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>n</mi><annotation encoding="application/x-tex">n</annotation></semantics></math> villes en cercle, avec <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>n</mi><annotation encoding="application/x-tex">n</annotation></semantics></math> impair et <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mo>≥</mo><mn>3</mn></mrow><annotation encoding="application/x-tex">n\ge3</annotation></semantics></math>. Une route relie chaque ville à la suivante. Chaque route doit avoir une caméra dans une de ses deux villes au moins.</p>
+<ol type="1">
+<li>Écrivez le modèle. Montrez que la relaxation vaut au plus <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mfrac><mi>n</mi><mn>2</mn></mfrac><annotation encoding="application/x-tex">\frac n2</annotation></semantics></math>, puis qu’elle vaut exactement <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mfrac><mi>n</mi><mn>2</mn></mfrac><annotation encoding="application/x-tex">\frac n2</annotation></semantics></math>.</li>
+<li>Trouvez une coupe par addition et arrondi.</li>
+<li>Donnez un plan qui atteint cette limite. Concluez.</li>
+<li>Que se passe-t-il si <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>n</mi><annotation encoding="application/x-tex">n</annotation></semantics></math> est pair&nbsp;?</li>
+</ol>
+</div>
+<div class="exercice enonce">
+<p>Exercice 4.11 <em>Avancé</em></p>
+<p><strong>Prouver 37 avec des prix.</strong> On reprend la coupe du cours&nbsp;: <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>S</mi><mo>≤</mo><msub><mi>y</mi><mn>1</mn></msub><mo>+</mo><msub><mi>y</mi><mn>3</mn></msub><mo>+</mo><msub><mi>y</mi><mn>4</mn></msub><mo>+</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">S\le y_1+y_3+y_4+1</annotation></semantics></math>. Soit <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>w</mi><mo>≥</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">w\ge0</annotation></semantics></math>. On pose <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msubsup><mi>c</mi><mrow><mi>i</mi><mi>j</mi></mrow><mo>′</mo></msubsup><mo>=</mo><msub><mi>c</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mo>+</mo><mi>w</mi></mrow><annotation encoding="application/x-tex">c'_{ij}=c_{ij}+w</annotation></semantics></math> pour les six livraisons de <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>S</mi><annotation encoding="application/x-tex">S</annotation></semantics></math>, et <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msubsup><mi>f</mi><mi>i</mi><mo>′</mo></msubsup><mo>=</mo><msub><mi>f</mi><mi>i</mi></msub><mo>−</mo><mi>w</mi></mrow><annotation encoding="application/x-tex">f'_i=f_i-w</annotation></semantics></math> pour D1, D3 et D4. Les autres coûts ne changent pas.</p>
+<ol type="1">
+<li>Montrez que le coût d’un plan qui respecte la coupe est au moins son coût avec <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>c</mi><mo>′</mo></msup><annotation encoding="application/x-tex">c'</annotation></semantics></math> et <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>f</mi><mo>′</mo></msup><annotation encoding="application/x-tex">f'</annotation></semantics></math>, moins <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>w</mi><annotation encoding="application/x-tex">w</annotation></semantics></math>.</li>
+<li>On prend <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>w</mi><mo>=</mo><mn>4</mn></mrow><annotation encoding="application/x-tex">w=4</annotation></semantics></math> et les prix <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>v</mi><mo>=</mo><mo stretchy="false" form="prefix">(</mo><mn>7</mn><mo>,</mo><mn>9</mn><mo>,</mo><mn>4</mn><mo>,</mo><mn>6</mn><mo>,</mo><mn>7</mn><mo>,</mo><mn>8</mn><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">v=(7,9,4,6,7,8)</annotation></semantics></math>. Calculez le gain <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mo>∑</mo><mi>j</mi></msub><mrow><mi mathvariant="normal">max</mi><mo>⁡</mo></mrow><mo stretchy="false" form="prefix">(</mo><mn>0</mn><mo>,</mo><mspace width="0.167em"></mspace><msub><mi>v</mi><mi>j</mi></msub><mo>−</mo><msubsup><mi>c</mi><mrow><mi>i</mi><mi>j</mi></mrow><mo>′</mo></msubsup><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\sum_j\max(0,\,v_j-c'_{ij})</annotation></semantics></math> de chaque dépôt. Comparez avec <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msubsup><mi>f</mi><mi>i</mi><mo>′</mo></msubsup><annotation encoding="application/x-tex">f'_i</annotation></semantics></math>.</li>
+<li>Quelle limite a-t-on prouvée&nbsp;?</li>
+<li>Avec les communes C1, C2 et C6, un logiciel donne la limite 36,5. Le minimum est-il prouvé aussi&nbsp;?</li>
+</ol>
+</div>
+<div class="exercice enonce">
+<p>Exercice 4.12 <em>Avancé</em></p>
+<p><strong>Le triangle pointu.</strong> On reprend l’exemple de la section 7, avec <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>k</mi><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">k=1</annotation></semantics></math>&nbsp;: on maximise <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>y</mi><annotation encoding="application/x-tex">y</annotation></semantics></math>, avec <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>y</mi><mo>≤</mo><mn>2</mn><mi>x</mi></mrow><annotation encoding="application/x-tex">y\le2x</annotation></semantics></math> et <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>y</mi><mo>≤</mo><mn>2</mn><mo>−</mo><mn>2</mn><mi>x</mi></mrow><annotation encoding="application/x-tex">y\le2-2x</annotation></semantics></math>. Les écarts sont <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>s</mi><mo>=</mo><mn>2</mn><mi>x</mi><mo>−</mo><mi>y</mi></mrow><annotation encoding="application/x-tex">s=2x-y</annotation></semantics></math> et <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>t</mi><mo>=</mo><mn>2</mn><mo>−</mo><mn>2</mn><mi>x</mi><mo>−</mo><mi>y</mi></mrow><annotation encoding="application/x-tex">t=2-2x-y</annotation></semantics></math>.</p>
+<ol type="1">
+<li>La solution est <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mfrac><mn>1</mn><mn>2</mn></mfrac><mo>,</mo><mn>1</mn><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(\frac12,1)</annotation></semantics></math>. Montrez que la ligne de <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>x</mi><annotation encoding="application/x-tex">x</annotation></semantics></math> est <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi><mo>−</mo><mfrac><mn>1</mn><mn>4</mn></mfrac><mi>s</mi><mo>+</mo><mfrac><mn>1</mn><mn>4</mn></mfrac><mi>t</mi><mo>=</mo><mfrac><mn>1</mn><mn>2</mn></mfrac></mrow><annotation encoding="application/x-tex">x-\frac14s+\frac14t=\frac12</annotation></semantics></math>.</li>
+<li>Écrivez la coupe de Gomory, puis écrivez-la avec <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>x</mi><annotation encoding="application/x-tex">x</annotation></semantics></math> et <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>y</mi><annotation encoding="application/x-tex">y</annotation></semantics></math>.</li>
+<li>Trouvez la nouvelle solution.</li>
+<li>Multipliez la coupe par <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mfrac><mn>2</mn><mn>3</mn></mfrac><annotation encoding="application/x-tex">\frac23</annotation></semantics></math> et la contrainte <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>y</mi><mo>≤</mo><mn>2</mn><mo>−</mo><mn>2</mn><mi>x</mi></mrow><annotation encoding="application/x-tex">y\le2-2x</annotation></semantics></math> par <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mfrac><mn>1</mn><mn>3</mn></mfrac><annotation encoding="application/x-tex">\frac13</annotation></semantics></math>. Additionnez, puis arrondissez. Concluez.</li>
+</ol>
+</div>
+<p>Les solutions détaillées sont dans <a href="../../documents/ent-04-cor.html">un document séparé</a>.</p>
+</section>
+</section>
+<section id="références" class="level1">
+<h1>Références</h1>
+<div id="refs" class="references csl-bib-body hanging-indent" data-entry-spacing="0" data-line-spacing="2" role="list">
+<div id="ref-chvatal1973" class="csl-entry" role="listitem">
+Chvátal, V. (1973). Edmonds Polytopes and a Hierarchy of Combinatorial Problems. <em>Discrete Mathematics</em>, <em>4</em>(4), 305‑337. <a href="https://doi.org/10.1016/0012-365X(73)90167-2">https://doi.org/10.1016/0012-365X(73)90167-2</a>
+</div>
+<div id="ref-dantzig1954tsp" class="csl-entry" role="listitem">
+Dantzig, G. B., Fulkerson, D. R., et Johnson, S. M. (1954). Solution of a Large-Scale Traveling-Salesman Problem. <em>Journal of the Operations Research Society of America</em>, <em>2</em>(4), 393‑410. <a href="https://doi.org/10.1287/opre.2.4.393">https://doi.org/10.1287/opre.2.4.393</a>
+</div>
+<div id="ref-gomory1958" class="csl-entry" role="listitem">
+Gomory, R. E. (1958). Outline of an Algorithm for Integer Solutions to Linear Programs. <em>Bulletin of the American Mathematical Society</em>, <em>64</em>(5), 275‑278. <a href="https://doi.org/10.1090/S0002-9904-1958-10224-4">https://doi.org/10.1090/S0002-9904-1958-10224-4</a>
+</div>
+</div>
+<nav class="suite" aria-label="Chapitres voisins"><div><span>Chapitre précédent</span><a href="03-separation.html">Séparation et évaluation</a></div><div><span>Chapitre suivant</span>Séparation et coupes, prévu</div></nav>
+
+
+</section>
+
+</main> <!-- /main -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    // Ensure there is a toggle, if there isn't float one in the top right
+    if (window.document.querySelector('.quarto-color-scheme-toggle') === null) {
+      const toggle = window.document.createElement('button');
+      toggle.type = "button";
+      toggle.setAttribute("role", "switch");
+      toggle.setAttribute("aria-checked", "false");
+      toggle.classList.add('top-right');
+      toggle.classList.add('quarto-color-scheme-toggle');
+      toggle.setAttribute("aria-label", "Basculer le mode sombre");
+      toggle.onclick = function() { try { window.quartoToggleColorScheme(); } catch {} return false; };
+      const i = window.document.createElement("i");
+      i.classList.add('bi');
+      toggle.appendChild(i);
+      // Put the toggle in a landmark of its own, so that landmark navigation
+      // can reach it.
+      //
+      // The container is always a fresh direct child of body, and the toggle is
+      // never moved into page furniture that the theme or the author controls.
+      // The toggle is positioned against the page, so any ancestor that
+      // establishes a containing block captures it: a positioned element or a
+      // grid for position: absolute, and transform, filter, will-change or
+      // contain for position: fixed. A direct child of body has none of these
+      // to inherit, and the shift when one appears is silent and visual.
+      //
+      // ARIA says a document should have at most one banner, and axe reports a
+      // duplicate whether or not the banners carry distinct labels. So use a
+      // header when the page has no banner yet, and a named region otherwise.
+      //
+      // A header is a banner wherever it sits, unless it is inside sectioning
+      // content, so this cannot just look at the children of body: a custom
+      // page layout wraps the title block header in a plain div. An explicit
+      // role="banner" always counts.
+      const sectioning = 'article, aside, main, nav, section, [role="article"], [role="complementary"], [role="main"], [role="navigation"], [role="region"]';
+      const hasBanner = Array.from(
+        window.document.querySelectorAll('header:not([role]), [role="banner"]')
+      ).some(function(el) {
+        return el.hasAttribute("role") || el.closest(sectioning) === null;
+      });
+      const container = window.document.createElement(hasBanner ? "div" : "header");
+      if (hasBanner) {
+        container.setAttribute("role", "region");
+        container.setAttribute("aria-label", "Basculer le mode sombre");
+      }
+      container.classList.add('quarto-color-scheme-toggle-container');
+      container.appendChild(toggle);
+      window.document.body.appendChild(container);
+    }
+    setColorSchemeToggle(hasAlternateSentinel())
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copié");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copié");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp("https:\/\/kebhic\.github\.io\/optim\/");
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+      window.quartoDecorateExternalLinks = function (root) {
+     var links = (root || window.document).querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+          if (!link.classList.contains('no-external-icon')) {
+          }
+        }
+      }
+      };
+      window.quartoDecorateExternalLinks(window.document);
+    // Esc closes the popup (WCAG 1.4.13) and focus leaving both trigger and
+    // popup closes it (WCAG 2.4.11); tippy handles neither for interactive popups.
+    const hideOnEscAndFocusOut = {
+      name: 'hideOnEscAndFocusOut',
+      defaultValue: true,
+      fn(instance) {
+        const dismiss = () => {
+          // A show scheduled by the trigger delay would otherwise reopen it
+          instance.clearDelayTimeouts();
+          instance.hide();
+        };
+        const onKeyDown = (event) => {
+          if (event.key !== 'Escape') {
+            return;
+          }
+          // Keep Esc from also reaching page handlers (e.g. reveal.js overview),
+          // except an open reveal.js slide menu, which Esc should close too.
+          // The menu handles keys only when its keyboard option is on.
+          const menuHandlesEsc = window.Reveal?.getPlugin?.('menu')?.isOpen() &&
+            window.Reveal.getConfig().menu?.keyboard !== false;
+          if (!menuHandlesEsc) {
+            event.stopPropagation();
+          }
+          if (instance.popper.contains(window.document.activeElement)) {
+            // Disabled while refocusing so the focus trigger does not reopen it
+            instance.disable();
+            instance.reference.focus();
+            instance.enable();
+          }
+          dismiss();
+        };
+        const onFocusOut = (event) => {
+          const target = event.relatedTarget;
+          if (target && !instance.reference.contains(target) &&
+              !instance.popper.contains(target)) {
+            dismiss();
+          }
+        };
+        // On the trigger too: a click trigger (code-annotations: select) has no
+        // blur handling. Attached for the instance's lifetime so leaving the
+        // trigger also cancels a show still pending on the trigger delay.
+        instance.reference.addEventListener('focusout', onFocusOut);
+        return {
+          onShow() {
+            window.document.addEventListener('keydown', onKeyDown, true);
+            instance.popper.addEventListener('focusout', onFocusOut);
+          },
+          onHide() {
+            window.document.removeEventListener('keydown', onKeyDown, true);
+            instance.popper.removeEventListener('focusout', onFocusOut);
+          },
+          onDestroy() {
+            instance.reference.removeEventListener('focusout', onFocusOut);
+          },
+        };
+      },
+    };
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+        plugins: [hideOnEscAndFocusOut],
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          // Each band is positioned against its own containing block, which is
+          // not the offsetParent of the lines, so place it from client rects.
+          const placeBand = (band, firstEl, lastEl, codeBlock) => {
+            const container = band.offsetParent;
+            if (container === null) {
+              return;
+            }
+            const containerRect = container.getBoundingClientRect();
+            // Reveal.js scales slides with a transform, so convert client
+            // pixels back to the CSS pixels of the container.
+            const scale = containerRect.height / container.offsetHeight || 1;
+            const firstRect = firstEl.getBoundingClientRect();
+            const lastRect = lastEl.getBoundingClientRect();
+            const top = (firstRect.top - containerRect.top) / scale - container.clientTop + container.scrollTop;
+            const height = (lastRect.bottom - firstRect.top) / scale;
+            band.style.top = top - 2 + "px";
+            band.style.height = height + 4 + "px";
+            if (codeBlock) {
+              // Without the copy button wrapper, the containing block is wider
+              // than the code block, so span the code block explicitly.
+              const blockRect = codeBlock.getBoundingClientRect();
+              band.style.left = (blockRect.left - containerRect.left) / scale - container.clientLeft + container.scrollLeft + "px";
+              band.style.width = blockRect.width / scale + "px";
+            }
+          };
+          if (lineIds.length > 0) {
+            const el = window.document.getElementById(lineIds[0]);
+            const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+            const parent = el.parentElement.parentElement;
+            // cook up a div (if necessary) and position it
+            let div = window.document.getElementById("code-annotation-line-highlight");
+            if (div === null) {
+              div = window.document.createElement("div");
+              div.setAttribute("id", "code-annotation-line-highlight");
+              div.style.position = 'absolute';
+              parent.appendChild(div);
+            }
+            placeBand(div, el, lastEl, parent.closest("div.sourceCode") || parent);
+            let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+            if (gutterDiv === null) {
+              gutterDiv = window.document.createElement("div");
+              gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+              gutterDiv.style.position = 'absolute';
+              const codeCell = window.document.getElementById(targetCell);
+              const gutter = codeCell.querySelector('.code-annotation-gutter');
+              gutter.appendChild(gutterDiv);
+            }
+            placeBand(gutterDiv, el, lastEl);
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+  <script type="application/javascript">
+  window.quartoScrollableRegionsLabels = {"code":"Code défilable","output":"Sortie défilable"};
+  </script>
+</div> <!-- /content -->
+<footer class="footer">
+  <div class="nav-footer">
+    <div class="nav-footer-left">
+      &nbsp;
+    </div>   
+    <div class="nav-footer-center">
+<div class="pied">
+<div>
+<p>
+<strong>OPTIM</strong>
+</p>
+<p>
+Hicham Kebieche, Université Abderrahmane Mira de Béjaïa
+</p>
+<p>
+Textes&nbsp;: <a class="ligne" href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.fr">CC BY-NC-SA 4.0</a>. Programmes&nbsp;: MIT.
+</p>
+</div>
+<div>
+<a href="../../projet/index.html">Le projet</a><a href="../../projet/avancement.html">Avancement</a><a href="https://github.com/kebhic/optim">Sources du site</a>
+</div>
+<div>
+<a href="https://kebhic.github.io/mathematics/">Mathématiques</a><a href="https://kebhic.github.io/micro/">Microéconomie</a><a href="https://kebhic.github.io/macro/">Macroéconomie</a><a href="https://kebhic.github.io/stat_proba/">Statistique et probabilités</a><a href="https://kebhic.github.io/econometrics/">Econometrics</a>
+</div>
+</div>
+</div>
+    <div class="nav-footer-right">
+      &nbsp;
+    </div>
+  </div>
+</footer>
+
+
+
+
+</body></html>
