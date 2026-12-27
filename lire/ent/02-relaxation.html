@@ -1,0 +1,1649 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="fr" xml:lang="fr"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.11.10">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+<meta name="description" content="Programmation en nombres entiers, chapitre 2.">
+
+<title>Relaxation et bornes – OPTIM</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+/* CSS for citations */
+div.csl-bib-body { }
+div.csl-entry {
+  clear: both;
+  margin-bottom: 0em;
+}
+.hanging-indent div.csl-entry {
+  margin-left:2em;
+  text-indent:-2em;
+}
+div.csl-left-margin {
+  min-width:2em;
+  float:left;
+}
+div.csl-right-inline {
+  margin-left:2em;
+  padding-left:1em;
+}
+div.csl-indent {
+  margin-left: 2em;
+}</style>
+
+
+<script src="../../site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="../../site_libs/quarto-nav/headroom.min.js"></script>
+<script src="../../site_libs/clipboard/clipboard.min.js"></script>
+<script src="../../site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="../../site_libs/quarto-search/fuse.min.js"></script>
+<script src="../../site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="../../">
+<script src="../../site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="../../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="../../site_libs/quarto-html/scrollable-regions/scrollable-regions.js" type="module"></script>
+<script src="../../site_libs/quarto-html/popper.min.js"></script>
+<script src="../../site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="../../site_libs/quarto-html/anchor.min.js"></script>
+<link href="../../site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="../../site_libs/quarto-html/quarto-syntax-highlighting-f464d875ff700da5945df5f7ee5c383a.css" rel="stylesheet" class="quarto-color-scheme" id="quarto-text-highlighting-styles">
+<link href="../../site_libs/quarto-html/quarto-syntax-highlighting-dark-415d9d4835c8cb3f7f86b86795a7156b.css" rel="stylesheet" class="quarto-color-scheme quarto-color-alternate" id="quarto-text-highlighting-styles">
+<link href="../../site_libs/quarto-html/quarto-syntax-highlighting-f464d875ff700da5945df5f7ee5c383a.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
+<script src="../../site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="../../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="../../site_libs/bootstrap/bootstrap-3a33d8d969700d01769455d857638825.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="../../site_libs/bootstrap/bootstrap-dark-b1ff1ba9860619438314f42559710dbe.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<link href="../../site_libs/bootstrap/bootstrap-3a33d8d969700d01769455d857638825.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "navbar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "end",
+  "type": "overlay",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "language": {
+    "search-no-results-text": "Pas de résultats",
+    "search-matching-documents-text": "documents trouvés",
+    "search-copy-link-title": "Copier le lien vers la recherche",
+    "search-hide-matches-text": "Cacher les correspondances additionnelles",
+    "search-more-match-text": "correspondance de plus dans ce document",
+    "search-more-matches-text": "correspondances de plus dans ce document",
+    "search-clear-button-title": "Effacer",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Annuler",
+    "search-submit-button-title": "Envoyer",
+    "search-label": "Recherche"
+  }
+}</script>
+
+
+<link rel="stylesheet" href="../../_commun/jetons.css">
+<link rel="stylesheet" href="../../_commun/site.css">
+<link rel="canonical" href="https://kebhic.github.io/optim/lire/ent/02-relaxation.html">
+</head>
+
+<body class="nav-fixed chapitre lecture quarto-light"><a id="quarto-skip-link" class="visually-hidden-focusable" href="#quarto-document-content">Aller au contenu principal</a><script id="quarto-html-before-body" type="application/javascript">
+    const toggleBodyColorMode = (bsSheetEl) => {
+      const mode = bsSheetEl.getAttribute("data-mode");
+      const bodyEl = window.document.querySelector("body");
+      if (mode === "dark") {
+        bodyEl.classList.add("quarto-dark");
+        bodyEl.classList.remove("quarto-light");
+      } else {
+        bodyEl.classList.add("quarto-light");
+        bodyEl.classList.remove("quarto-dark");
+      }
+    }
+    const toggleBodyColorPrimary = () => {
+      const bsSheetEl = window.document.querySelector("link#quarto-bootstrap:not([rel=disabled-stylesheet])");
+      if (bsSheetEl) {
+        toggleBodyColorMode(bsSheetEl);
+      }
+    }
+    const setColorSchemeToggle = (alternate) => {
+      const toggles = window.document.querySelectorAll('.quarto-color-scheme-toggle');
+      for (let i=0; i < toggles.length; i++) {
+        const toggle = toggles[i];
+        if (toggle) {
+          toggle.setAttribute("aria-checked", alternate ? "true" : "false");
+          if (alternate) {
+            toggle.classList.add("alternate");
+          } else {
+            toggle.classList.remove("alternate");
+          }
+        }
+      }
+    };
+    const toggleColorMode = (alternate) => {
+      // Switch the stylesheets
+      const primaryStylesheets = window.document.querySelectorAll('link.quarto-color-scheme:not(.quarto-color-alternate)');
+      const alternateStylesheets = window.document.querySelectorAll('link.quarto-color-scheme.quarto-color-alternate');
+      manageTransitions('#quarto-margin-sidebar .nav-link', false);
+      if (alternate) {
+        // note: dark is layered on light, we don't disable primary!
+        enableStylesheet(alternateStylesheets);
+        for (const sheetNode of alternateStylesheets) {
+          if (sheetNode.id === "quarto-bootstrap") {
+            toggleBodyColorMode(sheetNode);
+          }
+        }
+      } else {
+        disableStylesheet(alternateStylesheets);
+        enableStylesheet(primaryStylesheets)
+        toggleBodyColorPrimary();
+      }
+      manageTransitions('#quarto-margin-sidebar .nav-link', true);
+      // Switch the toggles
+      setColorSchemeToggle(alternate)
+    }
+    // Hack to workaround the fact that safari doesn't
+    // properly recolor the scrollbar when toggling (#1455).
+    // Not run on load: stylesheets are set before first paint there, and
+    // scrolling would undo the scroll to a URL fragment (#14973).
+    // The one pixel nudge keeps the reader where they were.
+    const refreshSafariScrollbar = () => {
+      if (navigator.userAgent.indexOf('Safari') > 0 && navigator.userAgent.indexOf('Chrome') == -1) {
+        manageTransitions("body", false);
+        const scrollY = window.scrollY;
+        window.scrollTo(0, scrollY > 0 ? scrollY - 1 : 1);
+        setTimeout(() => {
+          window.scrollTo(0, scrollY);
+          manageTransitions("body", true);
+        }, 40);
+      }
+    }
+    const disableStylesheet = (stylesheets) => {
+      for (let i=0; i < stylesheets.length; i++) {
+        const stylesheet = stylesheets[i];
+        stylesheet.rel = 'disabled-stylesheet';
+      }
+    }
+    const enableStylesheet = (stylesheets) => {
+      for (let i=0; i < stylesheets.length; i++) {
+        const stylesheet = stylesheets[i];
+        if(stylesheet.rel !== 'stylesheet') { // for Chrome, which will still FOUC without this check
+          stylesheet.rel = 'stylesheet';
+        }
+      }
+    }
+    const manageTransitions = (selector, allowTransitions) => {
+      const els = window.document.querySelectorAll(selector);
+      for (let i=0; i < els.length; i++) {
+        const el = els[i];
+        if (allowTransitions) {
+          el.classList.remove('notransition');
+        } else {
+          el.classList.add('notransition');
+        }
+      }
+    }
+    const isFileUrl = () => {
+      return window.location.protocol === 'file:';
+    }
+    const hasAlternateSentinel = () => {
+      let styleSentinel = getColorSchemeSentinel();
+      if (styleSentinel !== null) {
+        return styleSentinel === "alternate";
+      } else {
+        return false;
+      }
+    }
+    const setStyleSentinel = (alternate) => {
+      const value = alternate ? "alternate" : "default";
+      if (!isFileUrl()) {
+        window.localStorage.setItem("quarto-color-scheme", value);
+      } else {
+        localAlternateSentinel = value;
+      }
+    }
+    const getColorSchemeSentinel = () => {
+      if (!isFileUrl()) {
+        const storageValue = window.localStorage.getItem("quarto-color-scheme");
+        return storageValue != null ? storageValue : localAlternateSentinel;
+      } else {
+        return localAlternateSentinel;
+      }
+    }
+    const toggleGiscusIfUsed = (isAlternate, darkModeDefault) => {
+      const baseTheme = document.querySelector('#giscus-base-theme')?.value ?? 'light';
+      const alternateTheme = document.querySelector('#giscus-alt-theme')?.value ?? 'dark';
+      let newTheme = '';
+      if(authorPrefersDark) {
+        newTheme = isAlternate ? baseTheme : alternateTheme;
+      } else {
+        newTheme = isAlternate ? alternateTheme : baseTheme;
+      }
+      const changeGiscusTheme = () => {
+        // From: https://github.com/giscus/giscus/issues/336
+        const sendMessage = (message) => {
+          const iframe = document.querySelector('iframe.giscus-frame');
+          if (!iframe) return;
+          iframe.contentWindow.postMessage({ giscus: message }, 'https://giscus.app');
+        }
+        sendMessage({
+          setConfig: {
+            theme: newTheme
+          }
+        });
+      }
+      const isGiscussLoaded = window.document.querySelector('iframe.giscus-frame') !== null;
+      if (isGiscussLoaded) {
+        changeGiscusTheme();
+      }
+    };
+    const authorPrefersDark = false;
+    const queryPrefersDark = window.matchMedia('(prefers-color-scheme: dark)');
+    const darkModeDefault = queryPrefersDark.matches;
+      document.querySelector('link#quarto-text-highlighting-styles.quarto-color-scheme-extra').rel = 'disabled-stylesheet';
+      document.querySelector('link#quarto-bootstrap.quarto-color-scheme-extra').rel = 'disabled-stylesheet';
+    let localAlternateSentinel = darkModeDefault ? 'alternate' : 'default';
+    // Dark / light mode switch
+    window.quartoToggleColorScheme = () => {
+      // Read the current dark / light value
+      let toAlternate = !hasAlternateSentinel();
+      toggleColorMode(toAlternate);
+      refreshSafariScrollbar();
+      setStyleSentinel(toAlternate);
+      toggleGiscusIfUsed(toAlternate, darkModeDefault);
+      window.dispatchEvent(new Event('resize'));
+    };
+    queryPrefersDark.addEventListener("change", e => {
+      if(window.localStorage.getItem("quarto-color-scheme") !== null)
+        return;
+      const alternate = e.matches
+      toggleColorMode(alternate);
+      refreshSafariScrollbar();
+      localAlternateSentinel = e.matches ? 'alternate' : 'default'; // this is used alongside local storage!
+      toggleGiscusIfUsed(alternate, darkModeDefault);
+    });
+    // Switch to dark mode if need be
+    if (hasAlternateSentinel()) {
+      toggleColorMode(true);
+    } else {
+      toggleColorMode(false);
+    }
+  </script>
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+    <nav class="navbar navbar-expand-lg " data-bs-theme="dark" aria-label="Site web">
+      <div class="navbar-container container-fluid">
+      <div class="navbar-brand-container mx-auto">
+    <a class="navbar-brand" href="../../index.html">
+    <span class="navbar-title">OPTIM</span>
+    </a>
+  </div>
+          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" aria-expanded="false" aria-label="Basculer la navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+  <span class="navbar-toggler-icon"></span>
+</button>
+          <div class="collapse navbar-collapse" id="navbarCollapse">
+            <ul class="navbar-nav navbar-nav-scroll me-auto">
+  <li class="nav-item">
+    <a class="nav-link" href="../../collections/index.html"> 
+<span class="menu-text">Collections</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../parcours.html"> 
+<span class="menu-text">Parcours</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../applications.html"> 
+<span class="menu-text">Applications</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../logiciels.html"> 
+<span class="menu-text">Logiciels</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../documents.html"> 
+<span class="menu-text">Documents</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../projet/index.html"> 
+<span class="menu-text">Le projet</span></a>
+  </li>  
+</ul>
+          </div> <!-- /navcollapse -->
+            <div class="quarto-navbar-tools">
+  <button type="button" role="switch" aria-checked="false" class="quarto-color-scheme-toggle quarto-navigation-tool  px-1" onclick="window.quartoToggleColorScheme(); return false;" title="Basculer le mode sombre" aria-label="Basculer le mode sombre"><i class="bi"></i></button>
+</div>
+            <div id="quarto-search" class="" title="Recherche"></div>
+      </div> <!-- /container-fluid -->
+    </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article page-navbar">
+<!-- sidebar -->
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" aria-labelledby="toc-title" class="toc-active">
+    <h2 id="toc-title">Dans ce chapitre</h2>
+   
+  <ul class="collapse">
+  <li><a href="#probleme" id="toc-probleme" class="nav-link active" data-scroll-target="#probleme">Est-on loin du minimum&nbsp;?</a></li>
+  <li><a href="#relaxation" id="toc-relaxation" class="nav-link" data-scroll-target="#relaxation">Ouvrir une moitié de dépôt</a></li>
+  <li><a href="#faible" id="toc-faible" class="nav-link" data-scroll-target="#faible">La limite faible</a></li>
+  <li><a href="#forte" id="toc-forte" class="nav-link" data-scroll-target="#forte">La limite forte</a></li>
+  <li><a href="#prix" id="toc-prix" class="nav-link" data-scroll-target="#prix">Prouver la limite avec des prix</a></li>
+  <li><a href="#formulation" id="toc-formulation" class="nav-link" data-scroll-target="#formulation">Une bonne formulation</a>
+  <ul class="collapse">
+  <li><a href="#le-défaut-dun-grand-m" id="toc-le-défaut-dun-grand-m" class="nav-link" data-scroll-target="#le-défaut-dun-grand-m">Le défaut d’un grand M</a></li>
+  </ul></li>
+  <li><a href="#descente" id="toc-descente" class="nav-link" data-scroll-target="#descente">Trouver un bon plan</a></li>
+  <li><a href="#decision" id="toc-decision" class="nav-link" data-scroll-target="#decision">Faut-il continuer à chercher&nbsp;?</a></li>
+  <li><a href="#calcul" id="toc-calcul" class="nav-link" data-scroll-target="#calcul">Vérifier par le calcul</a>
+  <ul class="collapse">
+  <li><a href="#avec-r" id="toc-avec-r" class="nav-link" data-scroll-target="#avec-r">Avec R</a></li>
+  <li><a href="#avec-python" id="toc-avec-python" class="nav-link" data-scroll-target="#avec-python">Avec Python</a></li>
+  </ul></li>
+  <li><a href="#synthese" id="toc-synthese" class="nav-link" data-scroll-target="#synthese">Synthèse</a></li>
+  <li><a href="#exercices" id="toc-exercices" class="nav-link" data-scroll-target="#exercices">Questions et exercices</a>
+  <ul class="collapse">
+  <li><a href="#questions-de-compréhension" id="toc-questions-de-compréhension" class="nav-link" data-scroll-target="#questions-de-compréhension">Questions de compréhension</a></li>
+  <li><a href="#exercices-1" id="toc-exercices-1" class="nav-link" data-scroll-target="#exercices-1">Exercices</a></li>
+  </ul></li>
+  <li><a href="#références" id="toc-références" class="nav-link" data-scroll-target="#références">Références</a></li>
+  </ul>
+</nav>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content" tabindex="-1">
+
+
+<header id="title-block-header" class="quarto-title-block default">
+<div class="quarto-title">
+<h1 class="title">Relaxation et bornes</h1>
+</div>
+
+<div>
+  <div class="description">
+    Programmation en nombres entiers, chapitre 2.
+  </div>
+</div>
+
+
+<div class="quarto-title-meta">
+
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<nav class="langues" aria-label="Langue"><ul><li><span aria-current="true" lang="fr">FR</span></li><li><a href="../../en/index.html" lang="en" hreflang="en" title="English">EN</a></li></ul></nav><nav class="fil" aria-label="Fil d’Ariane"><ol><li><a href="../../volumes/ent.html">Programmation en nombres entiers</a></li><li aria-current="page">Relaxation et bornes</li></ol></nav><script defer="" src="../../_commun/site.js"></script>
+<div class="autour"><a class="bt bt-1" href="../../telechargements/ENT-02-NOT.pdf">Télécharger le PDF</a><a href="../../documents/ent-02-bea.html">Beamer</a><a href="../../documents/ent-02-ani.html">Animation</a><a href="../../documents/ent-02-exe.html">Exercices</a><a href="../../documents/ent-02-cor.html">Corrigés</a><a href="../../documents/ent-02-cod.html">Code</a></div>
+<div class="objectifs enonce">
+<p>Objectifs</p>
+<p>Après ce chapitre, vous saurez&nbsp;:</p>
+<ul>
+<li>encadrer le meilleur coût entre deux bornes&nbsp;;</li>
+<li>calculer une limite, en acceptant des fractions de dépôt&nbsp;;</li>
+<li>prouver une limite avec des prix, sans ordinateur&nbsp;;</li>
+<li>dire pourquoi une formulation est meilleure qu’une autre&nbsp;;</li>
+<li>améliorer un plan avec des échanges&nbsp;;</li>
+<li>décider s’il faut continuer à chercher.</li>
+</ul>
+<p>Il faut connaître le modèle du chapitre 1. La section 5 utilise la dualité, du volume «&nbsp;Programmation linéaire&nbsp;». Elle est rappelée.</p>
+</div>
+<section id="probleme" class="level1">
+<h1>Est-on loin du minimum&nbsp;?</h1>
+<p>Revenons à la coopérative du chapitre 1. Les coûts sont en millions de dinars par an. Ils sont fictifs.</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th style="text-align: left;">Dépôt</th>
+<th style="text-align: right;">Ouvrir</th>
+<th style="text-align: right;">C1</th>
+<th style="text-align: right;">C2</th>
+<th style="text-align: right;">C3</th>
+<th style="text-align: right;">C4</th>
+<th style="text-align: right;">C5</th>
+<th style="text-align: right;">C6</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">D1</td>
+<td style="text-align: right;">10</td>
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">9</td>
+<td style="text-align: right;">5</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">8</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">D2</td>
+<td style="text-align: right;">8</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">10</td>
+<td style="text-align: right;">8</td>
+<td style="text-align: right;">8</td>
+<td style="text-align: right;">8</td>
+<td style="text-align: right;">10</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">D3</td>
+<td style="text-align: right;">9</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">10</td>
+<td style="text-align: right;">6</td>
+<td style="text-align: right;">12</td>
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">4</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">D4</td>
+<td style="text-align: right;">12</td>
+<td style="text-align: right;">8</td>
+<td style="text-align: right;">6</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">11</td>
+<td style="text-align: right;">1</td>
+</tr>
+</tbody>
+</table>
+<p>Un collègue propose d’ouvrir D3 et D4, pour 37. Est-ce un bon plan&nbsp;? Au chapitre 1, nous avons essayé les 15 choix. Supposons maintenant que ce soit impossible, parce qu’il y a trop de dépôts. Que peut-on dire de ce plan&nbsp;?</p>
+<p>Il nous manque un point de comparaison. On cherche un nombre dont on est sûr&nbsp;: <strong>personne ne peut faire moins</strong>.</p>
+<div id="defi-bornes" class="definition enonce">
+<p>Définition 2.1 <em>Borne haute et borne basse</em></p>
+<p>On cherche le plus petit coût, noté <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>z</mi><mo>*</mo></msup><annotation encoding="application/x-tex">z^*</annotation></semantics></math>. Une <strong>borne haute</strong> <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>U</mi><annotation encoding="application/x-tex">U</annotation></semantics></math> est un nombre tel que <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>z</mi><mo>*</mo></msup><mo>≤</mo><mi>U</mi></mrow><annotation encoding="application/x-tex">z^*\le U</annotation></semantics></math>. Une <strong>borne basse</strong> <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>L</mi><annotation encoding="application/x-tex">L</annotation></semantics></math> est un nombre tel que <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>L</mi><mo>≤</mo><msup><mi>z</mi><mo>*</mo></msup></mrow><annotation encoding="application/x-tex">L\le z^*</annotation></semantics></math>. L’<strong>écart</strong> est <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>U</mi><mo>−</mo><mi>L</mi></mrow><annotation encoding="application/x-tex">U-L</annotation></semantics></math>.</p>
+</div>
+<p>Chaque plan possible donne une borne haute&nbsp;: son coût. Ici, <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>U</mi><mo>=</mo><mn>37</mn></mrow><annotation encoding="application/x-tex">U=37</annotation></semantics></math>. Une borne basse est plus difficile à trouver, car elle parle de <strong>tous</strong> les plans.</p>
+<p>Si <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>L</mi><mo>=</mo><mi>U</mi></mrow><annotation encoding="application/x-tex">L=U</annotation></semantics></math>, le plan est le meilleur, et c’est prouvé. Sinon, l’écart dit ce que l’on risque de perdre, au maximum.</p>
+</section>
+<section id="relaxation" class="level1">
+<h1>Ouvrir une moitié de dépôt</h1>
+<p>Le modèle du chapitre 1 est presque un programme linéaire. Une seule chose gêne&nbsp;: les variables doivent valoir 0 ou 1. Acceptons donc toutes les valeurs <strong>entre</strong> 0 et 1.</p>
+<div id="defi-relaxation" class="definition enonce">
+<p>Définition 2.2 <em>Relaxation linéaire</em></p>
+<p>La <strong>relaxation linéaire</strong> d’un modèle en nombres entiers est le même modèle, où chaque variable «&nbsp;0 ou 1&nbsp;» peut prendre toute valeur entre 0 et 1.</p>
+</div>
+<p>Ouvrir une moitié de dépôt n’a pas de sens. Mais le calcul devient facile, et son résultat est utile.</p>
+<div id="th-relaxation" class="theoreme enonce">
+<p>Théorème 2.3 <em>La relaxation donne une borne basse</em></p>
+<p>Le plus petit coût de la relaxation est inférieur ou égal au plus petit coût du modèle en nombres entiers. Si la solution de la relaxation est entière, elle est la meilleure pour les deux modèles.</p>
+</div>
+<div class="preuve enonce">
+<p>Démonstration</p>
+<p>Un plan en 0 et 1 respecte aussi toutes les contraintes de la relaxation. La relaxation choisit donc parmi plus de plans. Son minimum ne peut pas être plus grand.</p>
+<p>Si sa solution est entière, elle est un plan possible du modèle de départ. Aucun plan entier ne coûte moins, d’après la première partie.</p>
+</div>
+<p>Le chapitre 1 donne deux écritures du modèle&nbsp;: un lien par dépôt, ou un lien par livraison. Les plans en 0 et 1 sont les mêmes. Les fractions sont-elles les mêmes&nbsp;? Calculons les deux relaxations.</p>
+</section>
+<section id="faible" class="level1">
+<h1>La limite faible</h1>
+<p>Prenons le modèle court, avec quatre liens&nbsp;: <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mo>∑</mo><mi>j</mi></msub><msub><mi>x</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mo>≤</mo><mn>6</mn><mspace width="0.167em"></mspace><msub><mi>y</mi><mi>i</mi></msub></mrow><annotation encoding="application/x-tex">\sum_j x_{ij}\le6\,y_i</annotation></semantics></math>.</p>
+<p>On veut payer peu. On ouvre donc juste assez&nbsp;: <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>y</mi><mi>i</mi></msub><mo>=</mo><mfrac><mn>1</mn><mn>6</mn></mfrac><msub><mo>∑</mo><mi>j</mi></msub><msub><mi>x</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub></mrow><annotation encoding="application/x-tex">y_i=\frac16\sum_j x_{ij}</annotation></semantics></math>. Un dépôt qui livre deux communes est ouvert à <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mfrac><mn>2</mn><mn>6</mn></mfrac><annotation encoding="application/x-tex">\frac26</annotation></semantics></math>. Le coût d’ouverture <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>f</mi><mi>i</mi></msub><msub><mi>y</mi><mi>i</mi></msub></mrow><annotation encoding="application/x-tex">f_iy_i</annotation></semantics></math> devient <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mo>∑</mo><mi>j</mi></msub><mfrac><msub><mi>f</mi><mi>i</mi></msub><mn>6</mn></mfrac><msub><mi>x</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub></mrow><annotation encoding="application/x-tex">\sum_j\frac{f_i}6x_{ij}</annotation></semantics></math>. Chaque commune paie donc <strong>un sixième</strong> du dépôt qui la livre.</p>
+<div id="prop-faible" class="proposition enonce">
+<p>Proposition 2.4 <em>La limite faible</em></p>
+<p>Avec <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>n</mi><annotation encoding="application/x-tex">n</annotation></semantics></math> communes et un lien par dépôt, le minimum de la relaxation est <math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>L</mi><mo>=</mo><munder><mo>∑</mo><mi>j</mi></munder><mspace width="0.222em"></mspace><munder><mi mathvariant="normal">min</mi><mi>i</mi></munder><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>c</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mo>+</mo><mfrac><msub><mi>f</mi><mi>i</mi></msub><mi>n</mi></mfrac><mo stretchy="true" form="postfix">)</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">L=\sum_j\ \min_i\left(c_{ij}+\frac{f_i}n\right).</annotation></semantics></math></p>
+</div>
+<div class="preuve enonce">
+<p>Démonstration</p>
+<p>Pour des <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>x</mi><annotation encoding="application/x-tex">x</annotation></semantics></math> donnés, le plus petit <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>y</mi><mi>i</mi></msub><annotation encoding="application/x-tex">y_i</annotation></semantics></math> permis est <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mfrac><mn>1</mn><mi>n</mi></mfrac><msub><mo>∑</mo><mi>j</mi></msub><msub><mi>x</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub></mrow><annotation encoding="application/x-tex">\frac1n\sum_jx_{ij}</annotation></semantics></math>. Il ne dépasse pas 1, car chaque <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>x</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><annotation encoding="application/x-tex">x_{ij}</annotation></semantics></math> est au plus 1. Le coût devient <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mo>∑</mo><mrow><mi>i</mi><mo>,</mo><mi>j</mi></mrow></msub><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>c</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mo>+</mo><mfrac><msub><mi>f</mi><mi>i</mi></msub><mi>n</mi></mfrac><mo stretchy="true" form="postfix">)</mo></mrow><msub><mi>x</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub></mrow><annotation encoding="application/x-tex">\sum_{i,j}\left(c_{ij}+\frac{f_i}n\right)x_{ij}</annotation></semantics></math>. Il n’y a plus de lien entre les communes. Chacune prend le dépôt le moins cher.</p>
+</div>
+<p>Voici les nombres <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>c</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mo>+</mo><mfrac><msub><mi>f</mi><mi>i</mi></msub><mn>6</mn></mfrac></mrow><annotation encoding="application/x-tex">c_{ij}+\frac{f_i}6</annotation></semantics></math>.</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th style="text-align: left;">Commune</th>
+<th style="text-align: right;">D1</th>
+<th style="text-align: right;">D2</th>
+<th style="text-align: right;">D3</th>
+<th style="text-align: right;">D4</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">C1</td>
+<td style="text-align: right;">4,67</td>
+<td style="text-align: right;">5,33</td>
+<td style="text-align: right;"><strong>3,50</strong></td>
+<td style="text-align: right;">10,00</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">C2</td>
+<td style="text-align: right;">10,67</td>
+<td style="text-align: right;">11,33</td>
+<td style="text-align: right;">11,50</td>
+<td style="text-align: right;"><strong>8,00</strong></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">C3</td>
+<td style="text-align: right;">6,67</td>
+<td style="text-align: right;">9,33</td>
+<td style="text-align: right;">7,50</td>
+<td style="text-align: right;"><strong>4,00</strong></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">C4</td>
+<td style="text-align: right;"><strong>3,67</strong></td>
+<td style="text-align: right;">9,33</td>
+<td style="text-align: right;">13,50</td>
+<td style="text-align: right;">4,00</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">C5</td>
+<td style="text-align: right;"><strong>3,67</strong></td>
+<td style="text-align: right;">9,33</td>
+<td style="text-align: right;">4,50</td>
+<td style="text-align: right;">13,00</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">C6</td>
+<td style="text-align: right;">9,67</td>
+<td style="text-align: right;">11,33</td>
+<td style="text-align: right;">5,50</td>
+<td style="text-align: right;"><strong>3,00</strong></td>
+</tr>
+</tbody>
+</table>
+<p>La limite est <math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>L</mi><mo>=</mo><mtext mathvariant="normal">3,50</mtext><mo>+</mo><mn>8</mn><mo>+</mo><mn>4</mn><mo>+</mo><mtext mathvariant="normal">3,67</mtext><mo>+</mo><mtext mathvariant="normal">3,67</mtext><mo>+</mo><mn>3</mn><mo>=</mo><mtext mathvariant="bold">𝟐𝟓,𝟖𝟑</mtext><mi>.</mi></mrow><annotation encoding="application/x-tex">L=\text{3,50}+8+4+\text{3,67}+\text{3,67}+3=\textbf{25,83}.</annotation></semantics></math></p>
+<p>Tous nos coûts sont des nombres entiers. Le minimum <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>z</mi><mo>*</mo></msup><annotation encoding="application/x-tex">z^*</annotation></semantics></math> est donc un nombre entier, et <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>z</mi><mo>*</mo></msup><mo>≥</mo><mn>26</mn></mrow><annotation encoding="application/x-tex">z^*\ge26</annotation></semantics></math>. On sait que <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>26</mn><mo>≤</mo><msup><mi>z</mi><mo>*</mo></msup><mo>≤</mo><mn>37</mn></mrow><annotation encoding="application/x-tex">26\le z^*\le37</annotation></semantics></math>. C’est juste, mais ce n’est pas très utile. L’écart est de 11.</p>
+</section>
+<section id="forte" class="level1">
+<h1>La limite forte</h1>
+<p>Prenons maintenant le modèle long, avec 24 liens&nbsp;: <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>x</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mo>≤</mo><msub><mi>y</mi><mi>i</mi></msub></mrow><annotation encoding="application/x-tex">x_{ij}\le y_i</annotation></semantics></math>. Un dépôt ouvert à moitié peut donner à chaque commune <strong>la moitié</strong> de ce qu’elle veut, et pas plus.</p>
+<p>Un logiciel donne la solution suivante&nbsp;: on ouvre D1, D3 et D4 à moitié, et D2 reste fermé. Chaque commune reçoit une moitié de chacun des deux dépôts les moins chers.</p>
+<figure id="dessin-moities" class="figure"><svg xmlns="http://www.w3.org/2000/svg" class="fig" viewbox="0 0 760 330" role="img" aria-label="D1, D3 et D4 sont ouverts à moitié ; chaque commune est livrée à moitié par deux dépôts"><polyline points="200.0,205.0 560.0,38.0" fill="none" stroke="var(--domaine)" stroke-width="3" stroke-dasharray="9 6" stroke-linejoin="round"></polyline><polyline points="200.0,55.0 560.0,38.0" fill="none" stroke="var(--domaine)" stroke-width="3" stroke-dasharray="9 6" stroke-linejoin="round"></polyline><polyline points="200.0,280.0 560.0,89.0" fill="none" stroke="var(--domaine)" stroke-width="3" stroke-dasharray="9 6" stroke-linejoin="round"></polyline><polyline points="200.0,55.0 560.0,89.0" fill="none" stroke="var(--domaine)" stroke-width="3" stroke-dasharray="9 6" stroke-linejoin="round"></polyline><polyline points="200.0,280.0 560.0,140.0" fill="none" stroke="var(--domaine)" stroke-width="3" stroke-dasharray="9 6" stroke-linejoin="round"></polyline><polyline points="200.0,55.0 560.0,140.0" fill="none" stroke="var(--domaine)" stroke-width="3" stroke-dasharray="9 6" stroke-linejoin="round"></polyline><polyline points="200.0,55.0 560.0,191.0" fill="none" stroke="var(--domaine)" stroke-width="3" stroke-dasharray="9 6" stroke-linejoin="round"></polyline><polyline points="200.0,280.0 560.0,191.0" fill="none" stroke="var(--domaine)" stroke-width="3" stroke-dasharray="9 6" stroke-linejoin="round"></polyline><polyline points="200.0,55.0 560.0,242.0" fill="none" stroke="var(--domaine)" stroke-width="3" stroke-dasharray="9 6" stroke-linejoin="round"></polyline><polyline points="200.0,205.0 560.0,242.0" fill="none" stroke="var(--domaine)" stroke-width="3" stroke-dasharray="9 6" stroke-linejoin="round"></polyline><polyline points="200.0,280.0 560.0,293.0" fill="none" stroke="var(--domaine)" stroke-width="3" stroke-dasharray="9 6" stroke-linejoin="round"></polyline><polyline points="200.0,205.0 560.0,293.0" fill="none" stroke="var(--domaine)" stroke-width="3" stroke-dasharray="9 6" stroke-linejoin="round"></polyline><rect x="170" y="33" width="60" height="44" fill="var(--fond)" stroke="var(--domaine)" stroke-width="2"></rect><rect x="170" y="55" width="60" height="22" fill="var(--domaine)" fill-opacity=".45"></rect><text x="200.0" y="61.0" text-anchor="middle" style="font:600 18px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">D1</text><text x="158.0" y="61.0" text-anchor="end" style="font:400 16px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte2)">ouvert à moitié</text><rect x="170" y="108" width="60" height="44" fill="var(--fond)" stroke="var(--texte2)" stroke-width="2" stroke-dasharray="5 4"></rect><text x="200.0" y="136.0" text-anchor="middle" style="font:600 18px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte2)">D2</text><text x="158.0" y="136.0" text-anchor="end" style="font:400 16px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte2)">fermé</text><rect x="170" y="183" width="60" height="44" fill="var(--fond)" stroke="var(--domaine)" stroke-width="2"></rect><rect x="170" y="205" width="60" height="22" fill="var(--domaine)" fill-opacity=".45"></rect><text x="200.0" y="211.0" text-anchor="middle" style="font:600 18px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">D3</text><text x="158.0" y="211.0" text-anchor="end" style="font:400 16px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte2)">ouvert à moitié</text><rect x="170" y="258" width="60" height="44" fill="var(--fond)" stroke="var(--domaine)" stroke-width="2"></rect><rect x="170" y="280" width="60" height="22" fill="var(--domaine)" fill-opacity=".45"></rect><text x="200.0" y="286.0" text-anchor="middle" style="font:600 18px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">D4</text><text x="158.0" y="286.0" text-anchor="end" style="font:400 16px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte2)">ouvert à moitié</text><circle cx="560" cy="38" r="19" fill="var(--texte)"></circle><text x="560.0" y="43.0" text-anchor="middle" style="font:600 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--fond)">C1</text><circle cx="560" cy="89" r="19" fill="var(--texte)"></circle><text x="560.0" y="94.0" text-anchor="middle" style="font:600 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--fond)">C2</text><circle cx="560" cy="140" r="19" fill="var(--texte)"></circle><text x="560.0" y="145.0" text-anchor="middle" style="font:600 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--fond)">C3</text><circle cx="560" cy="191" r="19" fill="var(--texte)"></circle><text x="560.0" y="196.0" text-anchor="middle" style="font:600 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--fond)">C4</text><circle cx="560" cy="242" r="19" fill="var(--texte)"></circle><text x="560.0" y="247.0" text-anchor="middle" style="font:600 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--fond)">C5</text><circle cx="560" cy="293" r="19" fill="var(--texte)"></circle><text x="560.0" y="298.0" text-anchor="middle" style="font:600 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--fond)">C6</text><text x="596.0" y="170.0" text-anchor="start" style="font:400 16px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte2)">chaque commune</text><text x="596.0" y="192.0" text-anchor="start" style="font:400 16px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte2)">a deux moitiés</text></svg><figcaption>
+<strong>Figure&nbsp;2.1.</strong> La relaxation forte. Les traits en pointillé valent une demi-livraison.
+</figcaption></figure>
+<p>Vérifions son coût.</p>
+<ul>
+<li>Ouvrir&nbsp;: <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mfrac><mn>1</mn><mn>2</mn></mfrac><mo stretchy="false" form="prefix">(</mo><mn>10</mn><mo>+</mo><mn>9</mn><mo>+</mo><mn>12</mn><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mtext mathvariant="normal">15,5</mtext></mrow><annotation encoding="application/x-tex">\frac12(10+9+12)=\text{15,5}</annotation></semantics></math>.</li>
+<li>Livrer&nbsp;: C1 paie la moitié de <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><mo>+</mo><mn>3</mn></mrow><annotation encoding="application/x-tex">2+3</annotation></semantics></math>, C2 la moitié de <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>6</mn><mo>+</mo><mn>9</mn></mrow><annotation encoding="application/x-tex">6+9</annotation></semantics></math>, et ainsi de suite. En tout, <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mfrac><mn>1</mn><mn>2</mn></mfrac><mo stretchy="false" form="prefix">(</mo><mn>5</mn><mo>+</mo><mn>15</mn><mo>+</mo><mn>7</mn><mo>+</mo><mn>4</mn><mo>+</mo><mn>5</mn><mo>+</mo><mn>5</mn><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mtext mathvariant="normal">20,5</mtext></mrow><annotation encoding="application/x-tex">\frac12(5+15+7+4+5+5)=\text{20,5}</annotation></semantics></math>.</li>
+</ul>
+<p>Le total est <strong>36</strong>. Si ce nombre est bien le minimum, alors <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>36</mn><mo>≤</mo><msup><mi>z</mi><mo>*</mo></msup><mo>≤</mo><mn>37</mn></mrow><annotation encoding="application/x-tex">36\le z^*\le37</annotation></semantics></math>. L’écart passe de 11 à 1, sans changer le problème. On a seulement mieux écrit le modèle.</p>
+</section>
+<section id="prix" class="level1">
+<h1>Prouver la limite avec des prix</h1>
+<p>Un logiciel dit que 36 est le minimum de la relaxation. Peut-on le vérifier à la main&nbsp;? Oui, avec la dualité.</p>
+<p>Imaginons que chaque commune propose un <strong>prix</strong> <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>v</mi><mi>j</mi></msub><annotation encoding="application/x-tex">v_j</annotation></semantics></math> pour être livrée. Si le dépôt <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>i</mi><annotation encoding="application/x-tex">i</annotation></semantics></math> la livre, il gagne <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>v</mi><mi>j</mi></msub><mo>−</mo><msub><mi>c</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub></mrow><annotation encoding="application/x-tex">v_j-c_{ij}</annotation></semantics></math>. Il accepte seulement si ce nombre est positif. Le gain total du dépôt <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>i</mi><annotation encoding="application/x-tex">i</annotation></semantics></math> est donc <math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>g</mi><mi>i</mi></msub><mo>=</mo><munder><mo>∑</mo><mi>j</mi></munder><mrow><mi mathvariant="normal">max</mi><mo>⁡</mo></mrow><mo stretchy="false" form="prefix">(</mo><mn>0</mn><mo>,</mo><mspace width="0.222em"></mspace><msub><mi>v</mi><mi>j</mi></msub><mo>−</mo><msub><mi>c</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mo stretchy="false" form="postfix">)</mo><mi>.</mi></mrow><annotation encoding="application/x-tex">g_i=\sum_j\max(0,\ v_j-c_{ij}).</annotation></semantics></math></p>
+<div id="th-prix" class="theoreme enonce">
+<p>Théorème 2.5 <em>Des prix donnent une borne basse</em></p>
+<p>Si aucun dépôt ne gagne plus que son coût d’ouverture, c’est-à-dire si <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>g</mi><mi>i</mi></msub><mo>≤</mo><msub><mi>f</mi><mi>i</mi></msub></mrow><annotation encoding="application/x-tex">g_i\le f_i</annotation></semantics></math> pour chaque <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>i</mi><annotation encoding="application/x-tex">i</annotation></semantics></math>, alors tout plan coûte au moins <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mo>∑</mo><mi>j</mi></msub><msub><mi>v</mi><mi>j</mi></msub></mrow><annotation encoding="application/x-tex">\sum_jv_j</annotation></semantics></math>. C’est vrai aussi pour la relaxation forte.</p>
+</div>
+<div class="preuve enonce">
+<p>Démonstration</p>
+<p>Prenons un plan <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo>,</mo><mi>y</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(x,y)</annotation></semantics></math> de la relaxation forte. Chaque commune est livrée une fois&nbsp;: <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mo>∑</mo><mi>i</mi></msub><msub><mi>x</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">\sum_ix_{ij}=1</annotation></semantics></math>. Donc <math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mtable><mtr><mtd columnalign="right" style="text-align: right; padding-right: 0"><munder><mo>∑</mo><mi>j</mi></munder><msub><mi>v</mi><mi>j</mi></msub></mtd><mtd columnalign="left" style="text-align: left; padding-left: 0"><mo>=</mo><munder><mo>∑</mo><mrow><mi>i</mi><mo>,</mo><mi>j</mi></mrow></munder><msub><mi>v</mi><mi>j</mi></msub><msub><mi>x</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub></mtd></mtr><mtr><mtd columnalign="right" style="text-align: right; padding-right: 0"></mtd><mtd columnalign="left" style="text-align: left; padding-left: 0"><mo>=</mo><munder><mo>∑</mo><mrow><mi>i</mi><mo>,</mo><mi>j</mi></mrow></munder><msub><mi>c</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><msub><mi>x</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mo>+</mo><munder><mo>∑</mo><mrow><mi>i</mi><mo>,</mo><mi>j</mi></mrow></munder><mo stretchy="false" form="prefix">(</mo><msub><mi>v</mi><mi>j</mi></msub><mo>−</mo><msub><mi>c</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mo stretchy="false" form="postfix">)</mo><msub><mi>x</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mi>.</mi></mtd></mtr></mtable><annotation encoding="application/x-tex">\begin{aligned}\sum_jv_j&amp;=\sum_{i,j}v_jx_{ij}\\&amp;=\sum_{i,j}c_{ij}x_{ij}+\sum_{i,j}(v_j-c_{ij})x_{ij}.\end{aligned}</annotation></semantics></math> Comme <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0</mn><mo>≤</mo><msub><mi>x</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mo>≤</mo><msub><mi>y</mi><mi>i</mi></msub></mrow><annotation encoding="application/x-tex">0\le x_{ij}\le y_i</annotation></semantics></math>, on a <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><msub><mi>v</mi><mi>j</mi></msub><mo>−</mo><msub><mi>c</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mo stretchy="false" form="postfix">)</mo><mspace width="0.167em"></mspace><msub><mi>x</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mo>≤</mo><mrow><mi mathvariant="normal">max</mi><mo>⁡</mo></mrow><mo stretchy="false" form="prefix">(</mo><mn>0</mn><mo>,</mo><msub><mi>v</mi><mi>j</mi></msub><mo>−</mo><msub><mi>c</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mo stretchy="false" form="postfix">)</mo><mspace width="0.167em"></mspace><msub><mi>y</mi><mi>i</mi></msub></mrow><annotation encoding="application/x-tex">(v_j-c_{ij})\,x_{ij}\le\max(0,v_j-c_{ij})\,y_i</annotation></semantics></math>. La dernière somme est donc au plus <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mo>∑</mo><mi>i</mi></msub><msub><mi>g</mi><mi>i</mi></msub><msub><mi>y</mi><mi>i</mi></msub></mrow><annotation encoding="application/x-tex">\sum_ig_iy_i</annotation></semantics></math>, et <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mo>∑</mo><mi>i</mi></msub><msub><mi>g</mi><mi>i</mi></msub><msub><mi>y</mi><mi>i</mi></msub><mo>≤</mo><msub><mo>∑</mo><mi>i</mi></msub><msub><mi>f</mi><mi>i</mi></msub><msub><mi>y</mi><mi>i</mi></msub></mrow><annotation encoding="application/x-tex">\sum_ig_iy_i\le\sum_if_iy_i</annotation></semantics></math>. On obtient <math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><munder><mo>∑</mo><mi>j</mi></munder><msub><mi>v</mi><mi>j</mi></msub><mo>≤</mo><munder><mo>∑</mo><mrow><mi>i</mi><mo>,</mo><mi>j</mi></mrow></munder><msub><mi>c</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><msub><mi>x</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mo>+</mo><munder><mo>∑</mo><mi>i</mi></munder><msub><mi>f</mi><mi>i</mi></msub><msub><mi>y</mi><mi>i</mi></msub><mi>.</mi></mrow><annotation encoding="application/x-tex">\sum_jv_j\le\sum_{i,j}c_{ij}x_{ij}+\sum_if_iy_i .</annotation></semantics></math> À droite, c’est le coût du plan. Un plan en 0 et 1 est aussi un plan de la relaxation.</p>
+</div>
+<p>Prenons les prix <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>v</mi><mo>=</mo><mo stretchy="false" form="prefix">(</mo><mn>4</mn><mo>,</mo><mn>9</mn><mo>,</mo><mn>6</mn><mo>,</mo><mn>3</mn><mo>,</mo><mn>9</mn><mo>,</mo><mn>5</mn><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">v=(4,9,6,3,9,5)</annotation></semantics></math>. Leur somme est 36. Calculons les gains.</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th style="text-align: left;">Gain</th>
+<th style="text-align: right;">C1</th>
+<th style="text-align: right;">C2</th>
+<th style="text-align: right;">C3</th>
+<th style="text-align: right;">C4</th>
+<th style="text-align: right;">C5</th>
+<th style="text-align: right;">C6</th>
+<th style="text-align: right;">Total</th>
+<th style="text-align: right;">Ouvrir</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">D1</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">7</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">10</td>
+<td style="text-align: right;">10</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">D2</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">8</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">D3</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">6</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">9</td>
+<td style="text-align: right;">9</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">D4</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">12</td>
+<td style="text-align: right;">12</td>
+</tr>
+</tbody>
+</table>
+<p>Aucun dépôt ne gagne plus que son coût d’ouverture. <strong>Personne ne peut donc faire moins de 36.</strong> La relaxation atteint 36&nbsp;: c’est son minimum. Six prix et un petit tableau suffisent pour convaincre un collègue.</p>
+<p>C’est exactement la dualité du volume «&nbsp;Programmation linéaire&nbsp;». Chaque liste de prix permise donne une borne basse. La meilleure liste donne la limite forte.</p>
+<figure id="dessin-bornes" class="figure"><svg xmlns="http://www.w3.org/2000/svg" class="fig" viewbox="0 0 760 262" role="img" aria-label="Une droite graduée : les limites 25,83 et 36 viennent de la gauche ; les plans 39, 38 et 37 viennent de la droite"><text x="40.0" y="24.0" text-anchor="start" style="font:600 18px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--domaine)">Personne ne fait moins</text><text x="40.0" y="244.0" text-anchor="start" style="font:600 18px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--erreur)">Des plans possibles</text><polyline points="40.0,120.0 735.0,120.0" fill="none" stroke="var(--texte)" stroke-width="2" stroke-linejoin="round"></polyline><polyline points="60.0,114.0 60.0,126.0" fill="none" stroke="var(--texte)" stroke-width="1.5" stroke-linejoin="round"></polyline><text x="60.0" y="150.0" text-anchor="middle" style="font:400 17px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">24</text><polyline points="101.0,114.0 101.0,126.0" fill="none" stroke="var(--texte)" stroke-width="1.5" stroke-linejoin="round"></polyline><polyline points="142.0,114.0 142.0,126.0" fill="none" stroke="var(--texte)" stroke-width="1.5" stroke-linejoin="round"></polyline><polyline points="183.0,114.0 183.0,126.0" fill="none" stroke="var(--texte)" stroke-width="1.5" stroke-linejoin="round"></polyline><polyline points="224.0,114.0 224.0,126.0" fill="none" stroke="var(--texte)" stroke-width="1.5" stroke-linejoin="round"></polyline><text x="224.0" y="150.0" text-anchor="middle" style="font:400 17px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">28</text><polyline points="265.0,114.0 265.0,126.0" fill="none" stroke="var(--texte)" stroke-width="1.5" stroke-linejoin="round"></polyline><polyline points="306.0,114.0 306.0,126.0" fill="none" stroke="var(--texte)" stroke-width="1.5" stroke-linejoin="round"></polyline><polyline points="347.0,114.0 347.0,126.0" fill="none" stroke="var(--texte)" stroke-width="1.5" stroke-linejoin="round"></polyline><polyline points="388.0,114.0 388.0,126.0" fill="none" stroke="var(--texte)" stroke-width="1.5" stroke-linejoin="round"></polyline><text x="388.0" y="150.0" text-anchor="middle" style="font:400 17px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">32</text><polyline points="429.0,114.0 429.0,126.0" fill="none" stroke="var(--texte)" stroke-width="1.5" stroke-linejoin="round"></polyline><polyline points="470.0,114.0 470.0,126.0" fill="none" stroke="var(--texte)" stroke-width="1.5" stroke-linejoin="round"></polyline><polyline points="511.0,114.0 511.0,126.0" fill="none" stroke="var(--texte)" stroke-width="1.5" stroke-linejoin="round"></polyline><polyline points="552.0,114.0 552.0,126.0" fill="none" stroke="var(--texte)" stroke-width="1.5" stroke-linejoin="round"></polyline><text x="552.0" y="150.0" text-anchor="middle" style="font:400 17px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">36</text><polyline points="593.0,114.0 593.0,126.0" fill="none" stroke="var(--texte)" stroke-width="1.5" stroke-linejoin="round"></polyline><polyline points="634.0,114.0 634.0,126.0" fill="none" stroke="var(--texte)" stroke-width="1.5" stroke-linejoin="round"></polyline><polyline points="675.0,114.0 675.0,126.0" fill="none" stroke="var(--texte)" stroke-width="1.5" stroke-linejoin="round"></polyline><polyline points="716.0,114.0 716.0,126.0" fill="none" stroke="var(--texte)" stroke-width="1.5" stroke-linejoin="round"></polyline><text x="716.0" y="150.0" text-anchor="middle" style="font:400 17px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">40</text><polygon points="552.0,112.0 593.0,112.0 593.0,128.0 552.0,128.0" fill="var(--optimum)" fill-opacity="1"></polygon><polyline points="135.2,118.0 135.2,70.0" fill="none" stroke="var(--domaine)" stroke-width="3" stroke-linejoin="round"></polyline><text x="135.2" y="62.0" text-anchor="middle" style="font:600 18px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--domaine)">limite faible : 25,83</text><polyline points="552.0,118.0 552.0,70.0" fill="none" stroke="var(--domaine)" stroke-width="3" stroke-linejoin="round"></polyline><text x="552.0" y="62.0" text-anchor="end" style="font:600 18px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--domaine)">limite forte : 36</text><polyline points="675.0,122.0 675.0,180.0" fill="none" stroke="var(--erreur)" stroke-width="3" stroke-linejoin="round"></polyline><text x="681.0" y="188.0" text-anchor="start" style="font:600 18px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--erreur)">D1 : 39</text><polyline points="634.0,122.0 634.0,206.0" fill="none" stroke="var(--erreur)" stroke-width="3" stroke-linejoin="round"></polyline><text x="640.0" y="214.0" text-anchor="start" style="font:600 18px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--erreur)">D1 et D4 : 38</text><polyline points="593.0,122.0 593.0,232.0" fill="none" stroke="var(--erreur)" stroke-width="3" stroke-linejoin="round"></polyline><text x="587.0" y="240.0" text-anchor="end" style="font:600 18px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--erreur)">D3 et D4 : 37</text></svg><figcaption>
+<strong>Figure&nbsp;2.2.</strong> Les bornes basses viennent de la gauche, et les plans de la droite. Le minimum est dans la zone jaune.
+</figcaption></figure>
+</section>
+<section id="formulation" class="level1">
+<h1>Une bonne formulation</h1>
+<p>Pourquoi les deux limites sont-elles si différentes&nbsp;? Regardons les fractions que chaque modèle accepte.</p>
+<div id="defi-formulation" class="definition enonce">
+<p>Définition 2.6 <em>Formulation</em></p>
+<p>Une <strong>formulation</strong> est un ensemble de contraintes linéaires. Ses solutions entières sont exactement les plans possibles. Une formulation est <strong>plus serrée</strong> qu’une autre si elle accepte les mêmes plans entiers, et moins de fractions.</p>
+</div>
+<figure id="dessin-formulations" class="figure"><svg xmlns="http://www.w3.org/2000/svg" class="fig" viewbox="0 0 760 300" role="img" aria-label="Deux polygones contiennent les mêmes huit points entiers ; celui de droite est plus petit, et ses coins sont des points entiers"><text x="180.0" y="24.0" text-anchor="middle" style="font:600 18px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">Une formulation large</text><text x="180.0" y="46.0" text-anchor="middle" style="font:400 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte2)">des coins fractionnaires</text><polygon points="70.0,274.0 272.8,274.0 272.8,203.8 132.4,63.4 70.0,63.4" fill="var(--domaine)" fill-opacity="0.22"></polygon><polyline points="70.0,274.0 272.8,274.0 272.8,203.8 132.4,63.4 70.0,63.4 70.0,274.0" fill="none" stroke="var(--domaine)" stroke-width="3" stroke-linejoin="round"></polyline><circle cx="70" cy="274" r="6" fill="var(--texte)"></circle><circle cx="70" cy="196" r="6" fill="var(--texte)"></circle><circle cx="70" cy="118" r="6" fill="var(--texte)"></circle><circle cx="148" cy="274" r="6" fill="var(--texte)"></circle><circle cx="148" cy="196" r="6" fill="var(--texte)"></circle><circle cx="148" cy="118" r="6" fill="var(--texte)"></circle><circle cx="226" cy="274" r="6" fill="var(--texte)"></circle><circle cx="226" cy="196" r="6" fill="var(--texte)"></circle><circle cx="226" cy="118" r="3" fill="var(--texte2)"></circle><circle cx="304" cy="274" r="3" fill="var(--texte2)"></circle><circle cx="304" cy="196" r="3" fill="var(--texte2)"></circle><circle cx="304" cy="118" r="3" fill="var(--texte2)"></circle><text x="560.0" y="24.0" text-anchor="middle" style="font:600 18px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">Une formulation serrée</text><text x="560.0" y="46.0" text-anchor="middle" style="font:400 15px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte2)">des coins entiers</text><polygon points="450.0,274.0 606.0,274.0 606.0,196.0 528.0,118.0 450.0,118.0" fill="var(--domaine)" fill-opacity="0.22"></polygon><polyline points="450.0,274.0 606.0,274.0 606.0,196.0 528.0,118.0 450.0,118.0 450.0,274.0" fill="none" stroke="var(--domaine)" stroke-width="3" stroke-linejoin="round"></polyline><circle cx="450" cy="274" r="6" fill="var(--texte)"></circle><circle cx="450" cy="196" r="6" fill="var(--texte)"></circle><circle cx="450" cy="118" r="6" fill="var(--texte)"></circle><circle cx="528" cy="274" r="6" fill="var(--texte)"></circle><circle cx="528" cy="196" r="6" fill="var(--texte)"></circle><circle cx="528" cy="118" r="6" fill="var(--texte)"></circle><circle cx="606" cy="274" r="6" fill="var(--texte)"></circle><circle cx="606" cy="196" r="6" fill="var(--texte)"></circle><circle cx="606" cy="118" r="3" fill="var(--texte2)"></circle><circle cx="684" cy="274" r="3" fill="var(--texte2)"></circle><circle cx="684" cy="196" r="3" fill="var(--texte2)"></circle><circle cx="684" cy="118" r="3" fill="var(--texte2)"></circle></svg><figcaption>
+<strong>Figure&nbsp;2.3.</strong> Deux formulations des mêmes huit points entiers. Celle de droite n’accepte pas de fractions inutiles.
+</figcaption></figure>
+<p>Dans un programme linéaire, on trouve toujours une meilleure solution sur un coin du domaine, s’il existe un minimum et si le domaine a un coin. À droite, les coins sont des points entiers&nbsp;: la relaxation donne tout de suite la réponse. C’est la formulation idéale. Elle est souvent très difficile à écrire. Mais on peut s’en approcher.</p>
+<div id="th-serree" class="theoreme enonce">
+<p>Théorème 2.7 <em>Plus serré, meilleure limite</em></p>
+<p>Si une formulation est plus serrée qu’une autre, sa borne basse est au moins aussi grande. Les 24 liens sont plus serrés que les 4 liens.</p>
+</div>
+<div class="preuve enonce">
+<p>Démonstration</p>
+<p>La formulation serrée accepte moins de solutions. Son minimum est donc au moins aussi grand.</p>
+<p>Pour les liens, additionnons <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>x</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mo>≤</mo><msub><mi>y</mi><mi>i</mi></msub></mrow><annotation encoding="application/x-tex">x_{ij}\le y_i</annotation></semantics></math> sur les six communes&nbsp;: on trouve <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mo>∑</mo><mi>j</mi></msub><msub><mi>x</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mo>≤</mo><mn>6</mn><mspace width="0.167em"></mspace><msub><mi>y</mi><mi>i</mi></msub></mrow><annotation encoding="application/x-tex">\sum_jx_{ij}\le6\,y_i</annotation></semantics></math>. Toute solution des 24 liens respecte donc les 4 liens. Le contraire est faux. Dans la solution faible, D1 est ouvert à <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mfrac><mn>1</mn><mn>3</mn></mfrac><annotation encoding="application/x-tex">\frac13</annotation></semantics></math> et livre C4 en entier. On a <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>x</mi><mn>14</mn></msub><mo>=</mo><mn>1</mn><mo>&gt;</mo><mfrac><mn>1</mn><mn>3</mn></mfrac><mo>=</mo><msub><mi>y</mi><mn>1</mn></msub></mrow><annotation encoding="application/x-tex">x_{14}=1&gt;\frac13=y_1</annotation></semantics></math>.</p>
+</div>
+<p>Voilà la réponse à la question du chapitre 1. <strong>Un modèle plus long peut être un meilleur modèle.</strong> Il ne faut pas compter les contraintes&nbsp;: il faut regarder les fractions qu’elles enlèvent.</p>
+<section id="le-défaut-dun-grand-m" class="level2">
+<h2 class="anchored" data-anchor-id="le-défaut-dun-grand-m">Le défaut d’un grand M</h2>
+<p>Le lien <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mo>∑</mo><mi>j</mi></msub><msub><mi>x</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mo>≤</mo><mn>6</mn><mspace width="0.167em"></mspace><msub><mi>y</mi><mi>i</mi></msub></mrow><annotation encoding="application/x-tex">\sum_jx_{ij}\le6\,y_i</annotation></semantics></math> est un grand M, avec <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>M</mi><mo>=</mo><mn>6</mn></mrow><annotation encoding="application/x-tex">M=6</annotation></semantics></math>. Que se passe-t-il si l’on prend un M plus grand&nbsp;? Chaque commune paie alors <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mfrac><msub><mi>f</mi><mi>i</mi></msub><mi>M</mi></mfrac><annotation encoding="application/x-tex">\frac{f_i}M</annotation></semantics></math> au lieu de <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mfrac><msub><mi>f</mi><mi>i</mi></msub><mn>6</mn></mfrac><annotation encoding="application/x-tex">\frac{f_i}6</annotation></semantics></math>. L’ouverture devient presque gratuite.</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th style="text-align: left;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>M</mi><annotation encoding="application/x-tex">M</annotation></semantics></math></th>
+<th style="text-align: right;">6</th>
+<th style="text-align: right;">12</th>
+<th style="text-align: right;">60</th>
+<th style="text-align: right;">très grand</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Limite</td>
+<td style="text-align: right;">25,83</td>
+<td style="text-align: right;">20,42</td>
+<td style="text-align: right;">16,08</td>
+<td style="text-align: right;">15</td>
+</tr>
+</tbody>
+</table>
+<p>Avec un M très grand, la limite est 15. C’est la somme des livraisons les moins chères, sans payer aucune ouverture. Le modèle reste juste, mais sa limite ne dit presque plus rien. <strong>Il faut donc choisir le plus petit M possible.</strong></p>
+</section>
+</section>
+<section id="descente" class="level1">
+<h1>Trouver un bon plan</h1>
+<p>La borne haute compte aussi. Comment trouver vite un bon plan&nbsp;? On part d’un plan simple, et l’on essaie de petits changements&nbsp;: ajouter un dépôt, en enlever un, ou échanger un dépôt contre un autre.</p>
+<div class="methode enonce">
+<p>Méthode <em>Améliorer par petits changements</em></p>
+<ol type="1">
+<li>Partir d’un plan possible.</li>
+<li>Calculer le coût de tous les plans voisins&nbsp;: un dépôt de plus, un dépôt de moins, ou un échange.</li>
+<li>Si le meilleur voisin coûte moins, le prendre, et retourner à l’étape 2.</li>
+<li>Sinon, s’arrêter.</li>
+</ol>
+</div>
+<p>Partons de D1, le meilleur dépôt seul.</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th style="text-align: left;">Plan</th>
+<th style="text-align: right;">Coût</th>
+<th style="text-align: left;">Le meilleur changement</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">D1</td>
+<td style="text-align: right;">39</td>
+<td style="text-align: left;">ajouter D4&nbsp;: 38</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">D1 et D4</td>
+<td style="text-align: right;">38</td>
+<td style="text-align: left;">échanger D1 contre D3&nbsp;: 37</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">D3 et D4</td>
+<td style="text-align: right;"><strong>37</strong></td>
+<td style="text-align: left;">aucun</td>
+</tr>
+</tbody>
+</table>
+<p>On arrive à 37. Dans ce cas, c’est le minimum, mais la méthode <strong>ne le sait pas</strong>. Elle s’arrête quand aucun voisin n’est meilleur. Un plan plus éloigné peut être meilleur.</p>
+<div class="attention enonce">
+<p>Attention <em>Bloqué trop tôt</em></p>
+<p>Sans les échanges, on reste bloqué à 38. De D1 et D4, ajouter ou enlever un dépôt coûte plus cher. Une méthode qui donne un bon plan, sans preuve, s’appelle une <strong>heuristique</strong>. Elle est utile, mais il faut toujours donner une borne basse avec elle.</p>
+</div>
+</section>
+<section id="decision" class="level1">
+<h1>Faut-il continuer à chercher&nbsp;?</h1>
+<p>Le collègue propose 37. Nous avons la limite 36. Il reste au plus 1 million par an à gagner. En pourcentage du plan, l’écart est <math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mfrac><mrow><mn>37</mn><mo>−</mo><mn>36</mn></mrow><mn>37</mn></mfrac><mo>=</mo><mtext mathvariant="normal">2,7</mtext><mspace width="0.167em"></mspace><mi>%</mi><mi>.</mi></mrow><annotation encoding="application/x-tex">\frac{37-36}{37}=\text{2,7}\,\% .</annotation></semantics></math> Avec la limite faible, on aurait dit 30&nbsp;%. Le plan est le même&nbsp;: c’est notre connaissance qui a changé.</p>
+<p>Un bureau d’études propose de chercher un meilleur plan, pour 2 millions. Faut-il accepter&nbsp;?</p>
+<ul>
+<li>Si le choix dure <strong>un an</strong>, on gagne au plus 1 million. Il faut refuser, même sans connaître la réponse.</li>
+<li>Si le choix dure <strong>cinq ans</strong>, on gagne au plus 5 millions. On peut hésiter. Mais on peut aussi ne rien gagner.</li>
+</ul>
+<p>La borne basse sert donc à décider. Elle dit quand il est inutile de chercher plus.</p>
+<p>Ici, nous savons que <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>z</mi><mo>*</mo></msup><annotation encoding="application/x-tex">z^*</annotation></semantics></math> vaut 36 ou 37. Lequel&nbsp;? L’exercice 11 donne une preuve courte pour notre exemple. Le chapitre 3 donne une méthode qui marche toujours.</p>
+<div class="reperes enonce">
+<p>Repères <em>Des comptes bancaires aux dépôts</em></p>
+<p>En 1977, Gérard Cornuéjols, Marshall Fisher et George Nemhauser étudient ce modèle pour placer des comptes bancaires <span class="citation" data-cites="cornuejols1977">(<a href="#ref-cornuejols1977" role="doc-biblioref">Cornuéjols et al., 1977</a>)</span>. Ils comparent des heuristiques et des bornes. En 1978, Donald Erlenkotter calcule des bornes avec des prix que l’on augmente peu à peu <span class="citation" data-cites="erlenkotter1978">(<a href="#ref-erlenkotter1978" role="doc-biblioref">Erlenkotter, 1978</a>)</span>. L’exercice 9 suit cette idée. Arthur Geoffrion décrit en 1974 une autre famille de relaxations, qui met des contraintes difficiles dans le coût <span class="citation" data-cites="geoffrion1974">(<a href="#ref-geoffrion1974" role="doc-biblioref">Geoffrion, 1974</a>)</span>.</p>
+</div>
+<div class="essai" id="essai"><p class="essai-t">Essayez : trouvez la meilleure limite</p><p id="es-q">Changez les six prix. Aucun dépôt ne doit gagner plus que son coût d'ouverture. Peut-on arriver à 36&nbsp;?</p><div id="es-t" style="overflow-x:auto"></div><div id="es-g" style="overflow-x:auto"></div><div id="es-b" style="display:flex;flex-wrap:wrap;gap:.5rem;margin-top:.7rem"></div><p id="es-lu" aria-live="polite"></p></div>
+<script src="../../_commun/essai-limite.js"></script>
+</section>
+<section id="calcul" class="level1">
+<h1>Vérifier par le calcul</h1>
+<section id="avec-r" class="level2">
+<h2 class="anchored" data-anchor-id="avec-r">Avec R</h2>
+<p>On refait les deux calculs à la main&nbsp;: la part de chaque commune, puis le tableau des gains.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a>ouvrir <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="dv">10</span>, <span class="dv">8</span>, <span class="dv">9</span>, <span class="dv">12</span>)</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>livrer <span class="ot">&lt;-</span> <span class="fu">matrix</span>(<span class="fu">c</span>(<span class="dv">3</span>,  <span class="dv">9</span>, <span class="dv">5</span>,  <span class="dv">2</span>,  <span class="dv">2</span>,  <span class="dv">8</span>,</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>                   <span class="dv">4</span>, <span class="dv">10</span>, <span class="dv">8</span>,  <span class="dv">8</span>,  <span class="dv">8</span>, <span class="dv">10</span>,</span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>                   <span class="dv">2</span>, <span class="dv">10</span>, <span class="dv">6</span>, <span class="dv">12</span>,  <span class="dv">3</span>,  <span class="dv">4</span>,</span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>                   <span class="dv">8</span>,  <span class="dv">6</span>, <span class="dv">2</span>,  <span class="dv">2</span>, <span class="dv">11</span>,  <span class="dv">1</span>), <span class="dv">4</span>, <span class="at">byrow =</span> <span class="cn">TRUE</span>,</span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>  <span class="at">dimnames =</span> <span class="fu">list</span>(<span class="fu">paste0</span>(<span class="st">"D"</span>, <span class="dv">1</span><span class="sc">:</span><span class="dv">4</span>), <span class="fu">paste0</span>(<span class="st">"C"</span>, <span class="dv">1</span><span class="sc">:</span><span class="dv">6</span>)))</span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a><span class="co"># limite faible : chacun paie 1/6 du depot</span></span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>part <span class="ot">&lt;-</span> livrer <span class="sc">+</span> ouvrir <span class="sc">/</span> <span class="dv">6</span></span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a><span class="fu">print</span>(<span class="fu">round</span>(part, <span class="dv">2</span>))</span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span>(<span class="st">"Limite faible :"</span>, <span class="fu">round</span>(<span class="fu">sum</span>(<span class="fu">apply</span>(part, <span class="dv">2</span>, min)), <span class="dv">2</span>),</span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a>    <span class="st">"</span><span class="sc">\n</span><span class="st">"</span>)</span>
+<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a><span class="co"># limite forte : on verifie les prix</span></span>
+<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a>v <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="dv">4</span>, <span class="dv">9</span>, <span class="dv">6</span>, <span class="dv">3</span>, <span class="dv">9</span>, <span class="dv">5</span>)</span>
+<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a>gain <span class="ot">&lt;-</span> <span class="fu">pmax</span>(<span class="fu">matrix</span>(v, <span class="dv">4</span>, <span class="dv">6</span>, <span class="at">byrow =</span> <span class="cn">TRUE</span>) <span class="sc">-</span> livrer, <span class="dv">0</span>)</span>
+<span id="cb1-15"><a href="#cb1-15" aria-hidden="true" tabindex="-1"></a><span class="fu">dimnames</span>(gain) <span class="ot">&lt;-</span> <span class="fu">dimnames</span>(livrer)</span>
+<span id="cb1-16"><a href="#cb1-16" aria-hidden="true" tabindex="-1"></a><span class="fu">print</span>(<span class="fu">cbind</span>(gain, <span class="at">total =</span> <span class="fu">rowSums</span>(gain), ouvrir))</span>
+<span id="cb1-17"><a href="#cb1-17" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span>(<span class="st">"Prix permis :"</span>, <span class="fu">all</span>(<span class="fu">rowSums</span>(gain) <span class="sc">&lt;=</span> ouvrir), <span class="st">"</span><span class="sc">\n</span><span class="st">"</span>)</span>
+<span id="cb1-18"><a href="#cb1-18" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span>(<span class="st">"Limite forte :"</span>, <span class="fu">sum</span>(v), <span class="st">"</span><span class="sc">\n</span><span class="st">"</span>)</span></code></pre></div><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></div>
+<pre class="sortie">      C1    C2   C3    C4    C5    C6
+D1  4.67 10.67 6.67  3.67  3.67  9.67
+D2  5.33 11.33 9.33  9.33  9.33 11.33
+D3  3.50 11.50 7.50 13.50  4.50  5.50
+D4 10.00  8.00 4.00  4.00 13.00  3.00
+Limite faible : 25.83
+   C1 C2 C3 C4 C5 C6 total ouvrir
+D1  1  0  1  1  7  0    10     10
+D2  0  0  0  0  1  0     1      8
+D3  2  0  0  0  6  1     9      9
+D4  0  3  4  1  0  4    12     12
+Prix permis : TRUE
+Limite forte : 36</pre>
+<p>Le programme n’utilise aucun solveur. Il vérifie seulement la preuve.</p>
+</section>
+<section id="avec-python" class="level2">
+<h2 class="anchored" data-anchor-id="avec-python">Avec Python</h2>
+<p>La fonction <code>relaxation</code> résout les programmes linéaires avec <code>scipy</code>. Puis on améliore un plan par petits changements.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> scipy.optimize <span class="im">import</span> linprog</span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>ouvrir <span class="op">=</span> np.array([<span class="dv">10</span>, <span class="dv">8</span>, <span class="dv">9</span>, <span class="dv">12</span>])</span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a>livrer <span class="op">=</span> np.array([[<span class="dv">3</span>, <span class="dv">9</span>, <span class="dv">5</span>, <span class="dv">2</span>, <span class="dv">2</span>, <span class="dv">8</span>],</span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a>                   [<span class="dv">4</span>, <span class="dv">10</span>, <span class="dv">8</span>, <span class="dv">8</span>, <span class="dv">8</span>, <span class="dv">10</span>],</span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a>                   [<span class="dv">2</span>, <span class="dv">10</span>, <span class="dv">6</span>, <span class="dv">12</span>, <span class="dv">3</span>, <span class="dv">4</span>],</span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a>                   [<span class="dv">8</span>, <span class="dv">6</span>, <span class="dv">2</span>, <span class="dv">2</span>, <span class="dv">11</span>, <span class="dv">1</span>]])</span>
+<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a>m, n <span class="op">=</span> livrer.shape</span>
+<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> relaxation(M<span class="op">=</span><span class="va">None</span>):</span>
+<span id="cb2-10"><a href="#cb2-10" aria-hidden="true" tabindex="-1"></a>    <span class="co">"""M : un lien par dépôt. Sans M : 24 liens."""</span></span>
+<span id="cb2-11"><a href="#cb2-11" aria-hidden="true" tabindex="-1"></a>    c <span class="op">=</span> np.r_[ouvrir, livrer.ravel()]    <span class="co"># y, puis x</span></span>
+<span id="cb2-12"><a href="#cb2-12" aria-hidden="true" tabindex="-1"></a>    X <span class="op">=</span> np.eye(m <span class="op">*</span> n)</span>
+<span id="cb2-13"><a href="#cb2-13" aria-hidden="true" tabindex="-1"></a>    E <span class="op">=</span> np.hstack([np.zeros((n, m)),     <span class="co"># chaque commune</span></span>
+<span id="cb2-14"><a href="#cb2-14" aria-hidden="true" tabindex="-1"></a>                   np.tile(np.eye(n), m)])</span>
+<span id="cb2-15"><a href="#cb2-15" aria-hidden="true" tabindex="-1"></a>    depot <span class="op">=</span> np.kron(np.eye(m), np.ones((n, <span class="dv">1</span>)))</span>
+<span id="cb2-16"><a href="#cb2-16" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> M:                      <span class="co"># somme des x &lt;= M y</span></span>
+<span id="cb2-17"><a href="#cb2-17" aria-hidden="true" tabindex="-1"></a>        A <span class="op">=</span> np.hstack([<span class="op">-</span>M <span class="op">*</span> np.eye(m), depot.T])</span>
+<span id="cb2-18"><a href="#cb2-18" aria-hidden="true" tabindex="-1"></a>    <span class="cf">else</span>:                      <span class="co"># chaque x &lt;= y</span></span>
+<span id="cb2-19"><a href="#cb2-19" aria-hidden="true" tabindex="-1"></a>        A <span class="op">=</span> np.hstack([<span class="op">-</span>depot, X])</span>
+<span id="cb2-20"><a href="#cb2-20" aria-hidden="true" tabindex="-1"></a>    s <span class="op">=</span> linprog(c, A, np.zeros(<span class="bu">len</span>(A)), E, np.ones(n),</span>
+<span id="cb2-21"><a href="#cb2-21" aria-hidden="true" tabindex="-1"></a>                bounds<span class="op">=</span>(<span class="dv">0</span>, <span class="dv">1</span>))</span>
+<span id="cb2-22"><a href="#cb2-22" aria-hidden="true" tabindex="-1"></a>    y <span class="op">=</span> <span class="bu">abs</span>(s.x[:m]).<span class="bu">round</span>(<span class="dv">2</span>)</span>
+<span id="cb2-23"><a href="#cb2-23" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="bu">round</span>(s.fun, <span class="dv">2</span>), y.tolist()</span>
+<span id="cb2-24"><a href="#cb2-24" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> M <span class="kw">in</span> (<span class="dv">60</span>, <span class="dv">12</span>, <span class="dv">6</span>):</span>
+<span id="cb2-25"><a href="#cb2-25" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="st">"M ="</span>, M, <span class="st">":"</span>, <span class="op">*</span>relaxation(M))</span>
+<span id="cb2-26"><a href="#cb2-26" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"24 liens :"</span>, <span class="op">*</span>relaxation())</span>
+<span id="cb2-27"><a href="#cb2-27" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> cout(S):</span>
+<span id="cb2-28"><a href="#cb2-28" aria-hidden="true" tabindex="-1"></a>    S <span class="op">=</span> <span class="bu">sorted</span>(S)</span>
+<span id="cb2-29"><a href="#cb2-29" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="bu">int</span>(ouvrir[S].<span class="bu">sum</span>() <span class="op">+</span> livrer[S].<span class="bu">min</span>(<span class="dv">0</span>).<span class="bu">sum</span>())</span>
+<span id="cb2-30"><a href="#cb2-30" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> voisins(S):</span>
+<span id="cb2-31"><a href="#cb2-31" aria-hidden="true" tabindex="-1"></a>    tous <span class="op">=</span> <span class="bu">set</span>(<span class="bu">range</span>(m))</span>
+<span id="cb2-32"><a href="#cb2-32" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> a <span class="kw">in</span> [<span class="va">None</span>, <span class="op">*</span>S]:             <span class="co"># on enlève a</span></span>
+<span id="cb2-33"><a href="#cb2-33" aria-hidden="true" tabindex="-1"></a>        <span class="cf">for</span> b <span class="kw">in</span> [<span class="va">None</span>, <span class="op">*</span>(tous <span class="op">-</span> S)]:  <span class="co"># on ajoute b</span></span>
+<span id="cb2-34"><a href="#cb2-34" aria-hidden="true" tabindex="-1"></a>            V <span class="op">=</span> (S <span class="op">-</span> {a}) <span class="op">|</span> ({b} <span class="op">-</span> {<span class="va">None</span>})</span>
+<span id="cb2-35"><a href="#cb2-35" aria-hidden="true" tabindex="-1"></a>            <span class="cf">if</span> V <span class="kw">and</span> V <span class="op">!=</span> S:</span>
+<span id="cb2-36"><a href="#cb2-36" aria-hidden="true" tabindex="-1"></a>                <span class="cf">yield</span> V</span>
+<span id="cb2-37"><a href="#cb2-37" aria-hidden="true" tabindex="-1"></a>S <span class="op">=</span> {<span class="dv">0</span>}                              <span class="co"># on part de D1</span></span>
+<span id="cb2-38"><a href="#cb2-38" aria-hidden="true" tabindex="-1"></a><span class="cf">while</span> <span class="va">True</span>:</span>
+<span id="cb2-39"><a href="#cb2-39" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="st">"plan"</span>, [<span class="st">"D"</span> <span class="op">+</span> <span class="bu">str</span>(i <span class="op">+</span> <span class="dv">1</span>) <span class="cf">for</span> i <span class="kw">in</span> <span class="bu">sorted</span>(S)],</span>
+<span id="cb2-40"><a href="#cb2-40" aria-hidden="true" tabindex="-1"></a>          cout(S))</span>
+<span id="cb2-41"><a href="#cb2-41" aria-hidden="true" tabindex="-1"></a>    V <span class="op">=</span> <span class="bu">min</span>(voisins(S), key<span class="op">=</span>cout)</span>
+<span id="cb2-42"><a href="#cb2-42" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> cout(V) <span class="op">&gt;=</span> cout(S):</span>
+<span id="cb2-43"><a href="#cb2-43" aria-hidden="true" tabindex="-1"></a>        <span class="cf">break</span></span>
+<span id="cb2-44"><a href="#cb2-44" aria-hidden="true" tabindex="-1"></a>    S <span class="op">=</span> V</span></code></pre></div><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></div>
+<pre class="sortie">M = 60 : 16.08 [0.03, 0.0, 0.02, 0.05]
+M = 12 : 20.42 [0.17, 0.0, 0.08, 0.25]
+M = 6 : 25.83 [0.33, 0.0, 0.17, 0.5]
+24 liens : 36.0 [0.5, 0.0, 0.5, 0.5]
+plan ['D1'] 39
+plan ['D1', 'D4'] 38
+plan ['D3', 'D4'] 37</pre>
+<p>On retrouve les limites 16,08, 20,42, 25,83 et 36, puis les plans 39, 38 et 37.</p>
+</section>
+</section>
+<section id="synthese" class="level1">
+<h1>Synthèse</h1>
+<div class="retenir enonce">
+<p>À retenir</p>
+<ul>
+<li>Un plan possible donne une borne haute. Une borne basse parle de tous les plans.</li>
+<li>La relaxation accepte des fractions. Son minimum est une borne basse.</li>
+<li>Des prix peuvent prouver une borne basse, à la main.</li>
+<li>Une formulation serrée accepte moins de fractions. Sa limite est meilleure.</li>
+<li>Un M trop grand rend la limite presque inutile.</li>
+<li>L’écart entre les deux bornes dit s’il faut continuer à chercher.</li>
+</ul>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th style="text-align: left;">Borne</th>
+<th style="text-align: right;">Valeur</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Limite avec M = 60</td>
+<td style="text-align: right;">16,08</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Limite faible, 4 liens</td>
+<td style="text-align: right;">25,83</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Limite forte, 24 liens</td>
+<td style="text-align: right;">36</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Meilleur plan trouvé</td>
+<td style="text-align: right;">37</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>Il reste une question&nbsp;: 36 ou 37&nbsp;? La relaxation propose d’ouvrir une moitié de D1. Dans la vraie vie, D1 est ouvert ou fermé. On peut étudier les deux cas, l’un après l’autre. C’est l’idée du chapitre 3.</p>
+</section>
+<section id="exercices" class="level1">
+<h1>Questions et exercices</h1>
+<section id="questions-de-compréhension" class="level2">
+<h2 class="anchored" data-anchor-id="questions-de-compréhension">Questions de compréhension</h2>
+<ol type="1">
+<li>Pourquoi un plan possible donne-t-il une borne haute&nbsp;?</li>
+<li>Pourquoi la relaxation donne-t-elle une borne basse&nbsp;?</li>
+<li>Que veut dire «&nbsp;aucun dépôt ne gagne plus que son coût d’ouverture&nbsp;»&nbsp;?</li>
+<li>Pourquoi 24 liens valent-ils mieux que 4&nbsp;?</li>
+<li>Que sait-on quand les deux bornes sont égales&nbsp;?</li>
+</ol>
+</section>
+<section id="exercices-1" class="level2">
+<h2 class="anchored" data-anchor-id="exercices-1">Exercices</h2>
+<div class="exercice enonce">
+<p>Exercice 2.1 <em>Facile</em></p>
+<p><strong>Lire deux bornes.</strong> Un plan coûte 52. Une relaxation donne 48,3. Tous les coûts sont des nombres entiers.</p>
+<ol type="1">
+<li>Entre quels nombres entiers se trouve le minimum&nbsp;?</li>
+<li>Que risque-t-on de perdre, au maximum, si l’on garde ce plan&nbsp;? Donnez aussi le pourcentage du plan.</li>
+<li>On trouve une autre borne basse, 51,2. Que peut-on dire&nbsp;?</li>
+</ol>
+</div>
+<div class="exercice enonce">
+<p>Exercice 2.2 <em>Facile</em></p>
+<p><strong>Quand on veut le plus grand gain.</strong> On cherche le plus grand gain, avec des variables 0 ou 1 et des gains entiers.</p>
+<ol type="1">
+<li>La relaxation donne-t-elle une borne haute ou une borne basse&nbsp;? Pourquoi&nbsp;?</li>
+<li>La relaxation donne 17,8, et l’on connaît un plan qui gagne 17. Que peut-on dire&nbsp;?</li>
+</ol>
+</div>
+<div class="exercice enonce">
+<p>Exercice 2.3 <em>Facile</em></p>
+<p><strong>Sans D4.</strong> Le dépôt D4 n’est plus disponible.</p>
+<ol type="1">
+<li>Calculez la limite faible avec D1, D2 et D3.</li>
+<li>Le meilleur plan sans D4 coûte 39. Quel est l’écart, avec la limite arrondie&nbsp;?</li>
+</ol>
+</div>
+<div class="exercice enonce">
+<p>Exercice 2.4 <em>Facile</em></p>
+<p><strong>Vérifier des prix.</strong> Un étudiant propose les prix <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>v</mi><mo>=</mo><mo stretchy="false" form="prefix">(</mo><mn>3</mn><mo>,</mo><mn>8</mn><mo>,</mo><mn>5</mn><mo>,</mo><mn>3</mn><mo>,</mo><mn>7</mn><mo>,</mo><mn>4</mn><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">v=(3,8,5,3,7,4)</annotation></semantics></math>.</p>
+<ol type="1">
+<li>Calculez le gain de chaque dépôt.</li>
+<li>Ces prix sont-ils permis&nbsp;? Quelle borne basse donnent-ils&nbsp;?</li>
+<li>Augmentez un seul prix de 1, sans casser la règle. Quelle est la nouvelle borne&nbsp;?</li>
+</ol>
+</div>
+<div class="exercice enonce">
+<p>Exercice 2.5 <em>Moyen</em></p>
+<p><strong>Un M trop grand.</strong> On prend <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>M</mi><mo>=</mo><mn>12</mn></mrow><annotation encoding="application/x-tex">M=12</annotation></semantics></math> dans les quatre liens.</p>
+<ol type="1">
+<li>Chaque commune paie <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>c</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mo>+</mo><mfrac><msub><mi>f</mi><mi>i</mi></msub><mn>12</mn></mfrac></mrow><annotation encoding="application/x-tex">c_{ij}+\frac{f_i}{12}</annotation></semantics></math>. Calculez la limite.</li>
+<li>Quelle est la limite quand <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>M</mi><annotation encoding="application/x-tex">M</annotation></semantics></math> devient très grand&nbsp;? Expliquez ce nombre avec une phrase.</li>
+</ol>
+</div>
+<div class="exercice enonce">
+<p>Exercice 2.6 <em>Moyen</em></p>
+<p><strong>Trois gardes.</strong> Un site a trois zones. Le garde A surveille les zones 1 et 2, le garde B les zones 2 et 3, et le garde C les zones 1 et 3. Chaque zone doit être surveillée. On veut le moins de gardes possible.</p>
+<ol type="1">
+<li>Écrivez le modèle, puis sa relaxation.</li>
+<li>Montrez que la relaxation vaut 1,5. Pour la borne basse, additionnez les trois contraintes.</li>
+<li>Combien faut-il de gardes&nbsp;? Prouvez-le.</li>
+</ol>
+</div>
+<div class="exercice enonce">
+<p>Exercice 2.7 <em>Moyen</em></p>
+<p><strong>Deux écritures d’une règle.</strong> Si l’on ouvre D4, il faut ouvrir D1 et D2. On cherche le plus grand gain <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>5</mn><msub><mi>y</mi><mn>4</mn></msub><mo>−</mo><mn>2</mn><msub><mi>y</mi><mn>1</mn></msub><mo>−</mo><mn>4</mn><msub><mi>y</mi><mn>2</mn></msub></mrow><annotation encoding="application/x-tex">5y_4-2y_1-4y_2</annotation></semantics></math>.</p>
+<ol type="1">
+<li>Quel est le meilleur choix en 0 et 1&nbsp;?</li>
+<li>Calculez la relaxation avec <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>y</mi><mn>4</mn></msub><mo>≤</mo><msub><mi>y</mi><mn>1</mn></msub></mrow><annotation encoding="application/x-tex">y_4\le y_1</annotation></semantics></math> et <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>y</mi><mn>4</mn></msub><mo>≤</mo><msub><mi>y</mi><mn>2</mn></msub></mrow><annotation encoding="application/x-tex">y_4\le y_2</annotation></semantics></math>.</li>
+<li>Montrez qu’avec <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><msub><mi>y</mi><mn>4</mn></msub><mo>≤</mo><msub><mi>y</mi><mn>1</mn></msub><mo>+</mo><msub><mi>y</mi><mn>2</mn></msub></mrow><annotation encoding="application/x-tex">2y_4\le y_1+y_2</annotation></semantics></math>, la relaxation atteint au moins 0,5. Quelle écriture est la plus serrée&nbsp;?</li>
+</ol>
+</div>
+<div class="exercice enonce">
+<p>Exercice 2.8 <em>Moyen</em></p>
+<p><strong>Améliorer un plan.</strong> On part de D2 seul, pour 56. Utilisez la figure des quinze choix du chapitre 1.</p>
+<ol type="1">
+<li>Appliquez la méthode des petits changements, avec les échanges. Donnez les plans successifs.</li>
+<li>Recommencez sans les échanges. Où s’arrête-t-on&nbsp;?</li>
+<li>Dans le cours, sans échange et en partant de D1, on s’arrête à 38. Que conclure&nbsp;?</li>
+</ol>
+</div>
+<div class="exercice enonce">
+<p>Exercice 2.9 <em>Moyen</em></p>
+<p><strong>Augmenter les prix peu à peu.</strong> On part des livraisons les moins chères&nbsp;: <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>v</mi><mo>=</mo><mo stretchy="false" form="prefix">(</mo><mn>2</mn><mo>,</mo><mn>6</mn><mo>,</mo><mn>2</mn><mo>,</mo><mn>2</mn><mo>,</mo><mn>2</mn><mo>,</mo><mn>1</mn><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">v=(2,6,2,2,2,1)</annotation></semantics></math>.</p>
+<ol type="1">
+<li>Quelle borne basse donnent ces prix&nbsp;? Combien gagne chaque dépôt&nbsp;?</li>
+<li>Augmentez le prix de C1 autant que possible. Quel dépôt bloque&nbsp;?</li>
+<li>Faites la même chose pour C2, puis C3, et ainsi de suite jusqu’à C6. Quelle borne trouvez-vous&nbsp;?</li>
+<li>Comparez avec 36. L’ordre des communes est-il important&nbsp;?</li>
+</ol>
+</div>
+<div class="exercice enonce">
+<p>Exercice 2.10 <em>Avancé</em></p>
+<p><strong>La limite faible et M.</strong> Notons <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>L</mi><mo stretchy="false" form="prefix">(</mo><mi>M</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><msub><mo>∑</mo><mi>j</mi></msub><msub><mrow><mi mathvariant="normal">min</mi><mo>⁡</mo></mrow><mi>i</mi></msub><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>c</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mo>+</mo><mfrac><msub><mi>f</mi><mi>i</mi></msub><mi>M</mi></mfrac><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">L(M)=\sum_j\min_i\left(c_{ij}+\frac{f_i}M\right)</annotation></semantics></math>, pour <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>M</mi><mo>≥</mo><mi>n</mi></mrow><annotation encoding="application/x-tex">M\ge n</annotation></semantics></math>.</p>
+<ol type="1">
+<li>Montrez que <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>L</mi><mo stretchy="false" form="prefix">(</mo><mi>M</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">L(M)</annotation></semantics></math> baisse, ou reste égale, quand <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>M</mi><annotation encoding="application/x-tex">M</annotation></semantics></math> augmente.</li>
+<li>Montrez que <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>L</mi><mo stretchy="false" form="prefix">(</mo><mi>M</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">L(M)</annotation></semantics></math> tend vers <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mo>∑</mo><mi>j</mi></msub><msub><mrow><mi mathvariant="normal">min</mi><mo>⁡</mo></mrow><mi>i</mi></msub><msub><mi>c</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub></mrow><annotation encoding="application/x-tex">\sum_j\min_ic_{ij}</annotation></semantics></math>.</li>
+<li>Montrez que la limite forte est toujours au moins égale à <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>L</mi><mo stretchy="false" form="prefix">(</mo><mi>n</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">L(n)</annotation></semantics></math>.</li>
+</ol>
+</div>
+<div class="exercice enonce">
+<p>Exercice 2.11 <em>Avancé</em></p>
+<p><strong>Pourquoi pas 36&nbsp;?</strong> On veut prouver à la main que le minimum est 37. On utilise les prix <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>v</mi><mo>=</mo><mo stretchy="false" form="prefix">(</mo><mn>4</mn><mo>,</mo><mn>9</mn><mo>,</mo><mn>6</mn><mo>,</mo><mn>3</mn><mo>,</mo><mn>9</mn><mo>,</mo><mn>5</mn><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">v=(4,9,6,3,9,5)</annotation></semantics></math> et le tableau des gains.</p>
+<ol type="1">
+<li>Un plan en 0 et 1 coûte 36. Montrez que chaque dépôt ouvert <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>i</mi><annotation encoding="application/x-tex">i</annotation></semantics></math> gagne exactement <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>f</mi><mi>i</mi></msub><annotation encoding="application/x-tex">f_i</annotation></semantics></math>, et que chaque commune est livrée par un dépôt <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>i</mi><annotation encoding="application/x-tex">i</annotation></semantics></math> avec <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>c</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mo>≤</mo><msub><mi>v</mi><mi>j</mi></msub></mrow><annotation encoding="application/x-tex">c_{ij}\le v_j</annotation></semantics></math>.</li>
+<li>Montrez aussi qu’une commune ne peut pas donner un gain strictement positif à deux dépôts ouverts.</li>
+<li>Déduisez-en qu’aucun plan ne coûte 36. Concluez.</li>
+</ol>
+</div>
+<div class="exercice enonce">
+<p>Exercice 2.12 <em>Avancé</em></p>
+<p><strong>Un écart qui grandit.</strong> Il y a <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>n</mi><annotation encoding="application/x-tex">n</annotation></semantics></math> gardes, avec <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mo>≥</mo><mn>3</mn></mrow><annotation encoding="application/x-tex">n\ge3</annotation></semantics></math>. Pour chaque paire de gardes, il y a une zone que ces deux gardes seulement surveillent.</p>
+<ol type="1">
+<li>Montrez qu’il faut au moins <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mo>−</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">n-1</annotation></semantics></math> gardes, et que cela suffit.</li>
+<li>Montrez que la relaxation vaut au plus <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mfrac><mi>n</mi><mn>2</mn></mfrac><annotation encoding="application/x-tex">\frac n2</annotation></semantics></math>.</li>
+<li>Montrez qu’elle vaut exactement <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mfrac><mi>n</mi><mn>2</mn></mfrac><annotation encoding="application/x-tex">\frac n2</annotation></semantics></math>. Que devient le rapport entre les deux nombres, quand <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>n</mi><annotation encoding="application/x-tex">n</annotation></semantics></math> est grand&nbsp;?</li>
+</ol>
+</div>
+<p>Les solutions détaillées sont dans <a href="../../documents/ent-02-cor.html">un document séparé</a>.</p>
+</section>
+</section>
+<section id="références" class="level1">
+<h1>Références</h1>
+<div id="refs" class="references csl-bib-body hanging-indent" data-entry-spacing="0" data-line-spacing="2" role="list">
+<div id="ref-cornuejols1977" class="csl-entry" role="listitem">
+Cornuéjols, G., Fisher, M. L., et Nemhauser, G. L. (1977). Location of Bank Accounts to Optimize Float: An Analytic Study of Exact and Approximate Algorithms. <em>Management Science</em>, <em>23</em>(8), 789‑810. <a href="https://doi.org/10.1287/mnsc.23.8.789">https://doi.org/10.1287/mnsc.23.8.789</a>
+</div>
+<div id="ref-erlenkotter1978" class="csl-entry" role="listitem">
+Erlenkotter, D. (1978). A Dual-Based Procedure for Uncapacitated Facility Location. <em>Operations Research</em>, <em>26</em>(6), 992‑1009. <a href="https://doi.org/10.1287/opre.26.6.992">https://doi.org/10.1287/opre.26.6.992</a>
+</div>
+<div id="ref-geoffrion1974" class="csl-entry" role="listitem">
+Geoffrion, A. M. (1974). Lagrangean Relaxation for Integer Programming. Dans <em>Approaches to Integer Programming</em> (Vol. 2, p. 82‑114). Springer. <a href="https://doi.org/10.1007/BFb0120690">https://doi.org/10.1007/BFb0120690</a>
+</div>
+</div>
+<nav class="suite" aria-label="Chapitres voisins"><div><span>Chapitre précédent</span><a href="01-binaires.html">Modéliser avec des variables binaires</a></div><div><span>Chapitre suivant</span>Séparation et évaluation, prévu</div></nav>
+
+
+</section>
+
+</main> <!-- /main -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    // Ensure there is a toggle, if there isn't float one in the top right
+    if (window.document.querySelector('.quarto-color-scheme-toggle') === null) {
+      const toggle = window.document.createElement('button');
+      toggle.type = "button";
+      toggle.setAttribute("role", "switch");
+      toggle.setAttribute("aria-checked", "false");
+      toggle.classList.add('top-right');
+      toggle.classList.add('quarto-color-scheme-toggle');
+      toggle.setAttribute("aria-label", "Basculer le mode sombre");
+      toggle.onclick = function() { try { window.quartoToggleColorScheme(); } catch {} return false; };
+      const i = window.document.createElement("i");
+      i.classList.add('bi');
+      toggle.appendChild(i);
+      // Put the toggle in a landmark of its own, so that landmark navigation
+      // can reach it.
+      //
+      // The container is always a fresh direct child of body, and the toggle is
+      // never moved into page furniture that the theme or the author controls.
+      // The toggle is positioned against the page, so any ancestor that
+      // establishes a containing block captures it: a positioned element or a
+      // grid for position: absolute, and transform, filter, will-change or
+      // contain for position: fixed. A direct child of body has none of these
+      // to inherit, and the shift when one appears is silent and visual.
+      //
+      // ARIA says a document should have at most one banner, and axe reports a
+      // duplicate whether or not the banners carry distinct labels. So use a
+      // header when the page has no banner yet, and a named region otherwise.
+      //
+      // A header is a banner wherever it sits, unless it is inside sectioning
+      // content, so this cannot just look at the children of body: a custom
+      // page layout wraps the title block header in a plain div. An explicit
+      // role="banner" always counts.
+      const sectioning = 'article, aside, main, nav, section, [role="article"], [role="complementary"], [role="main"], [role="navigation"], [role="region"]';
+      const hasBanner = Array.from(
+        window.document.querySelectorAll('header:not([role]), [role="banner"]')
+      ).some(function(el) {
+        return el.hasAttribute("role") || el.closest(sectioning) === null;
+      });
+      const container = window.document.createElement(hasBanner ? "div" : "header");
+      if (hasBanner) {
+        container.setAttribute("role", "region");
+        container.setAttribute("aria-label", "Basculer le mode sombre");
+      }
+      container.classList.add('quarto-color-scheme-toggle-container');
+      container.appendChild(toggle);
+      window.document.body.appendChild(container);
+    }
+    setColorSchemeToggle(hasAlternateSentinel())
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copié");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copié");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp("https:\/\/kebhic\.github\.io\/optim\/");
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+      window.quartoDecorateExternalLinks = function (root) {
+     var links = (root || window.document).querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+          if (!link.classList.contains('no-external-icon')) {
+          }
+        }
+      }
+      };
+      window.quartoDecorateExternalLinks(window.document);
+    // Esc closes the popup (WCAG 1.4.13) and focus leaving both trigger and
+    // popup closes it (WCAG 2.4.11); tippy handles neither for interactive popups.
+    const hideOnEscAndFocusOut = {
+      name: 'hideOnEscAndFocusOut',
+      defaultValue: true,
+      fn(instance) {
+        const dismiss = () => {
+          // A show scheduled by the trigger delay would otherwise reopen it
+          instance.clearDelayTimeouts();
+          instance.hide();
+        };
+        const onKeyDown = (event) => {
+          if (event.key !== 'Escape') {
+            return;
+          }
+          // Keep Esc from also reaching page handlers (e.g. reveal.js overview),
+          // except an open reveal.js slide menu, which Esc should close too.
+          // The menu handles keys only when its keyboard option is on.
+          const menuHandlesEsc = window.Reveal?.getPlugin?.('menu')?.isOpen() &&
+            window.Reveal.getConfig().menu?.keyboard !== false;
+          if (!menuHandlesEsc) {
+            event.stopPropagation();
+          }
+          if (instance.popper.contains(window.document.activeElement)) {
+            // Disabled while refocusing so the focus trigger does not reopen it
+            instance.disable();
+            instance.reference.focus();
+            instance.enable();
+          }
+          dismiss();
+        };
+        const onFocusOut = (event) => {
+          const target = event.relatedTarget;
+          if (target && !instance.reference.contains(target) &&
+              !instance.popper.contains(target)) {
+            dismiss();
+          }
+        };
+        // On the trigger too: a click trigger (code-annotations: select) has no
+        // blur handling. Attached for the instance's lifetime so leaving the
+        // trigger also cancels a show still pending on the trigger delay.
+        instance.reference.addEventListener('focusout', onFocusOut);
+        return {
+          onShow() {
+            window.document.addEventListener('keydown', onKeyDown, true);
+            instance.popper.addEventListener('focusout', onFocusOut);
+          },
+          onHide() {
+            window.document.removeEventListener('keydown', onKeyDown, true);
+            instance.popper.removeEventListener('focusout', onFocusOut);
+          },
+          onDestroy() {
+            instance.reference.removeEventListener('focusout', onFocusOut);
+          },
+        };
+      },
+    };
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+        plugins: [hideOnEscAndFocusOut],
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          // Each band is positioned against its own containing block, which is
+          // not the offsetParent of the lines, so place it from client rects.
+          const placeBand = (band, firstEl, lastEl, codeBlock) => {
+            const container = band.offsetParent;
+            if (container === null) {
+              return;
+            }
+            const containerRect = container.getBoundingClientRect();
+            // Reveal.js scales slides with a transform, so convert client
+            // pixels back to the CSS pixels of the container.
+            const scale = containerRect.height / container.offsetHeight || 1;
+            const firstRect = firstEl.getBoundingClientRect();
+            const lastRect = lastEl.getBoundingClientRect();
+            const top = (firstRect.top - containerRect.top) / scale - container.clientTop + container.scrollTop;
+            const height = (lastRect.bottom - firstRect.top) / scale;
+            band.style.top = top - 2 + "px";
+            band.style.height = height + 4 + "px";
+            if (codeBlock) {
+              // Without the copy button wrapper, the containing block is wider
+              // than the code block, so span the code block explicitly.
+              const blockRect = codeBlock.getBoundingClientRect();
+              band.style.left = (blockRect.left - containerRect.left) / scale - container.clientLeft + container.scrollLeft + "px";
+              band.style.width = blockRect.width / scale + "px";
+            }
+          };
+          if (lineIds.length > 0) {
+            const el = window.document.getElementById(lineIds[0]);
+            const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+            const parent = el.parentElement.parentElement;
+            // cook up a div (if necessary) and position it
+            let div = window.document.getElementById("code-annotation-line-highlight");
+            if (div === null) {
+              div = window.document.createElement("div");
+              div.setAttribute("id", "code-annotation-line-highlight");
+              div.style.position = 'absolute';
+              parent.appendChild(div);
+            }
+            placeBand(div, el, lastEl, parent.closest("div.sourceCode") || parent);
+            let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+            if (gutterDiv === null) {
+              gutterDiv = window.document.createElement("div");
+              gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+              gutterDiv.style.position = 'absolute';
+              const codeCell = window.document.getElementById(targetCell);
+              const gutter = codeCell.querySelector('.code-annotation-gutter');
+              gutter.appendChild(gutterDiv);
+            }
+            placeBand(gutterDiv, el, lastEl);
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+  <script type="application/javascript">
+  window.quartoScrollableRegionsLabels = {"code":"Code défilable","output":"Sortie défilable"};
+  </script>
+</div> <!-- /content -->
+<footer class="footer">
+  <div class="nav-footer">
+    <div class="nav-footer-left">
+      &nbsp;
+    </div>   
+    <div class="nav-footer-center">
+<div class="pied">
+<div>
+<p>
+<strong>OPTIM</strong>
+</p>
+<p>
+Hicham Kebieche, Université Abderrahmane Mira de Béjaïa
+</p>
+<p>
+Textes&nbsp;: <a class="ligne" href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.fr">CC BY-NC-SA 4.0</a>. Programmes&nbsp;: MIT.
+</p>
+</div>
+<div>
+<a href="../../projet/index.html">Le projet</a><a href="../../projet/avancement.html">Avancement</a><a href="https://github.com/kebhic/optim">Sources du site</a>
+</div>
+<div>
+<a href="https://kebhic.github.io/mathematics/">Mathématiques</a><a href="https://kebhic.github.io/micro/">Microéconomie</a><a href="https://kebhic.github.io/macro/">Macroéconomie</a><a href="https://kebhic.github.io/stat_proba/">Statistique et probabilités</a><a href="https://kebhic.github.io/econometrics/">Econometrics</a>
+</div>
+</div>
+</div>
+    <div class="nav-footer-right">
+      &nbsp;
+    </div>
+  </div>
+</footer>
+
+
+
+
+</body></html>
