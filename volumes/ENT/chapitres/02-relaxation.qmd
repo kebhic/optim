@@ -1,0 +1,383 @@
+---
+title: "Relaxation et bornes"
+chapitre: 2
+metadata-files: [../../../commun/latex/pdf.yml]
+include-before-body:
+  text: '\ouverture{Programmation en nombres entiers, chapitre 2}{Relaxation\newline et bornes}{Master 1}{Programmation en nombres entiers, chapitre 2}'
+---
+
+::: {.objectifs}
+Après ce chapitre, vous saurez :
+
+- encadrer le meilleur coût entre deux bornes ;
+- calculer une limite, en acceptant des fractions de dépôt ;
+- prouver une limite avec des prix, sans ordinateur ;
+- dire pourquoi une formulation est meilleure qu'une autre ;
+- améliorer un plan avec des échanges ;
+- décider s'il faut continuer à chercher.
+
+Il faut connaître le modèle du chapitre 1. La section 5 utilise la dualité, du volume « Programmation linéaire ». Elle est rappelée.
+:::
+
+# Est-on loin du minimum ? {#probleme}
+
+Revenons à la coopérative du chapitre 1. Les coûts sont en millions de dinars par an. Ils sont fictifs.
+
+| Dépôt | Ouvrir | C1 | C2 | C3 | C4 | C5 | C6 |
+|:--|--:|--:|--:|--:|--:|--:|--:|
+| D1 | 10 | 3 | 9 | 5 | 2 | 2 | 8 |
+| D2 | 8 | 4 | 10 | 8 | 8 | 8 | 10 |
+| D3 | 9 | 2 | 10 | 6 | 12 | 3 | 4 |
+| D4 | 12 | 8 | 6 | 2 | 2 | 11 | 1 |
+
+Un collègue propose d'ouvrir D3 et D4, pour 37. Est-ce un bon plan ? Au chapitre 1, nous avons essayé les 15 choix. Supposons maintenant que ce soit impossible, parce qu'il y a trop de dépôts. Que peut-on dire de ce plan ?
+
+Il nous manque un point de comparaison. On cherche un nombre dont on est sûr : **personne ne peut faire moins**.
+
+::: {#defi-bornes .definition titre="Borne haute et borne basse"}
+On cherche le plus petit coût, noté $z^*$. Une **borne haute** $U$ est un nombre tel que $z^*\le U$. Une **borne basse** $L$ est un nombre tel que $L\le z^*$. L'**écart** est $U-L$.
+:::
+
+Chaque plan possible donne une borne haute : son coût. Ici, $U=37$. Une borne basse est plus difficile à trouver, car elle parle de **tous** les plans.
+
+Si $L=U$, le plan est le meilleur, et c'est prouvé. Sinon, l'écart dit ce que l'on risque de perdre, au maximum.
+
+# Ouvrir une moitié de dépôt {#relaxation}
+
+Le modèle du chapitre 1 est presque un programme linéaire. Une seule chose gêne : les variables doivent valoir 0 ou 1. Acceptons donc toutes les valeurs **entre** 0 et 1.
+
+::: {#defi-relaxation .definition titre="Relaxation linéaire"}
+La **relaxation linéaire** d'un modèle en nombres entiers est le même modèle, où chaque variable « 0 ou 1 » peut prendre toute valeur entre 0 et 1.
+:::
+
+Ouvrir une moitié de dépôt n'a pas de sens. Mais le calcul devient facile, et son résultat est utile.
+
+::: {#th-relaxation .theoreme titre="La relaxation donne une borne basse"}
+Le plus petit coût de la relaxation est inférieur ou égal au plus petit coût du modèle en nombres entiers. Si la solution de la relaxation est entière, elle est la meilleure pour les deux modèles.
+:::
+
+::: {.preuve}
+Un plan en 0 et 1 respecte aussi toutes les contraintes de la relaxation. La relaxation choisit donc parmi plus de plans. Son minimum ne peut pas être plus grand.
+
+Si sa solution est entière, elle est un plan possible du modèle de départ. Aucun plan entier ne coûte moins, d'après la première partie.
+:::
+
+Le chapitre 1 donne deux écritures du modèle : un lien par dépôt, ou un lien par livraison. Les plans en 0 et 1 sont les mêmes. Les fractions sont-elles les mêmes ? Calculons les deux relaxations.
+
+# La limite faible {#faible}
+
+Prenons le modèle court, avec quatre liens : $\sum_j x_{ij}\le6\,y_i$.
+
+On veut payer peu. On ouvre donc juste assez : $y_i=\frac16\sum_j x_{ij}$. Un dépôt qui livre deux communes est ouvert à $\frac26$. Le coût d'ouverture $f_iy_i$ devient $\sum_j\frac{f_i}6x_{ij}$. Chaque commune paie donc **un sixième** du dépôt qui la livre.
+
+::: {#prop-faible .proposition titre="La limite faible"}
+Avec $n$ communes et un lien par dépôt, le minimum de la relaxation est
+$$L=\sum_j\ \min_i\left(c_{ij}+\frac{f_i}n\right).$$
+:::
+
+::: {.preuve}
+Pour des $x$ donnés, le plus petit $y_i$ permis est $\frac1n\sum_jx_{ij}$. Il ne dépasse pas 1, car chaque $x_{ij}$ est au plus 1. Le coût devient $\sum_{i,j}\left(c_{ij}+\frac{f_i}n\right)x_{ij}$. Il n'y a plus de lien entre les communes. Chacune prend le dépôt le moins cher.
+:::
+
+Voici les nombres $c_{ij}+\frac{f_i}6$.
+
+| Commune | D1 | D2 | D3 | D4 |
+|:--|--:|--:|--:|--:|
+| C1 | 4,67 | 5,33 | **3,50** | 10,00 |
+| C2 | 10,67 | 11,33 | 11,50 | **8,00** |
+| C3 | 6,67 | 9,33 | 7,50 | **4,00** |
+| C4 | **3,67** | 9,33 | 13,50 | 4,00 |
+| C5 | **3,67** | 9,33 | 4,50 | 13,00 |
+| C6 | 9,67 | 11,33 | 5,50 | **3,00** |
+
+La limite est
+$$L=3{,}50+8+4+3{,}67+3{,}67+3=\mathbf{25{,}83}.$$
+
+Tous nos coûts sont des nombres entiers. Le minimum $z^*$ est donc un nombre entier, et $z^*\ge26$. On sait que $26\le z^*\le37$. C'est juste, mais ce n'est pas très utile. L'écart est de 11.
+
+# La limite forte {#forte}
+
+Prenons maintenant le modèle long, avec 24 liens : $x_{ij}\le y_i$. Un dépôt ouvert à moitié peut donner à chaque commune **la moitié** de ce qu'elle veut, et pas plus.
+
+Un logiciel donne la solution suivante : on ouvre D1, D3 et D4 à moitié, et D2 reste fermé. Chaque commune reçoit une moitié de chacun des deux dépôts les moins chers.
+
+![La relaxation forte. Les traits en pointillé valent une demi-livraison.](../figures/moities.svg){#dessin-moities}
+
+Vérifions son coût.
+
+- Ouvrir : $\frac12(10+9+12)=15{,}5$.
+- Livrer : C1 paie la moitié de $2+3$, C2 la moitié de $6+9$, et ainsi de suite. En tout, $\frac12(5+15+7+4+5+5)=20{,}5$.
+
+Le total est **36**. Si ce nombre est bien le minimum, alors $36\le z^*\le37$. L'écart passe de 11 à 1, sans changer le problème. On a seulement mieux écrit le modèle.
+
+# Prouver la limite avec des prix {#prix}
+
+Un logiciel dit que 36 est le minimum de la relaxation. Peut-on le vérifier à la main ? Oui, avec la dualité.
+
+Imaginons que chaque commune propose un **prix** $v_j$ pour être livrée. Si le dépôt $i$ la livre, il gagne $v_j-c_{ij}$. Il accepte seulement si ce nombre est positif. Le gain total du dépôt $i$ est donc
+$$g_i=\sum_j\max(0,\ v_j-c_{ij}).$$
+
+::: {#th-prix .theoreme titre="Des prix donnent une borne basse"}
+Si aucun dépôt ne gagne plus que son coût d'ouverture, c'est-à-dire si $g_i\le f_i$ pour chaque $i$, alors tout plan coûte au moins $\sum_jv_j$. C'est vrai aussi pour la relaxation forte.
+:::
+
+::: {.preuve}
+Prenons un plan $(x,y)$ de la relaxation forte. Chaque commune est livrée une fois : $\sum_ix_{ij}=1$. Donc
+$$\begin{aligned}\sum_jv_j&=\sum_{i,j}v_jx_{ij}\\&=\sum_{i,j}c_{ij}x_{ij}+\sum_{i,j}(v_j-c_{ij})x_{ij}.\end{aligned}$$
+Comme $0\le x_{ij}\le y_i$, on a $(v_j-c_{ij})\,x_{ij}\le\max(0,v_j-c_{ij})\,y_i$. La dernière somme est donc au plus $\sum_ig_iy_i$, et $\sum_ig_iy_i\le\sum_if_iy_i$. On obtient
+$$\sum_jv_j\le\sum_{i,j}c_{ij}x_{ij}+\sum_if_iy_i .$$
+À droite, c'est le coût du plan. Un plan en 0 et 1 est aussi un plan de la relaxation.
+:::
+
+Prenons les prix $v=(4,9,6,3,9,5)$. Leur somme est 36. Calculons les gains.
+
+| Gain | C1 | C2 | C3 | C4 | C5 | C6 | Total | Ouvrir |
+|:--|--:|--:|--:|--:|--:|--:|--:|--:|
+| D1 | 1 | 0 | 1 | 1 | 7 | 0 | 10 | 10 |
+| D2 | 0 | 0 | 0 | 0 | 1 | 0 | 1 | 8 |
+| D3 | 2 | 0 | 0 | 0 | 6 | 1 | 9 | 9 |
+| D4 | 0 | 3 | 4 | 1 | 0 | 4 | 12 | 12 |
+
+Aucun dépôt ne gagne plus que son coût d'ouverture. **Personne ne peut donc faire moins de 36.** La relaxation atteint 36 : c'est son minimum. Six prix et un petit tableau suffisent pour convaincre un collègue.
+
+C'est exactement la dualité du volume « Programmation linéaire ». Chaque liste de prix permise donne une borne basse. La meilleure liste donne la limite forte.
+
+![Les bornes basses viennent de la gauche, et les plans de la droite. Le minimum est dans la zone jaune.](../figures/bornes.svg){#dessin-bornes}
+
+# Une bonne formulation {#formulation}
+
+Pourquoi les deux limites sont-elles si différentes ? Regardons les fractions que chaque modèle accepte.
+
+::: {#defi-formulation .definition titre="Formulation"}
+Une **formulation** est un ensemble de contraintes linéaires. Ses solutions entières sont exactement les plans possibles. Une formulation est **plus serrée** qu'une autre si elle accepte les mêmes plans entiers, et moins de fractions.
+:::
+
+![Deux formulations des mêmes huit points entiers. Celle de droite n'accepte pas de fractions inutiles.](../figures/formulations.svg){#dessin-formulations}
+
+Dans un programme linéaire, on trouve toujours une meilleure solution sur un coin du domaine, s'il existe un minimum et si le domaine a un coin. À droite, les coins sont des points entiers : la relaxation donne tout de suite la réponse. C'est la formulation idéale. Elle est souvent très difficile à écrire. Mais on peut s'en approcher.
+
+::: {#th-serree .theoreme titre="Plus serré, meilleure limite"}
+Si une formulation est plus serrée qu'une autre, sa borne basse est au moins aussi grande. Les 24 liens sont plus serrés que les 4 liens.
+:::
+
+::: {.preuve}
+La formulation serrée accepte moins de solutions. Son minimum est donc au moins aussi grand.
+
+Pour les liens, additionnons $x_{ij}\le y_i$ sur les six communes : on trouve $\sum_jx_{ij}\le6\,y_i$. Toute solution des 24 liens respecte donc les 4 liens. Le contraire est faux. Dans la solution faible, D1 est ouvert à $\frac13$ et livre C4 en entier. On a $x_{14}=1>\frac13=y_1$.
+:::
+
+Voilà la réponse à la question du chapitre 1. **Un modèle plus long peut être un meilleur modèle.** Il ne faut pas compter les contraintes : il faut regarder les fractions qu'elles enlèvent.
+
+## Le défaut d'un grand M
+
+Le lien $\sum_jx_{ij}\le6\,y_i$ est un grand M, avec $M=6$. Que se passe-t-il si l'on prend un M plus grand ? Chaque commune paie alors $\frac{f_i}M$ au lieu de $\frac{f_i}6$. L'ouverture devient presque gratuite.
+
+| $M$ | 6 | 12 | 60 | très grand |
+|:--|--:|--:|--:|--:|
+| Limite | 25,83 | 20,42 | 16,08 | 15 |
+
+Avec un M très grand, la limite est 15. C'est la somme des livraisons les moins chères, sans payer aucune ouverture. Le modèle reste juste, mais sa limite ne dit presque plus rien. **Il faut donc choisir le plus petit M possible.**
+
+# Trouver un bon plan {#descente}
+
+La borne haute compte aussi. Comment trouver vite un bon plan ? On part d'un plan simple, et l'on essaie de petits changements : ajouter un dépôt, en enlever un, ou échanger un dépôt contre un autre.
+
+::: {.methode titre="Améliorer par petits changements"}
+1. Partir d'un plan possible.
+2. Calculer le coût de tous les plans voisins : un dépôt de plus, un dépôt de moins, ou un échange.
+3. Si le meilleur voisin coûte moins, le prendre, et retourner à l'étape 2.
+4. Sinon, s'arrêter.
+:::
+
+Partons de D1, le meilleur dépôt seul.
+
+| Plan | Coût | Le meilleur changement |
+|:-------|--:|:-----------------------|
+| D1 | 39 | ajouter D4 : 38 |
+| D1 et D4 | 38 | échanger D1 contre D3 : 37 |
+| D3 et D4 | **37** | aucun |
+
+On arrive à 37. Dans ce cas, c'est le minimum, mais la méthode **ne le sait pas**. Elle s'arrête quand aucun voisin n'est meilleur. Un plan plus éloigné peut être meilleur.
+
+::: {.attention titre="Bloqué trop tôt"}
+Sans les échanges, on reste bloqué à 38. De D1 et D4, ajouter ou enlever un dépôt coûte plus cher. Une méthode qui donne un bon plan, sans preuve, s'appelle une **heuristique**. Elle est utile, mais il faut toujours donner une borne basse avec elle.
+:::
+
+# Faut-il continuer à chercher ? {#decision}
+
+Le collègue propose 37. Nous avons la limite 36. Il reste au plus 1 million par an à gagner. En pourcentage du plan, l'écart est
+$$\frac{37-36}{37}=2{,}7\,\% .$$
+Avec la limite faible, on aurait dit 30 %. Le plan est le même : c'est notre connaissance qui a changé.
+
+Un bureau d'études propose de chercher un meilleur plan, pour 2 millions. Faut-il accepter ?
+
+- Si le choix dure **un an**, on gagne au plus 1 million. Il faut refuser, même sans connaître la réponse.
+- Si le choix dure **cinq ans**, on gagne au plus 5 millions. On peut hésiter. Mais on peut aussi ne rien gagner.
+
+La borne basse sert donc à décider. Elle dit quand il est inutile de chercher plus.
+
+Ici, nous savons que $z^*$ vaut 36 ou 37. Lequel ? L'exercice 11 donne une preuve courte pour notre exemple. Le chapitre 3 donne une méthode qui marche toujours.
+
+::: {.reperes titre="Des comptes bancaires aux dépôts"}
+En 1977, Gérard Cornuéjols, Marshall Fisher et George Nemhauser étudient ce modèle pour placer des comptes bancaires [@cornuejols1977]. Ils comparent des heuristiques et des bornes. En 1978, Donald Erlenkotter calcule des bornes avec des prix que l'on augmente peu à peu [@erlenkotter1978]. L'exercice 9 suit cette idée. Arthur Geoffrion décrit en 1974 une autre famille de relaxations, qui met des contraintes difficiles dans le coût [@geoffrion1974].
+:::
+
+::: {.content-visible when-format="html"}
+```{=html}
+<div class="essai" id="essai"><p class="essai-t">Essayez : trouvez la meilleure limite</p><p id="es-q">Changez les six prix. Aucun dépôt ne doit gagner plus que son coût d'ouverture. Peut-on arriver à 36&nbsp;?</p><div id="es-t" style="overflow-x:auto"></div><div id="es-g" style="overflow-x:auto"></div><div id="es-b" style="display:flex;flex-wrap:wrap;gap:.5rem;margin-top:.7rem"></div><p id="es-lu" aria-live="polite"></p></div>
+<script src="../../_commun/essai-limite.js"></script>
+```
+:::
+
+# Vérifier par le calcul {#calcul}
+
+## Avec R
+
+On refait les deux calculs à la main : la part de chaque commune, puis le tableau des gains.
+
+```r
+ouvrir <- c(10, 8, 9, 12)
+livrer <- matrix(c(3,  9, 5,  2,  2,  8,
+                   4, 10, 8,  8,  8, 10,
+                   2, 10, 6, 12,  3,  4,
+                   8,  6, 2,  2, 11,  1), 4, byrow = TRUE,
+  dimnames = list(paste0("D", 1:4), paste0("C", 1:6)))
+# limite faible : chacun paie 1/6 du depot
+part <- livrer + ouvrir / 6
+print(round(part, 2))
+cat("Limite faible :", round(sum(apply(part, 2, min)), 2),
+    "\n")
+# limite forte : on verifie les prix
+v <- c(4, 9, 6, 3, 9, 5)
+gain <- pmax(matrix(v, 4, 6, byrow = TRUE) - livrer, 0)
+dimnames(gain) <- dimnames(livrer)
+print(cbind(gain, total = rowSums(gain), ouvrir))
+cat("Prix permis :", all(rowSums(gain) <= ouvrir), "\n")
+cat("Limite forte :", sum(v), "\n")
+```
+
+::: {.sortie}
+```
+      C1    C2   C3    C4    C5    C6
+D1  4.67 10.67 6.67  3.67  3.67  9.67
+D2  5.33 11.33 9.33  9.33  9.33 11.33
+D3  3.50 11.50 7.50 13.50  4.50  5.50
+D4 10.00  8.00 4.00  4.00 13.00  3.00
+Limite faible : 25.83
+   C1 C2 C3 C4 C5 C6 total ouvrir
+D1  1  0  1  1  7  0    10     10
+D2  0  0  0  0  1  0     1      8
+D3  2  0  0  0  6  1     9      9
+D4  0  3  4  1  0  4    12     12
+Prix permis : TRUE
+Limite forte : 36
+```
+:::
+
+Le programme n'utilise aucun solveur. Il vérifie seulement la preuve.
+
+## Avec Python
+
+La fonction `relaxation` résout les programmes linéaires avec `scipy`. Puis on améliore un plan par petits changements.
+
+```python
+import numpy as np
+from scipy.optimize import linprog
+ouvrir = np.array([10, 8, 9, 12])
+livrer = np.array([[3, 9, 5, 2, 2, 8],
+                   [4, 10, 8, 8, 8, 10],
+                   [2, 10, 6, 12, 3, 4],
+                   [8, 6, 2, 2, 11, 1]])
+m, n = livrer.shape
+def relaxation(M=None):
+    """M : un lien par dépôt. Sans M : 24 liens."""
+    c = np.r_[ouvrir, livrer.ravel()]    # y, puis x
+    X = np.eye(m * n)
+    E = np.hstack([np.zeros((n, m)),     # chaque commune
+                   np.tile(np.eye(n), m)])
+    depot = np.kron(np.eye(m), np.ones((n, 1)))
+    if M:                      # somme des x <= M y
+        A = np.hstack([-M * np.eye(m), depot.T])
+    else:                      # chaque x <= y
+        A = np.hstack([-depot, X])
+    s = linprog(c, A, np.zeros(len(A)), E, np.ones(n),
+                bounds=(0, 1))
+    y = abs(s.x[:m]).round(2)
+    return round(s.fun, 2), y.tolist()
+for M in (60, 12, 6):
+    print("M =", M, ":", *relaxation(M))
+print("24 liens :", *relaxation())
+def cout(S):
+    S = sorted(S)
+    return int(ouvrir[S].sum() + livrer[S].min(0).sum())
+def voisins(S):
+    tous = set(range(m))
+    for a in [None, *S]:             # on enlève a
+        for b in [None, *(tous - S)]:  # on ajoute b
+            V = (S - {a}) | ({b} - {None})
+            if V and V != S:
+                yield V
+S = {0}                              # on part de D1
+while True:
+    print("plan", ["D" + str(i + 1) for i in sorted(S)],
+          cout(S))
+    V = min(voisins(S), key=cout)
+    if cout(V) >= cout(S):
+        break
+    S = V
+```
+
+::: {.sortie}
+```
+M = 60 : 16.08 [0.03, 0.0, 0.02, 0.05]
+M = 12 : 20.42 [0.17, 0.0, 0.08, 0.25]
+M = 6 : 25.83 [0.33, 0.0, 0.17, 0.5]
+24 liens : 36.0 [0.5, 0.0, 0.5, 0.5]
+plan ['D1'] 39
+plan ['D1', 'D4'] 38
+plan ['D3', 'D4'] 37
+```
+:::
+
+On retrouve les limites 16,08, 20,42, 25,83 et 36, puis les plans 39, 38 et 37.
+
+# Synthèse {#synthese}
+
+::: {.retenir}
+- Un plan possible donne une borne haute. Une borne basse parle de tous les plans.
+- La relaxation accepte des fractions. Son minimum est une borne basse.
+- Des prix peuvent prouver une borne basse, à la main.
+- Une formulation serrée accepte moins de fractions. Sa limite est meilleure.
+- Un M trop grand rend la limite presque inutile.
+- L'écart entre les deux bornes dit s'il faut continuer à chercher.
+
+| Borne | Valeur |
+|:-----------------------------|--:|
+| Limite avec M = 60 | 16,08 |
+| Limite faible, 4 liens | 25,83 |
+| Limite forte, 24 liens | 36 |
+| Meilleur plan trouvé | 37 |
+:::
+
+Il reste une question : 36 ou 37 ? La relaxation propose d'ouvrir une moitié de D1. Dans la vraie vie, D1 est ouvert ou fermé. On peut étudier les deux cas, l'un après l'autre. C'est l'idée du chapitre 3.
+
+# Questions et exercices {#exercices}
+
+## Questions de compréhension
+
+1. Pourquoi un plan possible donne-t-il une borne haute ?
+2. Pourquoi la relaxation donne-t-elle une borne basse ?
+3. Que veut dire « aucun dépôt ne gagne plus que son coût d'ouverture » ?
+4. Pourquoi 24 liens valent-ils mieux que 4 ?
+5. Que sait-on quand les deux bornes sont égales ?
+
+## Exercices
+
+{{< include ../exercices/_02-enonces.qmd >}}
+
+Les solutions détaillées sont dans un document séparé.
+
+# Références {.unnumbered}
+
+::: {#refs}
+:::

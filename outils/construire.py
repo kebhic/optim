@@ -172,7 +172,8 @@ LUS = {("STK", 1): ("chapitres/01-pourquoi-un-stock.qmd", "lire/stk/01-pourquoi-
        ("GRA", 6): ("chapitres/06-transport.qmd", "lire/gra/06-transport"),
        ("GRA", 7): ("chapitres/07-affectation.qmd", "lire/gra/07-affectation"),
        ("GRA", 8): ("chapitres/08-couplages.qmd", "lire/gra/08-couplages"),
-       ("ENT", 1): ("chapitres/01-binaires.qmd", "lire/ent/01-binaires")}
+       ("ENT", 1): ("chapitres/01-binaires.qmd", "lire/ent/01-binaires"),
+       ("ENT", 2): ("chapitres/02-relaxation.qmd", "lire/ent/02-relaxation")}
 def texte(v, src):
     """Corps d'un fichier de volume, avec ses inclusions et des chemins valables sur le site."""
     s = (RACINE / "volumes" / v / src).read_text(encoding="utf8"); s = re.sub(r"\A---\n.*?\n---\n", "", s, flags=re.S)
