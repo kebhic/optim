@@ -1,0 +1,363 @@
+---
+title: "Séparation et évaluation"
+chapitre: 3
+metadata-files: [../../../commun/latex/pdf.yml]
+include-before-body:
+  text: '\ouverture{Programmation en nombres entiers, chapitre 3}{Séparation\newline et évaluation}{Master 1}{Programmation en nombres entiers, chapitre 3}'
+---
+
+::: {.objectifs}
+Après ce chapitre, vous saurez :
+
+- couper un problème en deux cas, sans perdre de plan ;
+- calculer la limite d'un cas ;
+- dire quand il faut arrêter un cas, et le prouver ;
+- faire une recherche complète à la main ;
+- choisir où couper, et par quel cas commencer ;
+- arrêter la recherche plus tôt, avec un écart connu.
+
+Il faut connaître la limite faible et la limite forte du chapitre 2. Elles sont rappelées.
+:::
+
+# 36 ou 37 ? {#probleme}
+
+Revenons à la coopérative. Les coûts sont en millions de dinars par an. Ils sont fictifs.
+
+| Dépôt | Ouvrir | C1 | C2 | C3 | C4 | C5 | C6 |
+|:--|--:|--:|--:|--:|--:|--:|--:|
+| D1 | 10 | 3 | 9 | 5 | 2 | 2 | 8 |
+| D2 | 8 | 4 | 10 | 8 | 8 | 8 | 10 |
+| D3 | 9 | 2 | 10 | 6 | 12 | 3 | 4 |
+| D4 | 12 | 8 | 6 | 2 | 2 | 11 | 1 |
+
+Au chapitre 2, nous avons trouvé un plan à 37 et une limite de 36. Le minimum est 36 ou 37. Mais nous n'avons pas de méthode générale pour finir.
+
+La relaxation donne des fractions. Avec la limite faible, elle ouvre un tiers de D1, un sixième de D3 et une moitié de D4. Dans la vraie vie, D4 est ouvert ou fermé. Étudions donc les deux cas, l'un après l'autre. C'est l'idée de la **séparation et évaluation** (en anglais, *branch and bound*).
+
+# Couper le problème en deux {#couper}
+
+::: {#defi-cas .definition titre="Cas et coupure"}
+Dans un **cas**, certains dépôts sont ouverts, d'autres sont fermés, et les autres sont **libres**. **Couper** un cas sur un dépôt libre, c'est le remplacer par deux cas : ce dépôt est ouvert, ou ce dépôt est fermé.
+:::
+
+Chaque plan ouvre D4 ou ne l'ouvre pas. Il est donc dans un des deux nouveaux cas, et dans un seul. **On ne perd aucun plan.** On perd seulement la fraction « une moitié de D4 ». C'est ce que l'on veut.
+
+Le meilleur plan du problème est le meilleur des deux cas. On peut couper encore chaque cas. Les cas forment un **arbre**.
+
+# La limite d'un cas {#limite}
+
+Séparer ne suffit pas. Si l'on coupe toujours, on essaie tous les choix. Il faut aussi **évaluer** : calculer une limite pour chaque cas.
+
+Prenons la limite faible. Une commune paie un sixième du dépôt qui la livre, si ce dépôt est libre. Si le dépôt est ouvert, il est déjà payé en entier. Si le dépôt est fermé, il ne livre pas.
+
+::: {#prop-cas .proposition titre="La limite faible d'un cas"}
+Soit $O$ les dépôts ouverts et $Q$ les dépôts libres, avec $n$ communes. Si $O$ et $Q$ ne sont pas tous les deux vides, le minimum de la relaxation faible est
+$$L=\sum_{i\in O}f_i+\sum_jp_j,$$
+où $p_j$ est le plus petit des nombres $c_{ij}$, pour $i$ dans $O$, et $c_{ij}+\frac{f_i}n$, pour $i$ dans $Q$.
+:::
+
+::: {.preuve}
+Un dépôt ouvert coûte $f_i$, et son lien $\sum_jx_{ij}\le n$ est toujours vrai. Il livre donc au prix $c_{ij}$. Pour un dépôt libre, le plus petit $y_i$ permis est $\frac1n\sum_jx_{ij}$, comme au chapitre 2. Il livre au prix $c_{ij}+\frac{f_i}n$. Chaque commune choisit alors le moins cher.
+:::
+
+**Exemple : D4 est ouvert.** On paie 12 pour D4. Voici ce que paie chaque commune.
+
+| Commune | D1 | D2 | D3 | D4 |
+|:--|--:|--:|--:|--:|
+| C1 | 4,67 | 5,33 | **3,50** | 8 |
+| C2 | 10,67 | 11,33 | 11,50 | **6** |
+| C3 | 6,67 | 9,33 | 7,50 | **2** |
+| C4 | 3,67 | 9,33 | 13,50 | **2** |
+| C5 | **3,67** | 9,33 | 4,50 | 11 |
+| C6 | 9,67 | 11,33 | 5,50 | **1** |
+
+La limite est $12+3{,}50+6+2+2+3{,}67+1=\mathbf{30{,}17}$. D1 et D3 livrent chacun une commune. Ils sont ouverts à $\frac16$.
+
+La limite est passée de 25,83 à 30,17. **Une coupure fait monter la limite, ou la laisse égale**, car on enlève des solutions.
+
+# Trois raisons de s'arrêter {#arrets}
+
+Notons $U$ le coût du meilleur plan connu. On regarde un cas, et sa limite $L$.
+
+::: {.methode titre="Faut-il couper ce cas ?"}
+1. **Le cas est impossible**, par exemple si tous les dépôts sont fermés. On l'arrête.
+2. **Le cas est trop cher** : $L\ge U$. Il ne contient aucun plan meilleur. On l'arrête.
+3. **La solution est entière.** C'est un vrai plan, et le meilleur de ce cas. On le garde : $U$ devient $L$. On arrête le cas.
+4. Sinon, on coupe sur un dépôt ouvert en partie.
+:::
+
+::: {#th-exact .theoreme titre="La méthode est exacte"}
+La recherche s'arrête toujours. À la fin, s'il existe un plan, $U$ est le coût minimum.
+:::
+
+::: {.preuve}
+*Elle s'arrête.* Chaque coupure fixe un dépôt de plus. Avec $m$ dépôts, on ne peut pas couper plus de $m$ fois de suite. Le nombre de cas est donc fini.
+
+*Elle est exacte.* Prenons un plan qui coûte le minimum $z^*$. Il est dans le problème de départ. À chaque coupure, il est dans un des deux cas. Suivons-le jusqu'au cas où l'on s'arrête. Ce cas n'est pas impossible, car il contient ce plan. Sa limite vérifie $L\le z^*$. Il reste deux possibilités :
+
+- le cas est trop cher : à ce moment, $U\le L\le z^*$ ;
+- la solution est entière : $U$ devient $L$, et $L\le z^*$.
+
+Ensuite, $U$ ne peut que baisser. Mais $U$ est le coût d'un vrai plan, donc $U\ge z^*$. À la fin, $U=z^*$.
+:::
+
+::: {.attention titre="La limite doit être sûre"}
+Si une limite est trop haute par erreur, on peut arrêter le cas qui contient le meilleur plan. Le résultat est alors faux, et rien ne le montre.
+:::
+
+# La recherche à la main {#recherche}
+
+Nous partons du plan D1, pour 39. Donc $U=39$. Voici nos règles :
+
+- on coupe sur le dépôt **le plus ouvert**, parmi les fractions ;
+- on étudie d'abord le cas où il est ouvert ;
+- on finit une branche avant de revenir en arrière.
+
+| Étape | Cas étudié | Limite | Décision |
+|--:|:--------------------------|--:|:--------------------|
+| 1 | tout est libre | 25,83 | couper sur D4 |
+| 2 | D4 ouvert | 30,17 | couper sur D1 |
+| 3 | D1 et D4 ouverts | 38 | plan : $U=38$ |
+| 4 | D4 ouvert, D1 fermé | 31 | couper sur D3 |
+| 5 | D3 et D4 ouverts, D1 fermé | 37 | plan : $U=37$ |
+| 6 | D4 ouvert, D1 et D3 fermés | 37,67 | trop cher |
+| 7 | D4 fermé | 33,67 | couper sur D1 |
+| 8 | D1 ouvert, D4 fermé | 36,5 | trop cher (arrondi) |
+| 9 | D1 et D4 fermés | 41,67 | trop cher |
+
+![L'arbre des neuf cas. Le petit nombre est le numéro de l'étape.](../figures/arbre-cas.svg)
+
+Il ne reste aucun cas. **Le minimum est 37, avec D3 et D4.** C'est une preuve : on n'a oublié aucun plan.
+
+À l'étape 2, D1 et D3 sont ouverts tous les deux à $\frac16$. On prend le premier, D1.
+
+**L'étape 8 demande une remarque.** La limite est 36,5, et $36{,}5<37$. Mais tous nos coûts sont entiers. Un plan de ce cas coûte donc au moins 37. Il ne peut pas battre 37. On arrondit la limite vers le haut avant de comparer. Sans cet arrondi, il faudrait deux étapes de plus.
+
+::: {.attention titre="L'arrondi a une condition"}
+On arrondit la limite seulement si **tous** les plans ont un coût entier. Avec un coût de 2,5, c'est interdit.
+:::
+
+::: {.content-visible when-format="html"}
+```{=html}
+<div class="essai" id="essai"><p class="essai-t">Essayez : coupez vous-même</p><p id="es-q">On part de 39. Choisissez le dépôt à couper. Le cas ouvert passe en premier. Combien d'étapes vous faut-il&nbsp;?</p><div id="es-l" style="display:flex;flex-wrap:wrap;gap:.5rem;margin:.7rem 0"></div><div id="es-t"></div><p id="es-lu" aria-live="polite"></p><div id="es-b" style="display:flex;flex-wrap:wrap;gap:.5rem;margin-top:.7rem"></div></div>
+<script src="../../_commun/essai-arbre.js"></script>
+```
+:::
+
+# Où couper, et par quoi commencer ? {#regles}
+
+Le théorème est vrai pour toutes les règles. Le résultat est toujours 37. Mais le nombre d'étapes change.
+
+| Dépôt à couper | Premier cas étudié | Étapes |
+|:----------------------|:----------------------|--:|
+| le plus ouvert | dépôt ouvert | 9 |
+| le plus ouvert | dépôt fermé | 13 |
+| le plus petit numéro | dépôt ouvert | 13 |
+| le plus petit numéro | dépôt fermé | 11 |
+| le plus ouvert | plus petite limite | 11 |
+
+Dans la dernière ligne, on ne finit pas une branche. On prend toujours le cas en attente qui a la plus petite limite.
+
+Aucune règle ne gagne toujours. Mais deux idées aident souvent :
+
+- **trouver vite un bon plan.** Si l'on part de $U=37$, la règle « le plus ouvert » demande 9 étapes, quel que soit l'ordre ;
+- **couper là où le choix est important.** Un dépôt presque fermé ne change pas beaucoup la limite.
+
+Les logiciels ont leurs propres règles. Il est utile de savoir qu'elles existent : on peut souvent les changer.
+
+# La force de la limite {#force}
+
+Recommençons avec la limite forte. Au départ, elle vaut 36. D1, D3 et D4 sont ouverts à moitié. On coupe sur D1.
+
+![Avec la limite forte, trois cas suffisent.](../figures/arbre-fort.svg)
+
+Les deux cas donnent un plan entier. **Trois étapes suffisent, au lieu de neuf.** L'exercice 11 prouve ces deux limites à la main, avec des prix.
+
+Avec quatre dépôts, le gain est petit : il y a seulement 15 choix. Essayons donc des problèmes plus grands, tirés au hasard, trois par taille. Il y a deux fois plus de communes que de dépôts. On part d'un plan trouvé par petits changements. Voici le nombre d'étapes.
+
+| Dépôts | Choix | Limite faible | Limite forte |
+|--:|--:|--:|--:|
+| 10 | 1 023 | 103 à 289 | 1 à 3 |
+| 15 | 32 767 | 1 843 à 3 719 | 1 à 3 |
+| 20 | 1 048 575 | 8 759 à 21 251 | 1 à 13 |
+
+Trois tirages ne font pas une règle, mais la différence est grande.
+
+Il y a un prix à payer. Une étape avec la limite faible demande quelques additions. Une étape avec la limite forte demande de résoudre un programme linéaire. **Il faut comparer le temps total**, et pas seulement le nombre d'étapes.
+
+# S'arrêter avant la fin {#ecart}
+
+Un grand problème peut demander des heures. Peut-on s'arrêter avant ? Oui, si l'on connaît l'écart.
+
+Calculons tout de suite la limite des deux nouveaux cas, après chaque coupure. Le meilleur plan possible est dans un des cas en attente, ou il est déjà trouvé. **La plus petite limite des cas en attente est donc une limite pour tout le problème.**
+
+| Coupures | Meilleur plan | Limite | Écart |
+|--:|--:|--:|--:|
+| 0 | 39 | 26 | 13 |
+| 1 | 39 | 31 | 8 |
+| 2 | 38 | 31 | 7 |
+| 3 | 37 | 34 | 3 |
+| 4 | 37 | 37 | 0 |
+
+![Le meilleur plan descend, la limite monte. La recherche est finie quand ils se touchent.](../figures/ecart-ferme.svg)
+
+Après trois coupures, il reste un seul cas en attente : « D4 fermé », à 33,67. La limite arrondie est 34. Si l'on s'arrête là, on garde le plan à 37. On sait qu'on perd au plus 3 millions, soit $\frac3{37}=8{,}1\,\%$.
+
+En réalité, on ne perd rien : 37 est le minimum. Mais on ne le sait pas encore. La dernière coupure n'améliore pas le plan. **Elle apporte seulement la preuve.** C'est fréquent : on trouve tôt le bon plan, et l'on passe du temps à le prouver.
+
+Faut-il payer cette preuve ? C'est la question du chapitre 2 : on compare le coût du calcul avec l'écart.
+
+::: {.reperes titre="Une idée de 1960"}
+Ailsa Land et Alison Doig publient en 1960 une méthode automatique pour les programmes en nombres entiers [@land1960]. En 1963, John Little, Katta Murty, Dura Sweeney et Caroline Karel résolvent ainsi le problème du voyageur de commerce, et utilisent le nom *branch and bound* [@little1963]. En 1965, R. J. Dakin coupe une variable entière avec deux inégalités, comme $x\le2$ ou $x\ge3$ [@dakin1965]. L'exercice 4 utilise cette coupure.
+:::
+
+# Vérifier par le calcul {#calcul}
+
+## Avec R
+
+On programme la recherche à la main. La fonction `limite` calcule la limite faible d'un cas. La fonction `chercher` coupe, puis s'appelle elle-même.
+
+```r
+ouvrir <- c(10, 8, 9, 12)
+livrer <- matrix(c(3,  9, 5,  2,  2,  8,
+                   4, 10, 8,  8,  8, 10,
+                   2, 10, 6, 12,  3,  4,
+                   8,  6, 2,  2, 11,  1), 4, byrow = TRUE)
+# un cas : 1 = ouvert, 0 = ferme, NA = libre
+limite <- function(cas) {
+  part <- livrer + ifelse(is.na(cas), ouvrir / 6, 0)
+  part[which(cas == 0), ] <- Inf
+  y <- tabulate(apply(part, 2, which.min), 4) / 6
+  y[!is.na(cas)] <- cas[!is.na(cas)]
+  list(L = sum(apply(part, 2, min)) +
+         sum(ouvrir[which(cas == 1)]), y = y)
+}
+nom <- function(cas) paste0("D", 1:4, ifelse(is.na(cas), "?",
+         ifelse(cas == 1, "+", "-")), collapse = " ")
+U <- 39; etape <- 0
+chercher <- function(cas) {
+  if (all(cas %in% 0)) return(invisible())   # impossible
+  r <- limite(cas); etape <<- etape + 1
+  libre <- r$y > 0 & r$y < 1
+  if (ceiling(r$L - 1e-9) >= U) fin <- "arret"
+  else if (!any(libre)) { U <<- r$L; fin <- "plan" }
+  else fin <- paste0("couper sur D",
+                     k <- which.max(ifelse(libre, r$y, 0)))
+  cat(etape, nom(cas), format(round(r$L, 2), nsmall = 2),
+      fin, "\n")
+  if (startsWith(fin, "couper"))
+    for (v in c(1, 0)) { cas[k] <- v; chercher(cas) }
+}
+chercher(rep(NA, 4))
+cat("Minimum :", U, "\n")
+```
+
+::: {.sortie}
+```
+1 D1? D2? D3? D4? 25.83 couper sur D4 
+2 D1? D2? D3? D4+ 30.17 couper sur D1 
+3 D1+ D2? D3? D4+ 38.00 plan 
+4 D1- D2? D3? D4+ 31.00 couper sur D3 
+5 D1- D2? D3+ D4+ 37.00 plan 
+6 D1- D2? D3- D4+ 37.67 arret 
+7 D1? D2? D3? D4- 33.67 couper sur D1 
+8 D1+ D2? D3? D4- 36.50 arret 
+9 D1- D2? D3? D4- 41.67 arret 
+Minimum : 37 
+```
+:::
+
+Le signe `+` veut dire ouvert, `-` fermé et `?` libre. On retrouve les neuf étapes du tableau.
+
+## Avec Python
+
+Cette fois, `scipy` résout chaque relaxation. On peut donc choisir la limite faible ou la limite forte.
+
+```python
+import math
+import numpy as np
+from scipy.optimize import linprog
+ouvrir = np.array([10, 8, 9, 12])
+livrer = np.array([[3, 9, 5, 2, 2, 8],
+                   [4, 10, 8, 8, 8, 10],
+                   [2, 10, 6, 12, 3, 4],
+                   [8, 6, 2, 2, 11, 1]])
+def modele(f, C, fort):
+    m, n = C.shape
+    X = np.eye(m * n)
+    depot = np.kron(np.eye(m), np.ones((n, 1)))
+    if fort:                   # chaque x <= y
+        A = np.hstack([-depot, X])
+    else:                      # somme des x <= n y
+        A = np.hstack([-n * np.eye(m), depot.T])
+    E = np.hstack([np.zeros((n, m)), np.tile(np.eye(n), m)])
+    return np.r_[f, C.ravel()], A, E
+def chercher(f, C, fort, U):
+    m, n = C.shape
+    c, A, E = modele(f, C, fort)
+    attente = [[(0, 1)] * m]       # bornes de chaque y
+    etapes = 0
+    while attente:
+        cas = attente.pop()        # le dernier cas ajouté
+        s = linprog(c, A, np.zeros(len(A)), E, np.ones(n),
+                    bounds=cas + [(0, 1)] * (m * n))
+        etapes += 1
+        if s.status == 2 or math.ceil(s.fun - 1e-6) >= U:
+            continue               # impossible, ou trop cher
+        y = s.x[:m]
+        part = np.where((y > 1e-6) & (y < 1 - 1e-6), y, 0)
+        if part.max() == 0:        # un plan entier
+            U = round(s.fun)
+            continue
+        k = int(part.round(6).argmax())
+        for v in (0, 1):           # le cas ouvert passe avant
+            attente.append(cas[:k] + [(v, v)] + cas[k + 1:])
+    return U, etapes
+for fort in (False, True):
+    U, etapes = chercher(ouvrir, livrer, fort, 39)
+    print("limite", "forte :" if fort else "faible :",
+          "minimum", U, "en", etapes, "étapes")
+```
+
+::: {.sortie}
+```
+limite faible : minimum 37 en 9 étapes
+limite forte : minimum 37 en 3 étapes
+```
+:::
+
+Le minimum est le même. Le nombre d'étapes passe de 9 à 3.
+
+# Synthèse {#synthese}
+
+::: {.retenir}
+- Couper, c'est étudier deux cas : le dépôt est ouvert, ou il est fermé. On ne perd aucun plan.
+- Chaque cas a sa limite. Elle monte, ou reste égale, quand on coupe.
+- On arrête un cas s'il est impossible, trop cher, ou si sa solution est entière.
+- À la fin, le meilleur plan connu est le minimum, et c'est prouvé.
+- Une limite forte demande moins d'étapes, mais chaque étape est plus longue.
+- On peut s'arrêter avant la fin, avec un écart connu.
+:::
+
+La limite forte est meilleure, mais elle demande 24 liens au lieu de 4. Avec un modèle mal écrit, peut-on ajouter seulement les bonnes contraintes, au bon moment ? C'est l'idée des plans coupants, au chapitre 4.
+
+# Questions et exercices {#exercices}
+
+## Questions de compréhension
+
+1. Pourquoi une coupure ne perd-elle aucun plan ?
+2. Pourquoi la limite ne baisse-t-elle jamais après une coupure ?
+3. Quelles sont les trois raisons d'arrêter un cas ?
+4. Quand peut-on arrondir la limite ?
+5. À quoi servent les dernières étapes, si le meilleur plan est déjà trouvé ?
+
+## Exercices
+
+{{< include ../exercices/_03-enonces.qmd >}}
+
+Les solutions détaillées sont dans un document séparé.
+
+# Références {.unnumbered}
+
+::: {#refs}
+:::
