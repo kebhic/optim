@@ -1,0 +1,411 @@
+---
+title: "Localiser des installations"
+chapitre: 8
+metadata-files: [../../../commun/latex/pdf.yml]
+include-before-body:
+  text: '\ouverture{Programmation en nombres entiers, chapitre 8}{Localiser des\newline installations}{Master 1}{Programmation en nombres entiers, chapitre 8}'
+---
+
+::: {.objectifs}
+Après ce chapitre, vous saurez :
+
+- ajouter une taille aux dépôts d'un modèle de localisation ;
+- décider si une commune peut être partagée entre deux dépôts ;
+- calculer une limite faible, et prouver une limite plus forte avec des prix ;
+- ajouter deux familles de coupes ;
+- chercher un bon plan par petits changements ;
+- dire ce que vaut un dépôt plus grand, ou un dépôt de plus.
+
+Il faut connaître les chapitres 1, 2 et 6.
+:::
+
+# Un dépôt trop petit {#probleme}
+
+Reprenons la coopérative du chapitre 1. Elle peut ouvrir quatre dépôts pour livrer six communes. Voici les coûts, en millions de dinars par an.
+
+| Dépôt | Ouvrir | C1 | C2 | C3 | C4 | C5 | C6 |
+|:--|--:|--:|--:|--:|--:|--:|--:|
+| D1 | 10 | 3 | 9 | 5 | 2 | 2 | 8 |
+| D2 | 8 | 4 | 10 | 8 | 8 | 8 | 10 |
+| D3 | 9 | 2 | 10 | 6 | 12 | 3 | 4 |
+| D4 | 12 | 8 | 6 | 2 | 2 | 11 | 1 |
+
+Jusqu'ici, un dépôt pouvait livrer tout le monde. Ce n'est pas réaliste. Voici ce que chaque commune demande, en camions par semaine.
+
+| Commune | C1 | C2 | C3 | C4 | C5 | C6 | Total |
+|:--|--:|--:|--:|--:|--:|--:|--:|
+| Camions | 6 | 4 | 3 | 7 | 2 | 4 | 26 |
+
+**Un dépôt traite au plus 14 camions par semaine.** Tous ces nombres sont fictifs.
+
+Au chapitre 1, le meilleur choix était D3 et D4, pour 37. D3 livrait C1 et C5, donc 8 camions. D4 livrait C2, C3, C4 et C6, donc $4+3+7+4=18$ camions. **C'est 4 de trop.** Que faire ?
+
+![Les camions de chaque dépôt. Le trait marque la taille, 14.](../figures/charges.svg)
+
+Notons $d_j$ le nombre de camions de la commune $j$, et $u_i$ la taille du dépôt $i$. La variable $x_{ij}$ est maintenant la **part** de la commune $j$ que livre le dépôt $i$. Livrer la moitié d'une commune coûte la moitié de $c_{ij}$.
+
+::: {#defi-taille .definition titre="Localisation avec tailles"}
+On cherche
+$$\min\ \sum_if_iy_i+\sum_{i,j}c_{ij}x_{ij}$$
+avec, pour chaque commune $j$ et chaque dépôt $i$ :
+$$\sum_ix_{ij}=1,\qquad\sum_jd_jx_{ij}\le u_iy_i,\qquad x_{ij}\le y_i .$$
+Chaque $y_i$ vaut 0 ou 1, et chaque $x_{ij}$ est entre 0 et 1.
+:::
+
+La contrainte du milieu a deux rôles. Si le dépôt est ouvert, il ne dépasse pas sa taille. S'il est fermé, il ne livre rien.
+
+# Partager une commune, ou non {#partage}
+
+Au chapitre 1, chaque commune prenait le dépôt ouvert le moins cher. Avec des tailles, ce n'est plus toujours possible. Il faut poser une question au directeur : **une commune peut-elle recevoir ses camions de deux dépôts ?**
+
+## Avec partage
+
+Essayons D1 et D4. C1 et C5 vont à D1 : 8 camions. C2, C3 et C6 vont à D4 : 11 camions. Pour C4, les deux dépôts coûtent 2. Mais C4 demande 7 camions. D1 aurait 15 camions, et D4 en aurait 18.
+
+On partage donc C4 : 6 camions viennent de D1, et 1 camion vient de D4. Les charges sont 14 et 12. Le coût est $22+16=38$.
+
+**Peut-on faire mieux ?** Au chapitre 1, sans limite de taille, un seul choix coûtait moins de 38 : D3 et D4, pour 37. Avec la taille 14, D4 doit perdre 4 camions. Le moins cher est de donner C6 à D3 : le coût passe de 1 à 4, soit 0,75 par camion. (Un camion de C2 coûterait 1 de plus, et ceux de C3 et C4 encore davantage.) D3 et D4 coûtent donc au moins $37+3=40$. **Le minimum est 38.**
+
+## Sans partage
+
+Souvent, un client veut un seul fournisseur. Alors chaque $x_{ij}$ vaut 0 ou 1.
+
+Avec D1 et D4, il faut placer C4 en entier. Le meilleur plan donne C1, C2 et C5 à D1, et C3, C4 et C6 à D4. Il coûte 41. Avec D3 et D4, on donne C6 à D3, en entier. Les charges sont 12 et 14, et le coût est 40. **Le minimum est 40, avec D3 et D4.** La section 5 le prouvera.
+
+| Règle | Dépôts | Coût |
+|:------------|:------|--:|
+| sans limite de taille | D3, D4 | 37 |
+| taille 14, avec partage | D1, D4 | 38 |
+| taille 14, sans partage | D3, D4 | 40 |
+
+La taille coûte 1. La règle « un seul dépôt par commune » coûte 2 de plus. **Elle change aussi les dépôts à ouvrir.** Il faut donc poser la question avant de calculer.
+
+## Peu de partages suffisent
+
+::: {#th-partages .theoreme titre="Peu de communes partagées"}
+Si l'on ouvre $k$ dépôts et si le partage est permis, il existe un meilleur plan où au plus $k-1$ communes sont partagées.
+:::
+
+::: {.preuve}
+Dessinons un point par dépôt ouvert et un point par commune. On trace un trait quand un dépôt livre au moins une partie d'une commune.
+
+*On peut éviter les cycles.* Supposons que les traits forment un cycle. On fait circuler une petite quantité de camions le long du cycle : un trait gagne, le suivant perd, et ainsi de suite. Aucun total ne change, ni pour les dépôts, ni pour les communes. Dans un sens ou dans l'autre, le coût n'augmente pas. On continue dans ce sens, jusqu'à ce qu'un trait devienne vide. Il y a un trait de moins. On recommence tant qu'il y a un cycle.
+
+*On compte les traits.* Sans cycle, un dessin de $k+n$ points a au plus $k+n-1$ traits. Chaque commune a au moins un trait. Il reste donc au plus $k-1$ traits de plus. Au plus $k-1$ communes ont deux traits ou davantage.
+:::
+
+Ici, avec deux dépôts, une seule commune est partagée : C4.
+
+# Quand les dépôts sont choisis {#affecter}
+
+Supposons les dépôts choisis. Il reste à répartir les communes.
+
+**Avec partage, c'est facile.** C'est un problème de transport. Le chapitre 6 du volume « Graphes, flots et réseaux » donne une méthode rapide. De plus, si les demandes et les tailles sont entières, il existe un meilleur plan avec des camions entiers.
+
+**Sans partage, c'est difficile.** Même trouver un plan possible peut être dur. Prenons deux dépôts de taille 14, et trois communes de 9, 9 et 8 camions. Le total est 26, et la place est 28. Pourtant, aucun plan n'existe : deux communes ensemble font au moins 17 camions.
+
+::: {.attention titre="Assez de place ne suffit pas"}
+Sans partage, la place totale peut suffire, et le plan peut être impossible. C'est la même difficulté qu'au chapitre 6 : il peut rester de la place, sans qu'aucun objet n'y tienne.
+:::
+
+# Limite faible, limite forte {#limites}
+
+Pour juger un plan, il faut une limite. Suivons le chemin du chapitre 2.
+
+## Oublier les liens
+
+Gardons seulement les tailles, et acceptons des fractions de dépôt. Un dépôt ouvert à moitié coûte la moitié. Chaque camion paie alors $\frac{f_i}{14}$. Une commune paie donc $c_{ij}+\frac{d_jf_i}{14}$ chez le dépôt $i$, et choisit le moins cher. La colonne « Ouvrir » donne sa part du coût d'ouverture.
+
+| Commune | Dépôt | Livrer | Ouvrir | Total |
+|:--|:--|--:|--:|--:|
+| C1 | D3 | 2 | 3,86 | 5,86 |
+| C2 | D4 | 6 | 3,43 | 9,43 |
+| C3 | D4 | 2 | 2,57 | 4,57 |
+| C4 | D1 | 2 | 5 | 7 |
+| C5 | D1 | 2 | 1,43 | 3,43 |
+| C6 | D4 | 1 | 3,43 | 4,43 |
+
+La somme est **34,71**. C'est la limite faible. Elle est loin de 38.
+
+## Garder les liens
+
+Avec les liens $x_{ij}\le y_i$, un ordinateur trouve la limite **37,5**. Comment la vérifier à la main ? Au chapitre 2, on donnait un prix à chaque commune. Ici, la **place** a aussi un prix.
+
+::: {#prop-prix .proposition titre="Des prix pour les communes et pour la place"}
+Choisissons un prix $v_j$ pour chaque commune, et un prix $\lambda_i\ge0$ pour une place dans le dépôt $i$. Le gain du dépôt $i$ est
+$$g_i=u_i\lambda_i+\sum_j\max(0,\;v_j-c_{ij}-\lambda_id_j).$$
+Si $g_i\le f_i$ pour chaque dépôt, alors tout plan coûte au moins $\sum_jv_j$, avec ou sans partage.
+:::
+
+::: {.preuve}
+Prenons un plan de la relaxation. Chaque commune est servie, donc $\sum_jv_j=\sum_{i,j}v_jx_{ij}$. On écrit $v_j$ comme une somme de trois termes :
+$$v_j=c_{ij}+\lambda_id_j+(v_j-c_{ij}-\lambda_id_j).$$
+Le premier donne le coût de livraison. Pour le deuxième, la taille dit que $\sum_jd_jx_{ij}\le u_iy_i$. Pour le troisième, on utilise $x_{ij}\le y_i$. On obtient
+$$\begin{aligned}\sum_jv_j&\le\sum_{i,j}c_{ij}x_{ij}+\sum_ig_iy_i\\&\le\sum_{i,j}c_{ij}x_{ij}+\sum_if_iy_i .\end{aligned}$$
+:::
+
+Prenons les prix 5,5 ; 10 ; 5,75 ; 3,75 ; 8 et 4,5 pour C1 à C6. Une place vaut 0,25 dans D1 et dans D4, et 0 dans D2 et D3.
+
+| Dépôt | Places | Communes | Gain | Ouvrir |
+|:--|--:|:-------------|--:|--:|
+| D1 | 3,5 | 1 + 5,5 | 10 | 10 |
+| D2 | 0 | 1,5 | 1,5 | 8 |
+| D3 | 0 | 3,5 + 5 + 0,5 | 9 | 9 |
+| D4 | 3,5 | 3 + 3 + 2,5 | 12 | 12 |
+
+Vérifions une case. Pour D1, les 14 places valent $14\times0{,}25=3{,}5$. C1 paie 5,5. La livraison coûte 3, et les 6 places coûtent 1,5. Il reste 1.
+
+Aucun dépôt ne gagne plus que son coût d'ouverture. La somme des prix est 37,5. **Aucun plan ne coûte moins de 37,5.** Si toutes les places valent 0, on retrouve la règle du chapitre 2, et la limite 36.
+
+# Deux familles de coupes {#coupes}
+
+## Combien de dépôts au moins ?
+
+Il y a 26 camions, et un dépôt en traite 14. Un seul dépôt ne suffit pas :
+$$y_1+y_2+y_3+y_4\ge2 .$$
+La relaxation l'ignore. Elle ouvre seulement 1,875 dépôt. Avec cette coupe, la limite passe de 37,5 à **37,67**. En général, si tous les dépôts ont la taille $u$, il en faut au moins $\left\lceil\frac{\sum_jd_j}u\right\rceil$.
+
+## Quelles communes ne vont pas ensemble ?
+
+Ici, on suppose qu'il n'y a **pas de partage**. C1, C4 et C5 demandent $6+7+2=15$ camions. Un dépôt ne peut pas livrer les trois. C'est une **couverture**, comme au chapitre 6.
+
+::: {#prop-coupe .proposition titre="Coupe de couverture pour un dépôt"}
+Sans partage, soit $C$ un groupe de communes qui demande plus que la taille du dépôt $i$. Alors
+$$\sum_{j\in C}x_{ij}\le(|C|-1)\,y_i .$$
+:::
+
+::: {.preuve}
+Si le dépôt est fermé, les deux côtés valent 0. S'il est ouvert, il ne peut pas livrer tout le groupe. Il en livre donc au plus $|C|-1$ communes.
+:::
+
+On écrit $x_{i1}+x_{i4}+x_{i5}\le2y_i$ pour chaque dépôt. **La limite monte de 37,5 à 39,95.** Les coûts sont entiers, donc un plan sans partage coûte au moins 40. Le plan D3 et D4 coûte 40 : c'est le meilleur.
+
+![Les limites montent vers 40, le minimum sans partage.](../figures/limites-taille.svg)
+
+::: {.attention titre="Une coupe a ses conditions"}
+Cette coupe est fausse si le partage est permis. Dans le plan à 38, D1 livre C1, C5 et les $\frac67$ de C4. La somme est 2,86, plus que 2. Ce plan est pourtant bon. Avant d'ajouter une coupe, vérifiez ses hypothèses.
+:::
+
+# Chercher vite un bon plan {#voisins}
+
+Avec 50 dépôts possibles, on veut parfois un bon plan tout de suite. Le chapitre 2 donnait une méthode : ajouter un dépôt, en enlever un, ou échanger deux dépôts. Elle marche encore. Mais pour chaque choix de dépôts, il faut maintenant répartir les communes, sans dépasser les tailles.
+
+Partons de D1 et D2, sans partage.
+
+| Plan | Coût | Meilleur changement |
+|:-----------|------:|:--------------------------|
+| D1, D2 | 51 | échanger D2 contre D4 : 41 |
+| D1, D4 | 41 | échanger D1 contre D3 : 40 |
+| D3, D4 | 40 | aucun |
+
+On trouve le meilleur plan en deux étapes. Mais la méthode ne le sait pas. **Ce sont les coupes de la section 5 qui prouvent que 40 est le minimum.** Les deux idées travaillent ensemble : la recherche donne un plan, et la limite dit s'il est bon.
+
+# Que vaut un dépôt plus grand ? {#taille}
+
+Le directeur peut agrandir les dépôts. Combien gagne-t-il ? On refait le calcul pour chaque taille.
+
+| Taille | Avec partage | Sans partage |
+|--:|--:|--:|
+| 13 | 38 | 44 |
+| 14 | 38 | 40 |
+| 15 | 38 | 38 |
+| 17 | 37,75 | 38 |
+| 18 | 37 | 37 |
+
+![Sans partage, une seule place de plus peut faire gagner 4.](../figures/cout-taille.svg)
+
+**Sans partage, chaque place compte.** De 13 à 14, on gagne 4 par an. De 14 à 15, on gagne 2. De 15 à 17, on ne gagne rien. **Avec partage, la taille compte peu**, car on remplit mieux les dépôts.
+
+Il n'est pas nécessaire d'agrandir partout. Si seul D4 passe à 18, le coût revient à 37. On gagne 3 par an, sans partage. Il faut comparer ce gain avec le prix des travaux.
+
+::: {.attention titre="Le prix d'une place dans la relaxation"}
+La relaxation donne un prix de 0,25 par place. Ce prix parle de petits changements dans la relaxation. Il ne prédit pas les vraies marches. Pour décider, il faut refaire le calcul entier.
+:::
+
+# Combien de dépôts ? {#nombre}
+
+Oublions les tailles et le coût d'ouverture. Un client regarde surtout la distance. Avec $p$ dépôts, quel est le plus petit coût de livraison ?
+
+| Dépôts | Les meilleurs | Livrer |
+|--:|:-------------|--:|
+| 1 | D1 | 29 |
+| 2 | D3, D4 | 16 |
+| 3 | D1, D3, D4 | 15 |
+| 4 | tous | 15 |
+
+(Avec deux dépôts, D1 et D4 donnent aussi 16.)
+
+**Le deuxième dépôt change tout.** Il fait gagner 13. Le troisième fait gagner 1, et le quatrième ne sert à rien. Avec le coût d'ouverture, le total est le plus bas avec deux dépôts.
+
+![Ouvrir coûte de plus en plus cher. Livrer coûte de moins en moins. Avec trois dépôts, le total le plus bas est celui de D2, D3 et D4.](../figures/nombre-depots.svg)
+
+Choisir $p$ lieux pour réduire la somme des distances s'appelle le problème de la **$p$-médiane**. On peut aussi vouloir protéger la commune la plus mal servie : c'est le problème du **$p$-centre**. Le chapitre 3 de « Graphes, flots et réseaux » étudie le centre et la médiane pour un seul lieu.
+
+::: {.reperes titre="Des entrepôts aux réseaux"}
+En 1963, Alfred Kuehn et Michael Hamburger proposent une méthode rapide pour placer des entrepôts [@kuehn1963]. En 1964, Louis Hakimi étudie les centres et les médianes d'un graphe [@hakimi1964]. En 1974, Arthur Geoffrion et Glenn Graves conçoivent un réseau de distribution avec plusieurs produits [@geoffrion1974graves]. En 1977, Umit Akinc et Basheer Khumawala étudient des entrepôts qui ont une taille limitée [@akinc1977].
+:::
+
+::: {.content-visible when-format="html"}
+```{=html}
+<div class="essai" id="essai"><p class="essai-t">Essayez : livrer sans déborder</p><p id="es-q">Un dépôt traite au plus 14 camions. Choisissez un dépôt pour chaque commune. Trouvez le plan le moins cher.</p><div id="es-l"></div><div id="es-t"></div><p id="es-lu" aria-live="polite"></p><div id="es-b" style="display:flex;flex-wrap:wrap;gap:.5rem;margin-top:.7rem"></div></div>
+<script src="../../_commun/essai-taille.js"></script>
+```
+:::
+
+# Vérifier par le calcul {#calcul}
+
+## Avec R
+
+Sans partage, chaque commune choisit un dépôt parmi quatre. Il y a $4^6=4\,096$ plans. On les essaie tous.
+
+```r
+ouvrir <- c(10, 8, 9, 12)
+taille <- 14
+livrer <- rbind(c(3, 9, 5, 2, 2, 8), c(4, 10, 8, 8, 8, 10),
+                c(2, 10, 6, 12, 3, 4), c(8, 6, 2, 2, 11, 1))
+camions <- c(6, 4, 3, 7, 2, 4)
+# toutes les facons de donner un depot a chaque commune : 4^6
+A <- as.matrix(expand.grid(rep(list(1:4), 6)))
+cout <- rowSums(sapply(1:6, function(j) livrer[A[, j], j]))
+charge <- sapply(1:4, function(i) (A == i) %*% camions)
+utile <- sapply(1:4, function(i) rowSums(A == i) > 0)
+cout <- cout + as.vector(utile %*% ouvrir)
+possible <- apply(charge, 1, max) <= taille
+cat("Plans :", nrow(A), " possibles :", sum(possible), "\n")
+montrer <- function(k, titre) {
+  cat(titre, ": cout", cout[k], "\n")
+  cat("   depot de chaque commune :", paste0("D", A[k, ]), "\n")
+  cat("   charges :", charge[k, ], "\n")
+}
+montrer(which.min(cout), "Sans limite de taille")
+bons <- which(possible)
+montrer(bons[which.min(cout[bons])], "Avec la taille 14")
+# le meilleur cout pour chaque taille
+plus <- apply(charge, 1, max)
+for (t in 13:18)
+  cat("taille", t, ": cout", min(cout[plus <= t]), "\n")
+```
+
+::: {.sortie}
+```
+Plans : 4096  possibles : 2976 
+Sans limite de taille : cout 37 
+   depot de chaque commune : D3 D4 D4 D4 D3 D4 
+   charges : 0 0 8 18 
+Avec la taille 14 : cout 40 
+   depot de chaque commune : D3 D4 D4 D4 D3 D3 
+   charges : 0 0 12 14 
+taille 13 : cout 44 
+taille 14 : cout 40 
+taille 15 : cout 38 
+taille 16 : cout 38 
+taille 17 : cout 38 
+taille 18 : cout 37 
+```
+:::
+
+## Avec Python
+
+On écrit le modèle complet. On peut ajouter les liens, les coupes et le partage. Puis on essaie une région plus grande, tirée au hasard.
+
+```python
+import numpy as np
+from scipy.optimize import Bounds, LinearConstraint, milp
+def plan(ouvrir, livrer, camions, taille, liens=True, coupes=(),
+         partage=True, entier=True):
+    """Coût minimum, ou limite de la relaxation si entier=False."""
+    m, n = livrer.shape
+    L, bas, haut = [], [], []          # lignes du modèle
+    def ligne(y, x, a, b):
+        L.append(np.r_[y, x.ravel()]); bas.append(a); haut.append(b)
+    for j in range(n):                 # chaque commune est servie
+        x = np.zeros((m, n)); x[:, j] = 1
+        ligne(np.zeros(m), x, 1, 1)
+    groupes = [[j] for j in range(n) if liens] + list(coupes)
+    for i in range(m):
+        y, x = np.zeros(m), np.zeros((m, n))
+        y[i], x[i] = -taille, camions  # la taille du dépôt i
+        ligne(y, x, -np.inf, 0)
+        for groupe in groupes:
+            y, x = np.zeros(m), np.zeros((m, n))
+            y[i], x[i, groupe] = -max(1, len(groupe) - 1), 1
+            ligne(y, x, -np.inf, 0)
+    seul = np.full(m * n, not partage)
+    r = milp(np.r_[ouvrir, livrer.ravel()], bounds=Bounds(0, 1),
+             constraints=LinearConstraint(np.array(L), bas, haut),
+             integrality=np.r_[np.ones(m), seul] * entier)
+    return round(r.fun, 2)
+ouvrir = np.array([10, 8, 9, 12])
+livrer = np.array([[3, 9, 5, 2, 2, 8], [4, 10, 8, 8, 8, 10],
+                   [2, 10, 6, 12, 3, 4], [8, 6, 2, 2, 11, 1]])
+camions = np.array([6, 4, 3, 7, 2, 4])
+D = (ouvrir, livrer, camions, 14)
+print("limite faible :", plan(*D, liens=False, entier=False))
+print("limite forte :", plan(*D, entier=False))
+print("avec la coupe C1, C4, C5 :",
+      plan(*D, coupes=[[0, 3, 4]], entier=False))
+print("avec partage :", plan(*D))
+print("sans partage :", plan(*D, partage=False))
+# une région : 10 dépôts possibles et 30 communes, au hasard
+r = np.random.default_rng(1)
+P, Q = 100 * r.random((10, 2)), 100 * r.random((30, 2))
+camions = r.integers(2, 10, 30)
+km = np.hypot(*(P[:, None] - Q).transpose(2, 0, 1))
+D = (r.integers(150, 250, 10), (km * camions / 10).round(),
+     camions, 44)
+print("région,", camions.sum(), "camions, dépôts de 44")
+print("limites :", plan(*D, liens=False, entier=False),
+      "puis", plan(*D, entier=False))
+print("avec partage :", plan(*D), " sans partage :",
+      plan(*D, partage=False))
+```
+
+::: {.sortie}
+```
+limite faible : 34.71
+limite forte : 37.5
+avec la coupe C1, C4, C5 : 39.95
+avec partage : 38.0
+sans partage : 40.0
+région, 158 camions, dépôts de 44
+limites : 936.28 puis 1040.91
+avec partage : 1074.88  sans partage : 1078.0
+```
+:::
+
+On retrouve les nombres des sections 2, 4, 5 et 7. Dans la grande région, la limite faible est à 13 % du minimum avec partage. La limite forte est à 3 %. Interdire le partage coûte seulement 0,3 % de plus. Avec beaucoup de petites communes, on remplit bien les dépôts, même sans partage.
+
+# Synthèse {#synthese}
+
+::: {.retenir}
+- Une taille change le meilleur choix. La règle de partage aussi.
+- Avec partage, peu de communes sont partagées : au plus une de moins que le nombre de dépôts ouverts.
+- Sans partage, la place totale peut suffire, et le plan être impossible.
+- Des prix pour les communes et pour la place prouvent une limite.
+- Une couverture donne une coupe pour chaque dépôt. Elle est fausse si l'on partage.
+- La recherche donne un plan. La limite dit s'il est bon.
+- Un peu de place en plus peut valoir beaucoup, ou rien.
+:::
+
+Le chapitre 9 étudie la production. Une usine lance des lots, et chaque lancement coûte cher. Le modèle mélange encore des décisions « oui ou non » et des quantités.
+
+# Questions et exercices {#exercices}
+
+## Questions de compréhension
+
+1. Pourquoi le choix D3 et D4 du chapitre 1 ne marche-t-il plus ?
+2. Pourquoi le partage ne peut-il pas coûter plus cher que l'absence de partage ?
+3. Pourquoi peut-on avoir assez de place, et aucun plan possible ?
+4. Que veut dire un prix nul pour les places d'un dépôt ?
+5. Pourquoi la coupe C1, C4 et C5 est-elle fausse avec partage ?
+
+## Exercices
+
+{{< include ../exercices/_08-enonces.qmd >}}
+
+Les solutions détaillées sont dans un document séparé.
+
+# Références {.unnumbered}
+
+::: {#refs}
+:::
