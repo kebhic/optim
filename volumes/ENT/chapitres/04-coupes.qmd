@@ -1,0 +1,386 @@
+---
+title: "Plans coupants"
+chapitre: 4
+metadata-files: [../../../commun/latex/pdf.yml]
+include-before-body:
+  text: '\ouverture{Programmation en nombres entiers, chapitre 4}{Plans\newline coupants}{Master 1}{Programmation en nombres entiers, chapitre 4}'
+---
+
+::: {.objectifs}
+Après ce chapitre, vous saurez :
+
+- dire si une contrainte est une coupe ;
+- lire une coupe de Gomory dans une ligne du simplexe ;
+- trouver une coupe en additionnant des contraintes, puis en arrondissant ;
+- ajouter seulement les contraintes utiles, tour par tour ;
+- expliquer pourquoi les coupes ne suffisent pas toujours.
+
+Il faut connaître la limite faible et la limite forte du chapitre 2. La section 3 utilise les équations du simplexe, du volume « Programmation linéaire ».
+:::
+
+# Une autre idée {#probleme}
+
+Au chapitre 3, une fraction gênait. Nous avons coupé le problème en deux cas. Il y a une autre idée : **ajouter une contrainte** qui enlève la fraction, et qui garde tous les plans entiers. On n'a alors qu'un seul problème.
+
+::: {.attention titre="Coupure ou coupe ?"}
+Une **coupure** (chapitre 3) partage un cas en deux cas. Une **coupe** (ce chapitre) ajoute une contrainte. Les deux mots se ressemblent, mais les idées sont différentes.
+:::
+
+Commençons par un petit exemple. Un atelier fabrique $x$ tables et $y$ armoires par jour. Les nombres sont fictifs.
+
+| | Table | Armoire | Disponible |
+|:--|--:|--:|--:|
+| Bois | 1 | 3 | 8 |
+| Heures | 2 | 4 | 11 |
+| Gain | 2 | 5 | |
+
+On veut le plus grand gain :
+$$\begin{aligned}\max\ &2x+5y\\&x+3y\le8,\quad 2x+4y\le11,\\&x,y\ge0\ \text{entiers}.\end{aligned}$$
+
+Sans la condition « entiers », la meilleure solution est $x=0{,}5$ et $y=2{,}5$, pour un gain de 13,5. On ne peut pas fabriquer une demi-table. Ici, on cherche un maximum. La relaxation donne donc une borne **haute** : personne ne gagne plus de 13,5.
+
+# Enlever une fraction, garder tous les plans {#coupe}
+
+::: {#defi-coupe .definition titre="Contrainte valable et coupe"}
+Une contrainte est **valable** si tous les plans entiers la respectent. Une **coupe** est une contrainte valable que la solution de la relaxation ne respecte pas.
+:::
+
+Il faut donc vérifier deux choses. La contrainte garde **tous** les plans entiers. Et elle enlève la fraction.
+
+**Une première coupe.** Avec des nombres entiers, $2x+4y$ est un nombre pair. Il ne peut pas valoir 11. Il vaut donc au plus 10, et
+$$x+2y\le5.$$
+Tous les plans entiers la respectent. La solution $(0{,}5\,;2{,}5)$ donne $0{,}5+5=5{,}5>5$. C'est une coupe.
+
+On ajoute cette contrainte. La nouvelle solution est $x=0$ et $y=2{,}5$, pour un gain de 12,5.
+
+**Une deuxième coupe.** Le bois donne $3y\le8$, donc $y\le2{,}67$. Avec $y$ entier, $y\le2$. C'est une coupe, car $2{,}5>2$. La nouvelle solution est $x=1$ et $y=2$, pour un gain de 12.
+
+| Étape | Coupe ajoutée | $x$ | $y$ | Gain |
+|--:|:----------------|--:|--:|--:|
+| 0 | aucune | 0,5 | 2,5 | 13,5 |
+| 1 | $x+2y\le5$ | 0 | 2,5 | 12,5 |
+| 2 | $y\le2$ | 1 | 2 | 12 |
+
+![Les deux coupes. Les douze points entiers restent toujours dans le domaine.](../figures/coupe-atelier.svg)
+
+La solution est entière. **C'est donc le meilleur plan entier.** On peut le vérifier en une ligne :
+$$2x+5y=2(x+2y)+y\le2\times5+2=12.$$
+
+Ici, nous avons trouvé les coupes avec une astuce. Il nous faut une méthode.
+
+# La coupe de Gomory {#gomory}
+
+Dans le simplexe, on ajoute des **écarts**. Soit $s$ le bois qui reste, et $t$ les heures qui restent :
+$$x+3y+s=8,\qquad 2x+4y+t=11.$$
+Si $x$ et $y$ sont entiers, $s$ et $t$ sont entiers aussi.
+
+À la solution $(0{,}5\,;2{,}5)$, on utilise tout : $s=t=0$. Écrivons $y$ avec $s$ et $t$. On prend deux fois la première équation, moins la seconde : $2y+2s-t=5$. Donc
+$$y+s-\tfrac12t=\tfrac52.$$
+
+Séparons chaque nombre en deux : un entier, et une partie entre 0 et 1. On écrit $-\frac12=-1+\frac12$ et $\frac52=2+\frac12$. On met les entiers à gauche :
+$$y+s-t-2=\tfrac12-\tfrac12t.$$
+
+À gauche, le nombre est entier. À droite, il est au plus $\frac12$, car $t\ge0$. **Un entier qui est au plus $\frac12$ est au plus 0.** Donc $\frac12-\frac12t\le0$, c'est-à-dire $t\ge1$.
+
+Que veut dire $t\ge1$ ? Il reste au moins une heure. Donc $2x+4y\le10$, et $x+2y\le5$. **C'est notre première coupe.**
+
+Notons $\lfloor a\rfloor$ le plus grand entier inférieur ou égal à $a$, et $\{a\}=a-\lfloor a\rfloor$ sa **partie fractionnaire**. Par exemple, $\{\frac52\}=\frac12$ et $\{-\frac12\}=\frac12$.
+
+::: {#th-gomory .theoreme titre="La coupe de Gomory"}
+On a une ligne du simplexe
+$$z+\sum_ja_js_j=b,$$
+où $z$ et les $s_j$ sont des entiers positifs ou nuls pour tout plan entier. Si $b$ n'est pas entier, alors
+$$\sum_j\{a_j\}\,s_j\ge\{b\}$$
+est une coupe.
+:::
+
+::: {.preuve}
+*Elle est valable.* On sépare les parties entières :
+$$z+\sum_j\lfloor a_j\rfloor s_j-\lfloor b\rfloor=\{b\}-\sum_j\{a_j\}s_j.$$
+À gauche, le nombre est entier pour tout plan entier. À droite, il est au plus $\{b\}$, donc plus petit que 1. Il est donc au plus 0.
+
+*Elle enlève la solution.* Dans la solution du simplexe, tous les $s_j$ de la ligne valent 0. À gauche, on trouve 0. Mais $\{b\}>0$. La contrainte n'est pas respectée.
+:::
+
+**La deuxième coupe.** Soit $v=5-x-2y$ l'écart de la première coupe. À la solution $(0\,;2{,}5)$, on a $x=0$ et $v=0$. La ligne de $y$ est
+$$y+\tfrac12x+\tfrac12v=\tfrac52.$$
+La coupe est $\frac12x+\frac12v\ge\frac12$, soit $x+v\ge1$. On remplace $v$ : $x+5-x-2y\ge1$, donc $y\le2$. **C'est notre deuxième coupe.**
+
+# Additionner, puis arrondir {#arrondir}
+
+Il y a une autre façon de trouver ces coupes. Elle est souvent plus simple à la main.
+
+::: {#prop-arrondi .proposition titre="Coupe par arrondi"}
+On cherche des entiers $x_j\ge0$. On multiplie des contraintes $\le$ par des nombres positifs, et l'on additionne. On trouve $\sum_ja_jx_j\le b$. Alors la contrainte
+$$\sum_j\lfloor a_j\rfloor x_j\le\lfloor b\rfloor$$
+est valable.
+:::
+
+::: {.preuve}
+Comme $x_j\ge0$, on a $\lfloor a_j\rfloor x_j\le a_jx_j$. Donc $\sum_j\lfloor a_j\rfloor x_j\le b$. À gauche, le nombre est entier. Il est donc au plus $\lfloor b\rfloor$.
+:::
+
+Dans l'atelier :
+
+- on multiplie les heures par $\frac12$ : $x+2y\le5{,}5$, donc $x+2y\le5$ ;
+- on multiplie le bois par $\frac13$ : $\frac13x+y\le2{,}67$, donc $0\,x+y\le2$.
+
+::: {.attention titre="Valable ne veut pas dire utile"}
+Cette méthode donne toujours une contrainte valable. Mais elle n'enlève pas toujours la fraction. Il faut le vérifier avec la solution.
+:::
+
+::: {.content-visible when-format="html"}
+```{=html}
+<div class="essai" id="essai"><p class="essai-t">Essayez : proposez une coupe</p><p id="es-q">Choisissez trois nombres pour la contrainte. Elle doit enlever la solution en fractions et garder les douze plans.</p><div id="es-t" style="display:flex;flex-wrap:wrap;align-items:center;gap:.4rem;margin:.7rem 0"></div><div id="es-g"></div><p id="es-lu" aria-live="polite"></p><div id="es-b" style="display:flex;flex-wrap:wrap;gap:.5rem;margin-top:.7rem"></div></div>
+<script src="../../_commun/essai-coupe.js"></script>
+```
+:::
+
+# Retour aux dépôts : seulement les liens utiles {#liens}
+
+Revenons à la coopérative. Les coûts sont en millions de dinars par an. Ils sont fictifs.
+
+| Dépôt | Ouvrir | C1 | C2 | C3 | C4 | C5 | C6 |
+|:--|--:|--:|--:|--:|--:|--:|--:|
+| D1 | 10 | 3 | 9 | 5 | 2 | 2 | 8 |
+| D2 | 8 | 4 | 10 | 8 | 8 | 8 | 10 |
+| D3 | 9 | 2 | 10 | 6 | 12 | 3 | 4 |
+| D4 | 12 | 8 | 6 | 2 | 2 | 11 | 1 |
+
+Le modèle court a 4 liens, et une limite de 25,83. Le modèle long a 24 liens $x_{ij}\le y_i$, et une limite de 36. Faut-il écrire les 24 liens ?
+
+Chaque lien $x_{ij}\le y_i$ est valable. Il est donc une coupe s'il est **violé** par la solution. On peut ajouter seulement les liens violés.
+
+::: {.methode titre="Ajouter les contraintes violées"}
+1. Résoudre la relaxation avec peu de contraintes.
+2. Chercher les contraintes valables que la solution ne respecte pas.
+3. S'il y en a, les ajouter, et retourner à l'étape 1.
+4. Sinon, s'arrêter.
+:::
+
+**Premier tour.** La solution faible ouvre $\frac13$ de D1, $\frac16$ de D3 et $\frac12$ de D4. Mais D1 livre C4 et C5 en entier. Les liens $x_{14}\le y_1$ et $x_{15}\le y_1$ sont donc violés. D3 livre C1 en entier, et D4 livre C2, C3 et C6. On ajoute ces six liens.
+
+| Tour | Liens violés, que l'on ajoute | Total | Limite |
+|--:|:--------------------------------|--:|--:|
+| 0 | D1C4, D1C5, D3C1, D4C2, D4C3, D4C6 | 0 | 25,83 |
+| 1 | D1C1, D3C5 | 6 | 31,83 |
+| 2 | D1C2, D1C3, D3C6, D4C4 | 8 | 35 |
+| 3 | aucun | 12 | 36 |
+
+La limite de chaque ligne est calculée avec le total de liens de la même ligne. **Douze liens suffisent pour retrouver la limite forte.** Les douze autres sont respectés sans qu'on les écrive.
+
+Sur de grands problèmes, on gagne plus. Voici trois tirages au hasard par taille, avec deux fois plus de communes que de dépôts.
+
+| Dépôts | Liens possibles | Liens ajoutés | Tours |
+|--:|--:|--:|--:|
+| 10 | 200 | 39 à 55 | 3 à 7 |
+| 15 | 450 | 104 à 122 | 6 à 7 |
+| 20 | 800 | 170 à 182 | 7 à 9 |
+
+On écrit moins d'un tiers des liens. Mais il faut résoudre plusieurs fois.
+
+# Une coupe qui finit le travail {#triangle}
+
+La limite est 36, et la solution ouvre une moitié de D1, de D3 et de D4. Tous les liens sont respectés. Peut-on trouver une coupe nouvelle ?
+
+Regardons C1, C4 et C6. Chacune est livrée à moitié par deux dépôts. Les trois dépôts et les trois communes forment un triangle.
+
+![Trois dépôts et trois communes. Chaque trait est une demi-livraison.](../figures/coupe-depots.svg)
+
+Additionnons neuf contraintes valables :
+
+- six liens : $x_{11}\le y_1$, $x_{14}\le y_1$, $x_{31}\le y_3$, $x_{36}\le y_3$, $x_{44}\le y_4$, $x_{46}\le y_4$ ;
+- trois livraisons : $x_{11}+x_{31}\le1$, $x_{14}+x_{44}\le1$, $x_{36}+x_{46}\le1$.
+
+Notons $S=x_{11}+x_{31}+x_{14}+x_{44}+x_{36}+x_{46}$. Chaque livraison apparaît deux fois, et chaque dépôt aussi. On trouve
+$$2S\le2(y_1+y_3+y_4)+3.$$
+On divise par 2, et l'on arrondit $\frac32$ vers le bas :
+$$S\le y_1+y_3+y_4+1.$$
+
+::: {.preuve titre="Pourquoi peut-on arrondir ?"}
+Dans un plan entier, chaque livraison peut venir d'un seul dépôt, celui qui est le moins cher. Les $x_{ij}$ sont donc entiers. Le nombre $S-y_1-y_3-y_4$ est entier, et il est au plus $\frac32$. Il est donc au plus 1.
+:::
+
+Dans la solution en moitiés, $S=6\times\frac12=3$, et la partie droite vaut $1{,}5+1=2{,}5$. La coupe est violée. On l'ajoute, et l'on résout : **la limite devient 37**, avec D3 et D4 ouverts. La solution est entière.
+
+![La limite monte tour après tour, jusqu'au minimum.](../figures/limite-monte.svg)
+
+**Le minimum est 37, et l'on n'a pas coupé le problème en deux.** Au chapitre 3, il fallait neuf cas avec le modèle court, et trois cas avec le modèle long.
+
+Toutes les coupes ne sont pas aussi bonnes. Avec C1, C2 et C6, on trouve une coupe semblable. Mais la limite monte seulement à 36,5.
+
+# Les coupes suffisent-elles ? {#limites}
+
+Avec des règles précises, la méthode de Gomory se termine toujours. Mais elle peut être longue. Voici un exemple simple. Soit $k$ un entier. On cherche
+$$\begin{aligned}\max\ &y\\&y\le2kx,\quad y\le2k(1-x),\\&x,y\ge0\ \text{entiers}.\end{aligned}$$
+
+Le domaine est un triangle pointu. Son sommet est $x=\frac12$, $y=k$. Mais les seuls plans entiers sont $(0,0)$ et $(1,0)$. Le maximum est donc 0.
+
+Comptons les coupes de Gomory. À chaque tour, on prend la ligne qui a la plus grande partie fractionnaire. Comptons aussi les cas du chapitre 3.
+
+| $k$ | Coupes de Gomory | Cas, avec une coupure sur $x$ |
+|--:|--:|--:|
+| 1 | 2 | 3 |
+| 2 | 4 | 3 |
+| 4 | 8 | 3 |
+| 8 | 20 | 3 |
+
+Une seule coupure règle le problème : si $x=0$ ou $x=1$, alors $y=0$. Les coupes, elles, avancent par petits pas.
+
+Il y a deux autres difficultés :
+
+- **les erreurs d'arrondi.** L'ordinateur calcule avec un nombre limité de chiffres. Après beaucoup de coupes, il peut prendre 2,999999 pour une fraction, et ajouter une coupe fausse ;
+- **la taille.** Chaque coupe ajoute une ligne. Le programme linéaire devient plus lent.
+
+Les coupes sont donc fortes au début, et faibles à la fin. La séparation est lente au début, mais elle finit toujours. **Les bons logiciels utilisent les deux ensemble.** C'est le sujet du chapitre 5.
+
+::: {.reperes titre="Du voyageur de commerce à Gomory"}
+En 1954, George Dantzig, Ray Fulkerson et Selmer Johnson résolvent un problème de voyageur de commerce avec 49 villes. Ils ajoutent seulement les contraintes utiles [@dantzig1954tsp]. En 1958, Ralph Gomory décrit une méthode générale pour les programmes en nombres entiers [@gomory1958]. En 1973, Vašek Chvátal étudie les coupes que l'on trouve par additions et arrondis [@chvatal1973].
+:::
+
+# Vérifier par le calcul {#calcul}
+
+## Avec R
+
+On lit les deux coupes de l'atelier dans les équations du simplexe. La fonction `gomory` calcule une ligne, puis garde les parties fractionnaires.
+
+```r
+# x + 3y + s = 8 (bois), 2x + 4y + t = 11 (heures)
+# x + 2y + v = 5 (premiere coupe)
+A <- rbind(bois   = c(x = 1, y = 3, s = 1, t = 0, v = 0),
+           heures = c(    2,     4,     0,     1,     0),
+           coupe  = c(    1,     2,     0,     0,     1))
+b <- c(8, 11, 5); gain <- c(2, 5)
+part <- function(a) round(a - floor(a + 1e-9), 9)
+gomory <- function(lignes, base, ligne) {
+  A <- A[lignes, ]; b <- b[lignes]
+  hors <- setdiff(c("x", "y", "s", "t", "v")[1:(2 + length(b))],
+                  base)
+  B <- solve(A[, base])               # inverse de la base
+  a <- (B %*% A[, hors])[ligne, ]; d <- (B %*% b)[ligne, ]
+  cat("ligne :", ligne, "+", paste(round(a, 2), names(a),
+      collapse = " + "), "=", d, "\n")
+  cat("coupe :", paste(part(a), names(a), collapse = " + "),
+      ">=", part(d), "\n")
+}
+gomory(1:2, c("x", "y"), "y")         # solution (0,5 ; 2,5)
+gomory(1:3, c("y", "s", "t"), "y")    # solution (0 ; 2,5)
+# tous les plans entiers : verifie-t-on les deux coupes ?
+P <- expand.grid(x = 0:5, y = 0:2)
+P <- P[P$x + 3 * P$y <= 8 & 2 * P$x + 4 * P$y <= 11, ]
+cat(nrow(P), "plans, coupes vraies :",
+    all(P$x + 2 * P$y <= 5 & P$y <= 2), "\n")
+P$gain <- 2 * P$x + 5 * P$y
+print(P[which.max(P$gain), ], row.names = FALSE)
+```
+
+::: {.sortie}
+```
+ligne : y + 1 s + -0.5 t = 2.5 
+coupe : 0 s + 0.5 t >= 0.5 
+ligne : y + 0.5 x + 0.5 v = 2.5 
+coupe : 0.5 x + 0.5 v >= 0.5 
+12 plans, coupes vraies : TRUE 
+ x y gain
+ 1 2   12
+```
+:::
+
+La première coupe est $0{,}5\,t\ge0{,}5$, donc $t\ge1$. La seconde est $0{,}5\,x+0{,}5\,v\ge0{,}5$. Ce sont les deux coupes de la section 3.
+
+## Avec Python
+
+On ajoute les liens violés, tour par tour. Puis on ajoute la coupe du triangle.
+
+```python
+import numpy as np
+from scipy.optimize import linprog
+ouvrir = np.array([10, 8, 9, 12])
+livrer = np.array([[3, 9, 5, 2, 2, 8],
+                   [4, 10, 8, 8, 8, 10],
+                   [2, 10, 6, 12, 3, 4],
+                   [8, 6, 2, 2, 11, 1]])
+m, n = livrer.shape
+c = np.r_[ouvrir, livrer.ravel()]
+def ligne(depots, livraisons, poids=1):
+    a = np.zeros(m + m * n)            # somme des x - somme des y
+    a[list(depots)] = -poids
+    for i, j in livraisons:
+        a[m + i * n + j] = 1
+    return a
+E = np.hstack([np.zeros((n, m)), np.tile(np.eye(n), m)])
+A = [ligne([i], [(i, j) for j in range(n)], n) for i in range(m)]
+b = [0] * m                            # les 4 liens du départ
+def resoudre():
+    s = linprog(c, np.array(A), b, E, np.ones(n), bounds=(0, 1))
+    y, x = s.x[:m], s.x[m:].reshape(m, n)
+    print(round(s.fun, 2), abs(y).round(2).tolist(),
+          "contraintes ajoutées :", len(A) - m)
+    return y, x
+while True:                            # tours de liens violés
+    y, x = resoudre()
+    V = [(i, j) for i in range(m) for j in range(n)
+         if x[i, j] > y[i] + 1e-6]
+    if not V:
+        break
+    for i, j in V:
+        A.append(ligne([i], [(i, j)]))
+        b.append(0)
+# une coupe pour trois dépôts p, q, r et trois communes
+def triangle(p, q, r, communes):
+    u, v, w = communes
+    return ligne([p, q, r], [(p, u), (q, u), (p, v), (r, v),
+                             (q, w), (r, w)])
+A.append(triangle(0, 2, 3, (0, 3, 5)))   # C1, C4 et C6
+b.append(1)
+resoudre()
+```
+
+::: {.sortie}
+```
+25.83 [0.33, 0.0, 0.17, 0.5] contraintes ajoutées : 0
+31.83 [0.17, 0.0, 0.17, 1.0] contraintes ajoutées : 6
+35.0 [0.77, 0.0, 0.23, 0.08] contraintes ajoutées : 8
+36.0 [0.5, 0.0, 0.5, 0.5] contraintes ajoutées : 12
+37.0 [0.0, 0.0, 1.0, 1.0] contraintes ajoutées : 13
+```
+:::
+
+On retrouve les limites 25,83, 31,83, 35 et 36, puis 37 avec la dernière coupe.
+
+# Synthèse {#synthese}
+
+::: {.retenir}
+- Une coupe garde tous les plans entiers et enlève la fraction.
+- La coupe de Gomory garde les parties fractionnaires d'une ligne du simplexe.
+- On peut aussi additionner des contraintes, puis arrondir.
+- Il est inutile d'écrire toutes les contraintes : on ajoute celles qui sont violées.
+- Une bonne coupe peut finir le travail. Mais les coupes seules sont parfois très lentes.
+
+| Modèle des dépôts | Contraintes ajoutées | Limite |
+|:-------------------|--:|--:|
+| Modèle court | 0 | 25,83 |
+| Liens violés | 12 | 36 |
+| Avec la coupe du triangle | 13 | 37 |
+:::
+
+# Questions et exercices {#exercices}
+
+## Questions de compréhension
+
+1. Quelles sont les deux conditions pour être une coupe ?
+2. Quelle est la différence entre une coupe et une coupure ?
+3. Pourquoi peut-on arrondir vers le bas le nombre à droite ?
+4. Pourquoi n'écrit-on pas toujours tous les liens ?
+5. Quand une coupure est-elle meilleure que des coupes ?
+
+## Exercices
+
+{{< include ../exercices/_04-enonces.qmd >}}
+
+Les solutions détaillées sont dans un document séparé.
+
+# Références {.unnumbered}
+
+::: {#refs}
+:::
