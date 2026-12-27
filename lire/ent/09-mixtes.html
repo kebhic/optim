@@ -1,0 +1,1625 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="fr" xml:lang="fr"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.11.10">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+<meta name="description" content="Programmation en nombres entiers, chapitre 9.">
+
+<title>Programmes mixtes linéaires – OPTIM</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+/* CSS for citations */
+div.csl-bib-body { }
+div.csl-entry {
+  clear: both;
+  margin-bottom: 0em;
+}
+.hanging-indent div.csl-entry {
+  margin-left:2em;
+  text-indent:-2em;
+}
+div.csl-left-margin {
+  min-width:2em;
+  float:left;
+}
+div.csl-right-inline {
+  margin-left:2em;
+  padding-left:1em;
+}
+div.csl-indent {
+  margin-left: 2em;
+}</style>
+
+
+<script src="../../site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="../../site_libs/quarto-nav/headroom.min.js"></script>
+<script src="../../site_libs/clipboard/clipboard.min.js"></script>
+<script src="../../site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="../../site_libs/quarto-search/fuse.min.js"></script>
+<script src="../../site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="../../">
+<script src="../../site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="../../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="../../site_libs/quarto-html/scrollable-regions/scrollable-regions.js" type="module"></script>
+<script src="../../site_libs/quarto-html/popper.min.js"></script>
+<script src="../../site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="../../site_libs/quarto-html/anchor.min.js"></script>
+<link href="../../site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="../../site_libs/quarto-html/quarto-syntax-highlighting-f464d875ff700da5945df5f7ee5c383a.css" rel="stylesheet" class="quarto-color-scheme" id="quarto-text-highlighting-styles">
+<link href="../../site_libs/quarto-html/quarto-syntax-highlighting-dark-415d9d4835c8cb3f7f86b86795a7156b.css" rel="stylesheet" class="quarto-color-scheme quarto-color-alternate" id="quarto-text-highlighting-styles">
+<link href="../../site_libs/quarto-html/quarto-syntax-highlighting-f464d875ff700da5945df5f7ee5c383a.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
+<script src="../../site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="../../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="../../site_libs/bootstrap/bootstrap-3a33d8d969700d01769455d857638825.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="../../site_libs/bootstrap/bootstrap-dark-b1ff1ba9860619438314f42559710dbe.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<link href="../../site_libs/bootstrap/bootstrap-3a33d8d969700d01769455d857638825.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "navbar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "end",
+  "type": "overlay",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "language": {
+    "search-no-results-text": "Pas de résultats",
+    "search-matching-documents-text": "documents trouvés",
+    "search-copy-link-title": "Copier le lien vers la recherche",
+    "search-hide-matches-text": "Cacher les correspondances additionnelles",
+    "search-more-match-text": "correspondance de plus dans ce document",
+    "search-more-matches-text": "correspondances de plus dans ce document",
+    "search-clear-button-title": "Effacer",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Annuler",
+    "search-submit-button-title": "Envoyer",
+    "search-label": "Recherche"
+  }
+}</script>
+
+
+<link rel="stylesheet" href="../../_commun/jetons.css">
+<link rel="stylesheet" href="../../_commun/site.css">
+<link rel="canonical" href="https://kebhic.github.io/optim/lire/ent/09-mixtes.html">
+</head>
+
+<body class="nav-fixed chapitre lecture quarto-light"><a id="quarto-skip-link" class="visually-hidden-focusable" href="#quarto-document-content">Aller au contenu principal</a><script id="quarto-html-before-body" type="application/javascript">
+    const toggleBodyColorMode = (bsSheetEl) => {
+      const mode = bsSheetEl.getAttribute("data-mode");
+      const bodyEl = window.document.querySelector("body");
+      if (mode === "dark") {
+        bodyEl.classList.add("quarto-dark");
+        bodyEl.classList.remove("quarto-light");
+      } else {
+        bodyEl.classList.add("quarto-light");
+        bodyEl.classList.remove("quarto-dark");
+      }
+    }
+    const toggleBodyColorPrimary = () => {
+      const bsSheetEl = window.document.querySelector("link#quarto-bootstrap:not([rel=disabled-stylesheet])");
+      if (bsSheetEl) {
+        toggleBodyColorMode(bsSheetEl);
+      }
+    }
+    const setColorSchemeToggle = (alternate) => {
+      const toggles = window.document.querySelectorAll('.quarto-color-scheme-toggle');
+      for (let i=0; i < toggles.length; i++) {
+        const toggle = toggles[i];
+        if (toggle) {
+          toggle.setAttribute("aria-checked", alternate ? "true" : "false");
+          if (alternate) {
+            toggle.classList.add("alternate");
+          } else {
+            toggle.classList.remove("alternate");
+          }
+        }
+      }
+    };
+    const toggleColorMode = (alternate) => {
+      // Switch the stylesheets
+      const primaryStylesheets = window.document.querySelectorAll('link.quarto-color-scheme:not(.quarto-color-alternate)');
+      const alternateStylesheets = window.document.querySelectorAll('link.quarto-color-scheme.quarto-color-alternate');
+      manageTransitions('#quarto-margin-sidebar .nav-link', false);
+      if (alternate) {
+        // note: dark is layered on light, we don't disable primary!
+        enableStylesheet(alternateStylesheets);
+        for (const sheetNode of alternateStylesheets) {
+          if (sheetNode.id === "quarto-bootstrap") {
+            toggleBodyColorMode(sheetNode);
+          }
+        }
+      } else {
+        disableStylesheet(alternateStylesheets);
+        enableStylesheet(primaryStylesheets)
+        toggleBodyColorPrimary();
+      }
+      manageTransitions('#quarto-margin-sidebar .nav-link', true);
+      // Switch the toggles
+      setColorSchemeToggle(alternate)
+    }
+    // Hack to workaround the fact that safari doesn't
+    // properly recolor the scrollbar when toggling (#1455).
+    // Not run on load: stylesheets are set before first paint there, and
+    // scrolling would undo the scroll to a URL fragment (#14973).
+    // The one pixel nudge keeps the reader where they were.
+    const refreshSafariScrollbar = () => {
+      if (navigator.userAgent.indexOf('Safari') > 0 && navigator.userAgent.indexOf('Chrome') == -1) {
+        manageTransitions("body", false);
+        const scrollY = window.scrollY;
+        window.scrollTo(0, scrollY > 0 ? scrollY - 1 : 1);
+        setTimeout(() => {
+          window.scrollTo(0, scrollY);
+          manageTransitions("body", true);
+        }, 40);
+      }
+    }
+    const disableStylesheet = (stylesheets) => {
+      for (let i=0; i < stylesheets.length; i++) {
+        const stylesheet = stylesheets[i];
+        stylesheet.rel = 'disabled-stylesheet';
+      }
+    }
+    const enableStylesheet = (stylesheets) => {
+      for (let i=0; i < stylesheets.length; i++) {
+        const stylesheet = stylesheets[i];
+        if(stylesheet.rel !== 'stylesheet') { // for Chrome, which will still FOUC without this check
+          stylesheet.rel = 'stylesheet';
+        }
+      }
+    }
+    const manageTransitions = (selector, allowTransitions) => {
+      const els = window.document.querySelectorAll(selector);
+      for (let i=0; i < els.length; i++) {
+        const el = els[i];
+        if (allowTransitions) {
+          el.classList.remove('notransition');
+        } else {
+          el.classList.add('notransition');
+        }
+      }
+    }
+    const isFileUrl = () => {
+      return window.location.protocol === 'file:';
+    }
+    const hasAlternateSentinel = () => {
+      let styleSentinel = getColorSchemeSentinel();
+      if (styleSentinel !== null) {
+        return styleSentinel === "alternate";
+      } else {
+        return false;
+      }
+    }
+    const setStyleSentinel = (alternate) => {
+      const value = alternate ? "alternate" : "default";
+      if (!isFileUrl()) {
+        window.localStorage.setItem("quarto-color-scheme", value);
+      } else {
+        localAlternateSentinel = value;
+      }
+    }
+    const getColorSchemeSentinel = () => {
+      if (!isFileUrl()) {
+        const storageValue = window.localStorage.getItem("quarto-color-scheme");
+        return storageValue != null ? storageValue : localAlternateSentinel;
+      } else {
+        return localAlternateSentinel;
+      }
+    }
+    const toggleGiscusIfUsed = (isAlternate, darkModeDefault) => {
+      const baseTheme = document.querySelector('#giscus-base-theme')?.value ?? 'light';
+      const alternateTheme = document.querySelector('#giscus-alt-theme')?.value ?? 'dark';
+      let newTheme = '';
+      if(authorPrefersDark) {
+        newTheme = isAlternate ? baseTheme : alternateTheme;
+      } else {
+        newTheme = isAlternate ? alternateTheme : baseTheme;
+      }
+      const changeGiscusTheme = () => {
+        // From: https://github.com/giscus/giscus/issues/336
+        const sendMessage = (message) => {
+          const iframe = document.querySelector('iframe.giscus-frame');
+          if (!iframe) return;
+          iframe.contentWindow.postMessage({ giscus: message }, 'https://giscus.app');
+        }
+        sendMessage({
+          setConfig: {
+            theme: newTheme
+          }
+        });
+      }
+      const isGiscussLoaded = window.document.querySelector('iframe.giscus-frame') !== null;
+      if (isGiscussLoaded) {
+        changeGiscusTheme();
+      }
+    };
+    const authorPrefersDark = false;
+    const queryPrefersDark = window.matchMedia('(prefers-color-scheme: dark)');
+    const darkModeDefault = queryPrefersDark.matches;
+      document.querySelector('link#quarto-text-highlighting-styles.quarto-color-scheme-extra').rel = 'disabled-stylesheet';
+      document.querySelector('link#quarto-bootstrap.quarto-color-scheme-extra').rel = 'disabled-stylesheet';
+    let localAlternateSentinel = darkModeDefault ? 'alternate' : 'default';
+    // Dark / light mode switch
+    window.quartoToggleColorScheme = () => {
+      // Read the current dark / light value
+      let toAlternate = !hasAlternateSentinel();
+      toggleColorMode(toAlternate);
+      refreshSafariScrollbar();
+      setStyleSentinel(toAlternate);
+      toggleGiscusIfUsed(toAlternate, darkModeDefault);
+      window.dispatchEvent(new Event('resize'));
+    };
+    queryPrefersDark.addEventListener("change", e => {
+      if(window.localStorage.getItem("quarto-color-scheme") !== null)
+        return;
+      const alternate = e.matches
+      toggleColorMode(alternate);
+      refreshSafariScrollbar();
+      localAlternateSentinel = e.matches ? 'alternate' : 'default'; // this is used alongside local storage!
+      toggleGiscusIfUsed(alternate, darkModeDefault);
+    });
+    // Switch to dark mode if need be
+    if (hasAlternateSentinel()) {
+      toggleColorMode(true);
+    } else {
+      toggleColorMode(false);
+    }
+  </script>
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+    <nav class="navbar navbar-expand-lg " data-bs-theme="dark" aria-label="Site web">
+      <div class="navbar-container container-fluid">
+      <div class="navbar-brand-container mx-auto">
+    <a class="navbar-brand" href="../../index.html">
+    <span class="navbar-title">OPTIM</span>
+    </a>
+  </div>
+          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" aria-expanded="false" aria-label="Basculer la navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+  <span class="navbar-toggler-icon"></span>
+</button>
+          <div class="collapse navbar-collapse" id="navbarCollapse">
+            <ul class="navbar-nav navbar-nav-scroll me-auto">
+  <li class="nav-item">
+    <a class="nav-link" href="../../collections/index.html"> 
+<span class="menu-text">Collections</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../parcours.html"> 
+<span class="menu-text">Parcours</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../applications.html"> 
+<span class="menu-text">Applications</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../logiciels.html"> 
+<span class="menu-text">Logiciels</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../documents.html"> 
+<span class="menu-text">Documents</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../projet/index.html"> 
+<span class="menu-text">Le projet</span></a>
+  </li>  
+</ul>
+          </div> <!-- /navcollapse -->
+            <div class="quarto-navbar-tools">
+  <button type="button" role="switch" aria-checked="false" class="quarto-color-scheme-toggle quarto-navigation-tool  px-1" onclick="window.quartoToggleColorScheme(); return false;" title="Basculer le mode sombre" aria-label="Basculer le mode sombre"><i class="bi"></i></button>
+</div>
+            <div id="quarto-search" class="" title="Recherche"></div>
+      </div> <!-- /container-fluid -->
+    </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article page-navbar">
+<!-- sidebar -->
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" aria-labelledby="toc-title" class="toc-active">
+    <h2 id="toc-title">Dans ce chapitre</h2>
+   
+  <ul class="collapse">
+  <li><a href="#probleme" id="toc-probleme" class="nav-link active" data-scroll-target="#probleme">Lancer ou garder&nbsp;?</a></li>
+  <li><a href="#propriete" id="toc-propriete" class="nav-link" data-scroll-target="#propriete">Une propriété simple</a></li>
+  <li><a href="#exacte" id="toc-exacte" class="nav-link" data-scroll-target="#exacte">Une méthode rapide et exacte</a></li>
+  <li><a href="#regle" id="toc-regle" class="nav-link" data-scroll-target="#regle">Une règle pressée</a></li>
+  <li><a href="#grand-m" id="toc-grand-m" class="nav-link" data-scroll-target="#grand-m">Le danger du grand <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>M</mi><annotation encoding="application/x-tex">M</annotation></semantics></math></a></li>
+  <li><a href="#ecriture" id="toc-ecriture" class="nav-link" data-scroll-target="#ecriture">Une meilleure écriture</a></li>
+  <li><a href="#coupes" id="toc-coupes" class="nav-link" data-scroll-target="#coupes">Une famille de coupes</a></li>
+  <li><a href="#machine" id="toc-machine" class="nav-link" data-scroll-target="#machine">Une machine a ses limites</a>
+  <ul class="collapse">
+  <li><a href="#un-lot-maximum" id="toc-un-lot-maximum" class="nav-link" data-scroll-target="#un-lot-maximum">Un lot maximum</a></li>
+  <li><a href="#un-lot-minimum" id="toc-un-lot-minimum" class="nav-link" data-scroll-target="#un-lot-minimum">Un lot minimum</a></li>
+  </ul></li>
+  <li><a href="#calcul" id="toc-calcul" class="nav-link" data-scroll-target="#calcul">Vérifier par le calcul</a>
+  <ul class="collapse">
+  <li><a href="#avec-r" id="toc-avec-r" class="nav-link" data-scroll-target="#avec-r">Avec R</a></li>
+  <li><a href="#avec-python" id="toc-avec-python" class="nav-link" data-scroll-target="#avec-python">Avec Python</a></li>
+  </ul></li>
+  <li><a href="#synthese" id="toc-synthese" class="nav-link" data-scroll-target="#synthese">Synthèse</a></li>
+  <li><a href="#exercices" id="toc-exercices" class="nav-link" data-scroll-target="#exercices">Questions et exercices</a>
+  <ul class="collapse">
+  <li><a href="#questions-de-compréhension" id="toc-questions-de-compréhension" class="nav-link" data-scroll-target="#questions-de-compréhension">Questions de compréhension</a></li>
+  <li><a href="#exercices-1" id="toc-exercices-1" class="nav-link" data-scroll-target="#exercices-1">Exercices</a></li>
+  </ul></li>
+  <li><a href="#références" id="toc-références" class="nav-link" data-scroll-target="#références">Références</a></li>
+  </ul>
+</nav>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content" tabindex="-1">
+
+
+<header id="title-block-header" class="quarto-title-block default">
+<div class="quarto-title">
+<h1 class="title">Programmes mixtes linéaires</h1>
+</div>
+
+<div>
+  <div class="description">
+    Programmation en nombres entiers, chapitre 9.
+  </div>
+</div>
+
+
+<div class="quarto-title-meta">
+
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<nav class="langues" aria-label="Langue"><ul><li><span aria-current="true" lang="fr">FR</span></li><li><a href="../../en/index.html" lang="en" hreflang="en" title="English">EN</a></li></ul></nav><nav class="fil" aria-label="Fil d’Ariane"><ol><li><a href="../../volumes/ent.html">Programmation en nombres entiers</a></li><li aria-current="page">Programmes mixtes linéaires</li></ol></nav><script defer="" src="../../_commun/site.js"></script>
+<div class="autour"><a class="bt bt-1" href="../../telechargements/ENT-09-NOT.pdf">Télécharger le PDF</a><a href="../../documents/ent-09-bea.html">Beamer</a><a href="../../documents/ent-09-ani.html">Animation</a><a href="../../documents/ent-09-exe.html">Exercices</a><a href="../../documents/ent-09-cor.html">Corrigés</a><a href="../../documents/ent-09-cod.html">Code</a></div>
+<div class="objectifs enonce">
+<p>Objectifs</p>
+<p>Après ce chapitre, vous saurez&nbsp;:</p>
+<ul>
+<li>écrire un modèle qui mélange des quantités et des décisions «&nbsp;oui ou non&nbsp;»&nbsp;;</li>
+<li>trouver le meilleur plan de production, semaine par semaine, à la main&nbsp;;</li>
+<li>choisir un bon «&nbsp;grand <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>M</mi><annotation encoding="application/x-tex">M</annotation></semantics></math>&nbsp;»&nbsp;;</li>
+<li>écrire un modèle plus fort, et prouver sa limite avec des prix&nbsp;;</li>
+<li>ajouter les coupes d’un plan de production&nbsp;;</li>
+<li>tenir compte d’une machine limitée, ou d’un lot minimum.</li>
+</ul>
+<p>Il faut connaître les chapitres 1, 2 et 4. Le chapitre 6 de l’«&nbsp;Introduction à la recherche opérationnelle&nbsp;» donne un premier exemple, avec une laiterie.</p>
+</div>
+<section id="probleme" class="level1">
+<h1>Lancer ou garder&nbsp;?</h1>
+<p>Une usine vend un produit pendant cinq semaines.</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th style="text-align: left;">Semaine</th>
+<th style="text-align: right;">1</th>
+<th style="text-align: right;">2</th>
+<th style="text-align: right;">3</th>
+<th style="text-align: right;">4</th>
+<th style="text-align: right;">5</th>
+<th style="text-align: right;">Total</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Vente</td>
+<td style="text-align: right;">40</td>
+<td style="text-align: right;">50</td>
+<td style="text-align: right;">40</td>
+<td style="text-align: right;">60</td>
+<td style="text-align: right;">40</td>
+<td style="text-align: right;">230</td>
+</tr>
+</tbody>
+</table>
+<p>Avant chaque fabrication, il faut régler les machines. Ce <strong>lancement</strong> coûte 120, pour une petite ou une grande quantité. Garder une unité pendant une semaine coûte 2. Les coûts sont en milliers de dinars. Les nombres sont fictifs.</p>
+<p>L’usine hésite entre deux idées.</p>
+<ul>
+<li><strong>Lancer chaque semaine.</strong> Il n’y a pas de stock. On paie <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>5</mn><mo>×</mo><mn>120</mn><mo>=</mo><mn>600</mn></mrow><annotation encoding="application/x-tex">5\times120=600</annotation></semantics></math>.</li>
+<li><strong>Lancer une seule fois.</strong> On fabrique 230 unités en semaine 1. On paie un seul lancement, mais on garde beaucoup de stock. Le total est 1&nbsp;060.</li>
+</ul>
+<p>Entre les deux, il y a d’autres plans.</p>
+<figure id="" class="figure"><svg xmlns="http://www.w3.org/2000/svg" class="fig" viewbox="0 0 760 274" role="img" aria-label="Le coût selon le nombre de lots : 1060, 580, 520, 560 et 600"><text x="118.0" y="31.0" text-anchor="end" style="font:600 17px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">1 lot</text><rect x="132" y="8" width="56.4" height="33" fill="var(--texte2)"></rect><text x="160.2" y="31.0" text-anchor="middle" style="font:600 16px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--fond)">120</text><rect x="190.4" y="8" width="441.8" height="33" fill="var(--domaine)"></rect><text x="411.3" y="31.0" text-anchor="middle" style="font:600 16px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--fond)">940</text><text x="669.2" y="31.0" text-anchor="middle" style="font:600 17px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">1&nbsp;060</text><text x="118.0" y="77.0" text-anchor="end" style="font:600 17px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">2 lots</text><rect x="132" y="54" width="112.8" height="33" fill="var(--texte2)"></rect><text x="188.4" y="77.0" text-anchor="middle" style="font:600 16px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--fond)">240</text><rect x="246.8" y="54" width="159.8" height="33" fill="var(--domaine)"></rect><text x="326.7" y="77.0" text-anchor="middle" style="font:600 16px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--fond)">340</text><text x="443.6" y="77.0" text-anchor="middle" style="font:600 17px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">580</text><text x="118.0" y="123.0" text-anchor="end" style="font:600 17px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">3 lots</text><rect x="132" y="100" width="169.2" height="33" fill="var(--texte2)"></rect><text x="216.6" y="123.0" text-anchor="middle" style="font:600 16px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--fond)">360</text><rect x="303.2" y="100" width="75.2" height="33" fill="var(--domaine)"></rect><text x="340.8" y="123.0" text-anchor="middle" style="font:600 16px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--fond)">160</text><rect x="388.4" y="101" width="54" height="31" fill="var(--optimum)"></rect><text x="415.4" y="123.0" text-anchor="middle" style="font:600 17px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--suropt)">520</text><text x="118.0" y="169.0" text-anchor="end" style="font:600 17px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">4 lots</text><rect x="132" y="146" width="225.6" height="33" fill="var(--texte2)"></rect><text x="244.8" y="169.0" text-anchor="middle" style="font:600 16px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--fond)">480</text><rect x="359.6" y="146" width="37.6" height="33" fill="var(--domaine)"></rect><text x="434.2" y="169.0" text-anchor="middle" style="font:600 17px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">560</text><text x="118.0" y="215.0" text-anchor="end" style="font:600 17px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">5 lots</text><rect x="132" y="192" width="282.0" height="33" fill="var(--texte2)"></rect><text x="273.0" y="215.0" text-anchor="middle" style="font:600 16px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--fond)">600</text><text x="453.0" y="215.0" text-anchor="middle" style="font:600 17px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">600</text><rect x="132" y="246" width="18" height="18" fill="var(--texte2)"></rect><text x="158.0" y="261.0" text-anchor="start" style="font:400 17px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">lancer</text><rect x="268" y="246" width="18" height="18" fill="var(--domaine)"></rect><text x="294.0" y="261.0" text-anchor="start" style="font:400 17px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">garder</text></svg><figcaption>
+<strong>Figure&nbsp;9.1.</strong> Le meilleur coût, selon le nombre de lancements.
+</figcaption></figure>
+<p>Le meilleur plan lance en semaines 1, 2 et 4. Il fabrique 40, puis 90, puis 100 unités. On garde 40 unités pendant la semaine 2, et 40 pendant la semaine 4. Le coût est <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>3</mn><mo>×</mo><mn>120</mn><mo>+</mo><mn>2</mn><mo>×</mo><mo stretchy="false" form="prefix">(</mo><mn>40</mn><mo>+</mo><mn>40</mn><mo stretchy="false" form="postfix">)</mo><mo>=</mo></mrow><annotation encoding="application/x-tex">3\times120+2\times(40+40)=</annotation></semantics></math> <strong>520</strong>.</p>
+<p>Notons <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>d</mi><mi>t</mi></msub><annotation encoding="application/x-tex">d_t</annotation></semantics></math> la vente de la semaine <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>t</mi><annotation encoding="application/x-tex">t</annotation></semantics></math>, <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>f</mi><mo>=</mo><mn>120</mn></mrow><annotation encoding="application/x-tex">f=120</annotation></semantics></math> le coût d’un lancement et <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>h</mi><mo>=</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">h=2</annotation></semantics></math> le coût du stock. On utilise trois variables par semaine&nbsp;:</p>
+<ul>
+<li><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>x</mi><mi>t</mi></msub><mo>≥</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">x_t\ge0</annotation></semantics></math>&nbsp;: la quantité fabriquée&nbsp;;</li>
+<li><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>s</mi><mi>t</mi></msub><mo>≥</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">s_t\ge0</annotation></semantics></math>&nbsp;: le stock à la fin de la semaine&nbsp;;</li>
+<li><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>y</mi><mi>t</mi></msub><annotation encoding="application/x-tex">y_t</annotation></semantics></math>&nbsp;: 1 si l’on lance une fabrication, 0 sinon.</li>
+</ul>
+<div id="defi-mixte" class="definition enonce">
+<p>Définition 9.1 <em>Programme mixte linéaire</em></p>
+<p>Un programme <strong>mixte</strong> contient des variables entières et des variables qui prennent toutes les valeurs. Le plan de production est un exemple&nbsp;: <math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mtable><mtr><mtd columnalign="right" style="text-align: right; padding-right: 0"><mrow><mi mathvariant="normal">min</mi><mo>⁡</mo></mrow><mspace width="0.222em"></mspace></mtd><mtd columnalign="left" style="text-align: left; padding-left: 0"><munder><mo>∑</mo><mi>t</mi></munder><mspace width="0.167em"></mspace><mo stretchy="false" form="prefix">(</mo><mi>f</mi><mspace width="0.167em"></mspace><msub><mi>y</mi><mi>t</mi></msub><mo>+</mo><mi>h</mi><mspace width="0.167em"></mspace><msub><mi>s</mi><mi>t</mi></msub><mo stretchy="false" form="postfix">)</mo><mo>,</mo></mtd></mtr><mtr><mtd columnalign="right" style="text-align: right; padding-right: 0"></mtd><mtd columnalign="left" style="text-align: left; padding-left: 0"><msub><mi>s</mi><mrow><mi>t</mi><mo>−</mo><mn>1</mn></mrow></msub><mo>+</mo><msub><mi>x</mi><mi>t</mi></msub><mo>=</mo><msub><mi>d</mi><mi>t</mi></msub><mo>+</mo><msub><mi>s</mi><mi>t</mi></msub><mo>,</mo><mspace width="2.0em"></mspace><msub><mi>x</mi><mi>t</mi></msub><mo>≤</mo><mi>M</mi><mspace width="0.167em"></mspace><msub><mi>y</mi><mi>t</mi></msub><mo>,</mo></mtd></mtr></mtable><annotation encoding="application/x-tex">\begin{aligned}\min\ &amp;\sum_t\,(f\,y_t+h\,s_t),\\&amp;s_{t-1}+x_t=d_t+s_t,\qquad x_t\le M\,y_t,\end{aligned}</annotation></semantics></math> avec <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>s</mi><mn>0</mn></msub><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">s_0=0</annotation></semantics></math>, <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>x</mi><mi>t</mi></msub><mo>,</mo><msub><mi>s</mi><mi>t</mi></msub><mo>≥</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">x_t,s_t\ge0</annotation></semantics></math> et <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>y</mi><mi>t</mi></msub><mo>∈</mo><mo stretchy="false" form="prefix">{</mo><mn>0</mn><mo>,</mo><mn>1</mn><mo stretchy="false" form="postfix">}</mo></mrow><annotation encoding="application/x-tex">y_t\in\{0,1\}</annotation></semantics></math>.</p>
+</div>
+<p>Le nombre <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>M</mi><annotation encoding="application/x-tex">M</annotation></semantics></math> doit être assez grand pour ne gêner aucun bon plan. Ici, <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>M</mi><mo>=</mo><mn>230</mn></mrow><annotation encoding="application/x-tex">M=230</annotation></semantics></math> suffit&nbsp;: on ne fabrique jamais plus que le total.</p>
+</section>
+<section id="propriete" class="level1">
+<h1>Une propriété simple</h1>
+<p>Il y a une infinité de quantités possibles. Heureusement, on peut en oublier presque toutes.</p>
+<div id="th-stock" class="theoreme enonce">
+<p>Théorème 9.2 <em>Lancer seulement quand le stock est vide</em></p>
+<p>Il existe un meilleur plan où l’on ne lance une fabrication que si le stock est vide au début de la semaine.</p>
+</div>
+<div class="preuve enonce">
+<p>Démonstration</p>
+<p>Parmi les meilleurs plans, prenons celui qui a le plus petit stock total. Supposons qu’il lance en semaine <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>t</mi><annotation encoding="application/x-tex">t</annotation></semantics></math> avec un stock <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>s</mi><mrow><mi>t</mi><mo>−</mo><mn>1</mn></mrow></msub><mo>&gt;</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">s_{t-1}&gt;0</annotation></semantics></math>. Soit <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>a</mi><annotation encoding="application/x-tex">a</annotation></semantics></math> la semaine du lancement précédent. Entre <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>a</mi><annotation encoding="application/x-tex">a</annotation></semantics></math> et <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>t</mi><annotation encoding="application/x-tex">t</annotation></semantics></math>, on ne fabrique rien. Le stock diminue donc, et il reste au moins égal à <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>s</mi><mrow><mi>t</mi><mo>−</mo><mn>1</mn></mrow></msub><annotation encoding="application/x-tex">s_{t-1}</annotation></semantics></math> pendant tout ce temps.</p>
+<p>On fabrique <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>q</mi><annotation encoding="application/x-tex">q</annotation></semantics></math> unités de moins en semaine <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>a</mi><annotation encoding="application/x-tex">a</annotation></semantics></math>, et <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>q</mi><annotation encoding="application/x-tex">q</annotation></semantics></math> de plus en semaine <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>t</mi><annotation encoding="application/x-tex">t</annotation></semantics></math>, avec <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>q</mi><annotation encoding="application/x-tex">q</annotation></semantics></math> le plus petit des nombres <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>x</mi><mi>a</mi></msub><annotation encoding="application/x-tex">x_a</annotation></semantics></math> et <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>s</mi><mrow><mi>t</mi><mo>−</mo><mn>1</mn></mrow></msub><annotation encoding="application/x-tex">s_{t-1}</annotation></semantics></math>. Le plan livre toujours tout. Il n’y a pas de lancement de plus. Le coût du stock n’augmente pas, et le stock total diminue. C’est impossible, car on avait pris le plus petit.</p>
+</div>
+<p><strong>Un lot sert donc un nombre entier de semaines.</strong> Si l’on fabrique en semaine 2 et de nouveau en semaine 4, le premier lot sert exactement les semaines 2 et 3. Il suffit de choisir les semaines de lancement. La première est toujours choisie. Avec 5 semaines, il reste <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mn>2</mn><mn>4</mn></msup><mo>=</mo><mn>16</mn></mrow><annotation encoding="application/x-tex">2^4=16</annotation></semantics></math> plans.</p>
+</section>
+<section id="exacte" class="level1">
+<h1>Une méthode rapide et exacte</h1>
+<p>Avec 52 semaines, il y a <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mn>2</mn><mn>51</mn></msup><annotation encoding="application/x-tex">2^{51}</annotation></semantics></math> plans&nbsp;: on ne peut pas tout essayer. Mais on peut avancer semaine par semaine. Notons <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>G</mi><mo stretchy="false" form="prefix">(</mo><mi>t</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">G(t)</annotation></semantics></math> le meilleur coût pour servir les semaines 1 à <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>t</mi><annotation encoding="application/x-tex">t</annotation></semantics></math>, sans stock à la fin.</p>
+<div id="th-exacte" class="theoreme enonce">
+<p>Théorème 9.3 <em>Le meilleur coût, semaine par semaine</em></p>
+<p>On a <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>G</mi><mo stretchy="false" form="prefix">(</mo><mn>0</mn><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">G(0)=0</annotation></semantics></math> et <math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mtable><mtr><mtd columnalign="right" style="text-align: right; padding-right: 0"><mi>G</mi><mo stretchy="false" form="prefix">(</mo><mi>t</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><munder><mi mathvariant="normal">min</mi><mrow><mn>1</mn><mo>≤</mo><mi>a</mi><mo>≤</mo><mi>t</mi></mrow></munder><mo minsize="180%" maxsize="180%" stretchy="true" form="prefix">(</mo></mtd><mtd columnalign="left" style="text-align: left; padding-left: 0"><mi>G</mi><mo stretchy="false" form="prefix">(</mo><mi>a</mi><mo>−</mo><mn>1</mn><mo stretchy="false" form="postfix">)</mo><mo>+</mo><mi>f</mi></mtd></mtr><mtr><mtd columnalign="right" style="text-align: right; padding-right: 0"></mtd><mtd columnalign="left" style="text-align: left; padding-left: 0"><mi>+</mi><munderover><mo>∑</mo><mrow><mi>k</mi><mo>=</mo><mi>a</mi></mrow><mi>t</mi></munderover><mi>h</mi><mspace width="0.167em"></mspace><mo stretchy="false" form="prefix">(</mo><mi>k</mi><mo>−</mo><mi>a</mi><mo stretchy="false" form="postfix">)</mo><mspace width="0.167em"></mspace><msub><mi>d</mi><mi>k</mi></msub><mo minsize="180%" maxsize="180%" stretchy="true" form="postfix">)</mo><mi>.</mi></mtd></mtr></mtable><annotation encoding="application/x-tex">\begin{aligned}G(t)=\min_{1\le a\le t}\Big(&amp;G(a-1)+f\\&amp;+\sum_{k=a}^{t}h\,(k-a)\,d_k\Big).\end{aligned}</annotation></semantics></math></p>
+</div>
+<div class="preuve enonce">
+<p>Démonstration</p>
+<p>Prenons un meilleur plan pour les semaines 1 à <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>t</mi><annotation encoding="application/x-tex">t</annotation></semantics></math>, avec la propriété précédente. Soit <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>a</mi><annotation encoding="application/x-tex">a</annotation></semantics></math> la semaine du dernier lancement. Ce lot sert les semaines <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>a</mi><annotation encoding="application/x-tex">a</annotation></semantics></math> à <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>t</mi><annotation encoding="application/x-tex">t</annotation></semantics></math>. Une unité vendue en semaine <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>k</mi><annotation encoding="application/x-tex">k</annotation></semantics></math> attend <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>k</mi><mo>−</mo><mi>a</mi></mrow><annotation encoding="application/x-tex">k-a</annotation></semantics></math> semaines. C’est la somme de la formule. Avant <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>a</mi><annotation encoding="application/x-tex">a</annotation></semantics></math>, le stock est vide à la fin&nbsp;: le reste du plan coûte au moins <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>G</mi><mo stretchy="false" form="prefix">(</mo><mi>a</mi><mo>−</mo><mn>1</mn><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">G(a-1)</annotation></semantics></math>, et l’on peut atteindre cette valeur. On prend le meilleur <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>a</mi><annotation encoding="application/x-tex">a</annotation></semantics></math>.</p>
+</div>
+<p>Calculons. Chaque case est un choix pour le dernier lancement.</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th style="text-align: left;">Jusqu’à</th>
+<th style="text-align: right;">1</th>
+<th style="text-align: right;">2</th>
+<th style="text-align: right;">3</th>
+<th style="text-align: right;">4</th>
+<th style="text-align: right;">5</th>
+<th style="text-align: right;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>G</mi><mo stretchy="false" form="prefix">(</mo><mi>t</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">G(t)</annotation></semantics></math></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">1</td>
+<td style="text-align: right;"><strong>120</strong></td>
+<td style="text-align: right;"></td>
+<td style="text-align: right;"></td>
+<td style="text-align: right;"></td>
+<td style="text-align: right;"></td>
+<td style="text-align: right;">120</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">2</td>
+<td style="text-align: right;"><strong>220</strong></td>
+<td style="text-align: right;">240</td>
+<td style="text-align: right;"></td>
+<td style="text-align: right;"></td>
+<td style="text-align: right;"></td>
+<td style="text-align: right;">220</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">3</td>
+<td style="text-align: right;">380</td>
+<td style="text-align: right;"><strong>320</strong></td>
+<td style="text-align: right;">340</td>
+<td style="text-align: right;"></td>
+<td style="text-align: right;"></td>
+<td style="text-align: right;">320</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">4</td>
+<td style="text-align: right;">740</td>
+<td style="text-align: right;">560</td>
+<td style="text-align: right;">460</td>
+<td style="text-align: right;"><strong>440</strong></td>
+<td style="text-align: right;"></td>
+<td style="text-align: right;">440</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">5</td>
+<td style="text-align: right;">1&nbsp;060</td>
+<td style="text-align: right;">800</td>
+<td style="text-align: right;">620</td>
+<td style="text-align: right;"><strong>520</strong></td>
+<td style="text-align: right;">560</td>
+<td style="text-align: right;">520</td>
+</tr>
+</tbody>
+</table>
+<p>Prenons la semaine 5, avec un dernier lancement en semaine 4. On paie <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>G</mi><mo stretchy="false" form="prefix">(</mo><mn>3</mn><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mn>320</mn></mrow><annotation encoding="application/x-tex">G(3)=320</annotation></semantics></math>, puis le lancement, 120, puis 40 unités gardées une semaine, 80. Le total est 520.</p>
+<p><strong>Relire le plan.</strong> Le dernier lot part en semaine 4 et sert les semaines 4 et 5. Il reste à servir les semaines 1 à 3. Le meilleur choix lance en semaine 2. Il reste la semaine 1. On retrouve les lancements 1, 2 et 4.</p>
+<p>Pour <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>n</mi><annotation encoding="application/x-tex">n</annotation></semantics></math> semaines, il y a seulement <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mfrac><mrow><mi>n</mi><mo stretchy="false" form="prefix">(</mo><mi>n</mi><mo>+</mo><mn>1</mn><mo stretchy="false" form="postfix">)</mo></mrow><mn>2</mn></mfrac><annotation encoding="application/x-tex">\frac{n(n+1)}2</annotation></semantics></math> cases. Avec 52 semaines, cela fait 1&nbsp;378 cases, au lieu de deux millions de milliards de plans.</p>
+</section>
+<section id="regle" class="level1">
+<h1>Une règle pressée</h1>
+<p>Beaucoup d’ateliers utilisent une règle plus simple. On agrandit le lot, semaine après semaine, tant que le <strong>coût moyen par semaine</strong> n’augmente pas.</p>
+<ul>
+<li><strong>Semaine 1.</strong> Pour une semaine&nbsp;: 120. Pour deux&nbsp;: <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mfrac><mrow><mn>120</mn><mo>+</mo><mn>100</mn></mrow><mn>2</mn></mfrac><mo>=</mo><mn>110</mn></mrow><annotation encoding="application/x-tex">\frac{120+100}2=110</annotation></semantics></math>. Pour trois&nbsp;: <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mfrac><mn>380</mn><mn>3</mn></mfrac><mo>≈</mo><mtext mathvariant="normal">126,7</mtext></mrow><annotation encoding="application/x-tex">\frac{380}3\approx\text{126,7}</annotation></semantics></math>. On s’arrête à deux semaines.</li>
+<li><strong>Semaine 3.</strong> Pour une semaine&nbsp;: 120. Pour deux&nbsp;: <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mfrac><mrow><mn>120</mn><mo>+</mo><mn>120</mn></mrow><mn>2</mn></mfrac><mo>=</mo><mn>120</mn></mrow><annotation encoding="application/x-tex">\frac{120+120}2=120</annotation></semantics></math>. Pour trois&nbsp;: <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mfrac><mn>400</mn><mn>3</mn></mfrac><mo>≈</mo><mtext mathvariant="normal">133,3</mtext></mrow><annotation encoding="application/x-tex">\frac{400}3\approx\text{133,3}</annotation></semantics></math>. On s’arrête à deux semaines.</li>
+<li><strong>Semaine 5.</strong> Il reste une semaine.</li>
+</ul>
+<p>La règle lance en semaines 1, 3 et 5, pour <strong>580</strong>. C’est 60 de trop, soit 12&nbsp;%. Elle décide sans regarder la suite. La méthode exacte est presque aussi rapide.</p>
+<figure id="" class="figure"><svg xmlns="http://www.w3.org/2000/svg" class="fig" viewbox="0 0 760 190" role="img" aria-label="La règle fait trois lots de 90, 100 et 40 ; le meilleur plan fait 40, 90 et 100"><text x="223.0" y="24.0" text-anchor="middle" style="font:400 16px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte2)">semaine 1</text><text x="335.0" y="24.0" text-anchor="middle" style="font:400 16px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte2)">semaine 2</text><text x="447.0" y="24.0" text-anchor="middle" style="font:400 16px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte2)">semaine 3</text><text x="559.0" y="24.0" text-anchor="middle" style="font:400 16px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte2)">semaine 4</text><text x="671.0" y="24.0" text-anchor="middle" style="font:400 16px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte2)">semaine 5</text><text x="150.0" y="68.0" text-anchor="end" style="font:600 18px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">la règle</text><text x="150.0" y="90.0" text-anchor="end" style="font:400 17px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte2)">580</text><rect x="172" y="42" width="218" height="56" fill="var(--texte2)"></rect><text x="281.0" y="77.0" text-anchor="middle" style="font:600 20px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--fond)">90</text><rect x="396" y="42" width="218" height="56" fill="var(--texte2)"></rect><text x="505.0" y="77.0" text-anchor="middle" style="font:600 20px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--fond)">100</text><rect x="620" y="42" width="106" height="56" fill="var(--texte2)"></rect><text x="673.0" y="77.0" text-anchor="middle" style="font:600 20px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--fond)">40</text><text x="150.0" y="150.0" text-anchor="end" style="font:600 18px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">le meilleur</text><text x="150.0" y="172.0" text-anchor="end" style="font:400 17px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte2)">520</text><rect x="172" y="124" width="106" height="56" fill="var(--domaine)"></rect><text x="225.0" y="159.0" text-anchor="middle" style="font:600 20px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--fond)">40</text><rect x="284" y="124" width="218" height="56" fill="var(--domaine)"></rect><text x="393.0" y="159.0" text-anchor="middle" style="font:600 20px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--fond)">90</text><rect x="508" y="124" width="218" height="56" fill="var(--domaine)"></rect><text x="617.0" y="159.0" text-anchor="middle" style="font:600 20px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--fond)">100</text></svg><figcaption>
+<strong>Figure&nbsp;9.2.</strong> Les lots de la règle, et les meilleurs lots.
+</figcaption></figure>
+</section>
+<section id="grand-m" class="level1">
+<h1>Le danger du grand <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>M</mi><annotation encoding="application/x-tex">M</annotation></semantics></math></h1>
+<p>La méthode exacte est parfaite ici. Mais une vraie usine a plusieurs produits et des machines communes. On utilise alors un logiciel, et la qualité du modèle compte. Regardons la relaxation&nbsp;: <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>y</mi><mi>t</mi></msub><annotation encoding="application/x-tex">y_t</annotation></semantics></math> peut être une fraction.</p>
+<div id="prop-m" class="proposition enonce">
+<p>Proposition 9.4 <em>La limite avec un grand M</em></p>
+<p>Avec <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>x</mi><mi>t</mi></msub><mo>≤</mo><mi>M</mi><mspace width="0.167em"></mspace><msub><mi>y</mi><mi>t</mi></msub></mrow><annotation encoding="application/x-tex">x_t\le M\,y_t</annotation></semantics></math> pour chaque semaine, la limite de la relaxation est <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>f</mi><mo>×</mo><mstyle displaystyle="true"><mfrac><mrow><msub><mo>∑</mo><mi>t</mi></msub><msub><mi>d</mi><mi>t</mi></msub></mrow><mi>M</mi></mfrac></mstyle></mrow><annotation encoding="application/x-tex">f\times\dfrac{\sum_td_t}{M}</annotation></semantics></math>, si <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>M</mi><annotation encoding="application/x-tex">M</annotation></semantics></math> est au moins égal à chaque vente.</p>
+</div>
+<div class="preuve enonce">
+<p>Démonstration</p>
+<p>Dans la relaxation, <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>y</mi><mi>t</mi></msub><mo>≥</mo><mfrac><msub><mi>x</mi><mi>t</mi></msub><mi>M</mi></mfrac></mrow><annotation encoding="application/x-tex">y_t\ge\frac{x_t}M</annotation></semantics></math>. On fabrique au moins <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mo>∑</mo><mi>t</mi></msub><msub><mi>d</mi><mi>t</mi></msub></mrow><annotation encoding="application/x-tex">\sum_td_t</annotation></semantics></math> en tout. Le coût des lancements est donc au moins <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>f</mi><mfrac><mrow><msub><mo>∑</mo><mi>t</mi></msub><msub><mi>d</mi><mi>t</mi></msub></mrow><mi>M</mi></mfrac></mrow><annotation encoding="application/x-tex">f\frac{\sum_td_t}M</annotation></semantics></math>, et le stock ne coûte pas moins de 0. On atteint cette valeur&nbsp;: on fabrique <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>x</mi><mi>t</mi></msub><mo>=</mo><msub><mi>d</mi><mi>t</mi></msub></mrow><annotation encoding="application/x-tex">x_t=d_t</annotation></semantics></math>, sans stock, avec <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>y</mi><mi>t</mi></msub><mo>=</mo><mfrac><msub><mi>d</mi><mi>t</mi></msub><mi>M</mi></mfrac></mrow><annotation encoding="application/x-tex">y_t=\frac{d_t}M</annotation></semantics></math>.</p>
+</div>
+<ul>
+<li>Avec <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>M</mi><mo>=</mo><mn>2</mn><mspace width="0.167em"></mspace><mn>300</mn></mrow><annotation encoding="application/x-tex">M=2\,300</annotation></semantics></math>, «&nbsp;pour être sûr&nbsp;», la limite est <strong>12</strong>.</li>
+<li>Avec <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>M</mi><mo>=</mo><mn>230</mn></mrow><annotation encoding="application/x-tex">M=230</annotation></semantics></math>, elle est <strong>120</strong>. Le vrai minimum est 520.</li>
+</ul>
+<p>On peut choisir un <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>M</mi><annotation encoding="application/x-tex">M</annotation></semantics></math> pour chaque semaine. En semaine 4, il est inutile de fabriquer plus que <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>60</mn><mo>+</mo><mn>40</mn><mo>=</mo><mn>100</mn></mrow><annotation encoding="application/x-tex">60+40=100</annotation></semantics></math>. On prend donc 230, 190, 140, 100 et 40. La limite monte à <strong>278,73</strong>. C’est mieux, mais c’est encore loin.</p>
+<div class="attention enonce">
+<p>Attention <em>Le plus petit M possible</em></p>
+<p>Un <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>M</mi><annotation encoding="application/x-tex">M</annotation></semantics></math> trop grand donne un modèle juste, mais une limite presque nulle. Le logiciel étudie alors beaucoup de cas pour rien. De plus, un très grand <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>M</mi><annotation encoding="application/x-tex">M</annotation></semantics></math> peut tromper l’ordinateur&nbsp;: un lancement de 0,000001 semble nul, et pourtant il permet de fabriquer. Cherchez toujours le plus petit <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>M</mi><annotation encoding="application/x-tex">M</annotation></semantics></math> qui ne refuse aucun bon plan.</p>
+</div>
+</section>
+<section id="ecriture" class="level1">
+<h1>Une meilleure écriture</h1>
+<p>Au chapitre 2, un lien par livraison donnait une meilleure limite qu’un lien par dépôt. Faisons la même chose ici. <strong>Une semaine de production est comme un dépôt. Une semaine de vente est comme une commune.</strong></p>
+<p>Notons <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>w</mi><mrow><mi>a</mi><mi>t</mi></mrow></msub><annotation encoding="application/x-tex">w_{at}</annotation></semantics></math> la part de la vente de la semaine <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>t</mi><annotation encoding="application/x-tex">t</annotation></semantics></math> qui est fabriquée en semaine <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>a</mi><mo>≤</mo><mi>t</mi></mrow><annotation encoding="application/x-tex">a\le t</annotation></semantics></math>. Garder cette vente coûte <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>h</mi><mspace width="0.167em"></mspace><mo stretchy="false" form="prefix">(</mo><mi>t</mi><mo>−</mo><mi>a</mi><mo stretchy="false" form="postfix">)</mo><mspace width="0.167em"></mspace><msub><mi>d</mi><mi>t</mi></msub></mrow><annotation encoding="application/x-tex">h\,(t-a)\,d_t</annotation></semantics></math>. Le modèle devient <math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mtable><mtr><mtd columnalign="right" style="text-align: right; padding-right: 0"><mrow><mi mathvariant="normal">min</mi><mo>⁡</mo></mrow><mspace width="0.222em"></mspace></mtd><mtd columnalign="left" style="text-align: left; padding-left: 0"><munder><mo>∑</mo><mi>a</mi></munder><mi>f</mi><mspace width="0.167em"></mspace><msub><mi>y</mi><mi>a</mi></msub><mo>+</mo><munder><mo>∑</mo><mrow><mi>a</mi><mo>≤</mo><mi>t</mi></mrow></munder><mi>h</mi><mspace width="0.167em"></mspace><mo stretchy="false" form="prefix">(</mo><mi>t</mi><mo>−</mo><mi>a</mi><mo stretchy="false" form="postfix">)</mo><mspace width="0.167em"></mspace><msub><mi>d</mi><mi>t</mi></msub><mspace width="0.167em"></mspace><msub><mi>w</mi><mrow><mi>a</mi><mi>t</mi></mrow></msub><mo>,</mo></mtd></mtr><mtr><mtd columnalign="right" style="text-align: right; padding-right: 0"></mtd><mtd columnalign="left" style="text-align: left; padding-left: 0"><munder><mo>∑</mo><mrow><mi>a</mi><mo>≤</mo><mi>t</mi></mrow></munder><msub><mi>w</mi><mrow><mi>a</mi><mi>t</mi></mrow></msub><mo>=</mo><mn>1</mn><mo>,</mo><mspace width="2.0em"></mspace><mn>0</mn><mo>≤</mo><msub><mi>w</mi><mrow><mi>a</mi><mi>t</mi></mrow></msub><mo>≤</mo><msub><mi>y</mi><mi>a</mi></msub><mi>.</mi></mtd></mtr></mtable><annotation encoding="application/x-tex">\begin{aligned}\min\ &amp;\sum_af\,y_a+\sum_{a\le t}h\,(t-a)\,d_t\,w_{at},\\&amp;\sum_{a\le t}w_{at}=1,\qquad 0\le w_{at}\le y_a .\end{aligned}</annotation></semantics></math></p>
+<p>Il y a plus de variables&nbsp;: 15 parts, au lieu de 10 quantités et stocks. Mais la relaxation de ce modèle est remarquable.</p>
+<div id="th-parfait" class="theoreme enonce">
+<p>Théorème 9.5 <em>Une limite parfaite</em></p>
+<p>La limite de la relaxation de ce modèle est égale au minimum entier <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>G</mi><mo stretchy="false" form="prefix">(</mo><mi>n</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">G(n)</annotation></semantics></math>.</p>
+</div>
+<div class="preuve enonce">
+<p>Démonstration</p>
+<p>On suppose chaque vente positive. On donne à la semaine <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>t</mi><annotation encoding="application/x-tex">t</annotation></semantics></math> le prix <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>v</mi><mi>t</mi></msub><mo>=</mo><mi>G</mi><mo stretchy="false" form="prefix">(</mo><mi>t</mi><mo stretchy="false" form="postfix">)</mo><mo>−</mo><mi>G</mi><mo stretchy="false" form="prefix">(</mo><mi>t</mi><mo>−</mo><mn>1</mn><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">v_t=G(t)-G(t-1)</annotation></semantics></math>. La somme des prix est <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>G</mi><mo stretchy="false" form="prefix">(</mo><mi>n</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">G(n)</annotation></semantics></math>. D’après le chapitre 2, il suffit de montrer que chaque semaine de production <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>a</mi><annotation encoding="application/x-tex">a</annotation></semantics></math> gagne au plus <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>f</mi><annotation encoding="application/x-tex">f</annotation></semantics></math>&nbsp;: <math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><munder><mo>∑</mo><mrow><mi>t</mi><mo>≥</mo><mi>a</mi></mrow></munder><mrow><mi mathvariant="normal">max</mi><mo>⁡</mo></mrow><mo minsize="120%" maxsize="120%" stretchy="true" form="prefix">(</mo><mn>0</mn><mo>,</mo><mspace width="0.278em"></mspace><msub><mi>v</mi><mi>t</mi></msub><mo>−</mo><mi>h</mi><mspace width="0.167em"></mspace><mo stretchy="false" form="prefix">(</mo><mi>t</mi><mo>−</mo><mi>a</mi><mo stretchy="false" form="postfix">)</mo><mspace width="0.167em"></mspace><msub><mi>d</mi><mi>t</mi></msub><mo minsize="120%" maxsize="120%" stretchy="true" form="postfix">)</mo><mo>≤</mo><mi>f</mi><mi>.</mi></mrow><annotation encoding="application/x-tex">\sum_{t\ge a}\max\big(0,\;v_t-h\,(t-a)\,d_t\big)\le f .</annotation></semantics></math></p>
+<p><em>Les gains positifs se suivent.</em> Posons <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>r</mi><mi>t</mi></msub><mo>=</mo><mfrac><msub><mi>v</mi><mi>t</mi></msub><msub><mi>d</mi><mi>t</mi></msub></mfrac><mo>−</mo><mi>h</mi><mspace width="0.167em"></mspace><mi>t</mi></mrow><annotation encoding="application/x-tex">r_t=\frac{v_t}{d_t}-h\,t</annotation></semantics></math>. Le gain de la semaine <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>t</mi><annotation encoding="application/x-tex">t</annotation></semantics></math> est positif quand <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>r</mi><mi>t</mi></msub><mo>&gt;</mo><mi>−</mi><mi>h</mi><mspace width="0.167em"></mspace><mi>a</mi></mrow><annotation encoding="application/x-tex">r_t&gt;-h\,a</annotation></semantics></math>. Montrons que <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>r</mi><mi>t</mi></msub><annotation encoding="application/x-tex">r_t</annotation></semantics></math> ne monte jamais. Soit <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>b</mi><annotation encoding="application/x-tex">b</annotation></semantics></math> le dernier lancement d’un meilleur plan pour les semaines 1 à <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>t</mi><annotation encoding="application/x-tex">t</annotation></semantics></math>. Si <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>b</mi><mo>&lt;</mo><mi>t</mi></mrow><annotation encoding="application/x-tex">b&lt;t</annotation></semantics></math>, on enlève la vente <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>t</mi><annotation encoding="application/x-tex">t</annotation></semantics></math> de ce lot, donc <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>v</mi><mi>t</mi></msub><mo>≥</mo><mi>h</mi><mo stretchy="false" form="prefix">(</mo><mi>t</mi><mo>−</mo><mi>b</mi><mo stretchy="false" form="postfix">)</mo><msub><mi>d</mi><mi>t</mi></msub></mrow><annotation encoding="application/x-tex">v_t\ge h(t-b)d_t</annotation></semantics></math>. Si <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>b</mi><mo>=</mo><mi>t</mi></mrow><annotation encoding="application/x-tex">b=t</annotation></semantics></math>, alors <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>v</mi><mi>t</mi></msub><mo>=</mo><mi>f</mi><mo>≥</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">v_t=f\ge0</annotation></semantics></math>. Dans les deux cas, <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>r</mi><mi>t</mi></msub><mo>≥</mo><mi>−</mi><mi>h</mi><mspace width="0.167em"></mspace><mi>b</mi></mrow><annotation encoding="application/x-tex">r_t\ge-h\,b</annotation></semantics></math>. On peut aussi ajouter la vente <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>t</mi><mo>+</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">t+1</annotation></semantics></math> au même lot, donc <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>v</mi><mrow><mi>t</mi><mo>+</mo><mn>1</mn></mrow></msub><mo>≤</mo><mi>h</mi><mo stretchy="false" form="prefix">(</mo><mi>t</mi><mo>+</mo><mn>1</mn><mo>−</mo><mi>b</mi><mo stretchy="false" form="postfix">)</mo><msub><mi>d</mi><mrow><mi>t</mi><mo>+</mo><mn>1</mn></mrow></msub></mrow><annotation encoding="application/x-tex">v_{t+1}\le h(t+1-b)d_{t+1}</annotation></semantics></math>, et <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>r</mi><mrow><mi>t</mi><mo>+</mo><mn>1</mn></mrow></msub><mo>≤</mo><mi>−</mi><mi>h</mi><mspace width="0.167em"></mspace><mi>b</mi></mrow><annotation encoding="application/x-tex">r_{t+1}\le-h\,b</annotation></semantics></math>. Ainsi <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>r</mi><mrow><mi>t</mi><mo>+</mo><mn>1</mn></mrow></msub><mo>≤</mo><msub><mi>r</mi><mi>t</mi></msub></mrow><annotation encoding="application/x-tex">r_{t+1}\le r_t</annotation></semantics></math>.</p>
+<p><em>On additionne.</em> Pour une semaine <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>a</mi><annotation encoding="application/x-tex">a</annotation></semantics></math>, les gains positifs sont donc ceux des semaines <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>a</mi><annotation encoding="application/x-tex">a</annotation></semantics></math> à <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>c</mi><annotation encoding="application/x-tex">c</annotation></semantics></math>, pour un certain <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>c</mi><annotation encoding="application/x-tex">c</annotation></semantics></math>. Leur somme est <math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>G</mi><mo stretchy="false" form="prefix">(</mo><mi>c</mi><mo stretchy="false" form="postfix">)</mo><mo>−</mo><mi>G</mi><mo stretchy="false" form="prefix">(</mo><mi>a</mi><mo>−</mo><mn>1</mn><mo stretchy="false" form="postfix">)</mo><mo>−</mo><munderover><mo>∑</mo><mrow><mi>t</mi><mo>=</mo><mi>a</mi></mrow><mi>c</mi></munderover><mi>h</mi><mspace width="0.167em"></mspace><mo stretchy="false" form="prefix">(</mo><mi>t</mi><mo>−</mo><mi>a</mi><mo stretchy="false" form="postfix">)</mo><mspace width="0.167em"></mspace><msub><mi>d</mi><mi>t</mi></msub><mi>.</mi></mrow><annotation encoding="application/x-tex">G(c)-G(a-1)-\sum_{t=a}^{c}h\,(t-a)\,d_t .</annotation></semantics></math> D’après la formule de <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>G</mi><mo stretchy="false" form="prefix">(</mo><mi>c</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">G(c)</annotation></semantics></math>, avec un dernier lancement en <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>a</mi><annotation encoding="application/x-tex">a</annotation></semantics></math>, ce nombre est au plus <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>f</mi><annotation encoding="application/x-tex">f</annotation></semantics></math>.</p>
+</div>
+<p>Ici, les prix sont <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>120</mn><annotation encoding="application/x-tex">120</annotation></semantics></math>, <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>100</mn><annotation encoding="application/x-tex">100</annotation></semantics></math>, <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>100</mn><annotation encoding="application/x-tex">100</annotation></semantics></math>, <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>120</mn><annotation encoding="application/x-tex">120</annotation></semantics></math> et <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>80</mn><annotation encoding="application/x-tex">80</annotation></semantics></math>. Ils se lisent dans le tableau de la section 3. Vérifions-les.</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th style="text-align: left;">Production</th>
+<th style="text-align: left;">Gains positifs</th>
+<th style="text-align: right;">Total</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">semaine 1</td>
+<td style="text-align: left;">120</td>
+<td style="text-align: right;">120</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">semaine 2</td>
+<td style="text-align: left;">100 + (100 − 80)</td>
+<td style="text-align: right;">120</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">semaine 3</td>
+<td style="text-align: left;">100</td>
+<td style="text-align: right;">100</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">semaine 4</td>
+<td style="text-align: left;">120</td>
+<td style="text-align: right;">120</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">semaine 5</td>
+<td style="text-align: left;">80</td>
+<td style="text-align: right;">80</td>
+</tr>
+</tbody>
+</table>
+<p>Par exemple, si l’on fabrique en semaine 2, la vente de la semaine 3 paie 100, et 40 unités gardées une semaine coûtent 80. Il reste 20. Aucun total ne dépasse 120. La somme des prix est 520. <strong>Aucun plan ne coûte moins de 520.</strong></p>
+<figure id="" class="figure"><svg xmlns="http://www.w3.org/2000/svg" class="fig" viewbox="0 0 760 186" role="img" aria-label="Les limites 120, 278,73 et 520, qui est le minimum"><text x="238.0" y="34.0" text-anchor="end" style="font:400 17px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">un seul grand M</text><rect x="252" y="12" width="100.8" height="32" fill="var(--domaine)"></rect><text x="342.8" y="34.0" text-anchor="end" style="font:600 17px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--fond)">120</text><text x="238.0" y="80.0" text-anchor="end" style="font:400 17px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">un M par semaine</text><rect x="252" y="58" width="234.1" height="32" fill="var(--domaine)"></rect><text x="476.1" y="80.0" text-anchor="end" style="font:600 17px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--fond)">278,73</text><text x="238.0" y="126.0" text-anchor="end" style="font:600 17px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">une part par semaine</text><rect x="252" y="104" width="436.8" height="32" fill="var(--optimum)"></rect><text x="678.8" y="126.0" text-anchor="end" style="font:600 17px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--suropt)">520</text><polyline points="252.0,152.0 735.0,152.0" fill="none" stroke="var(--texte)" stroke-width="2" stroke-linejoin="round"></polyline><text x="252.0" y="174.0" text-anchor="middle" style="font:400 16px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">0</text><text x="336.0" y="174.0" text-anchor="middle" style="font:400 16px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">100</text><text x="420.0" y="174.0" text-anchor="middle" style="font:400 16px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">200</text><text x="504.0" y="174.0" text-anchor="middle" style="font:400 16px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">300</text><text x="588.0" y="174.0" text-anchor="middle" style="font:400 16px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">400</text><text x="672.0" y="174.0" text-anchor="middle" style="font:400 16px &quot;IBM Plex Sans&quot;,Arial,sans-serif;fill:var(--texte)">500</text></svg><figcaption>
+<strong>Figure&nbsp;9.3.</strong> Trois écritures du même problème, et trois limites.
+</figcaption></figure>
+</section>
+<section id="coupes" class="level1">
+<h1>Une famille de coupes</h1>
+<p>On peut aussi garder le premier modèle, et lui ajouter des coupes. Commençons par la semaine 5. Ce que l’on fabrique cette semaine-là est vendu tout de suite, ou reste en stock. Si l’on ne lance pas, on ne fabrique rien. Donc <math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>x</mi><mn>5</mn></msub><mo>≤</mo><mn>40</mn><mspace width="0.167em"></mspace><msub><mi>y</mi><mn>5</mn></msub><mo>+</mo><msub><mi>s</mi><mn>5</mn></msub><mi>.</mi></mrow><annotation encoding="application/x-tex">x_5\le40\,y_5+s_5 .</annotation></semantics></math> Dans la relaxation avec <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>M</mi><mo>=</mo><mn>230</mn></mrow><annotation encoding="application/x-tex">M=230</annotation></semantics></math>, on a <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>x</mi><mn>5</mn></msub><mo>=</mo><mn>40</mn></mrow><annotation encoding="application/x-tex">x_5=40</annotation></semantics></math>, <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>s</mi><mn>5</mn></msub><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">s_5=0</annotation></semantics></math> et <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>y</mi><mn>5</mn></msub><mo>=</mo><mfrac><mn>40</mn><mn>230</mn></mfrac></mrow><annotation encoding="application/x-tex">y_5=\frac{40}{230}</annotation></semantics></math>. Le côté droit vaut environ 7. La coupe est violée.</p>
+<div id="th-coupes" class="theoreme enonce">
+<p>Théorème 9.6 <em>Les coupes d'un plan de production</em></p>
+<p>Choisissons une semaine <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>b</mi><annotation encoding="application/x-tex">b</annotation></semantics></math>, et un groupe <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>S</mi><annotation encoding="application/x-tex">S</annotation></semantics></math> de semaines parmi 1 à <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>b</mi><annotation encoding="application/x-tex">b</annotation></semantics></math>. Notons <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>D</mi><mrow><mi>t</mi><mi>b</mi></mrow></msub><mo>=</mo><msub><mi>d</mi><mi>t</mi></msub><mo>+</mo><mi>…</mi><mo>+</mo><msub><mi>d</mi><mi>b</mi></msub></mrow><annotation encoding="application/x-tex">D_{tb}=d_t+\dots+d_b</annotation></semantics></math>. Tout plan respecte <math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><munder><mo>∑</mo><mrow><mi>t</mi><mo>∈</mo><mi>S</mi></mrow></munder><msub><mi>x</mi><mi>t</mi></msub><mo>≤</mo><munder><mo>∑</mo><mrow><mi>t</mi><mo>∈</mo><mi>S</mi></mrow></munder><msub><mi>D</mi><mrow><mi>t</mi><mi>b</mi></mrow></msub><mspace width="0.167em"></mspace><msub><mi>y</mi><mi>t</mi></msub><mo>+</mo><msub><mi>s</mi><mi>b</mi></msub><mi>.</mi></mrow><annotation encoding="application/x-tex">\sum_{t\in S}x_t\le\sum_{t\in S}D_{tb}\,y_t+s_b .</annotation></semantics></math></p>
+</div>
+<div class="preuve enonce">
+<p>Démonstration</p>
+<p>Si aucune semaine de <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>S</mi><annotation encoding="application/x-tex">S</annotation></semantics></math> n’a de lancement, le côté gauche est nul. Sinon, soit <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>a</mi><annotation encoding="application/x-tex">a</annotation></semantics></math> la première semaine de <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>S</mi><annotation encoding="application/x-tex">S</annotation></semantics></math> avec un lancement. Le côté gauche est au plus <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>x</mi><mi>a</mi></msub><mo>+</mo><mi>…</mi><mo>+</mo><msub><mi>x</mi><mi>b</mi></msub></mrow><annotation encoding="application/x-tex">x_a+\dots+x_b</annotation></semantics></math>. Ces unités, avec le stock <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>s</mi><mrow><mi>a</mi><mo>−</mo><mn>1</mn></mrow></msub><annotation encoding="application/x-tex">s_{a-1}</annotation></semantics></math>, servent les ventes de <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>a</mi><annotation encoding="application/x-tex">a</annotation></semantics></math> à <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>b</mi><annotation encoding="application/x-tex">b</annotation></semantics></math>, puis forment le stock <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>s</mi><mi>b</mi></msub><annotation encoding="application/x-tex">s_b</annotation></semantics></math>. Donc <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>x</mi><mi>a</mi></msub><mo>+</mo><mi>…</mi><mo>+</mo><msub><mi>x</mi><mi>b</mi></msub><mo>≤</mo><msub><mi>D</mi><mrow><mi>a</mi><mi>b</mi></mrow></msub><mo>+</mo><msub><mi>s</mi><mi>b</mi></msub></mrow><annotation encoding="application/x-tex">x_a+\dots+x_b\le D_{ab}+s_b</annotation></semantics></math>. Et <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>D</mi><mrow><mi>a</mi><mi>b</mi></mrow></msub><mo>=</mo><msub><mi>D</mi><mrow><mi>a</mi><mi>b</mi></mrow></msub><mspace width="0.167em"></mspace><msub><mi>y</mi><mi>a</mi></msub></mrow><annotation encoding="application/x-tex">D_{ab}=D_{ab}\,y_a</annotation></semantics></math> est un des termes du côté droit.</p>
+</div>
+<p>Il y a beaucoup de groupes <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>S</mi><annotation encoding="application/x-tex">S</annotation></semantics></math>. Mais on trouve vite le plus utile&nbsp;: pour chaque semaine <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>b</mi><annotation encoding="application/x-tex">b</annotation></semantics></math>, on prend les semaines où <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>x</mi><mi>t</mi></msub><mo>&gt;</mo><msub><mi>D</mi><mrow><mi>t</mi><mi>b</mi></mrow></msub><mspace width="0.167em"></mspace><msub><mi>y</mi><mi>t</mi></msub></mrow><annotation encoding="application/x-tex">x_t&gt;D_{tb}\,y_t</annotation></semantics></math>. On ajoute les coupes violées, on recalcule, et l’on recommence.</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th style="text-align: right;">Tour</th>
+<th style="text-align: right;">Coupes ajoutées</th>
+<th style="text-align: right;">Limite</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: right;">départ</td>
+<td style="text-align: right;">–</td>
+<td style="text-align: right;">120</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">5</td>
+<td style="text-align: right;">276,8</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">382,9</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">392,8</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">459,13</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">5</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;"><strong>520</strong></td>
+</tr>
+</tbody>
+</table>
+<p>Avec 16 coupes, la limite atteint le minimum. Les variables <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>y</mi><mi>t</mi></msub><annotation encoding="application/x-tex">y_t</annotation></semantics></math> valent alors 0 ou 1. Les logiciels connaissent cette famille, et l’utilisent sans qu’on le demande.</p>
+</section>
+<section id="machine" class="level1">
+<h1>Une machine a ses limites</h1>
+<p>Jusqu’ici, un lot pouvait avoir toutes les tailles. Voici deux limites fréquentes.</p>
+<section id="un-lot-maximum" class="level2">
+<h2 class="anchored" data-anchor-id="un-lot-maximum">Un lot maximum</h2>
+<p>Supposons qu’une machine fabrique au plus <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>C</mi><annotation encoding="application/x-tex">C</annotation></semantics></math> unités par semaine. On remplace <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>M</mi><annotation encoding="application/x-tex">M</annotation></semantics></math> par <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>C</mi><annotation encoding="application/x-tex">C</annotation></semantics></math>.</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th style="text-align: right;">Lot maximum</th>
+<th style="text-align: right;">Minimum</th>
+<th style="text-align: left;">Lots</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: right;">100</td>
+<td style="text-align: right;">520</td>
+<td style="text-align: left;">40, 90, 0, 100, 0</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">90</td>
+<td style="text-align: right;">560</td>
+<td style="text-align: left;">40, 90, 0, 60, 40</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">80</td>
+<td style="text-align: right;">580</td>
+<td style="text-align: left;">50, 80, 0, 60, 40</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">60</td>
+<td style="text-align: right;">600</td>
+<td style="text-align: left;">40, 50, 40, 60, 40</td>
+</tr>
+</tbody>
+</table>
+<p>Regardez la ligne 80. On fabrique 50 unités en semaine 1, et il en reste 10. Pourtant, on lance encore en semaine 2. <strong>La propriété de la section 2 n’est plus vraie.</strong> En effet, on ne peut plus toujours déplacer des unités vers le lot suivant&nbsp;: il est plein. La méthode de la section 3 ne marche plus telle quelle. Il faut un logiciel, ou une méthode plus lente.</p>
+</section>
+<section id="un-lot-minimum" class="level2">
+<h2 class="anchored" data-anchor-id="un-lot-minimum">Un lot minimum</h2>
+<p>Certaines machines refusent les petits lots. On fabrique zéro, ou au moins <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>m</mi><annotation encoding="application/x-tex">m</annotation></semantics></math> unités. On l’écrit avec la même variable <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>y</mi><mi>t</mi></msub><annotation encoding="application/x-tex">y_t</annotation></semantics></math>&nbsp;: <math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>m</mi><mspace width="0.167em"></mspace><msub><mi>y</mi><mi>t</mi></msub><mo>≤</mo><msub><mi>x</mi><mi>t</mi></msub><mo>≤</mo><mi>M</mi><mspace width="0.167em"></mspace><msub><mi>y</mi><mi>t</mi></msub><mi>.</mi></mrow><annotation encoding="application/x-tex">m\,y_t\le x_t\le M\,y_t .</annotation></semantics></math> Si <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>y</mi><mi>t</mi></msub><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">y_t=0</annotation></semantics></math>, alors <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>x</mi><mi>t</mi></msub><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">x_t=0</annotation></semantics></math>. Si <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>y</mi><mi>t</mi></msub><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">y_t=1</annotation></semantics></math>, alors <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>x</mi><mi>t</mi></msub><annotation encoding="application/x-tex">x_t</annotation></semantics></math> est entre <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>m</mi><annotation encoding="application/x-tex">m</annotation></semantics></math> et <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>M</mi><annotation encoding="application/x-tex">M</annotation></semantics></math>. On dit que <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>x</mi><mi>t</mi></msub><annotation encoding="application/x-tex">x_t</annotation></semantics></math> est <strong>semi-continue</strong>.</p>
+<p>Avec <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>m</mi><mo>=</mo><mn>60</mn></mrow><annotation encoding="application/x-tex">m=60</annotation></semantics></math>, le minimum est 560, avec les lots 60, 70 et 100. On fabrique un peu trop en semaine 1, pour remplir le lot. Là encore, on lance en semaine 2 avec du stock.</p>
+<div class="reperes enonce">
+<p>Repères <em>Soixante ans de lots</em></p>
+<p>En 1958, Harvey Wagner et Thomson Whitin étudient des lots quand la demande change avec le temps <span class="citation" data-cites="wagner1958">(<a href="#ref-wagner1958" role="doc-biblioref">Wagner et Whitin, 1958</a>)</span>. En 1977, Jakob Krarup et Ole Bilde relient la localisation et la taille des lots <span class="citation" data-cites="krarup1977">(<a href="#ref-krarup1977" role="doc-biblioref">Krarup et Bilde, 1977</a>)</span>. En 1980, Michael Florian, Jan Karel Lenstra et Alexander Rinnooy Kan étudient la difficulté de ces problèmes <span class="citation" data-cites="florian1980">(<a href="#ref-florian1980" role="doc-biblioref">Florian et al., 1980</a>)</span>. En 1984, Imre Barany, Tony Van Roy et Laurence Wolsey proposent des écritures fortes, pour plusieurs produits et des machines limitées <span class="citation" data-cites="barany1984">(<a href="#ref-barany1984" role="doc-biblioref">Barany et al., 1984</a>)</span>.</p>
+</div>
+<div class="essai" id="essai"><p class="essai-t">Essayez : quand faut-il lancer ?</p><p id="es-q">Choisissez les semaines de lancement. Chaque lot sert les ventes jusqu’au lancement suivant. Trouvez le plan le moins cher.</p><div id="es-l" style="display:flex;flex-wrap:wrap;gap:.5rem;margin:.7rem 0"></div><div id="es-t"></div><p id="es-lu" aria-live="polite"></p><div id="es-b" style="display:flex;flex-wrap:wrap;gap:.5rem;margin-top:.7rem"></div></div>
+<script src="../../_commun/essai-lots.js"></script>
+</section>
+</section>
+<section id="calcul" class="level1">
+<h1>Vérifier par le calcul</h1>
+<section id="avec-r" class="level2">
+<h2 class="anchored" data-anchor-id="avec-r">Avec R</h2>
+<p>On programme la méthode exacte de la section 3.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a>vente <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="dv">40</span>, <span class="dv">50</span>, <span class="dv">40</span>, <span class="dv">60</span>, <span class="dv">40</span>); n <span class="ot">&lt;-</span> <span class="fu">length</span>(vente)</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>lancer <span class="ot">&lt;-</span> <span class="dv">120</span>; garder <span class="ot">&lt;-</span> <span class="dv">2</span></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="co"># un lot fabrique en semaine a pour les semaines a a b</span></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>lot <span class="ot">&lt;-</span> <span class="cf">function</span>(a, b) {</span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>  t <span class="ot">&lt;-</span> a<span class="sc">:</span>b</span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>  lancer <span class="sc">+</span> <span class="fu">sum</span>(garder <span class="sc">*</span> (t <span class="sc">-</span> a) <span class="sc">*</span> vente[t])</span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a><span class="co"># G[t + 1] : meilleur cout pour les t premieres semaines</span></span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a>G <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="dv">0</span>, <span class="fu">rep</span>(<span class="cn">NA</span>, n)); debut <span class="ot">&lt;-</span> <span class="fu">rep</span>(<span class="cn">NA</span>, n)</span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> (b <span class="cf">in</span> <span class="dv">1</span><span class="sc">:</span>n) {</span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a>  essai <span class="ot">&lt;-</span> <span class="fu">sapply</span>(<span class="dv">1</span><span class="sc">:</span>b, <span class="cf">function</span>(a) G[a] <span class="sc">+</span> <span class="fu">lot</span>(a, b))</span>
+<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a>  G[b <span class="sc">+</span> <span class="dv">1</span>] <span class="ot">&lt;-</span> <span class="fu">min</span>(essai); debut[b] <span class="ot">&lt;-</span> <span class="fu">which.min</span>(essai)</span>
+<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a>  <span class="fu">cat</span>(<span class="st">"semaine"</span>, b, <span class="st">": essais"</span>, essai, <span class="st">" meilleur"</span>, G[b <span class="sc">+</span> <span class="dv">1</span>], <span class="st">"</span><span class="sc">\n</span><span class="st">"</span>)</span>
+<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb1-15"><a href="#cb1-15" aria-hidden="true" tabindex="-1"></a><span class="co"># on relit les lots, du dernier au premier</span></span>
+<span id="cb1-16"><a href="#cb1-16" aria-hidden="true" tabindex="-1"></a>b <span class="ot">&lt;-</span> n</span>
+<span id="cb1-17"><a href="#cb1-17" aria-hidden="true" tabindex="-1"></a><span class="cf">while</span> (b <span class="sc">&gt;</span> <span class="dv">0</span>) {</span>
+<span id="cb1-18"><a href="#cb1-18" aria-hidden="true" tabindex="-1"></a>  a <span class="ot">&lt;-</span> debut[b]</span>
+<span id="cb1-19"><a href="#cb1-19" aria-hidden="true" tabindex="-1"></a>  <span class="fu">cat</span>(<span class="st">"lot en semaine"</span>, a, <span class="st">": quantite"</span>, <span class="fu">sum</span>(vente[a<span class="sc">:</span>b]), <span class="st">"</span><span class="sc">\n</span><span class="st">"</span>)</span>
+<span id="cb1-20"><a href="#cb1-20" aria-hidden="true" tabindex="-1"></a>  b <span class="ot">&lt;-</span> a <span class="sc">-</span> <span class="dv">1</span></span>
+<span id="cb1-21"><a href="#cb1-21" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb1-22"><a href="#cb1-22" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span>(<span class="st">"prix des semaines :"</span>, <span class="fu">diff</span>(G), <span class="st">"</span><span class="sc">\n</span><span class="st">"</span>)</span></code></pre></div><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></div>
+<pre class="sortie">semaine 1 : essais 120  meilleur 120 
+semaine 2 : essais 220 240  meilleur 220 
+semaine 3 : essais 380 320 340  meilleur 320 
+semaine 4 : essais 740 560 460 440  meilleur 440 
+semaine 5 : essais 1060 800 620 520 560  meilleur 520 
+lot en semaine 4 : quantite 100 
+lot en semaine 2 : quantite 90 
+lot en semaine 1 : quantite 40 
+prix des semaines : 120 100 100 120 80 </pre>
+</section>
+<section id="avec-python" class="level2">
+<h2 class="anchored" data-anchor-id="avec-python">Avec Python</h2>
+<p>On écrit le modèle, on change <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>M</mi><annotation encoding="application/x-tex">M</annotation></semantics></math>, puis on ajoute les coupes. À la fin, on essaie un lot maximum et un lot minimum.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> scipy.optimize <span class="im">import</span> Bounds, LinearConstraint, milp</span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a><span class="kw">class</span> Usine:</span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a>    <span class="co">"""Variables : lots x, stocks s, décisions y."""</span></span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a>    <span class="kw">def</span> <span class="fu">__init__</span>(<span class="va">self</span>, vente, lancer<span class="op">=</span><span class="dv">120</span>, garder<span class="op">=</span><span class="dv">2</span>, M<span class="op">=</span><span class="va">None</span>, mini<span class="op">=</span><span class="dv">0</span>):</span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a>        <span class="va">self</span>.d, n <span class="op">=</span> np.array(vente), <span class="bu">len</span>(vente)</span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a>        M <span class="op">=</span> np.broadcast_to(<span class="va">self</span>.d.<span class="bu">sum</span>() <span class="cf">if</span> M <span class="kw">is</span> <span class="va">None</span> <span class="cf">else</span> M, n)</span>
+<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a>        <span class="va">self</span>.n, <span class="va">self</span>.lignes <span class="op">=</span> n, []</span>
+<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a>        <span class="va">self</span>.c <span class="op">=</span> np.r_[np.zeros(n), np.full(n, garder),</span>
+<span id="cb2-10"><a href="#cb2-10" aria-hidden="true" tabindex="-1"></a>                       np.full(n, lancer)]</span>
+<span id="cb2-11"><a href="#cb2-11" aria-hidden="true" tabindex="-1"></a>        <span class="cf">for</span> t <span class="kw">in</span> <span class="bu">range</span>(n):</span>
+<span id="cb2-12"><a href="#cb2-12" aria-hidden="true" tabindex="-1"></a>            x, s, y <span class="op">=</span> np.zeros((<span class="dv">3</span>, n))</span>
+<span id="cb2-13"><a href="#cb2-13" aria-hidden="true" tabindex="-1"></a>            x[t], s[t] <span class="op">=</span> <span class="dv">1</span>, <span class="op">-</span><span class="dv">1</span></span>
+<span id="cb2-14"><a href="#cb2-14" aria-hidden="true" tabindex="-1"></a>            <span class="cf">if</span> t: s[t <span class="op">-</span> <span class="dv">1</span>] <span class="op">=</span> <span class="dv">1</span>              <span class="co"># le stock d'avant</span></span>
+<span id="cb2-15"><a href="#cb2-15" aria-hidden="true" tabindex="-1"></a>            <span class="va">self</span>.ligne(x, s, y, <span class="va">self</span>.d[t], <span class="va">self</span>.d[t])</span>
+<span id="cb2-16"><a href="#cb2-16" aria-hidden="true" tabindex="-1"></a>            x, y <span class="op">=</span> np.eye(n)[t], np.eye(n)[t]</span>
+<span id="cb2-17"><a href="#cb2-17" aria-hidden="true" tabindex="-1"></a>            <span class="va">self</span>.ligne(x, <span class="dv">0</span> <span class="op">*</span> x, <span class="op">-</span>M[t] <span class="op">*</span> y, <span class="op">-</span>np.inf, <span class="dv">0</span>)</span>
+<span id="cb2-18"><a href="#cb2-18" aria-hidden="true" tabindex="-1"></a>            <span class="va">self</span>.ligne(x, <span class="dv">0</span> <span class="op">*</span> x, <span class="op">-</span>mini <span class="op">*</span> y, <span class="dv">0</span>, np.inf)</span>
+<span id="cb2-19"><a href="#cb2-19" aria-hidden="true" tabindex="-1"></a>    <span class="kw">def</span> ligne(<span class="va">self</span>, x, s, y, bas, haut):</span>
+<span id="cb2-20"><a href="#cb2-20" aria-hidden="true" tabindex="-1"></a>        <span class="va">self</span>.lignes.append((np.r_[x, s, y], bas, haut))</span>
+<span id="cb2-21"><a href="#cb2-21" aria-hidden="true" tabindex="-1"></a>    <span class="kw">def</span> calcul(<span class="va">self</span>, entier<span class="op">=</span><span class="va">True</span>):</span>
+<span id="cb2-22"><a href="#cb2-22" aria-hidden="true" tabindex="-1"></a>        n <span class="op">=</span> <span class="va">self</span>.n</span>
+<span id="cb2-23"><a href="#cb2-23" aria-hidden="true" tabindex="-1"></a>        A, bas, haut <span class="op">=</span> <span class="bu">map</span>(np.array, <span class="bu">zip</span>(<span class="op">*</span><span class="va">self</span>.lignes))</span>
+<span id="cb2-24"><a href="#cb2-24" aria-hidden="true" tabindex="-1"></a>        r <span class="op">=</span> milp(<span class="va">self</span>.c, constraints<span class="op">=</span>LinearConstraint(A, bas, haut),</span>
+<span id="cb2-25"><a href="#cb2-25" aria-hidden="true" tabindex="-1"></a>                 bounds<span class="op">=</span>Bounds(<span class="dv">0</span>, np.r_[np.full(<span class="dv">2</span> <span class="op">*</span> n, np.inf),</span>
+<span id="cb2-26"><a href="#cb2-26" aria-hidden="true" tabindex="-1"></a>                                        np.ones(n)]),</span>
+<span id="cb2-27"><a href="#cb2-27" aria-hidden="true" tabindex="-1"></a>                 integrality<span class="op">=</span>entier <span class="op">*</span> np.r_[np.zeros(<span class="dv">2</span> <span class="op">*</span> n),</span>
+<span id="cb2-28"><a href="#cb2-28" aria-hidden="true" tabindex="-1"></a>                                            np.ones(n)])</span>
+<span id="cb2-29"><a href="#cb2-29" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> <span class="bu">round</span>(r.fun, <span class="dv">2</span>), <span class="op">*</span>np.split(r.x, <span class="dv">3</span>)</span>
+<span id="cb2-30"><a href="#cb2-30" aria-hidden="true" tabindex="-1"></a>    <span class="kw">def</span> coupes(<span class="va">self</span>):</span>
+<span id="cb2-31"><a href="#cb2-31" aria-hidden="true" tabindex="-1"></a>        <span class="co">"""Ajoute les coupes violées. Rend leur nombre."""</span></span>
+<span id="cb2-32"><a href="#cb2-32" aria-hidden="true" tabindex="-1"></a>        _, x, s, y <span class="op">=</span> <span class="va">self</span>.calcul(entier<span class="op">=</span><span class="va">False</span>)</span>
+<span id="cb2-33"><a href="#cb2-33" aria-hidden="true" tabindex="-1"></a>        nombre <span class="op">=</span> <span class="dv">0</span></span>
+<span id="cb2-34"><a href="#cb2-34" aria-hidden="true" tabindex="-1"></a>        <span class="cf">for</span> b <span class="kw">in</span> <span class="bu">range</span>(<span class="va">self</span>.n):</span>
+<span id="cb2-35"><a href="#cb2-35" aria-hidden="true" tabindex="-1"></a>            <span class="co"># reste[t] : ventes des semaines t à b</span></span>
+<span id="cb2-36"><a href="#cb2-36" aria-hidden="true" tabindex="-1"></a>            reste <span class="op">=</span> np.cumsum(<span class="va">self</span>.d[b::<span class="op">-</span><span class="dv">1</span>])[::<span class="op">-</span><span class="dv">1</span>]</span>
+<span id="cb2-37"><a href="#cb2-37" aria-hidden="true" tabindex="-1"></a>            S <span class="op">=</span> np.flatnonzero(x[:b <span class="op">+</span> <span class="dv">1</span>] <span class="op">&gt;</span> reste <span class="op">*</span> y[:b <span class="op">+</span> <span class="dv">1</span>] <span class="op">+</span> <span class="fl">1e-7</span>)</span>
+<span id="cb2-38"><a href="#cb2-38" aria-hidden="true" tabindex="-1"></a>            <span class="cf">if</span> x[S].<span class="bu">sum</span>() <span class="op">&gt;</span> reste[S] <span class="op">@</span> y[S] <span class="op">+</span> s[b] <span class="op">+</span> <span class="fl">1e-6</span>:</span>
+<span id="cb2-39"><a href="#cb2-39" aria-hidden="true" tabindex="-1"></a>                u, v <span class="op">=</span> np.zeros((<span class="dv">2</span>, <span class="va">self</span>.n))</span>
+<span id="cb2-40"><a href="#cb2-40" aria-hidden="true" tabindex="-1"></a>                u[S], v[S] <span class="op">=</span> <span class="dv">1</span>, <span class="op">-</span>reste[S]</span>
+<span id="cb2-41"><a href="#cb2-41" aria-hidden="true" tabindex="-1"></a>                <span class="va">self</span>.ligne(u, <span class="op">-</span>np.eye(<span class="va">self</span>.n)[b], v, <span class="op">-</span>np.inf, <span class="dv">0</span>)</span>
+<span id="cb2-42"><a href="#cb2-42" aria-hidden="true" tabindex="-1"></a>                nombre <span class="op">+=</span> <span class="dv">1</span></span>
+<span id="cb2-43"><a href="#cb2-43" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> nombre</span>
+<span id="cb2-44"><a href="#cb2-44" aria-hidden="true" tabindex="-1"></a>vente <span class="op">=</span> [<span class="dv">40</span>, <span class="dv">50</span>, <span class="dv">40</span>, <span class="dv">60</span>, <span class="dv">40</span>]</span>
+<span id="cb2-45"><a href="#cb2-45" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> M <span class="kw">in</span> (<span class="dv">2300</span>, <span class="dv">230</span>, [<span class="dv">230</span>, <span class="dv">190</span>, <span class="dv">140</span>, <span class="dv">100</span>, <span class="dv">40</span>]):</span>
+<span id="cb2-46"><a href="#cb2-46" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="st">"M ="</span>, M, <span class="st">": limite"</span>, Usine(vente, M<span class="op">=</span>M).calcul(<span class="va">False</span>)[<span class="dv">0</span>])</span>
+<span id="cb2-47"><a href="#cb2-47" aria-hidden="true" tabindex="-1"></a>u <span class="op">=</span> Usine(vente)</span>
+<span id="cb2-48"><a href="#cb2-48" aria-hidden="true" tabindex="-1"></a><span class="cf">while</span> k <span class="op">:=</span> u.coupes():</span>
+<span id="cb2-49"><a href="#cb2-49" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(k, <span class="st">"coupes : limite"</span>, u.calcul(<span class="va">False</span>)[<span class="dv">0</span>])</span>
+<span id="cb2-50"><a href="#cb2-50" aria-hidden="true" tabindex="-1"></a>z, x, <span class="op">*</span>_ <span class="op">=</span> u.calcul()</span>
+<span id="cb2-51"><a href="#cb2-51" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"minimum :"</span>, z, <span class="st">" lots :"</span>, x.<span class="bu">round</span>() <span class="op">+</span> <span class="dv">0</span>)</span>
+<span id="cb2-52"><a href="#cb2-52" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> nom, options <span class="kw">in</span> ((<span class="st">"au plus 90"</span>, <span class="bu">dict</span>(M<span class="op">=</span><span class="dv">90</span>)),</span>
+<span id="cb2-53"><a href="#cb2-53" aria-hidden="true" tabindex="-1"></a>                     (<span class="st">"au plus 80"</span>, <span class="bu">dict</span>(M<span class="op">=</span><span class="dv">80</span>)),</span>
+<span id="cb2-54"><a href="#cb2-54" aria-hidden="true" tabindex="-1"></a>                     (<span class="st">"au moins 60"</span>, <span class="bu">dict</span>(mini<span class="op">=</span><span class="dv">60</span>))):</span>
+<span id="cb2-55"><a href="#cb2-55" aria-hidden="true" tabindex="-1"></a>    z, x, <span class="op">*</span>_ <span class="op">=</span> Usine(vente, <span class="op">**</span>options).calcul()</span>
+<span id="cb2-56"><a href="#cb2-56" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(nom, <span class="st">": minimum"</span>, z, <span class="st">" lots :"</span>, x.<span class="bu">round</span>() <span class="op">+</span> <span class="dv">0</span>)</span></code></pre></div><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></div>
+<pre class="sortie">M = 2300 : limite 12.0
+M = 230 : limite 120.0
+M = [230, 190, 140, 100, 40] : limite 278.73
+5 coupes : limite 276.8
+4 coupes : limite 382.9
+3 coupes : limite 392.8
+2 coupes : limite 459.13
+2 coupes : limite 520.0
+minimum : 520.0  lots : [ 40.  90.   0. 100.   0.]
+au plus 90 : minimum 560.0  lots : [40. 90.  0. 60. 40.]
+au plus 80 : minimum 580.0  lots : [50. 80.  0. 60. 40.]
+au moins 60 : minimum 560.0  lots : [ 60.  70.   0. 100.   0.]</pre>
+<p>On retrouve les nombres des sections 3, 5, 7 et 8.</p>
+</section>
+</section>
+<section id="synthese" class="level1">
+<h1>Synthèse</h1>
+<div class="retenir enonce">
+<p>À retenir</p>
+<ul>
+<li>Un modèle mixte contient des quantités et des décisions.</li>
+<li>Sans limite de machine, on lance seulement quand le stock est vide.</li>
+<li>La méthode exacte avance semaine par semaine. Elle est rapide.</li>
+<li>Le plus petit <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>M</mi><annotation encoding="application/x-tex">M</annotation></semantics></math> possible donne la meilleure limite. Un <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>M</mi><annotation encoding="application/x-tex">M</annotation></semantics></math> énorme ne donne rien.</li>
+<li>Une écriture plus longue peut donner une limite parfaite.</li>
+<li>On peut aussi garder le modèle court, et ajouter des coupes.</li>
+<li>Avec un lot maximum ou un lot minimum, la propriété simple disparaît.</li>
+</ul>
+</div>
+<p>Le chapitre 10 termine le volume. Les coûts ne sont plus toujours des lignes droites&nbsp;: remises, heures supplémentaires, risques. On garde les décisions «&nbsp;oui ou non&nbsp;», et l’on ajoute des courbes.</p>
+</section>
+<section id="exercices" class="level1">
+<h1>Questions et exercices</h1>
+<section id="questions-de-compréhension" class="level2">
+<h2 class="anchored" data-anchor-id="questions-de-compréhension">Questions de compréhension</h2>
+<ol type="1">
+<li>Pourquoi un modèle de production est-il «&nbsp;mixte&nbsp;»&nbsp;?</li>
+<li>Pourquoi un lot sert-il un nombre entier de semaines&nbsp;?</li>
+<li>Pourquoi la règle du coût moyen peut-elle se tromper&nbsp;?</li>
+<li>Pourquoi un <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>M</mi><annotation encoding="application/x-tex">M</annotation></semantics></math> très grand est-il dangereux&nbsp;?</li>
+<li>Que change un lot maximum&nbsp;?</li>
+</ol>
+</section>
+<section id="exercices-1" class="level2">
+<h2 class="anchored" data-anchor-id="exercices-1">Exercices</h2>
+<div class="exercice enonce">
+<p>Exercice 9.1 <em>Facile</em></p>
+<p><strong>Calculer un plan.</strong> Dans l’exemple du cours, on lance en semaines 1, 3 et 4. Chaque lot sert les ventes jusqu’au lancement suivant.</p>
+<ol type="1">
+<li>Quelle quantité fabrique-t-on à chaque lancement&nbsp;?</li>
+<li>Quel est le stock à la fin de chaque semaine&nbsp;?</li>
+<li>Calculez le coût. Comparez avec 520.</li>
+</ol>
+</div>
+<div class="exercice enonce">
+<p>Exercice 9.2 <em>Facile</em></p>
+<p><strong>Trois semaines.</strong> On regarde seulement les trois premières semaines du cours&nbsp;: 40, 50 et 40.</p>
+<ol type="1">
+<li>Écrivez tous les plans où un lot sert un nombre entier de semaines.</li>
+<li>Calculez leur coût.</li>
+<li>Retrouvez la valeur <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>G</mi><mo stretchy="false" form="prefix">(</mo><mn>3</mn><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mn>320</mn></mrow><annotation encoding="application/x-tex">G(3)=320</annotation></semantics></math>.</li>
+</ol>
+</div>
+<div class="exercice enonce">
+<p>Exercice 9.3 <em>Facile</em></p>
+<p><strong>Une petite usine.</strong> Les ventes sont 20, 30 et 10. Un lancement coûte 50. Garder une unité une semaine coûte 1.</p>
+<ol type="1">
+<li>Calculez <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>G</mi><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">G(1)</annotation></semantics></math>, <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>G</mi><mo stretchy="false" form="prefix">(</mo><mn>2</mn><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">G(2)</annotation></semantics></math> et <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>G</mi><mo stretchy="false" form="prefix">(</mo><mn>3</mn><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">G(3)</annotation></semantics></math> avec la méthode du cours.</li>
+<li>Quel est le meilleur plan&nbsp;?</li>
+</ol>
+</div>
+<div class="exercice enonce">
+<p>Exercice 9.4 <em>Facile</em></p>
+<p><strong>Changer <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>M</mi><annotation encoding="application/x-tex">M</annotation></semantics></math>.</strong> Dans l’exemple du cours, les ventes font 230 en tout, et un lancement coûte 120.</p>
+<ol type="1">
+<li>Calculez la limite de la relaxation avec <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>M</mi><mo>=</mo><mn>460</mn></mrow><annotation encoding="application/x-tex">M=460</annotation></semantics></math>, puis avec <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>M</mi><mo>=</mo><mn>1</mn><mspace width="0.167em"></mspace><mn>000</mn></mrow><annotation encoding="application/x-tex">M=1\,000</annotation></semantics></math>.</li>
+<li>Peut-on prendre <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>M</mi><mo>=</mo><mn>100</mn></mrow><annotation encoding="application/x-tex">M=100</annotation></semantics></math> sans refuser le meilleur plan du cours&nbsp;? Quelle serait la limite&nbsp;?</li>
+<li>Sait-on d’avance que <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>M</mi><mo>=</mo><mn>100</mn></mrow><annotation encoding="application/x-tex">M=100</annotation></semantics></math> est permis&nbsp;?</li>
+</ol>
+</div>
+<div class="exercice enonce">
+<p>Exercice 9.5 <em>Moyen</em></p>
+<p><strong>Le coût du stock change.</strong> Dans l’exemple du cours, garder une unité une semaine coûte <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>h</mi><annotation encoding="application/x-tex">h</annotation></semantics></math> au lieu de 2. On compare quatre plans&nbsp;: A lance en 1 et 4&nbsp;; B lance en 1, 2 et 4&nbsp;; C lance en 1, 2, 3 et 4&nbsp;; D lance chaque semaine.</p>
+<ol type="1">
+<li>Écrivez le coût de chaque plan en fonction de <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>h</mi><annotation encoding="application/x-tex">h</annotation></semantics></math>.</li>
+<li>Quel est le meilleur des quatre pour <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>h</mi><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">h=1</annotation></semantics></math>&nbsp;? Pour <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>h</mi><mo>=</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">h=2</annotation></semantics></math>&nbsp;?</li>
+<li>Pour quelles valeurs de <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>h</mi><annotation encoding="application/x-tex">h</annotation></semantics></math> le plan B est-il le meilleur des quatre&nbsp;?</li>
+</ol>
+</div>
+<div class="exercice enonce">
+<p>Exercice 9.6 <em>Moyen</em></p>
+<p><strong>Une semaine moins chère.</strong> En semaine 3, une équipe spéciale règle les machines pour 60 au lieu de 120. Les autres coûts du cours ne changent pas.</p>
+<ol type="1">
+<li>Adaptez la formule de <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>G</mi><mo stretchy="false" form="prefix">(</mo><mi>t</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">G(t)</annotation></semantics></math> quand le lancement coûte <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>f</mi><mi>a</mi></msub><annotation encoding="application/x-tex">f_a</annotation></semantics></math> en semaine <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>a</mi><annotation encoding="application/x-tex">a</annotation></semantics></math>.</li>
+<li>Calculez <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>G</mi><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">G(1)</annotation></semantics></math> à <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>G</mi><mo stretchy="false" form="prefix">(</mo><mn>5</mn><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">G(5)</annotation></semantics></math>.</li>
+<li>Quel est le nouveau plan&nbsp;? Combien gagne-t-on&nbsp;?</li>
+</ol>
+</div>
+<div class="exercice enonce">
+<p>Exercice 9.7 <em>Moyen</em></p>
+<p><strong>D’autres prix.</strong> Dans l’exemple du cours, on donne aux semaines les prix 120, 80, 120, 120 et 80.</p>
+<ol type="1">
+<li>Calculez le gain de chaque semaine de production.</li>
+<li>Quelle limite ces prix prouvent-ils&nbsp;? Est-ce une surprise&nbsp;?</li>
+<li>On essaie 120, 100, 120, 120 et 80. Montrez que ces prix ne sont pas permis.</li>
+</ol>
+</div>
+<div class="exercice enonce">
+<p>Exercice 9.8 <em>Moyen</em></p>
+<p><strong>Trouver une coupe.</strong> Dans la relaxation avec <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>M</mi><mo>=</mo><mn>230</mn></mrow><annotation encoding="application/x-tex">M=230</annotation></semantics></math>, on a <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>x</mi><mi>t</mi></msub><mo>=</mo><msub><mi>d</mi><mi>t</mi></msub></mrow><annotation encoding="application/x-tex">x_t=d_t</annotation></semantics></math>, <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>s</mi><mi>t</mi></msub><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">s_t=0</annotation></semantics></math> et <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>y</mi><mi>t</mi></msub><mo>=</mo><mfrac><msub><mi>d</mi><mi>t</mi></msub><mn>230</mn></mfrac></mrow><annotation encoding="application/x-tex">y_t=\frac{d_t}{230}</annotation></semantics></math>.</p>
+<ol type="1">
+<li>Écrivez la coupe du cours pour <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>b</mi><mo>=</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">b=2</annotation></semantics></math> et <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>S</mi><mo>=</mo><mo stretchy="false" form="prefix">{</mo><mn>1</mn><mo>,</mo><mn>2</mn><mo stretchy="false" form="postfix">}</mo></mrow><annotation encoding="application/x-tex">S=\{1,2\}</annotation></semantics></math>.</li>
+<li>Calculez les deux côtés. Est-elle violée&nbsp;?</li>
+<li>Écrivez la coupe pour <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>b</mi><mo>=</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">b=2</annotation></semantics></math> et <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>S</mi><mo>=</mo><mo stretchy="false" form="prefix">{</mo><mn>1</mn><mo stretchy="false" form="postfix">}</mo></mrow><annotation encoding="application/x-tex">S=\{1\}</annotation></semantics></math>. Que dit-elle en mots&nbsp;?</li>
+<li>Vérifiez que le plan 40, 90, 0, 100, 0 respecte ces deux coupes.</li>
+</ol>
+</div>
+<div class="exercice enonce">
+<p>Exercice 9.9 <em>Moyen</em></p>
+<p><strong>Un arrêt pour entretien.</strong> En semaine 2, les machines sont arrêtées&nbsp;: aucun lancement n’est possible. Les autres données du cours ne changent pas.</p>
+<ol type="1">
+<li>La propriété du cours est-elle encore vraie&nbsp;? (Relisez la preuve.)</li>
+<li>Quels plans restent possibles&nbsp;? Calculez le coût des plans avec deux ou trois lancements.</li>
+<li>Combien coûte l’arrêt&nbsp;? Que conseillez-vous au directeur&nbsp;?</li>
+</ol>
+</div>
+<div class="exercice enonce">
+<p>Exercice 9.10 <em>Avancé</em></p>
+<p><strong>Compter les lancements.</strong> La machine fabrique au plus 80 unités par semaine.</p>
+<ol type="1">
+<li>Montrez qu’il faut au moins 2 lancements dans les deux premières semaines.</li>
+<li>Montrez qu’il en faut au moins 3 dans les quatre premières semaines.</li>
+<li>Généralisez&nbsp;: écrivez une coupe pour les <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>b</mi><annotation encoding="application/x-tex">b</annotation></semantics></math> premières semaines, avec un lot maximum <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>C</mi><annotation encoding="application/x-tex">C</annotation></semantics></math>.</li>
+<li>La relaxation simple donne <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>y</mi><mi>t</mi></msub><mo>=</mo><mfrac><msub><mi>d</mi><mi>t</mi></msub><mn>80</mn></mfrac></mrow><annotation encoding="application/x-tex">y_t=\frac{d_t}{80}</annotation></semantics></math>. Laquelle de vos deux coupes est violée&nbsp;?</li>
+</ol>
+</div>
+<div class="exercice enonce">
+<p>Exercice 9.11 <em>Avancé</em></p>
+<p><strong>Un lot minimum très grand.</strong> Dans l’exemple du cours, un lot fait au moins 120 unités.</p>
+<ol type="1">
+<li>Montrez qu’avec deux lancements ou plus, il reste toujours du stock à la fin de la semaine 5.</li>
+<li>Calculez le coût d’un plan avec les lots 130 en semaine 1 et 120 en semaine 4.</li>
+<li>Montrez qu’un plan à trois lancements coûte plus cher. (Comparez le stock total avec celui du plan précédent.)</li>
+<li>Le produit restant peut-il changer la décision&nbsp;? Que faut-il ajouter au modèle&nbsp;?</li>
+</ol>
+</div>
+<div class="exercice enonce">
+<p>Exercice 9.12 <em>Avancé</em></p>
+<p><strong>Des ventes régulières.</strong> Il y a <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>n</mi><annotation encoding="application/x-tex">n</annotation></semantics></math> semaines, et chaque semaine vend 1 unité. Un lancement coûte <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>f</mi><annotation encoding="application/x-tex">f</annotation></semantics></math>, et garder une unité une semaine coûte <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>h</mi><annotation encoding="application/x-tex">h</annotation></semantics></math>.</p>
+<ol type="1">
+<li>Montrez qu’un lot qui sert <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>k</mi><annotation encoding="application/x-tex">k</annotation></semantics></math> semaines coûte <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>f</mi><mo>+</mo><mi>h</mi><mspace width="0.167em"></mspace><mfrac><mrow><mi>k</mi><mo stretchy="false" form="prefix">(</mo><mi>k</mi><mo>−</mo><mn>1</mn><mo stretchy="false" form="postfix">)</mo></mrow><mn>2</mn></mfrac></mrow><annotation encoding="application/x-tex">f+h\,\frac{k(k-1)}2</annotation></semantics></math>.</li>
+<li>Pour quelles valeurs de <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>k</mi><annotation encoding="application/x-tex">k</annotation></semantics></math> le coût moyen par semaine est-il plus petit pour <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>k</mi><annotation encoding="application/x-tex">k</annotation></semantics></math> semaines que pour <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>k</mi><mo>+</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">k+1</annotation></semantics></math> semaines&nbsp;? Trouvez la condition sur <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>k</mi><mo stretchy="false" form="prefix">(</mo><mi>k</mi><mo>+</mo><mn>1</mn><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">k(k+1)</annotation></semantics></math>.</li>
+<li>Avec <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>f</mi><mo>=</mo><mn>120</mn></mrow><annotation encoding="application/x-tex">f=120</annotation></semantics></math> et <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>h</mi><mo>=</mo><mn>20</mn></mrow><annotation encoding="application/x-tex">h=20</annotation></semantics></math>, quelle taille de lot choisit la règle du cours&nbsp;?</li>
+<li>Comparez avec la quantité économique <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msqrt><mrow><mn>2</mn><mi>f</mi><mi>/</mi><mi>h</mi></mrow></msqrt><annotation encoding="application/x-tex">\sqrt{2f/h}</annotation></semantics></math> du volume «&nbsp;Gestion des stocks&nbsp;».</li>
+</ol>
+</div>
+<p>Les solutions détaillées sont dans <a href="../../documents/ent-09-cor.html">un document séparé</a>.</p>
+</section>
+</section>
+<section id="références" class="level1">
+<h1>Références</h1>
+<div id="refs" class="references csl-bib-body hanging-indent" data-entry-spacing="0" data-line-spacing="2" role="list">
+<div id="ref-barany1984" class="csl-entry" role="listitem">
+Barany, I., Van Roy, T. J., et Wolsey, L. A. (1984). Strong Formulations for Multi-Item Capacitated Lot Sizing. <em>Management Science</em>, <em>30</em>(10), 1255‑1261. <a href="https://doi.org/10.1287/mnsc.30.10.1255">https://doi.org/10.1287/mnsc.30.10.1255</a>
+</div>
+<div id="ref-florian1980" class="csl-entry" role="listitem">
+Florian, M., Lenstra, J. K., et Rinnooy Kan, A. H. G. (1980). Deterministic Production Planning: Algorithms and Complexity. <em>Management Science</em>, <em>26</em>(7), 669‑679. <a href="https://doi.org/10.1287/mnsc.26.7.669">https://doi.org/10.1287/mnsc.26.7.669</a>
+</div>
+<div id="ref-krarup1977" class="csl-entry" role="listitem">
+Krarup, J., et Bilde, O. (1977). Plant Location, Set Covering and Economic Lot Size: An O(mn)-Algorithm for Structured Problems. Dans <em>Numerische Methoden bei Optimierungsaufgaben Band 3</em> (p. 155‑180). Birkhäuser. <a href="https://doi.org/10.1007/978-3-0348-5936-3_10">https://doi.org/10.1007/978-3-0348-5936-3_10</a>
+</div>
+<div id="ref-wagner1958" class="csl-entry" role="listitem">
+Wagner, H. M., et Whitin, T. M. (1958). Dynamic Version of the Economic Lot Size Model. <em>Management Science</em>, <em>5</em>(1), 89‑96. <a href="https://doi.org/10.1287/mnsc.5.1.89">https://doi.org/10.1287/mnsc.5.1.89</a>
+</div>
+</div>
+<nav class="suite" aria-label="Chapitres voisins"><div><span>Chapitre précédent</span><a href="08-localiser.html">Localiser des installations</a></div><div><span>Chapitre suivant</span>Programmes mixtes non linéaires, prévu</div></nav>
+
+
+</section>
+
+</main> <!-- /main -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    // Ensure there is a toggle, if there isn't float one in the top right
+    if (window.document.querySelector('.quarto-color-scheme-toggle') === null) {
+      const toggle = window.document.createElement('button');
+      toggle.type = "button";
+      toggle.setAttribute("role", "switch");
+      toggle.setAttribute("aria-checked", "false");
+      toggle.classList.add('top-right');
+      toggle.classList.add('quarto-color-scheme-toggle');
+      toggle.setAttribute("aria-label", "Basculer le mode sombre");
+      toggle.onclick = function() { try { window.quartoToggleColorScheme(); } catch {} return false; };
+      const i = window.document.createElement("i");
+      i.classList.add('bi');
+      toggle.appendChild(i);
+      // Put the toggle in a landmark of its own, so that landmark navigation
+      // can reach it.
+      //
+      // The container is always a fresh direct child of body, and the toggle is
+      // never moved into page furniture that the theme or the author controls.
+      // The toggle is positioned against the page, so any ancestor that
+      // establishes a containing block captures it: a positioned element or a
+      // grid for position: absolute, and transform, filter, will-change or
+      // contain for position: fixed. A direct child of body has none of these
+      // to inherit, and the shift when one appears is silent and visual.
+      //
+      // ARIA says a document should have at most one banner, and axe reports a
+      // duplicate whether or not the banners carry distinct labels. So use a
+      // header when the page has no banner yet, and a named region otherwise.
+      //
+      // A header is a banner wherever it sits, unless it is inside sectioning
+      // content, so this cannot just look at the children of body: a custom
+      // page layout wraps the title block header in a plain div. An explicit
+      // role="banner" always counts.
+      const sectioning = 'article, aside, main, nav, section, [role="article"], [role="complementary"], [role="main"], [role="navigation"], [role="region"]';
+      const hasBanner = Array.from(
+        window.document.querySelectorAll('header:not([role]), [role="banner"]')
+      ).some(function(el) {
+        return el.hasAttribute("role") || el.closest(sectioning) === null;
+      });
+      const container = window.document.createElement(hasBanner ? "div" : "header");
+      if (hasBanner) {
+        container.setAttribute("role", "region");
+        container.setAttribute("aria-label", "Basculer le mode sombre");
+      }
+      container.classList.add('quarto-color-scheme-toggle-container');
+      container.appendChild(toggle);
+      window.document.body.appendChild(container);
+    }
+    setColorSchemeToggle(hasAlternateSentinel())
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copié");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copié");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp("https:\/\/kebhic\.github\.io\/optim\/");
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+      window.quartoDecorateExternalLinks = function (root) {
+     var links = (root || window.document).querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+          if (!link.classList.contains('no-external-icon')) {
+          }
+        }
+      }
+      };
+      window.quartoDecorateExternalLinks(window.document);
+    // Esc closes the popup (WCAG 1.4.13) and focus leaving both trigger and
+    // popup closes it (WCAG 2.4.11); tippy handles neither for interactive popups.
+    const hideOnEscAndFocusOut = {
+      name: 'hideOnEscAndFocusOut',
+      defaultValue: true,
+      fn(instance) {
+        const dismiss = () => {
+          // A show scheduled by the trigger delay would otherwise reopen it
+          instance.clearDelayTimeouts();
+          instance.hide();
+        };
+        const onKeyDown = (event) => {
+          if (event.key !== 'Escape') {
+            return;
+          }
+          // Keep Esc from also reaching page handlers (e.g. reveal.js overview),
+          // except an open reveal.js slide menu, which Esc should close too.
+          // The menu handles keys only when its keyboard option is on.
+          const menuHandlesEsc = window.Reveal?.getPlugin?.('menu')?.isOpen() &&
+            window.Reveal.getConfig().menu?.keyboard !== false;
+          if (!menuHandlesEsc) {
+            event.stopPropagation();
+          }
+          if (instance.popper.contains(window.document.activeElement)) {
+            // Disabled while refocusing so the focus trigger does not reopen it
+            instance.disable();
+            instance.reference.focus();
+            instance.enable();
+          }
+          dismiss();
+        };
+        const onFocusOut = (event) => {
+          const target = event.relatedTarget;
+          if (target && !instance.reference.contains(target) &&
+              !instance.popper.contains(target)) {
+            dismiss();
+          }
+        };
+        // On the trigger too: a click trigger (code-annotations: select) has no
+        // blur handling. Attached for the instance's lifetime so leaving the
+        // trigger also cancels a show still pending on the trigger delay.
+        instance.reference.addEventListener('focusout', onFocusOut);
+        return {
+          onShow() {
+            window.document.addEventListener('keydown', onKeyDown, true);
+            instance.popper.addEventListener('focusout', onFocusOut);
+          },
+          onHide() {
+            window.document.removeEventListener('keydown', onKeyDown, true);
+            instance.popper.removeEventListener('focusout', onFocusOut);
+          },
+          onDestroy() {
+            instance.reference.removeEventListener('focusout', onFocusOut);
+          },
+        };
+      },
+    };
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+        plugins: [hideOnEscAndFocusOut],
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          // Each band is positioned against its own containing block, which is
+          // not the offsetParent of the lines, so place it from client rects.
+          const placeBand = (band, firstEl, lastEl, codeBlock) => {
+            const container = band.offsetParent;
+            if (container === null) {
+              return;
+            }
+            const containerRect = container.getBoundingClientRect();
+            // Reveal.js scales slides with a transform, so convert client
+            // pixels back to the CSS pixels of the container.
+            const scale = containerRect.height / container.offsetHeight || 1;
+            const firstRect = firstEl.getBoundingClientRect();
+            const lastRect = lastEl.getBoundingClientRect();
+            const top = (firstRect.top - containerRect.top) / scale - container.clientTop + container.scrollTop;
+            const height = (lastRect.bottom - firstRect.top) / scale;
+            band.style.top = top - 2 + "px";
+            band.style.height = height + 4 + "px";
+            if (codeBlock) {
+              // Without the copy button wrapper, the containing block is wider
+              // than the code block, so span the code block explicitly.
+              const blockRect = codeBlock.getBoundingClientRect();
+              band.style.left = (blockRect.left - containerRect.left) / scale - container.clientLeft + container.scrollLeft + "px";
+              band.style.width = blockRect.width / scale + "px";
+            }
+          };
+          if (lineIds.length > 0) {
+            const el = window.document.getElementById(lineIds[0]);
+            const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+            const parent = el.parentElement.parentElement;
+            // cook up a div (if necessary) and position it
+            let div = window.document.getElementById("code-annotation-line-highlight");
+            if (div === null) {
+              div = window.document.createElement("div");
+              div.setAttribute("id", "code-annotation-line-highlight");
+              div.style.position = 'absolute';
+              parent.appendChild(div);
+            }
+            placeBand(div, el, lastEl, parent.closest("div.sourceCode") || parent);
+            let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+            if (gutterDiv === null) {
+              gutterDiv = window.document.createElement("div");
+              gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+              gutterDiv.style.position = 'absolute';
+              const codeCell = window.document.getElementById(targetCell);
+              const gutter = codeCell.querySelector('.code-annotation-gutter');
+              gutter.appendChild(gutterDiv);
+            }
+            placeBand(gutterDiv, el, lastEl);
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+  <script type="application/javascript">
+  window.quartoScrollableRegionsLabels = {"code":"Code défilable","output":"Sortie défilable"};
+  </script>
+</div> <!-- /content -->
+<footer class="footer">
+  <div class="nav-footer">
+    <div class="nav-footer-left">
+      &nbsp;
+    </div>   
+    <div class="nav-footer-center">
+<div class="pied">
+<div>
+<p>
+<strong>OPTIM</strong>
+</p>
+<p>
+Hicham Kebieche, Université Abderrahmane Mira de Béjaïa
+</p>
+<p>
+Textes&nbsp;: <a class="ligne" href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.fr">CC BY-NC-SA 4.0</a>. Programmes&nbsp;: MIT.
+</p>
+</div>
+<div>
+<a href="../../projet/index.html">Le projet</a><a href="../../projet/avancement.html">Avancement</a><a href="https://github.com/kebhic/optim">Sources du site</a>
+</div>
+<div>
+<a href="https://kebhic.github.io/mathematics/">Mathématiques</a><a href="https://kebhic.github.io/micro/">Microéconomie</a><a href="https://kebhic.github.io/macro/">Macroéconomie</a><a href="https://kebhic.github.io/stat_proba/">Statistique et probabilités</a><a href="https://kebhic.github.io/econometrics/">Econometrics</a>
+</div>
+</div>
+</div>
+    <div class="nav-footer-right">
+      &nbsp;
+    </div>
+  </div>
+</footer>
+
+
+
+
+</body></html>
