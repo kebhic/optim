@@ -122,3 +122,22 @@ def conserverie2(t):
         while B(p + u * d) > B(p) + 1e-4 * u * (g @ d) + 1e-13: u /= 2
         p = p + u * d
     return p
+def courbe(p): return 3 * p[0] ** 2 + 2 * p[1] ** 2 - 20
+def petit(u, H, a, s):
+    """Petit problème : minimum de u.d + d.H d / 2 avec a.d <= s ; couple (d, prix)."""
+    d = -np.linalg.solve(H, u)
+    if a @ d <= s: return d, 0.
+    z = np.linalg.solve(np.block([[H, a[:, None]], [a[None], np.zeros((1, 1))]]), np.r_[-u, s]); return z[:2], z[2]
+def successive(p, n=5, droite=False, avec=1, M=0.):
+    """Programmation quadratique successive pour le séchoir (limite courbe, ou droite 3 x + 2 y <= 10) : liste des triplets (point, prix, part du pas) ; M > 0 juge chaque pas."""
+    p = np.array(p, float); m = 0.; L = [(p, m, None)]; g = (lambda p: 3 * p[0] + 2 * p[1] - 10) if droite else courbe
+    for _ in range(n):
+        a, b, c_ = courbures(*p); H = np.array([[a, b], [b, c_]]) + (0 if droite else avec * m) * np.diag([6., 4.]); d, m = petit(np.array(pentes(*p)), H, np.array([3., 2.]) if droite else np.array([6 * p[0], 4 * p[1]]), -g(p)); u = 1.; F = lambda q: f(*q) + M * max(0., g(q)) if min(q) > 0 else np.inf
+        while M and F(p + u * d) > F(p): u /= 2
+        p = p + u * d; L.append((p, m, u))
+    return L
+def portefeuille(R):
+    """Parts de A, B, C (rendements 4, 8, 12 ; variances 1, 4, 9 ; indépendants) au plus petit risque pour un rendement R."""
+    n = 9 / 104 * (49 / 36 * R - 22 / 3); m = 9 / 104 * (48 - 22 / 3 * R); w = np.array([m + 4 * n, (m + 8 * n) / 4, (m + 12 * n) / 9])
+    return w if min(w) >= 0 else np.array([0, (12 - R) / 4, (R - 8) / 4]) if R > 8 else np.array([(8 - R) / 4, (R - 4) / 4, 0])
+def risque(w): return float((w[0] ** 2 + 4 * w[1] ** 2 + 9 * w[2] ** 2) ** .5)

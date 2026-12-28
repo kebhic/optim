@@ -65,7 +65,8 @@ DOCS = {"STK": [("chapitres/01-pourquoi-un-stock", "STK-01-NOT"), ("exercices/01
                 ("chapitres/06-coordonnees", "NLN-06-NOT"), ("exercices/06-enonces", "NLN-06-EXE"), ("exercices/06-corriges", "NLN-06-COR"),
                 ("chapitres/07-kkt", "NLN-07-NOT"), ("exercices/07-enonces", "NLN-07-EXE"), ("exercices/07-corriges", "NLN-07-COR"),
                 ("chapitres/08-penalites", "NLN-08-NOT"), ("exercices/08-enonces", "NLN-08-EXE"), ("exercices/08-corriges", "NLN-08-COR"),
-                ("chapitres/09-barrieres", "NLN-09-NOT"), ("exercices/09-enonces", "NLN-09-EXE"), ("exercices/09-corriges", "NLN-09-COR")]}
+                ("chapitres/09-barrieres", "NLN-09-NOT"), ("exercices/09-enonces", "NLN-09-EXE"), ("exercices/09-corriges", "NLN-09-COR"),
+                ("chapitres/10-quadratique-successive", "NLN-10-NOT"), ("exercices/10-enonces", "NLN-10-EXE"), ("exercices/10-corriges", "NLN-10-COR")]}
 def court(s): return s.replace("../../../", "").replace("../figures/", "figures/").replace("../exercices/", "")
 def assembler(v, src, nom):
     d = T / nom; shutil.rmtree(d, ignore_errors=True); d.mkdir(parents=True); V_ = RACINE / "volumes" / v

@@ -63,7 +63,8 @@ CH = [("STK", "chapitres/01-pourquoi-un-stock.qmd", "STK-01-COD", "chapitre 1 : 
       ("NLN", "chapitres/06-coordonnees.qmd", "NLN-06-COD", "chapitre 6 : descente par coordonnées"),
       ("NLN", "chapitres/07-kkt.qmd", "NLN-07-COD", "chapitre 7 : conditions KKT"),
       ("NLN", "chapitres/08-penalites.qmd", "NLN-08-COD", "chapitre 8 : méthodes de pénalité"),
-      ("NLN", "chapitres/09-barrieres.qmd", "NLN-09-COD", "chapitre 9 : barrières et points intérieurs")]
+      ("NLN", "chapitres/09-barrieres.qmd", "NLN-09-COD", "chapitre 9 : barrières et points intérieurs"),
+      ("NLN", "chapitres/10-quadratique-successive.qmd", "NLN-10-COD", "chapitre 10 : programmation quadratique successive")]
 def main():
     for v, src, nom, sujet in CH:
         t = (RACINE / "volumes" / v / src).read_text(encoding="utf8")

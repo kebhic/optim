@@ -1,0 +1,481 @@
+---
+title: "Programmation quadratique successive"
+chapitre: 10
+metadata-files: [../../../commun/latex/pdf.yml]
+include-before-body:
+  text: '\ouverture{Algorithmes de l''optimisation non linéaire, chapitre 10}{Programmation\newline quadratique successive}{Master 1}{Optimisation non linéaire, chapitre 10}'
+---
+
+::: {.objectifs}
+Après ce chapitre, vous saurez :
+
+- remplacer un problème difficile par une suite de petits problèmes ;
+- résoudre un problème à coût quadratique et à limites linéaires ;
+- composer un portefeuille de placements ;
+- expliquer pourquoi la méthode est aussi rapide que celle de Newton ;
+- la protéger quand on part de loin ;
+- choisir une méthode parmi toutes celles du volume.
+
+Il faut connaître les chapitres 3, 7 et 8.
+:::
+
+# Garder la vitesse de Newton {#probleme}
+
+La méthode de Newton est très rapide. Mais elle ne connaît pas les limites. Au chapitre 8, on a ajouté des amendes. Au chapitre 9, on a ajouté une barrière. Dans les deux cas, il a fallu plusieurs séries de calculs, ou une suite de valeurs de $t$.
+
+Peut-on garder directement les limites dans la méthode de Newton ?
+
+Rappelons son idée : à chaque étape, on remplace le coût par un **modèle quadratique**. Gardons cette idée, et remplaçons aussi chaque limite par sa **droite tangente**.
+
+::: {#defi-petit .definition titre="Petit problème"}
+On est au point $p$. Le **petit problème** cherche le pas $d$ qui rend minimum
+$$\nabla f(p)\cdot d+\tfrac12\,d^\top H\,d$$
+avec, pour chaque limite,
+$$g_i(p)+\nabla g_i(p)\cdot d\le0 .$$
+La matrice $H$ décrit les courbures. On la choisira plus loin.
+:::
+
+Un problème à coût quadratique et à limites linéaires s'appelle un **programme quadratique**. On le résout, on avance de $d$, et l'on recommence. C'est la **programmation quadratique successive**. En anglais : *sequential quadratic programming*, ou SQP.
+
+# Une étape à la main {#main}
+
+On reprend le séchoir à figues : $f(x,y)=x+2y+\frac{32}{xy}$, avec $3x+2y\le10$. La réponse est (2 ; 2), pour un coût de 14 et un prix de 1.
+
+Partons de l'idéal (4 ; 2). Il dépasse la limite de 6. Les pentes y sont nulles, et la hessienne est
+$$H=\begin{pmatrix}0{,}5&0{,}5\\0{,}5&2\end{pmatrix}.$$
+
+Le petit problème est : rendre $\frac12d^\top Hd$ minimum, avec $6+3d_1+2d_2\le0$.
+
+Sans la limite, on resterait sur place. Mais c'est interdit. **La limite est donc touchée**, avec un prix $\mu$. Les conditions KKT donnent trois équations :
+$$\begin{aligned}0{,}5\,d_1+0{,}5\,d_2+3\mu&=0\\0{,}5\,d_1+2\,d_2+2\mu&=0\\3d_1+2d_2&=-6 .\end{aligned}$$
+
+La deuxième moins la première donne $d_2=\frac23\mu$. Puis $d_1=-\frac{20}3\mu$. La troisième donne $-\frac{56}3\mu=-6$, donc
+$$\mu=\frac9{28}\approx0{,}321 .$$
+
+Le pas est $d=\left(-\frac{15}7\,;\,\frac3{14}\right)$. On arrive en $\left(\frac{13}7\,;\,\frac{31}{14}\right)$, soit environ (1,857 ; 2,214). Le coût est 14,07. **En une étape, on est déjà près de la réponse.**
+
+On recommence depuis ce point.
+
+| Étape | Réglage | Prix | Erreur |
+|--:|:-----------------|--:|--:|
+| 1 | (1,8571 ; 2,2143) | 0,321 | 0,21 |
+| 2 | (2,0108 ; 1,9837) | 0,978 | 0,016 |
+| 3 | (2,0001 ; 1,9999) | 1,000 | 0,00012 |
+| 4 | (2,0000 ; 2,0000) | 1,000 | $7\times10^{-9}$ |
+
+Comme avec Newton, le nombre de chiffres justes double environ à chaque étape. Et l'on obtient aussi le prix.
+
+# Résoudre un programme quadratique {#actives}
+
+Avec une seule limite, c'est facile : elle est touchée, ou elle ne l'est pas. Avec dix limites, il y a $2^{10}=1\,024$ cas. On ne les essaie pas tous.
+
+On garde une **liste de travail** : les limites que l'on suppose touchées. Puis on corrige cette liste peu à peu.
+
+::: {.methode titre="Méthode des limites actives"}
+1. Partir d'un point permis, avec une liste de limites touchées.
+2. Résoudre le problème en gardant ces limites touchées. C'est un système linéaire.
+3. Si le résultat est ailleurs, avancer vers lui. Si l'on rencontre une limite en route, s'arrêter là et l'**ajouter** à la liste.
+4. Si l'on est déjà au bon point, regarder les prix. S'ils sont tous positifs ou nuls, c'est fini.
+5. Sinon, **retirer** la limite qui a le prix le plus négatif, et recommencer.
+:::
+
+Un prix négatif veut dire : cette limite nous retient du mauvais côté. On a intérêt à la quitter.
+
+Si les courbures sont positives, le problème est convexe. D'après le chapitre 7, un point permis qui vérifie les conditions KKT est alors le meilleur : l'arrêt de l'étape 4 est donc juste.
+
+La méthode finit-elle toujours ? Le coût ne remonte jamais. Quand il baisse à chaque changement, on ne revient pas à une ancienne liste. Comme il existe un nombre fini de listes, la méthode s'arrête.
+
+Le cas délicat est celui où l'on avance de zéro. Les logiciels prévoient des règles pour l'éviter, comme avec le simplexe.
+
+# Un portefeuille de placements {#portefeuille}
+
+Voici l'exemple le plus célèbre de programme quadratique en économie. Harry Markowitz l'a étudié en 1952 [@markowitz1952].
+
+## Le problème
+
+Un épargnant partage son argent entre trois placements. Les nombres sont fictifs. Les placements sont **indépendants** : quand l'un baisse, cela n'apprend rien sur les autres.
+
+| Placement | Rendement moyen | Écart type | Variance |
+|:--|--:|--:|--:|
+| A, prudent | 4 % | 1 | 1 |
+| B, moyen | 8 % | 2 | 4 |
+| C, risqué | 12 % | 3 | 9 |
+
+Il choisit les parts $w_1$, $w_2$ et $w_3$. L'écart type du total mesure le **risque**. Il veut un rendement moyen $R$, avec le plus petit risque :
+$$\begin{aligned}\text{minimiser}\quad&\tfrac12\left(w_1^2+4w_2^2+9w_3^2\right)\\\text{avec}\quad&w_1+w_2+w_3=1\\&4w_1+8w_2+12w_3=R\\&w_1,\ w_2,\ w_3\ge0 .\end{aligned}$$
+
+Le coût est la moitié de la variance. Les limites sont linéaires. C'est bien un programme quadratique.
+
+## Le calcul pour 8 %
+
+Supposons les trois parts positives. Il y a deux égalités, donc deux multiplicateurs, $\lambda$ et $\nu$. Les conditions KKT donnent
+$$\begin{aligned}w_1&=\lambda+4\nu\\4\,w_2&=\lambda+8\nu\\9\,w_3&=\lambda+12\nu .\end{aligned}$$
+
+On remplace dans les deux égalités :
+$$\begin{aligned}\tfrac{49}{36}\lambda+\tfrac{22}3\nu&=1\\\tfrac{22}3\lambda+48\nu&=R .\end{aligned}$$
+
+Pour $R=8$, on trouve $\lambda=-\frac{12}{13}$ et $\nu=\frac4{13}$. Les parts sont
+$$w_1=\frac4{13},\qquad w_2=\frac5{13},\qquad w_3=\frac4{13}.$$
+
+Elles sont positives : c'est la réponse. La variance est $\lambda+8\nu=\frac{20}{13}$, et le risque est 1,24.
+
+**C'est mieux que le placement B seul.** Il rapporte aussi 8 %, mais son risque est 2. Le partage réduit le risque, car les placements ne baissent pas tous en même temps.
+
+## Une part qui disparaît
+
+Demandons maintenant 11 %. Les mêmes formules donnent $w_1=-0{,}18$. Une part négative est interdite. Suivons la méthode des limites actives. On part de A et C seulement, avec $w_2=0$.
+
+1. Avec les parts (0,125 ; 0 ; 0,875), on est déjà au bon point pour cette liste. Mais le prix de la limite $w_2\ge0$ est −4. Il est négatif : on **libère** B.
+2. Sans aucun zéro imposé, le calcul vise (−0,183 ; 0,615 ; 0,567). En route, la part de A arrive à zéro. On s'arrête là, et l'on **garde** A à zéro.
+3. On est en (0 ; 0,25 ; 0,75), le bon point pour cette nouvelle liste. Le prix de la limite $w_1\ge0$ est 4,75. Il est positif : c'est fini.
+
+Pour 11 %, on prend 25 % de B et 75 % de C. Le risque est 2,30.
+
+![Les parts selon le rendement demandé. Le placement A disparaît à partir de 9,88 %.](../figures/parts.svg)
+
+## La frontière
+
+On répète le calcul pour chaque rendement.
+
+| Rendement | A | B | C | Risque |
+|--:|--:|--:|--:|--:|
+| 6 % | 0,635 | 0,231 | 0,135 | 0,883 |
+| 8 % | 0,308 | 0,385 | 0,308 | 1,240 |
+| 10 % | 0 | 0,500 | 0,500 | 1,803 |
+| 12 % | 0 | 0 | 1 | 3,000 |
+
+![Chaque point de la courbe est le plus petit risque pour un rendement. Les trois placements seuls sont sur la courbe, ou à sa droite.](../figures/frontiere.svg)
+
+Le risque ne peut pas descendre sous 0,857. Pour l'atteindre, il faut un rendement de 5,39 %. Demander moins ne sert à rien : on aurait moins de rendement **et** plus de risque. La partie haute de la courbe s'appelle la **frontière efficiente**.
+
+Le multiplicateur $\nu$ est le prix du rendement. Pour $R=8$, il vaut environ 0,31 : demander 0,1 point de plus augmente la moitié de la variance d'environ 0,031. Le modèle ne choisit pas à la place de l'épargnant. Il lui montre ce que coûte chaque rendement.
+
+::: {.attention titre="Un modèle, pas un conseil"}
+Dans la vraie vie, on ne connaît pas les rendements moyens ni les variances. On les estime, et les parts calculées changent beaucoup quand ces estimations changent un peu.
+:::
+
+# Quand la limite est courbe {#courbe}
+
+Revenons au séchoir. On suppose maintenant que les pertes dans les câbles augmentent avec le carré de la puissance. La limite devient
+$$g(x,y)=3x^2+2y^2-20\le0 .$$
+
+La meilleure réponse est encore (2 ; 2). Vérifions l'équilibre des pentes. Les pentes du coût sont $(-3\,;\,-2)$. Celles de la limite sont $(12\,;\,8)$. Le prix est donc $\mu=\frac14$.
+
+Partons encore de (4 ; 2). On a $g=36$, et les pentes de $g$ sont (24 ; 8). La limite linéaire du petit problème est
+$$36+24\,d_1+8\,d_2\le0 .$$
+
+![La droite tangente remplace la limite courbe. À l'étape 1, elle passe loin de la courbe. Puis elle s'approche.](../figures/tangentes.svg)
+
+| Étape | Réglage | Prix | Limite $g$ |
+|--:|:-----------------|--:|--:|
+| 0 | (4 ; 2) | | 36 |
+| 1 | (2,4032 ; 2,2903) | 0,0272 | 7,8176 |
+| 2 | (2,0454 ; 2,0001) | 0,1737 | 0,5525 |
+| 3 | (1,9980 ; 2,0039) | 0,2480 | 0,0068 |
+| 4 | (2,0000 ; 2,0000) | 0,2500 | 0,0000 |
+
+En route, la limite est un peu dépassée. C'est normal : une droite tangente ne suit pas la courbe. La faute disparaît très vite.
+
+# Quelle courbure choisir ? {#courbure}
+
+On pourrait prendre pour $H$ la hessienne du coût $f$. C'est une erreur. **Il faut aussi compter la courbure des limites.**
+
+On a gardé, dans le petit problème, des limites droites. On a donc oublié leur courbure. Il faut la remettre quelque part : on la met dans le coût, multipliée par le prix.
+
+::: {#defi-lagrangien .definition titre="Courbure du lagrangien"}
+On prend, au point $p$, avec les prix $\mu_i$ de l'étape précédente,
+$$H=\nabla^2f(p)+\sum_i\mu_i\,\nabla^2g_i(p).$$
+C'est la hessienne, pour $p$, du **lagrangien** $f(p)+\sum_i\mu_i\,g_i(p)$.
+:::
+
+Au départ, on prend des prix nuls. C'est ce que l'on a fait dans le tableau. Que se passe-t-il si l'on oublie la courbure des limites ?
+
+| Étape | Erreur, avec | Erreur, sans |
+|--:|--:|--:|
+| 1 | 0,40 | 0,40 |
+| 2 | 0,045 | 0,043 |
+| 3 | 0,0039 | 0,014 |
+| 4 | 0,000014 | 0,0073 |
+| 5 | 0,00000000005 | 0,0039 |
+
+![L'erreur à chaque étape. Avec la courbure du lagrangien, elle plonge. Sans elle, elle est seulement multipliée par 0,54.](../figures/erreurs-sqp.svg)
+
+Sans elle, la méthode avance encore, mais lentement. On peut même calculer sa vitesse. Le long de la limite, au point (2 ; 2), la direction est $w=(2\,;\,-3)$. Dans cette direction, la courbure du coût est 28, et la partie oubliée est 15. L'erreur est donc multipliée par $\frac{15}{28}\approx0{,}54$ à chaque étape.
+
+Si la partie oubliée était plus grande que l'autre, la méthode ne marcherait pas du tout. L'exercice 11 donne un exemple.
+
+# Pourquoi c'est si rapide {#vitesse}
+
+Près de la réponse, la méthode est la méthode de Newton. Mais on ne l'applique pas au coût : on l'applique aux **conditions KKT**.
+
+On suppose qu'une seule limite est touchée. Les inconnues sont le point $p$ et le prix $\mu$. Les conditions sont deux groupes d'égalités :
+$$\nabla f(p)+\mu\,\nabla g(p)=0,\qquad g(p)=0 .$$
+
+::: {#th-newton-kkt .theoreme titre="Le petit problème est une étape de Newton"}
+On est au point $p$, avec le prix $\mu$, et $H$ est la courbure du lagrangien. On suppose que la limite est touchée dans le petit problème. Soit $d$ son pas, et $\mu^+$ son prix. Alors $(p+d\,;\,\mu^+)$ est exactement le point donné par une étape de Newton sur les deux groupes d'égalités.
+:::
+
+::: {.preuve}
+Une étape de Newton change $p$ de $d$, et $\mu$ de $\delta$. On remplace chaque égalité par son modèle linéaire :
+$$\begin{aligned}\nabla f+\mu\nabla g+H\,d+\delta\,\nabla g&=0\\g+\nabla g\cdot d&=0 .\end{aligned}$$
+Les pentes et la limite sont prises au point $p$.
+On pose $\mu^+=\mu+\delta$. Les deux termes en $\nabla g(p)$ se regroupent :
+$$\nabla f(p)+H\,d+\mu^+\nabla g(p)=0 .$$
+Avec la seconde égalité, ce sont exactement les conditions KKT du petit problème, quand sa limite est touchée.
+:::
+
+Tout ce que l'on sait de Newton s'applique donc. Il reste une question : le système a-t-il toujours une seule solution ?
+
+::: {#prop-inverse .proposition titre="Quand le système a une seule solution"}
+On suppose $\nabla g\ne0$. On suppose aussi $d^\top Hd>0$ pour tout $d\ne0$ qui suit la limite, c'est-à-dire avec $\nabla g\cdot d=0$. Alors le système de Newton a une seule solution.
+:::
+
+::: {.preuve}
+Il suffit de montrer que le système sans second membre n'a que la solution nulle. Supposons $Hd+\delta\nabla g=0$ et $\nabla g\cdot d=0$. On multiplie la première égalité par $d$ : il reste $d^\top Hd=0$. Donc $d=0$. Alors $\delta\nabla g=0$, donc $\delta=0$.
+:::
+
+Il n'est donc pas nécessaire que $H$ soit positive dans toutes les directions. Seules comptent les directions qui **suivent** la limite.
+
+Si cette condition est vraie à la réponse, si les courbures changent peu, et si l'on part assez près, la preuve du chapitre 3 s'applique au système. L'erreur sur le couple (point, prix) est mise au carré à chaque étape.
+
+Avec plusieurs limites, le résultat est le même, une fois que l'on a trouvé la bonne liste de limites touchées. On admet que le petit problème trouve cette liste tout seul, près de la réponse, si chaque limite touchée a un prix strictement positif et si les pentes de ces limites sont indépendantes [@boggs1995].
+
+# Partir de loin {#loin}
+
+## Juger un pas
+
+Partons de (8 ; 4). Le petit problème propose d'aller en (−10,7 ; −5,3). Ce réglage n'existe pas. Il faut raccourcir le pas, comme au chapitre 3.
+
+Mais comment juger un pas ? Le coût seul ne suffit pas : un pas peut baisser le coût et aggraver la faute. On utilise l'**amende proportionnelle** du chapitre 8 :
+$$\Phi(p)=f(p)+M\,\max(0\,;\,g(p)).$$
+On dit que $\Phi$ est une **fonction de mérite**. Avec plusieurs limites, on additionne les dépassements.
+
+::: {#th-merite .theoreme titre="Un petit pas est toujours bon"}
+On suppose les courbures de $H$ strictement positives. Soit $d\ne0$ le pas du petit problème, et $\mu^+$ son prix. Si $M\ge\mu^+$, alors $\Phi$ diminue quand on part de $p$ dans la direction $d$, si le pas est assez court.
+:::
+
+::: {.preuve}
+Les conditions KKT du petit problème donnent $\nabla f(p)=-Hd-\mu^+\nabla g(p)$. De plus, prix × marge est nul : $\mu^+\big(g(p)+\nabla g(p)\cdot d\big)=0$. Donc
+$$\nabla f(p)\cdot d=-d^\top Hd+\mu^+g(p).$$
+
+Si $g(p)>0$, la limite linéaire donne $\nabla g(p)\cdot d\le-g(p)$. La pente de $\Phi$ dans la direction $d$ est donc au plus
+$$-d^\top Hd-(M-\mu^+)\,g(p)<0 .$$
+Si $g(p)<0$, l'amende est nulle autour de $p$. La pente est $-d^\top Hd+\mu^+g(p)<0$.
+
+Si $g(p)=0$, alors $\nabla g(p)\cdot d\le0$ : l'amende n'augmente pas au premier ordre. La pente est au plus $-d^\top Hd<0$.
+:::
+
+On essaie donc le pas entier. Si $\Phi$ ne baisse pas, on le divise par 2, et l'on recommence. Avec $M=1$, voici le chemin depuis (8 ; 4) :
+
+| Réglage | Coût | Limite $g$ | $\Phi$ |
+|:-----------------|--:|--:|--:|
+| (8 ; 4) | 17,00 | 204,000 | 221,000 |
+| (3,333 ; 1,667) | 12,43 | 18,889 | 31,316 |
+| (2,215 ; 2,189) | 13,19 | 4,300 | 17,493 |
+| (2,022 ; 1,991) | 13,95 | 0,190 | 14,144 |
+| (1,999 ; 2,001) | 14,00 | 0,002 | 14,001 |
+
+À la première étape, on ne garde qu'un quart du pas. Ensuite, on garde toujours le pas entier. Le coût monte à partir de la deuxième étape. C'est normal : on paie le prix du respect de la limite. $\Phi$, elle, baisse toujours.
+
+::: {.methode titre="Programmation quadratique successive"}
+1. Partir d'un point $p$, avec des prix nuls.
+2. Calculer les pentes, les limites, et la courbure du lagrangien.
+3. Résoudre le petit problème : on obtient un pas $d$ et des prix.
+4. Si $d$ est très petit, s'arrêter.
+5. Choisir $M$ plus grand que les prix. Diviser le pas par 2 tant que $\Phi$ ne baisse pas.
+6. Avancer, garder les nouveaux prix, et recommencer.
+:::
+
+## Trois difficultés
+
+**Des limites qui se contredisent.** On cherche $x$ avec $1-x^2\le0$ et $0\le x\le2$. Tous les nombres de 1 à 2 conviennent. Mais en $x=0{,}25$, la première limite devient $x\ge2{,}125$. Avec $x\le2$, le petit problème n'a pas de solution ! On permet alors une petite faute dans le petit problème, et on la fait payer.
+
+**Une courbure négative.** Si $H$ a une courbure négative, le petit problème peut n'avoir aucun minimum. On corrige $H$, comme au chapitre 3, ou l'on utilise une région de confiance.
+
+**Des dérivées secondes trop chères.** On remplace $H$ par une estimation, corrigée à chaque étape comme avec BFGS au chapitre 4. On utilise le changement des pentes du **lagrangien**, et non celui des pentes du coût. C'est l'idée de la fonction `SLSQP` de Python.
+
+# Quelle méthode choisir ? {#choisir}
+
+Voici un guide pour tout le volume.
+
+| Situation | Méthode | Chapitre |
+|:-----------------------------|:----------------------|-------:|
+| Coût bon marché, réponse peu précise | gradient | 2 |
+| Peu de réglages, courbures connues | Newton | 3 |
+| Pentes connues, courbures trop chères | BFGS | 4 |
+| Départ lointain, ou courbures négatives | région de confiance | 5 |
+| Un réglage se calcule facilement à la fois | par coordonnées | 6 |
+| Une ou deux limites, à la main | conditions KKT, cas par cas | 7 |
+| Un bon programme sans limites, et des égalités | lagrangien augmenté | 8 |
+| Beaucoup de limites, ou un grand problème | points intérieurs | 9 |
+| Limites courbes, taille moyenne, ou bon point de départ | quadratique successive | 10 |
+
+Ce guide donne un premier choix, et non une règle. La dernière ligne a un avantage particulier. Si le problème change un peu, l'ancienne réponse est un excellent départ. Souvent, une ou deux étapes suffisent. Une méthode de points intérieurs repart moins facilement d'une ancienne réponse.
+
+::: {.reperes titre="De la thèse au logiciel"}
+Robert Wilson propose la première méthode de ce type dans sa thèse, à Harvard, en 1963 [@wilson1963]. En 2020, il partage avec Paul Milgrom le prix d'économie en mémoire d'Alfred Nobel, pour des travaux sur les enchères. Dans les années 1970, Shih-Ping Han étudie la version avec des courbures estimées, puis la façon de juger un pas avec une amende [@han1976; @han1977]. Michael Powell en fait un algorithme rapide [@powell1978]. Pour aller plus loin, on peut lire l'article de Paul Boggs et Jon Tolle [@boggs1995], ou celui de Philip Gill et Elizabeth Wong [@gill2012].
+:::
+
+::: {.content-visible when-format="html"}
+```{=html}
+<div class="essai" id="essai"><p class="essai-t">Essayez : composez un portefeuille</p><p id="es-q">Choisissez un rendement. L'essai calcule les parts qui donnent le plus petit risque. Quand le placement A disparaît-il ?</p><div id="es-l"></div><div id="es-t"></div><p id="es-lu" aria-live="polite"></p><div id="es-b" style="display:flex;flex-wrap:wrap;gap:.5rem;margin-top:.7rem"></div></div>
+<script src="../../_commun/essai-parts.js"></script>
+```
+:::
+
+# Vérifier par le calcul {#calcul}
+
+## Avec R
+
+On programme la méthode pour une limite courbe. On compare les erreurs avec et sans la courbure de la limite.
+
+```r
+f <- function(p) p[1] + 2 * p[2] + 32 / (p[1] * p[2])
+pentes <- function(p) c(1 - 32 / (p[1]^2 * p[2]),
+                        2 - 32 / (p[1] * p[2]^2))
+hess <- function(p) {
+  b <- 32 / (p[1] * p[2])^2
+  matrix(c(64 / (p[1]^3 * p[2]), b, b, 64 / (p[1] * p[2]^3)), 2)
+}
+g <- function(p) 3 * p[1]^2 + 2 * p[2]^2 - 20   # limite courbe
+pente_g <- function(p) c(6 * p[1], 4 * p[2])
+hess_g <- diag(c(6, 4))
+petit <- function(H, u, a, s) {  # min u.d + d.Hd/2, a.d <= s
+  d <- -solve(H, u)
+  if (sum(a * d) <= s) return(c(d, 0))
+  solve(rbind(cbind(H, a), c(a, 0)), c(-u, s))  # limite touchee
+}
+suite <- function(p, avec, n) {
+  prix <- 0; erreurs <- c()
+  for (k in 1:n) {
+    H <- hess(p) + avec * prix * hess_g
+    r <- petit(H, pentes(p), pente_g(p), -g(p))
+    p <- p + r[1:2]; prix <- r[3]
+    erreurs <- c(erreurs, max(abs(p - 2)))
+    if (avec) cat(sprintf("%d (%.4f ; %.4f) prix %.4f %s %.4f\n",
+                          k, p[1], p[2], prix, "limite", g(p)))
+  }
+  erreurs
+}
+avec <- suite(c(4, 2), 1, 5)
+sans <- suite(c(4, 2), 0, 12)
+cat("avec :", sprintf("%.0e", avec), "\n")
+cat("sans :", sprintf("%.0e", sans[c(1:5, 12)]), "\n")
+cat("rapport des dernieres erreurs :", round(sans[12] / sans[11], 2),
+    "\n")
+```
+
+::: {.sortie}
+```
+1 (2.4032 ; 2.2903) prix 0.0272 limite 7.8176
+2 (2.0454 ; 2.0001) prix 0.1737 limite 0.5525
+3 (1.9980 ; 2.0039) prix 0.2480 limite 0.0068
+4 (2.0000 ; 2.0000) prix 0.2500 limite 0.0000
+5 (2.0000 ; 2.0000) prix 0.2500 limite 0.0000
+avec : 4e-01 5e-02 4e-03 1e-05 5e-11 
+sans : 4e-01 4e-02 1e-02 7e-03 4e-03 5e-05 
+rapport des dernieres erreurs : 0.54 
+```
+:::
+
+## Avec Python
+
+On programme la méthode des limites actives pour le portefeuille. Puis on résout le séchoir avec `SLSQP`.
+
+```python
+import numpy as np
+from scipy.optimize import minimize
+r = np.array([4, 8, 12.0])               # rendements, en %
+S = np.diag([1, 4, 9.0])                 # variances
+E = np.array([np.ones(3), r])            # total, et rendement
+def portefeuille(R, montrer=False):
+    """Risque le plus petit pour un rendement R, parts >= 0."""
+    w = np.array([(12 - R)/8, 0, (R - 4)/8])       # départ permis
+    zero = [1]                           # parts gardées à zéro
+    while True:
+        F = np.vstack([E, np.eye(3)[zero]])
+        n = len(F)
+        K = np.block([[S, F.T], [F, np.zeros((n, n))]])
+        z = np.linalg.solve(K, np.r_[np.zeros(3), 1, R, 0*F[2:, 0]])
+        v, prix = z[:3], -z[5:]          # but, et prix des zéros
+        if montrer:
+            print(" ", w.round(3), "zéros", zero,
+                  "but", v.round(3), "prix", prix.round(2))
+        if np.allclose(v, w):
+            if min(prix, default=0) >= 0:
+                return w
+            zero.pop(int(np.argmin(prix)))         # on libère
+            continue
+        u = [a/(a - b) if b < 0 else 1 for a, b in zip(w, v)]
+        k = int(np.argmin(u))
+        w = w + u[k]*(v - w)
+        if u[k] < 1:
+            w[k] = 0
+            zero.append(k)               # une part arrive à zéro
+print("rendement 11 :")
+portefeuille(11, montrer=True)
+for R in range(6, 13):
+    w = portefeuille(R)
+    s = (w @ S @ w)**0.5
+    print(R, "parts", w.round(3), "risque", s.round(3))
+# le séchoir avec la limite courbe, par un logiciel
+f = lambda p: p[0] + 2*p[1] + 32/(p[0]*p[1])
+q = minimize(f, [4, 2], method="SLSQP", bounds=[(.1, None)]*2,
+             constraints={"type": "ineq", "fun":
+                          lambda p: 20 - 3*p[0]**2 - 2*p[1]**2})
+print("SLSQP :", q.x.round(3), "coût", round(q.fun, 3),
+      "étapes", q.nit)
+```
+
+::: {.sortie}
+```
+rendement 11 :
+  [0.125 0.    0.875] zéros [1] but [0.125 0.    0.875] prix [-4.]
+  [0.125 0.    0.875] zéros [] but [-0.183  0.615  0.567] prix []
+  [0.   0.25 0.75] zéros [0] but [0.   0.25 0.75] prix [4.75]
+6 parts [0.635 0.231 0.135] risque 0.883
+7 parts [0.471 0.308 0.221] risque 1.02
+8 parts [0.308 0.385 0.308] risque 1.24
+9 parts [0.144 0.462 0.394] risque 1.507
+10 parts [0.  0.5 0.5] risque 1.803
+11 parts [0.   0.25 0.75] risque 2.305
+12 parts [0. 0. 1.] risque 3.0
+SLSQP : [2. 2.] coût 14.0 étapes 9
+```
+:::
+
+Le logiciel trouve la même réponse. Il lui faut plus d'étapes, car il ne connaît pas les courbures : il les estime.
+
+# Synthèse {#synthese}
+
+::: {.retenir}
+- À chaque étape, on remplace le coût par un modèle quadratique, et les limites par leurs tangentes.
+- La méthode des limites actives résout ce petit problème. Un prix négatif indique une limite à quitter.
+- Le choix d'un portefeuille est un programme quadratique.
+- Il faut la courbure du lagrangien : celle du coût, plus celle des limites multipliée par leurs prix.
+- Près de la réponse, la méthode est celle de Newton, appliquée aux conditions KKT. L'erreur est mise au carré.
+- De loin, on juge chaque pas avec une amende proportionnelle, plus grande que les prix.
+:::
+
+Ce chapitre termine le volume. On a commencé avec un point de pente nulle. On sait maintenant chercher la meilleure décision sous des limites courbes, lire le prix de chaque limite, et choisir une méthode.
+
+# Questions et exercices {#exercices}
+
+## Questions de compréhension
+
+1. Par quoi remplace-t-on une limite courbe dans le petit problème ?
+2. Que veut dire un prix négatif dans la méthode des limites actives ?
+3. Pourquoi un portefeuille de trois placements peut-il être moins risqué que chacun d'eux ?
+4. Pourquoi faut-il ajouter la courbure des limites ?
+5. Pourquoi ne juge-t-on pas un pas avec le coût seul ?
+
+## Exercices
+
+{{< include ../exercices/_10-enonces.qmd >}}
+
+Les solutions détaillées sont dans un document séparé.
+
+# Références {.unnumbered}
+
+::: {#refs}
+:::
