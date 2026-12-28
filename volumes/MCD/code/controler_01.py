@@ -1,0 +1,26 @@
+"""Rejoue les codes du chapitre 1 et recalcule ses nombres.   python volumes/MCD/code/controler_01.py"""
+import re, sys
+from fractions import Fraction as F
+from itertools import product
+from math import log
+from pathlib import Path
+from rejeu import *
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "figures"))
+from sites import NOMS, POIDS, SENS, SITES, domine, moyenne_restantes, notes, np, restantes, somme
+rejouer("01-poser.qmd"); q = (V / "chapitres/01-poser.qmd").read_text(encoding="utf8"); eq = lambda a, b, n=2: abs(float(a) - b) <= .5001 * 10 ** -n; nb = lambda s: float(s.replace(",", ".").replace("*", ""))
+for f in ("chapitres/01-poser.qmd", "exercices/01-enonces.qmd"): T = re.findall(r"\n\| ([A-E]) \| (\d+) \| (\d+) \| (\d+) \| (\d+) \|(?=\n)", (V / f).read_text(encoding="utf8")); dit({a: tuple(map(int, r)) for a, *r in T[:5]} == {n: tuple(s) for n, s in zip(NOMS, SITES)}, f"tableau des sites, {f}")
+dit([NOMS[i] for i in (SITES * SENS).argmax(0)] == ["E", "D", "B", "D"], "premier par critère"); D = [(NOMS[i], NOMS[j]) for i in range(5) for j in range(5) if domine(SITES[i], SITES[j])]; dit(D == [("D", "C")], "seule dominance : D sur C"); W = {(i, j): (int((SITES[i] * SENS > SITES[j] * SENS).sum()), int((SITES[i] * SENS < SITES[j] * SENS).sum())) for i in range(5) for j in range(i + 1, 5)}; dit(len(W) == 10 and W[0, 4] == (2, 1) and W[2, 3] == (0, 3), "dix paires"); dit(list(SITES[0] - SITES[4]) == [25, -2, 20, 0], "échange entre A et E"); A2 = np.array([52, 22, 110, 4]); dit(list(SITES[1] - A2) == [8, 0, 20, 2] and list(A2 - SITES[0]) == [-3, 2, 0, 0], "échange équivalent")
+def garde(**k): return "".join(NOMS[i] for i, s in enumerate(SITES) if s[0] <= k.get("c", 99) and s[1] <= k.get("t", 99) and s[2] >= k.get("e", 0) and s[3] >= k.get("m", 0))
+dit((garde(c=65), garde(c=65, e=100), garde(c=65, e=100, m=5)) == ("ABE", "AB", "B"), "trois seuils"); dit((garde(c=60, t=20), garde(e=120), garde(t=15), garde(c=40)) == ("A", "B", "D", "E"), "des seuils pour chaque site")
+N = notes(); T = re.findall(r"\n\| ([A-E]) \| ([\d,]+) \| ([\d,]+) \| ([\d,]+) \| ([\d,]+) \| ([\d,*]+) \|", q); dit(len(T) == 5 and all(np.allclose([nb(v) for v in t[1:5]], N[i]) and eq(somme()[i], nb(t[5])) for i, t in enumerate(T)), "notes et scores")
+def deux(k): c = [0, 1, 2, 3, k]; return somme(SITES[:, c], POIDS[c], SENS[c])
+T = re.findall(r"\n\| (les quatre critères|le trajet, deux fois|le coût, deux fois) \| ([\d,*]+) \| ([\d,*]+) \| ([\d,*]+) \| ([\d,*]+) \| ([\d,*]+) \|", q); dit(len(T) == 3 and all(eq(s[i], nb(t[i + 1])) and ("**" in t[i + 1]) == (i == s.argmax()) for t, s in zip(T, (somme(), deux(1), deux(0))) for i in range(5)), "critères répétés : B, puis D, puis E")
+T = re.findall(r"\n\| (\d+) \| ([\d,]+) \| ([\d,]+) \| ([\d,]+) \|(?=\n)", q); dit(len(T) == 4 and all(abs(nb(t[j + 1]) - moyenne_restantes(n, int(t[0]))) <= .0505 for t in T for j, n in enumerate((5, 20, 100))), "tableau des options restantes"); dit(all(abs(moyenne_restantes(n, 2) - sum(1 / i for i in range(1, n + 1))) < 1e-12 for n in (2, 5, 20)), "formule avec deux critères"); g = np.random.default_rng(3); dit(all(abs(np.mean([len(restantes(g.random((6, k)), np.ones(k))) for _ in range(1500)]) - moyenne_restantes(6, k)) < .15 for k in (2, 3, 4)), "formule vérifiée par tirage")
+ok = dict(transmet=1, reste=1, poids=1, seuils=1)
+for n in range(200):
+    r = np.random.default_rng(n); U = r.integers(0, 4, (7, 3)); s = np.ones(3, int); M = [[domine(a, b, s) for b in U] for a in U]; R = restantes(U, s); w = r.random(3) + .01; S = np.sqrt(U) @ w
+    ok["transmet"] &= all(not (M[a][b] and M[b][c]) or M[a][c] for a, b, c in product(range(7), repeat=3)) and not any(M[a][b] and M[b][a] for a in range(7) for b in range(7)); ok["reste"] &= len(R) > 0 and all(b in R or any(M[a][b] for a in R) for b in range(7)); ok["poids"] &= all(S[a] > S[b] for a in range(7) for b in range(7) if M[a][b]); ok["seuils"] &= all(all((U[b] == U[a]).all() for b in range(7) if (U[b] >= U[a]).all()) for a in R)
+for a, u in ok.items(): dit(bool(u), f"résultat « {a} » sur des cas au hasard")
+# exercices
+P = np.array([[30, 20, 180], [35, 18, 190], [25, 15, 170], [40, 30, 200]]); s = np.array([-1, 1, -1]); dit(restantes(P, s) == [0, 2, 3] and domine(P[0], P[1], s), "ex 2"); dit((garde(c=60), garde(c=60, m=5), garde(t=22), garde(t=22, m=7)) == ("ABE", "B", "ABDE", "D"), "ex 3"); dit(list(SITES[1] - SITES[4]) == [30, 0, 40, 2] and 40 * F(1, 2) + 8 == 28 and 40 * F(6, 10) + 8 == 32 and 40 * F(55, 100) + 8 == 30, "ex 5"); dit(12 * 11 // 2 == 66, "ex 6"); O = np.array([[10, 50], [12, 40], [15, 70], [18, 65], [20, 90], [25, 90]]); dit(restantes(O, np.array([-1, 1])) == [0, 2, 4], "ex 7"); K = np.c_[SITES, [80, 60, 200, 50, 90]]; dit(restantes(K, np.r_[SENS, 1]) == [0, 1, 2, 3, 4], "ex 8"); dit(SITES[2, 0] == SITES[3, 0], "ex 9"); dit(eq(30.1 - 30, .1, 9) and 130 - 90 == 40 and 9 - 4 == 5, "ex 10"); dit(all(max(10 * p, 10 - 10 * p) >= 5 for p in np.linspace(0, 1, 101)), "ex 11"); h = lambda n: sum(F(1, i) for i in range(1, n + 1)); dit((h(2), h(3), h(4)) == (F(3, 2), F(11, 6), F(25, 12)) and eq(log(100) + .577, 5.18) and eq(log(10000) + .577, 9.79), "ex 12")
+js = (V.parents[1] / "commun/essai-seuils.js").read_text(encoding="utf8"); dit(str([[int(v) for v in s] for s in SITES]) in js, "données de l'essai interactif"); bilan()

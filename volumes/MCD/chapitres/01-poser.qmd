@@ -1,0 +1,431 @@
+---
+title: "Poser un problème multicritère"
+chapitre: 1
+metadata-files: [../../../commun/latex/pdf.yml]
+include-before-body:
+  text: '\ouverture{Aide multicritère à la décision, chapitre 1}{Poser un problème\newline multicritère}{Master 1}{Aide multicritère à la décision, chapitre 1}'
+---
+
+::: {.objectifs}
+Après ce chapitre, vous saurez :
+
+- écrire un problème de choix dans un tableau clair ;
+- éliminer des options sans donner aucun poids ;
+- dire un compromis avec des mots simples ;
+- distinguer une limite et un critère ;
+- éviter de compter deux fois la même chose ;
+- construire une bonne liste de critères.
+
+Il faut savoir lire un tableau et calculer une moyenne. Aucune méthode n'est supposée connue.
+:::
+
+# Cinq terrains pour un marché {#probleme}
+
+Une commune veut construire un nouveau marché couvert. Elle a cinq terrains possibles : A, B, C, D et E. Pour chacun, elle connaît quatre choses :
+
+- le **coût** du projet, en millions de dinars ;
+- le **trajet** moyen des habitants, en minutes ;
+- le nombre d'**étals** ;
+- le **calme** du quartier, noté sur 10 par des experts.
+
+| Site | Coût | Trajet | Étals | Calme |
+|:--|--:|--:|--:|--:|
+| A | 55 | 20 | 110 | 4 |
+| B | 60 | 22 | 130 | 6 |
+| C | 70 | 30 | 90 | 7 |
+| D | 70 | 10 | 100 | 8 |
+| E | 30 | 22 | 90 | 4 |
+
+Tous les nombres sont fictifs. **Quel terrain choisir ?**
+
+Regardons chaque colonne seule.
+
+- Le moins cher est E.
+- Le plus proche est D.
+- Le plus grand est B.
+- Le plus calme est D.
+
+Trois sites différents sont premiers quelque part. Aucun n'est premier partout. **Il n'y a pas de « meilleur » évident.** C'est cela, un problème multicritère.
+
+Ce livre garde ces cinq terrains du début à la fin. Il présente plusieurs méthodes, et elles ne donnent pas toutes la même réponse. Avant de choisir une méthode, il faut donc bien poser le problème. C'est le sujet de ce chapitre.
+
+# Les mots du sujet {#mots}
+
+::: {#defi-tableau .definition titre="Option, critère, tableau"}
+Une **option** est un choix possible. Un **critère** est une façon de juger les options. Il a un **sens** : on veut l'augmenter, ou le diminuer. Le **tableau des performances** donne la valeur de chaque option sur chaque critère.
+:::
+
+Ici, il y a cinq options et quatre critères. On veut diminuer le coût et le trajet. On veut augmenter les étals et le calme.
+
+On note $x_j(a)$ la valeur de l'option $a$ sur le critère $j$. Par exemple, $x_1(\text{B})=60$.
+
+Il faut aussi dire ce que l'on attend. On ne pose pas toujours la même question.
+
+| Question | Exemple |
+|:-----------------------|:--------------------------------|
+| **Choisir** une option | où construire le marché |
+| **Classer** toutes les options | dans quel ordre rénover les écoles |
+| **Trier** en groupes | quels dossiers accepter, refuser ou revoir |
+| **Décrire**, sans conclure | préparer un débat au conseil |
+
+Cette liste vient de Bernard Roy, qui distingue le choix, le rangement, le tri et la description [@roy1996]. La question change la méthode. Pour choisir un terrain, il est inutile de savoir qui est quatrième.
+
+# Éliminer sans aucun poids {#dominance}
+
+Avant de peser les critères, on peut parfois retirer des options. Il suffit de les comparer entre elles.
+
+## Une option inutile
+
+Comparons C et D, critère par critère.
+
+| | Coût | Trajet | Étals | Calme |
+|:--|--:|--:|--:|--:|
+| C | 70 | 30 | 90 | 7 |
+| D | 70 | 10 | 100 | 8 |
+| Mieux | égalité | D | D | D |
+
+D coûte autant que C. Et D est meilleur sur tout le reste. Il n'y a donc **aucune raison** de choisir C, quelle que soit l'importance de chaque critère.
+
+::: {#defi-domine .definition titre="Dominance"}
+Une option $a$ **domine** une option $b$ si elle est au moins aussi bonne sur tous les critères, et strictement meilleure sur au moins un critère. Une option que personne ne domine est dite **non dominée**. On dit aussi : efficace.
+:::
+
+![Chaque ligne est un site. En haut, le meilleur ; en bas, le pire. La ligne de D n'est jamais sous celle de C.](../figures/profils.svg)
+
+Les lignes de A, B, D et E se croisent. Aucun de ces sites ne domine un autre. Il reste donc quatre options.
+
+## Trois résultats
+
+::: {#prop-transmet .proposition titre="La dominance se transmet"}
+Si $a$ domine $b$, et si $b$ domine $c$, alors $a$ domine $c$. De plus, deux options ne peuvent pas se dominer l'une l'autre.
+:::
+
+::: {.preuve}
+Sur chaque critère, $a$ est au moins aussi bonne que $b$, qui est au moins aussi bonne que $c$. Donc $a$ est au moins aussi bonne que $c$. Sur un critère, $a$ est strictement meilleure que $b$. Elle y est donc strictement meilleure que $c$.
+
+Si $a$ et $b$ se dominaient, elles seraient égales partout. Aucune ne serait strictement meilleure quelque part. C'est impossible.
+:::
+
+::: {#prop-reste .proposition titre="Il en reste toujours une"}
+Avec un nombre fini d'options, il existe toujours au moins une option non dominée. De plus, chaque option dominée est dominée par une option **non dominée**.
+:::
+
+::: {.preuve}
+Partons d'une option dominée. On passe à une option qui la domine. Si celle-ci est dominée aussi, on recommence. D'après la proposition précédente, chaque nouvelle option domine toutes celles d'avant. On ne revient donc jamais en arrière. Comme il y a un nombre fini d'options, on s'arrête. La dernière option n'est pas dominée, et elle domine la première.
+:::
+
+On peut donc supprimer toutes les options dominées. Pour chacune, il reste une option meilleure dans la liste.
+
+::: {#th-poids .theoreme titre="Une option dominée ne gagne jamais une somme pondérée"}
+On donne à chaque valeur une note $v_j$, qui augmente strictement quand le critère s'améliore. On choisit des poids $p_j>0$. Le score d'une option est
+$$V(a)=\sum_jp_j\,v_j\big(x_j(a)\big).$$
+Si $a$ domine $b$, alors $V(a)>V(b)$.
+:::
+
+::: {.preuve}
+Sur chaque critère, $a$ est au moins aussi bonne, donc sa note est au moins aussi grande. On multiplie par $p_j>0$, et l'on additionne : $V(a)\ge V(b)$. Sur un critère au moins, $a$ est strictement meilleure. Sa note y est strictement plus grande, et son poids est positif. L'inégalité est donc stricte.
+:::
+
+L'élimination de C est donc sûre pour choisir un site. Mais attention : la présence de C peut changer le classement des **autres** sites, avec certaines méthodes. Le chapitre 2 le montrera.
+
+# Comparer deux par deux {#paires}
+
+Avec $n$ options, il y a $\frac{n(n-1)}2$ paires. Pour cinq sites, cela fait 10 paires. Comptons, pour chaque paire, le nombre de critères gagnés.
+
+![Pour chaque paire, le nombre de critères gagnés par le site de la ligne, puis par celui de la colonne. Une seule paire est réglée.](../figures/paires.svg)
+
+Une seule paire est réglée par la dominance : D contre C. **Les neuf autres demandent un vrai choix.**
+
+Compter les critères gagnés ne suffit pas. A gagne contre E sur deux critères, et perd sur un seul. Mais ce critère est le coût, et l'écart est de 25 millions.
+
+# Dire l'échange avec des mots {#echange}
+
+Reprenons A et E. Ils ont le même calme. Choisir A au lieu de E, c'est :
+
+- payer 25 millions de plus ;
+- gagner 20 étals ;
+- gagner 2 minutes de trajet.
+
+La question devient : **« 20 étals et 2 minutes valent-ils 25 millions ? »** Un élu peut y répondre. S'il ne le peut pas, il sait au moins ce qui lui manque. Cette question est beaucoup plus claire que : « Quel poids donnez-vous au coût ? »
+
+## Un échange équivalent
+
+Comparons A et B. Ils diffèrent sur les quatre critères. C'est difficile. Simplifions.
+
+Le maire dit : « Pour moi, 2 minutes de trajet valent 3 millions. » On imagine alors un site A′. Il a un trajet de 22 minutes, comme B, et il coûte 3 millions de moins que A. Pour le maire, A et A′ se valent.
+
+| | Coût | Trajet | Étals | Calme |
+|:--|--:|--:|--:|--:|
+| A | 55 | 20 | 110 | 4 |
+| A′ | 52 | 22 | 110 | 4 |
+| B | 60 | 22 | 130 | 6 |
+
+Le trajet est maintenant le même. **On peut l'oublier.** Il reste une question plus simple : faut-il payer 8 millions pour 20 étals et 2 points de calme ?
+
+::: {.methode titre="Échanges équivalents"}
+1. Choisir deux options, et un critère qui les sépare.
+2. Rendre ce critère égal, dans une option imaginaire.
+3. Compenser sur un autre critère, avec l'accord du décideur.
+4. Oublier le critère devenu égal. Recommencer, jusqu'à ce que le choix soit clair.
+:::
+
+Cette méthode est décrite par John Hammond, Ralph Keeney et Howard Raiffa [@hammond1998]. Elle demande du temps, mais chaque étape est une vraie question.
+
+# Limite ou critère ? {#seuils}
+
+On entend souvent : « Le budget est de 65 millions, il faut au moins 100 étals, et le calme doit atteindre 5. » Ce ne sont pas des critères. Ce sont des **seuils**.
+
+- Un **seuil** élimine. Il ne compare pas.
+- Un **critère** compare. Il n'élimine pas.
+
+Appliquons ces trois seuils.
+
+![Trois seuils, l'un après l'autre. Il ne reste que B.](../figures/seuils.svg)
+
+Il ne reste que B. Personne n'a comparé les sites. **Les seuils ont décidé.**
+
+Est-ce un hasard ? Non.
+
+::: {#prop-seuils .proposition titre="Des seuils peuvent faire gagner toute option non dominée"}
+Soit $a$ une option non dominée. On suppose qu'aucune autre option n'a exactement les mêmes valeurs. Alors il existe des seuils qui ne laissent que $a$.
+:::
+
+::: {.preuve}
+On prend comme seuils les valeurs de $a$. L'option $a$ les respecte. Supposons qu'une autre option $b$ les respecte aussi. Alors $b$ est au moins aussi bonne que $a$ sur tous les critères. Comme $b$ n'a pas les mêmes valeurs, elle est meilleure quelque part. Donc $b$ domine $a$. C'est impossible.
+:::
+
+| Site voulu | Des seuils qui suffisent |
+|:--|:------------------------------------------|
+| A | coût de 60 au plus, trajet de 20 au plus |
+| B | étals : 120 au moins |
+| D | trajet de 15 au plus |
+| E | coût de 40 au plus |
+
+**Celui qui fixe les seuils peut donc choisir le gagnant.** Ce n'est pas toujours voulu. Un seuil est juste quand il vient d'une vraie obligation : une loi, un budget voté, une règle de sécurité. Sinon, il vaut mieux garder un critère.
+
+::: {.attention titre="Un seuil est brutal"}
+Avec un budget de 65, un site à 65,1 millions est refusé, même s'il est excellent. Demandez toujours : « Et si l'on dépassait un tout petit peu ? » Si la réponse est « on pourrait discuter », ce n'est pas un vrai seuil.
+:::
+
+# Compter deux fois {#double}
+
+Voici le piège le plus fréquent. Pour le voir, utilisons une méthode simple, que le chapitre 2 expliquera en détail.
+
+Sur chaque critère, on donne 1 au meilleur site, 0 au pire, et une note entre les deux pour les autres. Puis on fait la moyenne, avec des poids : 35 % pour le coût, 25 % pour le trajet, 25 % pour les étals et 15 % pour le calme.
+
+Un exemple : pour le coût, E vaut 1 et C vaut 0. Le site B coûte 60. Sa note est $\frac{70-60}{70-30}=0{,}25$.
+
+| Site | Coût | Trajet | Étals | Calme | Score |
+|:--|--:|--:|--:|--:|--:|
+| A | 0,375 | 0,5 | 0,5 | 0 | 0,38 |
+| B | 0,25 | 0,4 | 1 | 0,5 | **0,51** |
+| C | 0 | 0 | 0 | 0,75 | 0,11 |
+| D | 0 | 1 | 0,25 | 1 | 0,46 |
+| E | 1 | 0,4 | 0 | 0 | 0,45 |
+
+B gagne. Maintenant, un collègue propose d'ajouter la **distance**, en kilomètres. Cela semble utile. Mais la distance et le trajet disent presque la même chose. Supposons que les notes soient les mêmes, avec le même poids de 25.
+
+| Liste des critères | A | B | C | D | E |
+|:----------------------|--:|--:|--:|--:|--:|
+| les quatre critères | 0,38 | **0,51** | 0,11 | 0,46 | 0,45 |
+| le trajet, deux fois | 0,40 | 0,49 | 0,09 | **0,57** | 0,44 |
+| le coût, deux fois | 0,38 | 0,44 | 0,08 | 0,34 | **0,59** |
+
+Avec le trajet compté deux fois, D gagne. Avec le coût compté deux fois, sous deux noms, E gagne. **Personne n'a changé les données ni les poids annoncés.** On a seulement répété un critère.
+
+Pour s'en protéger, posez deux questions sur chaque nouveau critère :
+
+- « Que dit-il que les autres ne disent pas ? »
+- « Si deux sites étaient égaux partout ailleurs, ce critère compterait-il encore ? »
+
+# Une bonne liste de critères {#liste}
+
+## Quatre qualités
+
+1. **Complète.** Si deux options sont égales sur tous les critères, on accepte de choisir l'une ou l'autre. Sinon, il manque quelque chose.
+2. **Sans répétition.** Aucun critère ne redit un autre.
+3. **Mesurable.** On sait donner une valeur, et deux personnes donnent à peu près la même.
+4. **Courte.** Chacun peut garder la liste en tête.
+
+Bernard Roy parle d'une *famille cohérente de critères*, avec des conditions précises [@roy1996].
+
+## Pourquoi courte ?
+
+Plus il y a de critères, moins la dominance est utile. Chaque option finit par être la meilleure quelque part. Mesurons cela, avec des options tirées au hasard.
+
+::: {#prop-harmonique .proposition titre="Avec deux critères"}
+On tire $n$ options au hasard. Leurs valeurs sur deux critères sont indépendantes, et sans égalité. Alors le nombre moyen d'options non dominées est
+$$1+\frac12+\frac13+\dots+\frac1n .$$
+:::
+
+::: {.preuve}
+On range les options de la meilleure à la moins bonne sur le premier critère. L'option de rang $i$ est dominée si l'une des $i-1$ options placées avant elle est aussi meilleure sur le second critère. Elle est donc non dominée exactement quand elle est la meilleure des $i$ premières sur le second critère.
+
+Le second critère ne dépend pas du premier. Chacune des $i$ premières options a donc la même chance d'être la meilleure : cette probabilité est $\frac1i$. On additionne pour toutes les options.
+:::
+
+Pour 20 options, on trouve environ 3,6. Avec plus de critères, il existe une formule semblable, étudiée par Ole Barndorff-Nielsen et Milton Sobel [@barndorff1966]. Elle donne le nombre moyen d'options qui restent :
+
+| Critères | 5 options | 20 options | 100 options |
+|--:|--:|--:|--:|
+| 2 | 2,3 | 3,6 | 5,2 |
+| 4 | 4,1 | 11,0 | 27,9 |
+| 6 | 4,7 | 16,5 | 59,4 |
+| 10 | 5,0 | 19,7 | 93,8 |
+
+![La part des options qui restent, selon le nombre de critères. Avec 10 critères, presque rien n'est éliminé.](../figures/restantes.svg)
+
+Avec dix critères, la dominance n'élimine presque plus rien. Dans la vraie vie, les critères ne sont pas indépendants : ce calcul donne un ordre de grandeur, pas une prévision. Mais la leçon reste : une longue liste ne rend pas le choix plus facile.
+
+# Qui décide ? {#roles}
+
+Trois rôles sont différents. Il faut les séparer.
+
+| Rôle | Son travail | Ici |
+|:----------------|:-------------------------------|:----------------------|
+| Le **décideur** | dit ce qui compte, et choisit | le conseil municipal |
+| L'**expert** | mesure les valeurs | l'ingénieur, l'urbaniste |
+| L'**analyste** | organise, calcule, explique | le bureau d'études |
+
+L'expert mesure le bruit. Il ne dit pas combien vaut le calme. L'analyste calcule un score. Il ne dit pas quel site est « le meilleur ». Il dit : « Avec ces critères et ces préférences, voici ce que l'on obtient. »
+
+::: {.methode titre="Poser un problème en sept questions"}
+1. Quelle est la question : choisir, classer, trier ou décrire ?
+2. Qui décide ? Qui est touché par la décision ?
+3. Quelles sont les options ? En a-t-on oublié ? Peut-on ne rien faire ?
+4. Quels sont les critères, leur unité et leur sens ?
+5. Y a-t-il de vrais seuils ? D'où viennent-ils ?
+6. Un critère en répète-t-il un autre ?
+7. Quelles options sont dominées ?
+:::
+
+On répond à ces questions **avant** de parler de poids. Souvent, la discussion devient déjà plus simple.
+
+::: {.reperes titre="De l'économie à l'aide à la décision"}
+L'idée d'une situation que l'on ne peut plus améliorer pour tous à la fois vient de l'économie. On l'associe à Vilfredo Pareto, au début du XXe siècle. En 1951, Tjalling Koopmans l'utilise pour la production : il étudie les combinaisons efficaces d'activités [@koopmans1951]. En 1968, Bernard Roy publie en français une méthode pour classer et choisir « en présence de points de vue multiples » [@roy1968]. En 1976, Ralph Keeney et Howard Raiffa publient un grand livre sur les décisions à plusieurs objectifs, réédité en 1993 [@keeney1993]. En 1979, Stanley Zionts présente le domaine aux gestionnaires dans un article au titre amusant : « MCDM, si ce n'est pas un nombre romain, qu'est-ce que c'est ? » [@zionts1979].
+:::
+
+::: {.content-visible when-format="html"}
+```{=html}
+<div class="essai" id="essai"><p class="essai-t">Essayez : faites gagner le site de votre choix</p><p id="es-q">Déplacez les quatre seuils. Un site qui ne respecte pas un seuil disparaît. Pouvez-vous ne garder que A ? Et que C ?</p><div id="es-l"></div><div id="es-t"></div><p id="es-lu" aria-live="polite"></p><div id="es-b" style="display:flex;flex-wrap:wrap;gap:.5rem;margin-top:.7rem"></div></div>
+<script src="../../_commun/essai-seuils.js"></script>
+```
+:::
+
+# Vérifier par le calcul {#calcul}
+
+## Avec R
+
+On cherche les sites dominés, puis on applique les trois seuils.
+
+```r
+sites <- data.frame(cout = c(55, 60, 70, 70, 30),
+                    trajet = c(20, 22, 30, 10, 22),
+                    etals = c(110, 130, 90, 100, 90),
+                    calme = c(4, 6, 7, 8, 4),
+                    row.names = c("A", "B", "C", "D", "E"))
+sens <- c(-1, -1, 1, 1)           # -1 : a diminuer, 1 : a augmenter
+Y <- t(t(as.matrix(sites)) * sens)    # tout est a augmenter
+domine <- function(a, b) all(a >= b) && any(a > b)
+for (i in 1:5) for (j in 1:5)
+  if (domine(Y[i, ], Y[j, ]))
+    cat(rownames(Y)[i], "domine", rownames(Y)[j], "\n")
+# appliquer des seuils, l'un apres l'autre
+garder <- function(ok, texte) {
+  sites <<- sites[ok, ]
+  cat(texte, ":", rownames(sites), "\n")
+}
+garder(sites$cout <= 65, "cout de 65 au plus")
+garder(sites$etals >= 100, "100 etals au moins")
+garder(sites$calme >= 5, "calme de 5 au moins")
+```
+
+::: {.sortie}
+```
+D domine C 
+cout de 65 au plus : A B E 
+100 etals au moins : A B 
+calme de 5 au moins : B 
+```
+:::
+
+## Avec Python
+
+On refait l'essai des critères répétés. Puis on tire des options au hasard, 2 000 fois, et l'on compte celles qui restent.
+
+```python
+import numpy as np
+X = np.array([[55, 20, 110, 4], [60, 22, 130, 6], [70, 30, 90, 7],
+              [70, 10, 100, 8], [30, 22, 90, 4.0]])
+sens = np.array([-1, -1, 1, 1])
+poids = np.array([35, 25, 25, 15])
+def somme(X, sens, poids):
+    """Note de 0 à 1 par critère, puis moyenne avec les poids."""
+    Y = X*sens
+    notes = (Y - Y.min(0))/(Y.max(0) - Y.min(0))
+    return notes @ poids/poids.sum()
+def deux_fois(k):                       # on répète le critère k
+    c = [0, 1, 2, 3, k]
+    return somme(X[:, c], sens[c], poids[c])
+for texte, s in (("quatre critères   ", somme(X, sens, poids)),
+                 ("trajet deux fois  ", deux_fois(1)),
+                 ("coût deux fois    ", deux_fois(0))):
+    print(texte, s.round(2), "gagnant", "ABCDE"[s.argmax()])
+def restantes(U):
+    """Combien d'options ne sont dominées par aucune autre ?"""
+    mieux = (U[:, None] >= U[None]).all(2)    # i au moins aussi bon
+    return (mieux.sum(0) == 1).sum()          # seulement soi-même
+g = np.random.default_rng(1)
+for k in (1, 2, 4, 6, 10):
+    m = np.mean([restantes(g.random((20, k))) for _ in range(2000)])
+    print(k, "critères : il reste", round(m, 1), "options sur 20")
+```
+
+::: {.sortie}
+```
+quatre critères    [0.38 0.51 0.11 0.46 0.45] gagnant B
+trajet deux fois   [0.4  0.49 0.09 0.57 0.44] gagnant D
+coût deux fois     [0.38 0.44 0.08 0.34 0.59] gagnant E
+1 critères : il reste 1.0 options sur 20
+2 critères : il reste 3.6 options sur 20
+4 critères : il reste 11.1 options sur 20
+6 critères : il reste 16.5 options sur 20
+10 critères : il reste 19.7 options sur 20
+```
+:::
+
+Les moyennes simulées sont très proches de la formule. Avec 4 critères, on trouve 11,1 au lieu de 11,0 : c'est l'effet du hasard.
+
+# Synthèse {#synthese}
+
+::: {.retenir}
+- Un problème multicritère s'écrit dans un tableau : des options, des critères, et un sens pour chacun.
+- Une option dominée peut être éliminée, sans aucun poids.
+- Entre deux options, on peut dire le compromis avec des mots : que gagne-t-on, et que paie-t-on ?
+- Un seuil élimine, un critère compare. Celui qui fixe les seuils peut choisir le gagnant.
+- Répéter un critère, c'est augmenter son poids sans le dire.
+- Une bonne liste est complète, sans répétition, mesurable et courte.
+:::
+
+Il reste quatre sites : A, B, D et E. Pour aller plus loin, il faut dire combien compte chaque critère. Le chapitre 2 explique comment choisir des poids, et pourquoi l'échelle des notes peut changer le gagnant.
+
+# Questions et exercices {#exercices}
+
+## Questions de compréhension
+
+1. Pourquoi le site C est-il inutile pour ce choix ?
+2. Peut-on éliminer A, qui n'est premier sur aucun critère ?
+3. Quelle est la différence entre un seuil et un critère ?
+4. Pourquoi une longue liste de critères aide-t-elle peu ?
+5. Que fait l'expert ? Que ne doit-il pas faire ?
+
+## Exercices
+
+{{< include ../exercices/_01-enonces.qmd >}}
+
+Les solutions détaillées sont dans un document séparé.
+
+# Références {.unnumbered}
+
+::: {#refs}
+:::
