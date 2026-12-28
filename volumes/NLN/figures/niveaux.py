@@ -70,3 +70,21 @@ def levenberg(q, m=.01, n=60, tol=1e-3):
             q = q + d
             if u - v < tol: break
     return E, q
+def coordonnees(p, n=30, but=(4, 2), tol=.01):
+    """Descente par coordonnées pour le séchoir, chauffage puis ventilation : tous les points, deux par tour."""
+    x, y = map(float, p); P = [(x, y)]
+    while len(P) < 2 * n and max(abs(x - but[0]), abs(y - but[1])) >= tol: x = (32 / y) ** .5; P.append((x, y)); y = (16 / x) ** .5; P.append((x, y))
+    return P
+MIEL = ("prix", "publicité", "revenu", "touristes", "pluie", "matchs")
+def miel():
+    """Magasin de miel (60 semaines simulées) : produits X'X et X'v, arrondis ; les colonnes sont centrées et de longueur 1."""
+    r = np.random.default_rng(6); Z = r.normal(size=(60, 6)); Z[:, 3] = .7 * Z[:, 2] + .7 * Z[:, 3]; Z = Z - Z.mean(0); Z = Z / np.linalg.norm(Z, axis=0); v = -9 * Z[:, 0] + 6 * Z[:, 1] + 5 * Z[:, 2] + r.normal(size=60) * .35
+    return (Z.T @ Z).round(2), (Z.T @ (v - v.mean())).round(1)
+def seuil(z, s): return max(z - s, 0) - max(-z - s, 0)
+def lasso(G, c, s, n=400):
+    """Lasso par coordonnées, à partir de G = X'X (diagonale 1) et c = X'v : liste des coefficients après chaque tour."""
+    G = np.array(G, float); b = np.zeros(len(c)); L = []
+    for _ in range(n):
+        for j in range(len(b)): b[j] = seuil(c[j] - G[j] @ b + b[j], s)
+        L.append(b.copy())
+    return L

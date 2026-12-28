@@ -1,0 +1,468 @@
+---
+title: "Descente par coordonnées"
+chapitre: 6
+metadata-files: [../../../commun/latex/pdf.yml]
+include-before-body:
+  text: '\ouverture{Algorithmes de l''optimisation non linéaire, chapitre 6}{Descente\newline par coordonnées}{Master 1}{Optimisation non linéaire, chapitre 6}'
+---
+
+::: {.objectifs}
+Après ce chapitre, vous saurez :
+
+- améliorer un coût en changeant un seul réglage à la fois ;
+- prévoir quand cette méthode est rapide, et quand elle est lente ;
+- expliquer pourquoi elle arrive au minimum ;
+- reconnaître deux cas où elle reste bloquée ;
+- calculer un lasso à la main, et choisir les variables d'une régression.
+
+Il faut connaître les chapitres 1 et 2, et la régression linéaire.
+:::
+
+# Un seul bouton à la fois {#probleme}
+
+Un ouvrier règle le séchoir à figues. Il a deux boutons : le chauffage $x$ et la ventilation $y$. Il ne connaît ni les pentes, ni la hessienne. Il sait seulement faire ceci : tourner **un** bouton, trouver sa meilleure position, puis passer à l'autre.
+
+**Peut-il trouver le meilleur réglage ?**
+
+L'idée est la plus simple de ce livre. Pourtant, elle sert chaque jour à estimer des modèles avec des milliers de variables. Nous verrons pourquoi.
+
+::: {.methode titre="Descente par coordonnées"}
+1. Partir d'un point.
+2. Choisir le premier nombre, le mieux possible, sans toucher aux autres.
+3. Faire de même avec le deuxième, puis avec tous les autres. C'est un **tour**.
+4. Recommencer un tour, jusqu'à ce que plus rien ne bouge.
+:::
+
+Dans un tour, on utilise toujours les nombres les plus récents.
+
+# Le séchoir, à la main {#sechoir}
+
+Le coût est $f(x,y)=x+2y+\frac{32}{xy}$, en milliers de dinars.
+
+**Le meilleur chauffage**, si la ventilation est fixée. On cherche où la pente selon $x$ est nulle :
+$$1-\frac{32}{x^2y}=0,\quad\text{donc}\quad x=\sqrt{\frac{32}y}.$$
+
+**La meilleure ventilation**, si le chauffage est fixé :
+$$2-\frac{32}{xy^2}=0,\quad\text{donc}\quad y=\sqrt{\frac{16}x}.$$
+
+Il n'y a pas de pas à choisir. Chaque formule donne directement le meilleur nombre.
+
+**Le premier tour**, depuis (2 ; 4) :
+
+- $x=\sqrt{\frac{32}4}=2{,}83$ ;
+- $y=\sqrt{\frac{16}{2{,}83}}=2{,}38$.
+
+Le coût passe de 14 à 12,34. On continue.
+
+| Tour | $x$ | $y$ | Coût |
+|--:|--:|--:|--:|
+| 0 | 2 | 4 | 14 |
+| 1 | 2,8284 | 2,3784 | 12,3421 |
+| 2 | 3,6680 | 2,0885 | 12,0222 |
+| 3 | 3,9143 | 2,0218 | 12,0014 |
+| 4 | 3,9784 | 2,0054 | 12,0001 |
+| 5 | 3,9946 | 2,0014 | 12,0000 |
+
+![Le chemin avance en escalier : une marche pour le chauffage, une marche pour la ventilation.](../figures/escalier.svg)
+
+**Et depuis (8 ; 4) ?** On obtient exactement le même tableau. Le premier calcul n'utilise que $y=4$. L'ancien chauffage est oublié.
+
+| Départ | Tours | BFGS, chapitre 4 |
+|:----------|--:|--:|
+| (2 ; 4) | 5 | 5 |
+| (8 ; 4) | 5 | 9 |
+| (1 ; 1) | 5 | 11 |
+| (9 ; 0,5) | 6 | 8 |
+
+L'ouvrier fait aussi bien que BFGS. Mais attention : ici, on a des formules exactes, et les deux boutons sont peu liés.
+
+# À quelle vitesse ? {#vitesse}
+
+Sur le séchoir, les marches rétrécissent vite. Est-ce toujours ainsi ? Tout dépend du lien entre les réglages.
+
+## Le cas du séchoir
+
+::: {#prop-quatre .proposition titre="Une erreur divisée par 4"}
+On mesure l'erreur sur $y$ par $b=\ln\frac y2$. À chaque tour, $b$ est divisé exactement par 4.
+:::
+
+::: {.preuve}
+On pose aussi $a=\ln\frac x4$. La formule $x=\sqrt{32/y}$ donne $\frac x4=\sqrt{\frac2y}$, donc $a=-\frac b2$. La formule $y=\sqrt{16/x}$ donne $\frac y2=\sqrt{\frac4x}$. Le nouveau $b$ est donc $-\frac a2=\frac b4$.
+:::
+
+Au départ, $b=\ln2=0{,}69$. Après cinq tours, il vaut $\frac{0{,}69}{1\,024}\approx0{,}0007$. C'est ce que montre le tableau.
+
+## Quand les réglages sont liés
+
+Prenons un creux simple, avec un lien $r$ entre les deux nombres :
+$$q(u,v)=\tfrac12\,(u^2+2r\,uv+v^2),$$
+où $r$ est entre $-1$ et 1. Le minimum est en (0 ; 0).
+
+::: {#prop-lien .proposition titre="Le lien ralentit"}
+À chaque tour, l'erreur sur $v$ est multipliée par $r^2$.
+:::
+
+::: {.preuve}
+La pente selon $u$ est $u+rv$. Le meilleur $u$ est donc $-rv$. La pente selon $v$ est $ru+v$. Le meilleur $v$ est donc $-ru=r^2v$.
+:::
+
+| Lien $r$ | Erreur gardée à chaque tour | Tours pour diviser l'erreur par 100 |
+|--:|--:|--:|
+| 0 | 0 | 1 |
+| 0,5 | 0,25 | 4 |
+| 0,9 | 0,81 | 22 |
+| 0,99 | 0,98 | 230 |
+
+![À gauche, un lien faible : quelques marches suffisent. À droite, un lien fort : les marches deviennent très petites.](../figures/liens.svg)
+
+Sans lien, un seul tour suffit. C'est le cas du creux allongé du chapitre 2, où le gradient faisait de longs zigzags. **Ce qui gêne, ce n'est pas l'allongement du creux. C'est le lien entre les réglages.**
+
+# Pourquoi la méthode arrive {#preuve}
+
+::: {#th-coord .theoreme titre="Arrivée au minimum"}
+Soit $f$ un coût convexe, dont la pente varie sans saut. On suppose que :
+
+1. les points où le coût ne dépasse pas celui du départ restent dans une zone fermée et bornée du domaine ;
+2. pour chaque coordonnée, le meilleur choix est toujours unique.
+
+Alors tout point limite de la suite des tours est un minimum de $f$, et les coûts descendent vers ce minimum.
+:::
+
+::: {.preuve}
+*Le coût ne remonte jamais.* À chaque étape, on prend le meilleur nombre. Les coûts des tours descendent donc vers une limite $c$.
+
+*Un point limite.* Les points restent dans une zone fermée et bornée. Une partie d'entre eux s'approche donc d'un point $p$, et $f(p)=c$. Notons $T(p)$ le résultat d'un tour depuis $p$. Chaque meilleur choix est unique, donc il change sans saut quand les autres nombres changent. Le tour $T$ varie donc sans saut, lui aussi. Les tours suivants s'approchent de $T(p)$, et $f(T(p))=c$.
+
+*Rien ne bouge en $p$.* Le tour part de $p$ et finit au même coût. Aucune étape n'a donc fait baisser le coût. Comme chaque meilleur choix est unique, aucune étape n'a bougé, et $T(p)=p$.
+
+*C'est un minimum.* En $p$, chaque nombre est le meilleur, les autres étant fixés. Toutes les pentes sont donc nulles. Comme $f$ est convexe, $p$ est un minimum.
+:::
+
+Le séchoir vérifie ces conditions. Sans convexité, il faut être prudent. Michael Powell a étudié en 1973 des cas où une telle recherche n'arrive pas [@powell1973].
+
+# Deux pièges {#pieges}
+
+## Une selle
+
+Au chapitre 1, le coût des deux machines était
+$$\begin{aligned}c(x,y)=\ &10+x^2+y^2\\&+3xy-5x-5y .\end{aligned}$$
+Le point (1 ; 1) est une selle, de coût 5. Fixons $y=1$. La pente selon $x$ est $2x+3-5$ : le meilleur $x$ est 1. De même, le meilleur $y$ est 1. **Rien ne bouge.** Pourtant, il existe de meilleurs choix, à 3,75. Il faudrait changer les deux nombres ensemble, en sens contraire.
+
+Un très petit écart suffit pour partir. Mais, exactement sur la selle, la méthode ne voit rien.
+
+## Un angle
+
+Deux équipes travaillent ensemble. Elles font $x$ et $y$ heures. Chaque heure d'écart coûte cher, car une équipe attend l'autre :
+$$h(x,y)=2|x-y|-(x+y)+\frac{x^2+y^2}8 .$$
+
+On part de (0 ; 0), où $h=0$. Si seule la première équipe travaille $x$ heures, le coût devient $2x-x+\frac{x^2}8$, qui est positif. **On ne bouge pas.** La seconde équipe est dans le même cas.
+
+Pourtant, si les deux équipes travaillent 4 heures, le coût est $0-8+\frac{32}8=-4$. C'est le minimum.
+
+![En chaque point de la ligne épaisse, le coût a un angle. En (0 ; 0), les deux directions permises montent. Le minimum est en (4 ; 4).](../figures/angle.svg)
+
+La fonction est convexe. Mais sa pente saute sur la ligne $x=y$ : le théorème ne s'applique pas.
+
+::: {.attention titre="Avant d'utiliser la méthode"}
+Demandez-vous si l'on peut améliorer le coût en changeant deux nombres ensemble, sans pouvoir l'améliorer avec un seul. Si oui, la méthode peut rester bloquée.
+:::
+
+# Choisir les variables d'une régression {#lasso}
+
+## Le problème de l'économiste
+
+On explique des ventes $v$ par des variables. On en a beaucoup : prix, revenu, publicité, météo. Certaines ne servent à rien. La régression ordinaire donne pourtant un coefficient à chacune. Et s'il y a plus de variables que d'observations, elle n'a plus de réponse unique.
+
+On ajoute alors une **pénalité** : chaque coefficient a un prix.
+
+::: {#defi-lasso .definition titre="Lasso"}
+Soit $X$ la matrice des variables, et $\lambda\ge0$ la **pénalité**. Le **lasso** cherche les coefficients $b$ qui rendent le plus petit possible
+$$\tfrac12\,|v-Xb|^2+\lambda\sum_j|b_j| .$$
+:::
+
+On suppose les variables centrées, et ramenées à la même échelle : chaque colonne $x_j$ a une longueur égale à 1. Sinon, la pénalité dépendrait des unités.
+
+Avec $\lambda=0$, c'est la régression ordinaire. Avec un grand $\lambda$, tous les coefficients sont nuls. Entre les deux, **certains coefficients sont exactement nuls**. Le modèle choisit ses variables.
+
+## Un seul coefficient
+
+::: {#prop-seuil .proposition titre="Seuillage doux"}
+Le nombre $b$ qui rend $\frac12(b-z)^2+\lambda|b|$ le plus petit possible est
+$$S(z\,;\lambda)=\begin{cases}z-\lambda&\text{si }z>\lambda\\0&\text{si }|z|\le\lambda\\z+\lambda&\text{si }z<-\lambda\end{cases}$$
+:::
+
+::: {.preuve}
+Pour $b>0$, la pente est $b-z+\lambda$. Pour $b<0$, elle est $b-z-\lambda$.
+
+Si $z>\lambda$, la première pente est nulle en $z-\lambda>0$, et la seconde est toujours négative : le minimum est $z-\lambda$. Si $z<-\lambda$, c'est l'inverse. Si $|z|\le\lambda$, le coût monte à droite de 0, et il monte aussi à gauche : le minimum est 0.
+:::
+
+On enlève $\lambda$ à $z$, sans dépasser zéro. **Un petit effet est mis à zéro. Un grand effet est réduit.**
+
+![Le seuillage doux, pour une pénalité de 1. Entre −1 et 1, le résultat est zéro.](../figures/seuillage.svg)
+
+## Tous les coefficients
+
+Fixons tous les coefficients, sauf $b_j$. On retire de $v$ ce que les autres expliquent. Il reste $e$. On pose $z=x_j\cdot e$. Comme $|x_j|=1$, le coût selon $b_j$ est $\frac12(b_j-z)^2+\lambda|b_j|$, à une constante près. Le meilleur choix est donc $S(z\,;\lambda)$.
+
+::: {.methode titre="Lasso par coordonnées"}
+1. Partir de $b=0$ et du reste $e=v$.
+2. Pour chaque variable $j$ : calculer $z=x_j\cdot e+b_j$, puis le nouveau $b_j=S(z\,;\lambda)$.
+3. Corriger le reste $e$, si $b_j$ a changé.
+4. Refaire des tours, jusqu'à ce que rien ne bouge.
+:::
+
+Chaque étape utilise une seule colonne. Un tour entier coûte à peu près le même travail qu'un seul calcul du gradient. Voilà pourquoi la méthode traite des milliers de variables.
+
+## Pourquoi l'angle ne bloque pas ici
+
+La valeur absolue a un angle en zéro. Pourtant, la méthode arrive.
+
+::: {#prop-separe .proposition titre="Un angle par coordonnée"}
+Soit $F(b)=g(b)+\sum_jh_j(b_j)$, où $g$ est convexe, de pente sans saut, et où chaque $h_j$ est convexe. Si chaque $b_j$ est le meilleur, les autres étant fixés, alors $b$ est un minimum de $F$.
+:::
+
+::: {.preuve}
+Avançons de $d$. Comme $g$ est convexe, elle change d'au moins $\sum_jg_jd_j$, où $g_j$ est sa pente selon la coordonnée $j$. Le changement total est donc au moins
+$$\sum_j\big(g_jd_j+h_j(b_j+d_j)-h_j(b_j)\big).$$
+Montrons que chaque terme est positif ou nul. Le nombre $b_j$ est le meilleur pour le coût selon $j$. Avançons un peu, de $td_j$, avec $0<t<1$. Le coût ne baisse pas :
+$$\begin{aligned}&t\,g_jd_j+o(t)\\&+h_j(b_j+td_j)-h_j(b_j)\ge0 .\end{aligned}$$
+Comme $h_j$ est convexe, on a aussi
+$$\begin{aligned}&h_j(b_j+td_j)-h_j(b_j)\\&\le t\,\big(h_j(b_j+d_j)-h_j(b_j)\big).\end{aligned}$$
+On divise par $t$, puis $t$ tend vers 0. On trouve bien que le terme est positif ou nul.
+:::
+
+Dans le piège des deux équipes, l'angle $|x-y|$ **mélange** les deux nombres. Dans le lasso, chaque angle concerne un seul nombre. C'est toute la différence.
+
+Le reste de la preuve du théorème ne change pas. Si $\lambda>0$, le lasso par coordonnées arrive donc toujours au minimum. Paul Tseng a étudié des cas plus généraux [@tseng2001].
+
+# Un lasso à la main {#main}
+
+Voici quatre observations fictives et deux variables :
+$$\begin{aligned}x_1&=\tfrac12\,(1\,;\,1\,;\,1\,;\,1),\\x_2&=\tfrac12\,(1\,;\,1\,;\,1\,;\,-1),\\v&=(2\,;\,1\,;\,2\,;\,1).\end{aligned}$$
+
+Pour garder un calcul court, on n'a pas centré les variables. On trouve
+$$x_1\cdot v=3,\quad x_2\cdot v=2,\quad x_1\cdot x_2=\tfrac12 .$$
+
+Les étapes deviennent donc
+$$\begin{aligned}b_1&=S\big(3-\tfrac12b_2\,;\lambda\big),\\b_2&=S\big(2-\tfrac12b_1\,;\lambda\big).\end{aligned}$$
+
+**Avec $\lambda=1$**, depuis (0 ; 0) :
+
+- $b_1=S(3\,;1)=2$ ;
+- $b_2=S(2-1\,;1)=S(1\,;1)=0$ ;
+- $b_1=S(3\,;1)=2$ : rien ne bouge plus.
+
+La réponse est **(2 ; 0)**. La seconde variable a disparu. Pourtant, seule, elle paraissait utile, car $x_2\cdot v=2$. Mais la première explique déjà une bonne partie de la même chose.
+
+**Avec $\lambda=0{,}4$**, il faut plusieurs tours.
+
+| Tour | $b_1$ | $b_2$ |
+|--:|--:|--:|
+| 1 | 2,6 | 0,3 |
+| 2 | 2,45 | 0,375 |
+| 3 | 2,4125 | 0,3938 |
+| 4 | 2,4031 | 0,3984 |
+
+On s'approche de **(2,4 ; 0,4)**. L'écart est divisé par 4 à chaque tour, car $r=\frac12$.
+
+**Avec $\lambda=0$**, on trouve la régression ordinaire : (2,67 ; 0,67).
+
+# Lire un lasso {#lire}
+
+Un magasin de miel suit ses ventes pendant 60 semaines. Il a six variables. Tout est simulé : le prix, la publicité et le revenu du quartier agissent vraiment. Les touristes, la pluie et les matchs n'agissent pas. Mais les touristes viennent quand le revenu est haut : ces deux variables sont liées, à 0,78.
+
+| Variable | $\lambda=0$ | $\lambda=1$ | $\lambda=2{,}5$ | $\lambda=5$ |
+|:----------|--:|--:|--:|--:|
+| prix | −9,38 | −7,91 | −6,01 | −3,00 |
+| publicité | 5,13 | 4,01 | 2,19 | 0 |
+| revenu | 4,81 | 3,80 | 2,40 | 0 |
+| touristes | 0,49 | 0,18 | 0 | 0 |
+| pluie | 0,95 | 0 | 0 | 0 |
+| matchs | −0,68 | 0 | 0 | 0 |
+
+![Les six coefficients, selon la pénalité. Les trois variables inutiles s'annulent les premières.](../figures/chemin-lasso.svg)
+
+Avec une pénalité de 2,5, il reste exactement les trois bonnes variables. Les touristes ont disparu, alors qu'ils semblaient aussi liés aux ventes que le revenu.
+
+::: {.attention titre="Ce que le lasso ne dit pas"}
+- Les coefficients gardés sont **réduits**. Ici, l'effet du prix passe de −9,38 à −6,01.
+- Si deux variables se ressemblent beaucoup, le lasso peut garder la mauvaise.
+- Les erreurs types habituelles ne sont plus valables, car on a choisi les variables avec les mêmes données.
+- Choisir une variable n'est pas prouver une cause.
+:::
+
+**Comment choisir la pénalité ?** On essaie plusieurs valeurs. Pour chacune, on estime le modèle sur une partie des données, et l'on prévoit l'autre partie. On garde la valeur qui prévoit le mieux. C'est la **validation croisée**.
+
+# Variantes, et choix {#choisir}
+
+La méthode a plusieurs variantes utiles.
+
+- **L'ordre.** On peut suivre l'ordre 1, 2, 3, ou tirer la coordonnée au hasard. Le hasard rend l'analyse plus simple pour les très grands problèmes [@nesterov2012].
+- **Les blocs.** On peut changer plusieurs nombres ensemble, par exemple tous ceux d'un même produit. Cela aide quand ces nombres sont très liés.
+- **Un pas de gradient.** Si le meilleur nombre est difficile à calculer, on fait un simple pas contre la pente, sur une seule coordonnée.
+
+| Situation | Descente par coordonnées |
+|:------------------------------|:--------------------|
+| chaque étape a une formule simple | très bon choix |
+| beaucoup de variables, peu liées | très bon choix |
+| réglages très liés | lente ; préférer BFGS ou Newton |
+| un angle qui mélange les réglages | peut rester bloquée |
+| une selle | peut rester bloquée ; voir le chapitre 5 |
+
+Stephen Wright présente ces variantes et leurs vitesses dans un article de synthèse [@wright2015].
+
+::: {.reperes titre="D'une lettre de Gauss au lasso"}
+Le 26 décembre 1823, Carl Friedrich Gauss écrit à son ancien élève Christian Gerling. Il lui explique comment résoudre les équations des moindres carrés, en corrigeant une inconnue à la fois. George Forsythe a traduit cette lettre en anglais en 1951 [@gauss1823]. En 1874, Ludwig Seidel publie une méthode proche [@seidel1874]. On parle aujourd'hui de la méthode de Gauss-Seidel. Pour un coût quadratique, c'est la méthode de ce chapitre. En 1996, Robert Tibshirani propose le lasso [@tibshirani1996]. En 2007 et en 2010, Jerome Friedman et ses coauteurs le calculent par coordonnées [@friedman2007; @friedman2010].
+:::
+
+::: {.content-visible when-format="html"}
+```{=html}
+<div class="essai" id="essai"><p class="essai-t">Essayez : choisissez la pénalité</p><p id="es-q">Augmentez la pénalité, et regardez les six coefficients du magasin de miel s'annuler. Cherchez une valeur qui garde seulement le prix, la publicité et le revenu.</p><div id="es-l"></div><div id="es-t"></div><p id="es-lu" aria-live="polite"></p><div id="es-b" style="display:flex;flex-wrap:wrap;gap:.5rem;margin-top:.7rem"></div></div>
+<script src="../../_commun/essai-lasso.js"></script>
+```
+:::
+
+# Vérifier par le calcul {#calcul}
+
+## Avec R
+
+On refait le séchoir, puis le petit lasso à deux variables. Dans le programme, la pénalité s'appelle `s`.
+
+```r
+# le sechoir : un reglage a la fois
+f <- function(x, y) x + 2 * y + 32 / (x * y)
+y <- 4
+for (k in 1:5) {
+  x <- sqrt(32 / y)
+  y <- sqrt(16 / x)
+  cat(sprintf("tour %d : (%.4f ; %.4f) cout %.4f\n",
+              k, x, y, f(x, y)))
+}
+# le lasso : colonnes de X de longueur 1
+seuil <- function(z, s) sign(z) * max(abs(z) - s, 0)
+lasso <- function(X, v, s, tol = 1e-8) {
+  b <- numeric(ncol(X)); r <- v; k <- 0
+  repeat {
+    avant <- b; k <- k + 1
+    for (j in seq_along(b)) {
+      z <- sum(X[, j] * r) + b[j]
+      nouveau <- seuil(z, s)
+      r <- r - X[, j] * (nouveau - b[j])
+      b[j] <- nouveau
+    }
+    if (max(abs(b - avant)) < tol) break
+  }
+  list(b = b, tours = k)
+}
+X <- cbind(c(1, 1, 1, 1), c(1, 1, 1, -1)) / 2
+v <- c(2, 1, 2, 1)
+for (s in c(0, 0.4, 1, 3)) {
+  m <- lasso(X, v, s)
+  cat("penalite", s, ":", round(m$b, 4), " en", m$tours, "tours\n")
+}
+```
+
+::: {.sortie}
+```
+tour 1 : (2.8284 ; 2.3784) cout 12.3421
+tour 2 : (3.6680 ; 2.0885) cout 12.0222
+tour 3 : (3.9143 ; 2.0218) cout 12.0014
+tour 4 : (3.9784 ; 2.0054) cout 12.0001
+tour 5 : (3.9946 ; 2.0014) cout 12.0000
+penalite 0 : 2.6667 0.6667  en 15 tours
+penalite 0.4 : 2.4 0.4  en 14 tours
+penalite 1 : 2 0  en 2 tours
+penalite 3 : 0 0  en 1 tours
+```
+:::
+
+À partir d'une pénalité de 3, tous les coefficients sont nuls. Ce nombre est le plus grand des produits $|x_j\cdot v|$.
+
+## Avec Python
+
+On simule 100 observations et 500 variables. Cinq seulement sont utiles. On compare notre programme avec celui de `scikit-learn`. Ce dernier divise la somme des carrés par $n$ : sa pénalité est donc la nôtre, divisée par $n$.
+
+```python
+import numpy as np
+from sklearn.linear_model import Lasso
+# données simulées : 100 observations, 500 variables, 5 utiles
+rng = np.random.default_rng(1)
+n, p = 100, 500
+X = rng.normal(size=(n, p))
+X = X / np.linalg.norm(X, axis=0)
+vrai = np.zeros(p)
+vrai[:5] = [10, -8, 6, -5, 4]
+v = X @ vrai + 0.3*rng.normal(size=n)
+def lasso(X, v, s, tol=1e-8):
+    b, r, k = np.zeros(X.shape[1]), v.copy(), 0
+    while True:
+        k, plus_grand = k + 1, 0
+        for j in range(len(b)):
+            z = X[:, j] @ r + b[j]
+            nouveau = np.sign(z)*max(abs(z) - s, 0)
+            r -= X[:, j]*(nouveau - b[j])
+            plus_grand = max(plus_grand, abs(nouveau - b[j]))
+            b[j] = nouveau
+        if plus_grand < tol:
+            return b, k
+print("tout est nul à partir de", round(max(abs(X.T @ v)), 2))
+for s in (3, 2, 1, 0.5):
+    b, k = lasso(X, v, s)
+    m = Lasso(alpha=s/n, fit_intercept=False, tol=1e-12,
+              max_iter=100000).fit(X, v)
+    pareil = np.allclose(b, m.coef_, atol=1e-5)
+    print("pénalité", s, ":", np.sum(b != 0), "variables,", k,
+          "tours,", "comme scikit-learn" if pareil else "différent")
+    print("   les cinq utiles :", b[:5].round(2))
+```
+
+::: {.sortie}
+```
+tout est nul à partir de 8.77
+pénalité 3 : 5 variables, 9 tours, comme scikit-learn
+   les cinq utiles : [ 6.52 -4.58  2.62 -2.02  1.06]
+pénalité 2 : 5 variables, 9 tours, comme scikit-learn
+   les cinq utiles : [ 7.69 -5.81  3.62 -3.02  1.94]
+pénalité 1 : 9 variables, 11 tours, comme scikit-learn
+   les cinq utiles : [ 8.8  -7.02  4.54 -4.03  2.75]
+pénalité 0.5 : 32 variables, 29 tours, comme scikit-learn
+   les cinq utiles : [ 9.31 -7.49  4.85 -4.36  3.06]
+```
+:::
+
+Avec 500 variables pour 100 observations, la régression ordinaire n'a pas de réponse unique. Le lasso, lui, retrouve les cinq variables utiles, avec une pénalité de 2 ou 3. Si la pénalité est trop petite, des variables inutiles reviennent.
+
+Le lasso donne un prix à chaque coefficient. Le chapitre 7 pose la question dans l'autre sens : si une limite est imposée, quel est son prix ?
+
+# Synthèse {#synthese}
+
+::: {.retenir}
+- On règle un seul nombre à la fois, le mieux possible.
+- Des réglages peu liés donnent une méthode rapide. Des réglages très liés la rendent lente.
+- Si le coût est convexe et sans angle, la méthode arrive au minimum.
+- Sur une selle, ou sur un angle qui mélange les réglages, elle peut rester bloquée.
+- Le lasso ajoute un prix à chaque coefficient. Il met à zéro les petits effets.
+- Chaque étape du lasso est un seuillage doux.
+:::
+
+# Questions et exercices {#exercices}
+
+## Questions de compréhension
+
+1. Pourquoi n'y a-t-il pas de pas à choisir ?
+2. Pourquoi le départ (8 ; 4) donne-t-il le même chemin que (2 ; 4) ?
+3. Pourquoi l'angle des deux équipes bloque-t-il la méthode, et pas celui du lasso ?
+4. Que fait le seuillage doux à un petit effet ? Et à un grand effet ?
+5. Pourquoi faut-il ramener les variables à la même échelle ?
+
+## Exercices
+
+{{< include ../exercices/_06-enonces.qmd >}}
+
+Les solutions détaillées sont dans un document séparé.
+
+# Références {.unnumbered}
+
+::: {#refs}
+:::
