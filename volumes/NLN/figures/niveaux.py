@@ -98,3 +98,9 @@ def limite(L, a=3, b=2):
     i, j = 0., 1e4
     for _ in range(200): m = (i + j) / 2; i, j = (m, j) if w(m) > L else (i, m)
     return (*laisser_choisir(j, a, b), j)
+def penalite(M, mu=0., L=10):
+    """Séchoir avec 3 x + 2 y <= L, prix mu et amende au carré M : (x, y, nouveau prix)."""
+    S = lambda m: (lambda p: 3 * p[0] + 2 * p[1] - L)(laisser_choisir(m)); i, j = 0., mu + 6 * M + 1
+    if mu + M * S(0) <= 0: return (*laisser_choisir(0), 0.)
+    for _ in range(200): m = (i + j) / 2; i, j = (m, j) if mu + M * S(m) > m else (i, m)
+    return (*laisser_choisir(j), j)

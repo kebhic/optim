@@ -1,0 +1,447 @@
+---
+title: "Méthodes de pénalité"
+chapitre: 8
+metadata-files: [../../../commun/latex/pdf.yml]
+include-before-body:
+  text: '\ouverture{Algorithmes de l''optimisation non linéaire, chapitre 8}{Méthodes\newline de pénalité}{Master 1}{Optimisation non linéaire, chapitre 8}'
+---
+
+::: {.objectifs}
+Après ce chapitre, vous saurez :
+
+- remplacer une limite par une amende ;
+- estimer le prix d'une limite avec cette amende ;
+- expliquer pourquoi une très grande amende ralentit les calculs ;
+- trouver l'amende qui donne la réponse exacte ;
+- corriger un prix, tour après tour, avec le lagrangien augmenté ;
+- régler un prix interne dans une entreprise.
+
+Il faut connaître les chapitres 2, 6 et 7.
+:::
+
+# Faire payer les fautes {#probleme}
+
+Au chapitre 7, on a examiné les limites cas par cas. Avec 2 limites, il y a 4 cas. Avec 20 limites, il y en a plus d'un million.
+
+Nous avons pourtant de bons algorithmes : gradient, Newton, BFGS. Mais ils ne connaissent pas les limites.
+
+**Idée.** On autorise les fautes, mais on les fait payer. Le problème n'a plus de limite, et nos algorithmes marchent.
+
+On garde le séchoir à figues : $f(x,y)=x+2y+\frac{32}{xy}$, avec $3x+2y\le10$. La réponse est (2 ; 2), pour un coût de 14. Le prix de la limite est 1. Nous le savons déjà. Voyons si les amendes le retrouvent.
+
+::: {#defi-depasse .definition titre="Dépassement"}
+Pour une limite $g(p)\le0$, le **dépassement** est
+$$e(p)=\max\big(0\,;\,g(p)\big).$$
+Il est nul si la limite est respectée.
+:::
+
+# L'amende au carré {#carre}
+
+## La méthode
+
+On choisit une amende $M>0$, et l'on cherche le minimum **sans limite** de
+$$Q_M(p)=f(p)+\frac M2\,e(p)^2 .$$
+
+Un petit dépassement coûte très peu. Un grand dépassement coûte très cher. Et cette fonction n'a pas d'angle : on peut utiliser le gradient ou BFGS.
+
+| $M$ | Réglage | Dépassement | $M\times$ dépassement |
+|--:|:--------------|--:|--:|
+| 0 | (4 ; 2) | 6 | 0 |
+| 1 | (2,215 ; 2,043) | 0,731 | 0,731 |
+| 10 | (2,028 ; 2,007) | 0,096 | 0,960 |
+| 100 | (2,003 ; 2,001) | 0,010 | 0,996 |
+| 1 000 | (2,000 ; 2,000) | 0,001 | 1,000 |
+
+![Quand l'amende augmente, le meilleur point glisse vers la limite. Il ne la touche jamais tout à fait.](../figures/glisse.svg)
+
+Deux choses se voient :
+
+1. le dépassement diminue, mais il n'est **jamais nul** ;
+2. la dernière colonne s'approche de 1, le prix de la limite.
+
+## L'amende révèle le prix
+
+Au minimum de $Q_M$, la pente est nulle. S'il y a un dépassement, cela donne
+$$\nabla f(p)+M\,e(p)\,\nabla g(p)=0 .$$
+C'est l'équilibre des pentes du chapitre 7, avec le prix $\mu=M\,e(p)$.
+
+::: {#prop-relache .proposition titre="Une réponse exacte, pour une limite un peu plus large"}
+On suppose $f$ et $g$ convexes. Si $p$ est le minimum de $Q_M$, avec un dépassement $e>0$, alors $p$ est le meilleur point pour la limite $g\le e$. Le prix de cette limite est $M\,e$.
+:::
+
+::: {.preuve}
+On vérifie les quatre conditions KKT pour la limite $g-e\le0$. Le point la touche, donc il est permis, et la quatrième condition est vraie. Le prix $Me$ est positif. L'équilibre des pentes est l'égalité ci-dessus. Dans le cas convexe, ces conditions suffisent.
+:::
+
+L'amende au carré résout donc un vrai problème, avec un compteur un peu trop grand.
+
+## De combien dépasse-t-on ?
+
+::: {#th-depasse .theoreme titre="Le dépassement est petit"}
+On suppose $f$ et $g$ convexes. Soit $p^*$ le meilleur point permis, et $\mu$ son prix. Si $p$ est le minimum de $Q_M$, alors
+$$f(p)\le f(p^*)\quad\text{et}\quad e(p)\le\frac{2\mu}M .$$
+:::
+
+::: {.preuve}
+*Le coût.* Le point $p^*$ ne dépasse pas, donc $Q_M(p^*)=f(p^*)$. Comme $p$ est le minimum,
+$$f(p)+\frac M2\,e(p)^2\le f(p^*).$$
+
+*Le prix.* D'après le chapitre 7, $\nabla f(p^*)=-\mu\nabla g(p^*)$ et $\mu g(p^*)=0$. Comme $f$ et $g$ sont convexes,
+$$\begin{aligned}f(p)&\ge f(p^*)-\mu\,g(p)\\&\ge f(p^*)-\mu\,e(p).\end{aligned}$$
+
+*Ensemble.* On trouve $\frac M2\,e(p)^2\le\mu\,e(p)$. On divise par $e(p)$, s'il n'est pas nul.
+:::
+
+Pour le séchoir, $\mu=1$. Avec $M=10$, on sait donc à l'avance que $e\le0{,}2$. En réalité, il vaut 0,096.
+
+Le coût trouvé est **plus petit** que le vrai minimum. Ce n'est pas une bonne nouvelle : c'est le bénéfice d'une petite faute.
+
+# Le défaut : un creux très étroit {#etroit}
+
+Pourquoi ne pas prendre tout de suite $M=1\,000\,000$ ?
+
+Regardons les courbures. Dans la direction de la limite, l'amende ne change rien. Mais quand on traverse la limite, elle ajoute $M\,|\nabla g|^2=13M$. Le creux devient un couloir très étroit.
+
+| $M$ | Rapport $\kappa$ des courbures | Étapes de gradient |
+|--:|--:|--:|
+| 1 | 10 | 12 |
+| 10 | 65 | 25 |
+| 100 | 608 | 990 |
+| 1 000 | 6 040 | 12 624 |
+
+Au chapitre 2, on a vu que le gradient est lent quand $\kappa$ est grand. Le voici dans le pire des cas. Newton et BFGS souffrent moins, mais les erreurs d'arrondi finissent par les gêner aussi.
+
+![Le même coût, avec une petite et une grande amende. À droite, le creux devient un couloir le long de la limite.](../figures/couloir.svg)
+
+::: {.methode titre="Amende au carré, en pratique"}
+1. Commencer avec une petite amende, par exemple $M=1$.
+2. Chercher le minimum de $Q_M$.
+3. Si le dépassement est assez petit, s'arrêter.
+4. Sinon, multiplier $M$ par 10. Repartir du point trouvé.
+:::
+
+Chaque réponse sert de départ à la suivante. On n'entre donc pas dans le couloir par hasard.
+
+# L'amende proportionnelle {#proportionnelle}
+
+Peut-on obtenir la réponse exacte, avec une amende raisonnable ? Oui, si l'on change la façon de payer.
+
+## Un seuil
+
+Changeons d'amende. On paie $M$ pour **chaque unité** de dépassement :
+$$P_M(p)=f(p)+M\,e(p).$$
+
+| $M$ | Réglage | Dépassement |
+|--:|:--------------|--:|
+| 0,5 | (2,486 ; 2,071) | 1,600 |
+| 0,9 | (2,071 ; 2,016) | 0,246 |
+| 1,1 | (2 ; 2) | **0** |
+| 2 | (2 ; 2) | **0** |
+
+Dès que l'amende dépasse 1, la réponse est **exacte**. Or 1 est le prix de la limite.
+
+::: {#th-exacte .theoreme titre="Une amende exacte"}
+On suppose $f$ et les $g_i$ convexes. Soit $p^*$ le meilleur point permis, avec des prix $\mu_i$. On paie $M$ pour chaque unité de dépassement de chaque limite.
+
+1. Si $M\ge\mu_i$ pour toutes les limites, $p^*$ est un minimum de $P_M$.
+2. Si $M>\mu_i$ pour toutes les limites, tout minimum de $P_M$ est un meilleur point permis.
+:::
+
+::: {.preuve}
+Soit $q$ un point quelconque. Comme dans la preuve précédente,
+$$\begin{aligned}f(q)&\ge f(p^*)-\sum_i\mu_i\,g_i(q)\\&\ge f(p^*)-\sum_i\mu_i\,e_i(q).\end{aligned}$$
+On ajoute l'amende :
+$$P_M(q)\ge f(p^*)+\sum_i(M-\mu_i)\,e_i(q).$$
+
+*Point 1.* Si $M\ge\mu_i$, la somme est positive ou nulle. Donc $P_M(q)\ge f(p^*)=P_M(p^*)$.
+
+*Point 2.* Si $q$ est un minimum, alors $P_M(q)=f(p^*)$. La somme est donc nulle. Comme $M>\mu_i$, chaque $e_i(q)$ est nul : $q$ est permis. Et $f(q)=P_M(q)=f(p^*)$.
+:::
+
+**Le sens économique est simple.** Dépasser d'une unité rapporte 1, le prix de la limite. Si l'amende est de 0,5, on préfère payer. Si elle est de 2, on respecte la limite.
+
+C'est exactement ce que l'on a vu avec le « grand $M$ », au chapitre 4 du volume « Programmation linéaire ».
+
+## Pourquoi l'autre amende n'est pas exacte
+
+![Les deux amendes, selon le dépassement. Au départ, la courbe du carré est plate : la première petite faute est gratuite.](../figures/deux-amendes.svg)
+
+Au bord, la pente de l'amende au carré est nulle. Une petite faute ne coûte presque rien, et rapporte 1. On dépasse donc toujours un peu.
+
+La pente de l'amende proportionnelle est $M$ dès la première unité. Mais elle passe d'un coup de 0 à $M$ : **il y a un angle**. Le gradient et BFGS ne sont pas faits pour cela. Le chapitre 6 a montré qu'un angle peut bloquer une méthode.
+
+# Le lagrangien augmenté {#augmente}
+
+## Corriger le prix
+
+Voici le meilleur des deux mondes. On garde l'amende au carré, avec un $M$ **modéré**. Mais on fait aussi payer un prix $\mu$, que l'on corrige à chaque tour.
+
+::: {.methode titre="Lagrangien augmenté"}
+1. Choisir $M$, et partir de $\mu=0$.
+2. Chercher le minimum, sans limite, de
+$$f(p)+\frac1{2M}\,\max\big(0\,;\,\mu+M\,g(p)\big)^2 .$$
+3. Corriger le prix : $\mu\leftarrow\max\big(0\,;\,\mu+M\,g(p)\big)$.
+4. Revenir au point 2, jusqu'à ce que $\mu$ ne change presque plus.
+:::
+
+Avec $\mu=0$, le premier tour est l'amende au carré.
+
+**D'où vient cette formule ?** Quand $\mu+Mg\ge0$, on développe le carré. On trouve $f+\mu g+\frac M2g^2$, à une constante près. C'est le coût, plus le prix, plus l'amende.
+
+La règle 3 est naturelle. Notons $\nu=\max\big(0\,;\,\mu+M\,g(p)\big)$. Au minimum, la pente est nulle :
+$$\nabla f(p)+\nu\,\nabla g(p)=0 .$$
+Le nombre $\nu$ joue le rôle du prix. On le prend donc comme nouveau prix.
+
+| Tour | Réglage | $\mu$, avec $M=1$ | $\mu$, avec $M=10$ |
+|--:|:--------------|--:|--:|
+| 1 | (2,0275 ; 2,0067) | 0,7309 | 0,9597 |
+| 2 | (2,0011 ; 2,0003) | 0,9216 | 0,9983 |
+| 3 | (2,0000 ; 2,0000) | 0,9767 | 0,9999 |
+| 4 | (2,0000 ; 2,0000) | 0,9930 | 1,0000 |
+
+Les réglages sont ceux de $M=10$. **Trois tours suffisent, sans grande amende.**
+
+## Pourquoi le prix s'approche du bon
+
+Notons $S(\mu)$ le dépassement de la limite quand chaque unité de puissance coûte $\mu$, et que l'ouvrier choisit librement. Ce nombre peut être négatif, s'il reste de la puissance. Plus le prix monte, moins on consomme : $S$ **diminue**. Au bon prix $\mu^*=1$, on a $S(\mu^*)=0$.
+
+::: {#prop-contraction .proposition titre="L'erreur diminue à chaque tour"}
+Tant que le nouveau prix est positif, l'erreur sur le prix diminue à chaque tour, pour **tout** $M>0$. Près de la solution du séchoir, elle est multipliée par environ $\frac3{3+7M}$.
+:::
+
+::: {.preuve}
+Soit $\mu$ l'ancien prix, et $\nu$ le nouveau. Le point trouvé est le meilleur choix pour le prix $\nu$, donc $\nu=\mu+M\,S(\nu)$. On retire $\mu^*$ des deux côtés :
+$$(\nu-\mu^*)-M\,S(\nu)=\mu-\mu^* .$$
+Comme $S$ diminue et s'annule en $\mu^*$, les nombres $\nu-\mu^*$ et $-S(\nu)$ ont le même signe. Donc $|\nu-\mu^*|<|\mu-\mu^*|$, si l'on n'est pas déjà arrivé.
+
+*Près de la solution.* On remplace $S(\nu)$ par $S'(\mu^*)\,(\nu-\mu^*)$. L'erreur est multipliée par $\frac1{1-M\,S'(\mu^*)}$.
+
+*Le calcul de $S'$.* Au chapitre 7, le choix libre est $x=\left(\frac{32b}{a^2}\right)^{1/3}$ et $y=\left(\frac{32a}{b^2}\right)^{1/3}$, avec $a=1+3\mu$ et $b=2+2\mu$. En $\mu=1$, on a $a=b=4$ et $x=y=2$. On dérive les logarithmes :
+$$\begin{aligned}\frac{x'}x&=\frac13\Big(\frac24-\frac{2\times3}4\Big)=-\frac13,\\\frac{y'}y&=\frac13\Big(\frac34-\frac{2\times2}4\Big)=-\frac1{12}.\end{aligned}$$
+Donc $x'=-\frac23$ et $y'=-\frac16$. Ainsi $S'=3x'+2y'=-\frac73$.
+:::
+
+Avec $M=10$, l'erreur est divisée par environ 24 à chaque tour. Avec $M=1$, elle est multipliée par 0,3. Une grande amende donne moins de tours, mais chaque tour est plus difficile. Une valeur modérée est un bon choix.
+
+Pour les problèmes convexes en général, Tyrrell Rockafellar a étudié cette méthode en 1973 [@rockafellar1973].
+
+## Deux limites
+
+Reprenons $x\le1{,}6$, en plus de la puissance. Chaque limite a son propre prix, corrigé de la même façon. Avec $M=10$, on trouve :
+
+| Tour | Réglage | Prix de la puissance | Prix du chauffage |
+|--:|:----------------|--:|--:|
+| 1 | (1,7566 ; 2,3946) | 0,589 | 1,566 |
+| 2 | (1,6514 ; 2,5198) | 0,526 | 2,079 |
+| 3 | (1,6185 ; 2,5707) | 0,496 | 2,264 |
+| 6 | (1,6009 ; 2,5986) | 0,480 | 2,365 |
+
+On s'approche de (1,6 ; 2,6), avec les prix 0,48 et 2,37 du chapitre 7. **On n'a examiné aucun cas.** La méthode a trouvé seule les limites qui comptent.
+
+# Un prix interne dans une entreprise {#ateliers}
+
+Trois ateliers utilisent la même machine. Elle est libre 56 heures par semaine. Les nombres sont fictifs. Si l'heure coûte $\mu$, chaque atelier en demande :
+
+- atelier 1 : $40-\mu$ heures ;
+- atelier 2 : $\frac{60-\mu}2$ heures ;
+- atelier 3 : $\frac{90-\mu}3$ heures.
+
+Si l'heure est gratuite, ils demandent $40+30+30=100$ heures. C'est trop.
+
+La direction ne connaît pas les ateliers en détail. Elle peut seulement fixer un prix, puis regarder la demande. Elle suit une règle simple : **si l'on demande trop, on monte le prix.**
+$$\mu\leftarrow\max\big(0\,;\,\mu+t\,(D-56)\big),$$
+où $D$ est la demande totale.
+
+Avec un pas $t=0{,}5$ :
+
+| Semaine | Prix | Demande | Demande en trop |
+|--:|--:|--:|--:|
+| 1 | 0 | 100 | 44 |
+| 2 | 22 | 59,67 | 3,67 |
+| 3 | 23,83 | 56,31 | 0,31 |
+| 4 | 23,99 | 56,03 | 0,03 |
+
+![La demande totale baisse quand le prix monte. Elle rencontre les 56 heures disponibles au prix de 24.](../figures/ateliers.svg)
+
+Le prix s'approche de 24. Les ateliers prennent alors 16, 18 et 22 heures. **Personne n'a calculé le partage.** C'est l'idée du « tâtonnement » de Léon Walras : les prix montent quand la demande est trop forte.
+
+::: {.attention titre="Un pas trop grand"}
+Avec $t=1{,}5$, le prix passe de 0 à 66. À ce prix, la règle le ramène à 0, puis il remonte à 66, sans fin. À chaque semaine, l'erreur est multipliée par $1-\frac{11}6t$. Il faut donc $t<\frac{12}{11}$.
+
+Le lagrangien augmenté n'a pas ce défaut : il marche pour tout $M$. Mais l'amende au carré lie les ateliers entre eux. Ils ne peuvent plus choisir chacun de son côté.
+:::
+
+# Quelle méthode choisir ? {#choisir}
+
+| Méthode | Force | Faiblesse |
+|:------------------|:--------------------|:----------------------|
+| Amende au carré | très simple | jamais exacte ; creux étroit |
+| Amende proportionnelle | exacte, dès que $M$ dépasse les prix | un angle |
+| Lagrangien augmenté | précis, avec $M$ modéré | plusieurs tours |
+| Prix seul, comme pour les ateliers | chacun décide seul | pas à bien choisir |
+
+Pour un premier essai, l'amende au carré suffit souvent. Pour un résultat précis, le lagrangien augmenté est un bon choix. L'amende proportionnelle est surtout utile à l'intérieur d'autres méthodes, comme on le verra au chapitre 10.
+
+::: {.reperes titre="Une idée de physicien"}
+On fait souvent remonter l'amende au carré à un article de Richard Courant, en 1943, sur des problèmes d'équilibre et de vibration [@courant1943]. En 1967, Willard Zangwill publie dans une revue de gestion une étude des fonctions de pénalité [@zangwill1967]. En 1969, Magnus Hestenes et Michael Powell proposent, chacun de son côté, de corriger les multiplicateurs au lieu d'augmenter sans fin l'amende [@hestenes1969; @powell1969].
+:::
+
+::: {.content-visible when-format="html"}
+```{=html}
+<div class="essai" id="essai"><p class="essai-t">Essayez : choisissez l'amende, puis corrigez le prix</p><p id="es-q">Augmentez l'amende, et regardez le point glisser vers la limite. Puis gardez une petite amende, et corrigez le prix plusieurs fois.</p><div id="es-l"></div><div id="es-t"></div><p id="es-lu" aria-live="polite"></p><div id="es-b" style="display:flex;flex-wrap:wrap;gap:.5rem;margin-top:.7rem"></div></div>
+<script src="../../_commun/essai-penalite.js"></script>
+```
+:::
+
+# Vérifier par le calcul {#calcul}
+
+## Avec R
+
+On compare les trois méthodes sur le séchoir. On utilise la fonction `optim`, avec sa méthode par défaut, celle de Nelder et Mead. Elle ne demande pas de pente : elle supporte donc l'angle de l'amende proportionnelle, dans ce petit problème.
+
+```r
+# le sechoir : f, le depassement de la limite, et trois amendes
+f <- function(p) if (min(p) > 0)
+  p[1] + 2 * p[2] + 32 / (p[1] * p[2]) else 1e10
+trop <- function(p) max(0, 3 * p[1] + 2 * p[2] - 10)
+resoudre <- function(cout, depart) {
+  o <- list(reltol = 1e-14, maxit = 5000)
+  for (k in 1:3)                       # on relance pour etre precis
+    depart <- optim(depart, cout, control = o)$par
+  depart
+}
+cat("amende au carre\n"); p <- c(4, 2)
+for (M in c(1, 10, 100, 1000)) {
+  p <- resoudre(function(p) f(p) + M / 2 * trop(p)^2, p)
+  cat(sprintf("M = %4g : (%.3f ; %.3f) depasse %.3f prix %.3f\n",
+              M, p[1], p[2], trop(p), M * trop(p)))
+}
+cat("amende proportionnelle\n")
+for (M in c(0.5, 0.9, 1.1, 2)) {
+  p <- resoudre(function(p) f(p) + M * trop(p), c(4, 2))
+  cat(sprintf("M = %4g : (%.3f ; %.3f) depasse %.3f\n",
+              M, p[1], p[2], trop(p)))
+}
+cat("lagrangien augmente, M = 10\n")
+p <- c(4, 2); m <- 0; M <- 10
+prix <- function(p) max(0, m + M * (3 * p[1] + 2 * p[2] - 10))
+for (k in 1:4) {
+  p <- resoudre(function(p) f(p) + prix(p)^2 / (2 * M), p)
+  m <- prix(p)
+  cat(sprintf("tour %d : (%.4f ; %.4f) prix %.4f\n",
+              k, p[1], p[2], m))
+}
+```
+
+::: {.sortie}
+```
+amende au carre
+M =    1 : (2.215 ; 2.043) depasse 0.731 prix 0.731
+M =   10 : (2.028 ; 2.007) depasse 0.096 prix 0.960
+M =  100 : (2.003 ; 2.001) depasse 0.010 prix 0.996
+M = 1000 : (2.000 ; 2.000) depasse 0.001 prix 1.000
+amende proportionnelle
+M =  0.5 : (2.486 ; 2.071) depasse 1.600
+M =  0.9 : (2.071 ; 2.016) depasse 0.246
+M =  1.1 : (2.000 ; 2.000) depasse 0.000
+M =    2 : (2.000 ; 2.000) depasse 0.000
+lagrangien augmente, M = 10
+tour 1 : (2.0275 ; 2.0067) prix 0.9597
+tour 2 : (2.0011 ; 2.0003) prix 0.9983
+tour 3 : (2.0000 ; 2.0000) prix 0.9999
+tour 4 : (2.0000 ; 2.0000) prix 1.0000
+```
+:::
+
+## Avec Python
+
+On programme le lagrangien augmenté pour deux limites, avec BFGS à chaque tour. Puis on compte les étapes du gradient quand l'amende au carré augmente.
+
+```python
+import numpy as np
+from scipy.optimize import minimize
+A = np.array([[3, 2.0], [1, 0]])       # puissance et chauffage
+b = np.array([10, 1.6])
+def f(p):
+    if min(p) <= 0:
+        return np.inf
+    return p[0] + 2*p[1] + 32/(p[0]*p[1])
+def pentes(p):
+    x, y = p
+    return np.array([1 - 32/(x**2*y), 2 - 32/(x*y**2)])
+def tour(p, m, M):
+    """Un tour : minimum avec les prix m, puis nouveaux prix."""
+    prix = lambda p: np.maximum(0, m + M*(A @ p - b))
+    r = minimize(lambda p: f(p) + prix(p) @ prix(p)/(2*M), p,
+                 jac=lambda p: pentes(p) + A.T @ prix(p),
+                 method="BFGS", options={"gtol": 1e-7})
+    return r.x, prix(r.x)
+p, m = np.array([1, 1.0]), np.zeros(2)
+for k in range(1, 7):
+    p, m = tour(p, m, 10)
+    print("tour", k, p.round(4), "prix", m.round(4))
+# le gradient avec une amende au carré : combien d'étapes ?
+def etapes(M, p=(1.5, 1.5)):
+    Q = lambda p: f(p) + M/2*max(0, A[0] @ p - 10)**2
+    dQ = lambda p: pentes(p) + M*max(0, A[0] @ p - 10)*A[0]
+    p, k = np.array(p), 0
+    while np.linalg.norm(dQ(p)) > 1e-3 and k < 100000:
+        d, t = -dQ(p), 1.0
+        while Q(p + t*d) > Q(p) - t/4*(d @ d):
+            t = t/2
+        p, k = p + t*d, k + 1
+    return k
+for M in (1, 10, 100, 1000):
+    print("amende", M, ":", etapes(M), "étapes de gradient")
+```
+
+::: {.sortie}
+```
+tour 1 [1.7566 2.3946] prix [0.5885 1.5655]
+tour 2 [1.6514 2.5198] prix [0.5259 2.0791]
+tour 3 [1.6185 2.5707] prix [0.4959 2.2642]
+tour 4 [1.6067 2.5894] prix [0.4852 2.3315]
+tour 5 [1.6024 2.5961] prix [0.4814 2.3559]
+tour 6 [1.6009 2.5986] prix [0.4801 2.3648]
+amende 1 : 12 étapes de gradient
+amende 10 : 25 étapes de gradient
+amende 100 : 990 étapes de gradient
+amende 1000 : 12624 étapes de gradient
+```
+:::
+
+En six tours, on retrouve les deux prix, à 0,01 près. Et l'on voit le défaut de la grande amende : le nombre d'étapes de gradient passe de 12 à plus de 12 000.
+
+Avec les amendes, on arrive au meilleur point **par l'extérieur** : on commence par des fautes, puis on les réduit. Le chapitre 9 fait le contraire. Il part de l'intérieur, et des barrières l'empêchent de toucher les murs.
+
+# Synthèse {#synthese}
+
+::: {.retenir}
+- On remplace une limite par une amende, puis on utilise nos algorithmes sans contrainte.
+- L'amende au carré laisse toujours un petit dépassement. Multiplié par $M$, il donne le prix de la limite.
+- Une très grande amende creuse un couloir étroit, et le gradient devient lent.
+- L'amende proportionnelle est exacte dès que $M$ dépasse le prix. Mais elle a un angle.
+- Le lagrangien augmenté corrige le prix à chaque tour, avec une amende modérée.
+- Dans une entreprise, un prix interne peut partager une ressource.
+:::
+
+# Questions et exercices {#exercices}
+
+## Questions de compréhension
+
+1. Pourquoi l'amende au carré laisse-t-elle toujours une petite faute ?
+2. Que mesure le produit $M\times$ dépassement ?
+3. Pourquoi une amende proportionnelle de 0,5 ne suffit-elle pas pour le séchoir ?
+4. Que corrige-t-on à chaque tour du lagrangien augmenté ?
+5. Pourquoi une amende trop grande est-elle gênante ?
+
+## Exercices
+
+{{< include ../exercices/_08-enonces.qmd >}}
+
+Les solutions détaillées sont dans un document séparé.
+
+# Références {.unnumbered}
+
+::: {#refs}
+:::
