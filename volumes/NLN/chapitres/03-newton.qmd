@@ -1,0 +1,474 @@
+---
+title: "Méthode de Newton"
+chapitre: 3
+metadata-files: [../../../commun/latex/pdf.yml]
+include-before-body:
+  text: '\ouverture{Algorithmes de l''optimisation non linéaire, chapitre 3}{Méthode\newline de Newton}{Master 1}{Optimisation non linéaire, chapitre 3}'
+---
+
+::: {.objectifs}
+Après ce chapitre, vous saurez :
+
+- remplacer une courbe par une parabole, et aller à son point le plus bas ;
+- faire une étape de Newton avec deux réglages ;
+- expliquer pourquoi les chiffres justes doublent à chaque étape ;
+- reconnaître les trois pièges de la méthode ;
+- rendre la méthode prudente ;
+- corriger une courbure négative ;
+- comparer le prix d'une étape et le nombre d'étapes.
+
+Il faut connaître les chapitres 1 et 2, et savoir résoudre deux équations à deux inconnues.
+:::
+
+# Utiliser toute l'information {#probleme}
+
+On cherche encore le meilleur réglage du séchoir :
+$$f(x,y)=x+2y+\frac{32}{xy}.$$
+Le minimum est en (4 ; 2), pour un coût de 12.
+
+Au chapitre 2, on a suivi les pentes. Avec le meilleur pas fixe, il faut 16 étapes depuis (2 ; 4). Et pour choisir ce pas, il faut déjà connaître les **courbures**. Alors, pourquoi ne pas s'en servir à chaque étape ?
+
+# Avec un seul réglage {#un}
+
+Bloquons la ventilation à $y=2$. Le coût dépend seulement du chauffage :
+$$\varphi(x)=x+4+\frac{16}x .$$
+La pente est $\varphi'(x)=1-\frac{16}{x^2}$. La courbure est $\varphi''(x)=\frac{32}{x^3}$. Le minimum est en $x=4$. Faisons comme si nous ne le savions pas.
+
+**L'idée de Newton.** On est en $x$. On remplace la courbe par une **parabole** qui a la même valeur, la même pente et la même courbure en ce point :
+$$\varphi(x)+\varphi'(x)\,d+\tfrac12\,\varphi''(x)\,d^2 .$$
+Le point le plus bas d'une parabole est facile à trouver. Sa pente est $\varphi'(x)+\varphi''(x)\,d$. Elle est nulle pour
+$$d=-\frac{\varphi'(x)}{\varphi''(x)}.$$
+On avance de $d$, et l'on recommence avec une nouvelle parabole.
+
+**À la main, depuis $x=3$.** La pente est $1-\frac{16}9=-\frac79$. La courbure est $\frac{32}{27}$. On avance de $d=\frac79\times\frac{27}{32}=\frac{21}{32}=0{,}65625$. On arrive en **3,65625**.
+
+![La parabole touche la courbe au point de départ. Son point le plus bas donne l'étape suivante.](../figures/parabole.svg)
+
+En général, une étape s'écrit ici $x\leftarrow\frac32x-\frac{x^3}{32}$.
+
+| Étape | $x$ | Erreur |
+|--:|:----------------|--:|
+| 0 | 3 | 1 |
+| 1 | 3,65625 | 0,34 |
+| 2 | 3,95696 | 0,043 |
+| 3 | 3,99931 | 0,00069 |
+| 4 | 3,99999982 | 0,00000018 |
+
+Regardez la dernière colonne. À la fin, **le nombre de chiffres justes double à chaque étape**. Le gradient gagne un chiffre toutes les huit étapes environ.
+
+# Avec plusieurs réglages {#plusieurs}
+
+L'idée est la même. On note $g$ le gradient, et $H$ la matrice hessienne au point $p$. On remplace le coût par
+$$f(p)+g\cdot d+\tfrac12\,d\cdot Hd .$$
+Ses pentes sont $g+Hd$. On veut qu'elles soient nulles.
+
+::: {#defi-newton .definition titre="Étape de Newton"}
+Au point $p$, on résout le système
+$$H\,d=-g ,$$
+puis on avance : $p\leftarrow p+d$.
+:::
+
+On **résout un système**. On ne calcule pas l'inverse de $H$ : ce serait plus long et moins précis.
+
+## Le zigzag disparaît
+
+Au chapitre 2, le creux allongé $h(u,v)=\frac12(u^2+9v^2)$ demandait 21 étapes pour diviser l'erreur par 100. Prenons Newton, depuis (9 ; 1).
+
+Le gradient est $(9\,;\,9)$. La hessienne est $\begin{pmatrix}1&0\\0&9\end{pmatrix}$. Le système est $d_1=-9$ et $9\,d_2=-9$. On trouve $d=(-9\,;\,-1)$. On arrive en **(0 ; 0)**, le minimum, en une seule étape.
+
+::: {#prop-quadratique .proposition titre="Un creux quadratique, une étape"}
+Soit $f(p)=\frac12\,p\cdot Hp+r\cdot p+s$, où toutes les courbures de $H$ sont positives. Depuis n'importe quel point, une étape de Newton donne le minimum.
+:::
+
+::: {.preuve}
+Le gradient est $g=Hp+r$. Après l'étape, il vaut $H(p+d)+r=g+Hd=0$. Les pentes sont nulles, et $f$ est convexe. D'après le chapitre 1, c'est le minimum.
+:::
+
+La régression linéaire est un creux quadratique. Newton la résout donc en une étape.
+
+## Les unités ne comptent plus
+
+Au chapitre 2, il fallait bien choisir les unités. Ici, c'est inutile.
+
+::: {#prop-unites .proposition titre="Newton ne dépend pas des unités"}
+On mesure $y$ dans une autre unité, $v=ky$ avec $k>0$. Les étapes de Newton donnent les mêmes réglages.
+:::
+
+::: {.preuve}
+Notons $\begin{pmatrix}a&b\\b&c\end{pmatrix}$ la hessienne, et $(g_1,g_2)$ le gradient avec l'unité $y$. Avec $v$, la seconde pente devient $\frac{g_2}k$. La hessienne devient $\begin{pmatrix}a&b/k\\b/k&c/k^2\end{pmatrix}$. Le nouveau système est
+$$\begin{aligned}a\,d_1+\frac bk\,d_v&=-g_1,\\\frac bk\,d_1+\frac c{k^2}\,d_v&=-\frac{g_2}k .\end{aligned}$$
+Posons $d_v=k\,d_2$, et multiplions la seconde ligne par $k$. On retrouve le système de départ. Le déplacement est donc le même : seule l'unité a changé.
+:::
+
+## Le séchoir
+
+Partons de (3 ; 2,5), un point assez proche du minimum.
+
+| Étape | Réglage | Erreur |
+|--:|:--------------------|--:|
+| 0 | (3 ; 2,5) | 1 |
+| 1 | (3,7656 ; 1,9661) | 0,23 |
+| 2 | (3,9756 ; 2,0000) | 0,024 |
+| 3 | (3,9998 ; 2,0000) | 0,00025 |
+| 4 | (4,0000 ; 2,0000) | 0,00000002 |
+
+Pour être à 0,01 du minimum, il faut **3 étapes**. Avec le gradient et son meilleur pas, il en faut 14 depuis le même point.
+
+![L'erreur, sur une échelle où chaque graduation divise par 100. Le gradient suit une droite. Newton plonge.](../figures/deux-vitesses.svg)
+
+# Pourquoi c'est si rapide {#vitesse}
+
+La parabole n'est pas la vraie courbe. L'erreur vient du changement de la courbure. Près du minimum, ce changement est petit.
+
+::: {#th-newton .theoreme titre="L'erreur est mise au carré"}
+Soit $p^*$ un minimum. On suppose que, dans un disque autour de $p^*$, toutes les courbures sont au moins $\ell>0$. On suppose aussi que la hessienne change peu : il existe $M$ tel que, pour tous les points $p$ et $r$ du disque et toute direction $w$,
+$$|(H(p)-H(r))\,w|\le M\,|p-r|\,|w| .$$
+Alors une étape de Newton, de $p$ à $p^+$, vérifie
+$$|p^+-p^*|\le\frac M{2\ell}\,|p-p^*|^2 .$$
+:::
+
+::: {.preuve}
+Notons $e=p-p^*$ l'erreur. Les pentes sont nulles en $p^*$. Comme au chapitre 2, $\nabla f(p)=\bar He$, où $\bar H$ est la moyenne des hessiennes entre $p^*$ et $p$. Donc
+$$\begin{aligned}p^+-p^*&=e-H(p)^{-1}\bar He\\&=H(p)^{-1}\big(H(p)-\bar H\big)e .\end{aligned}$$
+Le point $p^*+te$ est à la distance $(1-t)|e|$ de $p$. En ce point, la hessienne diffère de $H(p)$ d'au plus $M(1-t)|e|$. La moyenne de $1-t$ entre 0 et 1 est $\frac12$. Donc
+$$\big|\big(H(p)-\bar H\big)e\big|\le\frac M2\,|e|^2 .$$
+Enfin, les courbures de $H(p)$ sont au moins $\ell$. Son inverse ne peut donc pas allonger un vecteur de plus de $\frac1\ell$ fois.
+:::
+
+Si $\frac M{2\ell}|e|<1$, l'erreur diminue. Et plus elle est petite, plus elle diminue vite. Avec une erreur de $10^{-3}$, l'étape suivante donne environ $10^{-6}$, puis $10^{-12}$.
+
+**Vérifions avec un seul réglage.** Posons $x=4+e$. On développe $\frac32x-\frac{x^3}{32}$, et l'on trouve que la nouvelle erreur est
+$$-\frac38\,e^2-\frac{e^3}{32}.$$
+Il n'y a pas de terme en $e$ : il a disparu. C'est cela, la force de la méthode.
+
+::: {.attention titre="Le théorème parle des voisins du minimum"}
+Il ne dit rien si l'on part de loin. Et de loin, tout peut arriver.
+:::
+
+# Trois pièges {#pieges}
+
+## Le coût peut monter
+
+Partons de (2 ; 4). Le gradient est $(-1\,;\,1)$, et la hessienne $\begin{pmatrix}2&0{,}5\\0{,}5&0{,}5\end{pmatrix}$. Le système est
+$$\begin{aligned}2d_1+0{,}5\,d_2&=1,\\0{,}5\,d_1+0{,}5\,d_2&=-1 .\end{aligned}$$
+On soustrait : $1{,}5\,d_1=2$. Donc $d_1=\frac43$ et $d_2=-\frac{10}3$. On arrive en (3,33 ; 0,67).
+
+Le coût est $3{,}33+1{,}33+14{,}4=\mathbf{19{,}07}$. Il était de 14 ! La parabole est une bonne image de la courbe tout près du départ. Mais on est allé trop loin.
+
+Ici, la méthode se reprend toute seule, et elle arrive en 6 étapes. Ce n'est pas toujours vrai.
+
+## On peut sortir du domaine
+
+Partons de (8 ; 4). On multiplie les deux équations par 32. Le système devient
+$$\begin{aligned}d_1+d_2&=-28,\\d_1+4d_2&=-56 .\end{aligned}$$
+On trouve $d_2=-\frac{28}3$ et $d_1=-\frac{56}3$. On arrive en **(−10,7 ; −5,3)**. Un chauffage négatif n'existe pas.
+
+## On peut aller sur une selle
+
+Reprenons les deux machines du chapitre 1. Leur coût est
+$$10+x^2+y^2+3xy-5x-5y .$$
+La hessienne est $\begin{pmatrix}2&3\\3&2\end{pmatrix}$ partout. Depuis n'importe quel départ, une étape de Newton donne (1 ; 1). Mais c'est un **point selle** !
+
+En effet, Newton cherche un point où les pentes sont nulles. Il ne regarde pas si c'est un minimum, un maximum ou une selle.
+
+# Newton prudent {#prudent}
+
+La direction de Newton est souvent bonne. C'est la **longueur** qui est mauvaise. On garde donc la direction, et l'on divise le pas, comme au chapitre 2.
+
+::: {#prop-descend .proposition titre="La direction de Newton descend"}
+Si toutes les courbures de $H$ sont positives et si $g\ne0$, alors $g\cdot d<0$.
+:::
+
+::: {.preuve}
+Comme $g=-Hd$, on a $g\cdot d=-\,d\cdot Hd$. Et $d\cdot Hd$ est la courbure dans la direction $d$, qui est positive.
+:::
+
+::: {.methode titre="Newton prudent"}
+1. Résoudre $Hd=-g$.
+2. Commencer avec le pas entier, $t=1$.
+3. Regarder si $f(p+td)\le f(p)+\frac t4\,g\cdot d$.
+4. Si oui, avancer de $td$. Sinon, diviser $t$ par 2, et revenir au point 3.
+:::
+
+Hors du domaine, on dit que le coût est infini. Le test échoue, et le pas est divisé.
+
+Pourquoi $\frac14$ ? Sur un creux quadratique, le pas entier fait baisser le coût d'exactement $\frac12|g\cdot d|$. Le test est donc vrai. Près du minimum, le coût ressemble à un creux quadratique : on garde le pas entier, et toute la vitesse de Newton.
+
+**Depuis (2 ; 4)**, on a $g\cdot d=-\frac43-\frac{10}3=-4{,}67$.
+
+- Avec $t=1$ : le coût est 19,07. C'est non.
+- Avec $t=0{,}5$ : on arrive en (2,67 ; 2,33), pour 12,48. La limite est $14-\frac{4{,}67}8=13{,}42$. C'est oui.
+
+Ensuite, le pas entier marche toujours. On arrive en **4 étapes**.
+
+![Depuis le même départ. Newton pur saute trop loin, puis revient. Newton prudent va presque droit au but.](../figures/chemin-newton.svg)
+
+| Départ | Gradient, pas adaptatif | Newton pur | Newton prudent |
+|:----------|--:|:--|--:|
+| (8 ; 4) | 16 | sort du domaine | 4 |
+| (1 ; 1) | 12 | 7 | 7 |
+| (9 ; 0,5) | 18 | 6 | 6 |
+
+# Corriger une courbure négative {#selle}
+
+Sur une selle, une courbure est négative. La direction de Newton peut alors **monter**, et le pas prudent ne suffit plus. On change la matrice.
+
+::: {#prop-correction .proposition titre="Ajouter un nombre à la diagonale"}
+Soit $\ell$ la plus petite courbure de $H$. Si $\mu>-\ell$ et $\mu\ge0$, alors toutes les courbures de $H+\mu I$ sont positives. La solution de
+$$(H+\mu I)\,d=-g$$
+est une direction de descente.
+:::
+
+::: {.preuve}
+Pour une direction $w$ de longueur 1, la courbure de $H+\mu I$ est $w\cdot Hw+\mu$. Elle est au moins $\ell+\mu$, donc positive. On applique ensuite la proposition précédente, avec $H+\mu I$ à la place de $H$.
+:::
+
+Si $\mu$ est très grand, $d$ est proche de $-\frac g\mu$ : on retrouve une petite étape de gradient. Si $\mu=0$, c'est Newton. **Le nombre $\mu$ permet de passer de l'un à l'autre.**
+
+**Les deux machines.** Les courbures extrêmes sont $-1$ et $5$. On prend $\mu=2$. La matrice devient $\begin{pmatrix}4&3\\3&4\end{pmatrix}$. Depuis (1,5 ; 1), le gradient est $(1\,;\,1{,}5)$ et le coût 5,25. Le système est
+$$\begin{aligned}4d_1+3d_2&=-1,\\3d_1+4d_2&=-1{,}5 .\end{aligned}$$
+On trouve $d_1=\frac{0{,}5}7=0{,}07$ et $d_2=-\frac37=-0{,}43$. On arrive en (1,57 ; 0,57), pour un coût de **4,78**. C'est mieux que la selle, qui coûte 5.
+
+Encore une étape, et l'on est en (2,02 ; 0,02), pour 4,00. On touche presque le bord $y=0$, où se trouve le minimum. Pour finir, il faut savoir traiter un bord. Ce sera le travail des chapitres 7 à 10.
+
+![Newton pur s'arrête sur la selle. La méthode corrigée descend vers le bord.](../figures/selle-evitee.svg)
+
+# Changer de variables {#log}
+
+Une autre idée est de rendre le problème plus facile, avant de commencer. Les réglages du séchoir sont positifs. Prenons leurs **logarithmes**, $\alpha=\ln x$ et $\beta=\ln y$.
+
+Notons les trois parts du coût $A=x$, $B=2y$ et $C=\frac{32}{xy}$. Si $\alpha$ augmente un peu, $A$ augmente en proportion, et $C$ diminue en proportion. Les pentes sont donc $A-C$ et $B-C$. La hessienne est
+$$H=\begin{pmatrix}A+C&C\\C&B+C\end{pmatrix}.$$
+
+Les pentes sont nulles si $A=B=C$. **C'est la règle des trois parts égales du chapitre 1.** De plus, le déterminant est $AB+AC+BC$. Il est toujours positif : le problème est convexe.
+
+**Depuis (2 ; 4)**, on a $A=2$, $B=8$ et $C=4$. Le système est
+$$\begin{aligned}6d_1+4d_2&=2,\\4d_1+12d_2&=-4 .\end{aligned}$$
+On trouve $d_1=\frac57$ et $d_2=-\frac47$. On revient aux réglages :
+$$\begin{aligned}x&=2\,e^{5/7}=4{,}09,\\y&=4\,e^{-4/7}=2{,}26 .\end{aligned}$$
+En **une étape**, on est déjà tout près. Il en faut 3 pour arriver à 0,01, sans aucune prudence. Et l'on ne peut jamais sortir du domaine : une exponentielle est toujours positive.
+
+::: {.methode titre="Quand essayer les logarithmes ?"}
+Quand les variables sont positives, et que le coût est une somme de produits de puissances. C'est fréquent en économie : fonctions de production, coûts, prix.
+:::
+
+# Le prix d'une étape {#prix}
+
+Newton fait peu d'étapes. Mais chaque étape coûte cher. Avec $n$ réglages :
+
+- il faut calculer la hessienne, soit environ $n^2$ nombres ;
+- il faut résoudre un système, soit environ $\frac{n^3}3$ opérations.
+
+| Réglages | Nombres dans $H$ | Opérations pour résoudre |
+|--:|--:|--:|
+| 2 | 4 | 3 |
+| 100 | 10 000 | 330 000 |
+| 1 000 | 1 million | 330 millions |
+| 10 000 | 100 millions | 330 milliards |
+
+Avec 100 réglages, une étape est immédiate. Avec 10 000, elle devient longue. Avec un million, elle est impossible : la matrice ne tient même pas dans la mémoire d'un ordinateur courant.
+
+| Situation | Méthode |
+|:------------------------------|:--------------------|
+| peu de réglages, hessienne connue | Newton prudent |
+| beaucoup de réglages | gradient, ou chapitre 4 |
+| hessienne difficile à calculer | chapitre 4 |
+| on veut beaucoup de chiffres justes | Newton, pour finir |
+
+::: {.reperes titre="Une méthode, trois auteurs"}
+En 1669, Isaac Newton utilise une première forme de la méthode pour une équation polynomiale. En 1690, Joseph Raphson en publie une version plus simple. En 1740, Thomas Simpson l'écrit avec des dérivées, et l'étend à des systèmes d'équations [@ypma1995]. L'historien Nick Kollerstrom explique que la méthode moderne doit beaucoup à Simpson, souvent oublié [@kollerstrom1992]. En 1963, Donald Marquardt propose d'ajouter un nombre à la diagonale pour ajuster des modèles à des données [@marquardt1963]. Le livre de C. T. Kelley présente la programmation de la méthode [@kelley2003].
+:::
+
+::: {.content-visible when-format="html"}
+```{=html}
+<div class="essai" id="essai"><p class="essai-t">Essayez : choisissez le départ</p><p id="es-q">Déplacez le départ. Cherchez un point où Newton pur sort du domaine, mais où Newton prudent arrive.</p><div id="es-l"></div><div id="es-t"></div><p id="es-lu" aria-live="polite"></p><div id="es-b" style="display:flex;flex-wrap:wrap;gap:.5rem;margin-top:.7rem"></div></div>
+<script src="../../_commun/essai-newton.js"></script>
+```
+:::
+
+# Vérifier par le calcul {#calcul}
+
+## Avec R
+
+On programme Newton pur. La fonction `solve` résout le système.
+
+```r
+# un seul reglage : f(x) = x + 4 + 16/x, minimum en 4
+x <- 3
+for (k in 0:4) {
+  cat(sprintf("etape %d : x = %.10f  erreur %.1e\n",
+              k, x, abs(x - 4)))
+  x <- x - (1 - 16 / x^2) / (32 / x^3)
+}
+# deux reglages : le sechoir
+pentes <- function(p) c(1 - 32 / (p[1]^2 * p[2]),
+                        2 - 32 / (p[1] * p[2]^2))
+hessienne <- function(p) {
+  a <- 2 / (p[1]^3 * p[2])
+  b <- 1 / (p[1] * p[2])^2
+  c <- 2 / (p[1] * p[2]^3)
+  32 * matrix(c(a, b, b, c), 2)
+}
+f <- function(p) p[1] + 2 * p[2] + 32 / (p[1] * p[2])
+newton <- function(p, n) {
+  for (k in 0:n) {
+    cat(sprintf("%d : (%.4f ; %.4f)  cout %.4f  erreur %.1e\n",
+                k, p[1], p[2], f(p), max(abs(p - c(4, 2)))))
+    p <- p + solve(hessienne(p), -pentes(p))
+  }
+}
+cat("depart (3 ; 2.5)\n"); newton(c(3, 2.5), 4)
+cat("depart (2 ; 4)\n"); newton(c(2, 4), 7)
+cat("depart (8 ; 4)\n"); newton(c(8, 4), 1)
+```
+
+::: {.sortie}
+```
+etape 0 : x = 3.0000000000  erreur 1.0e+00
+etape 1 : x = 3.6562500000  erreur 3.4e-01
+etape 2 : x = 3.9569578171  erreur 4.3e-02
+etape 3 : x = 3.9993077558  erreur 6.9e-04
+etape 4 : x = 3.9999998203  erreur 1.8e-07
+depart (3 ; 2.5)
+0 : (3.0000 ; 2.5000)  cout 12.2667  erreur 1.0e+00
+1 : (3.7656 ; 1.9661)  cout 12.0200  erreur 2.3e-01
+2 : (3.9756 ; 2.0000)  cout 12.0001  erreur 2.4e-02
+3 : (3.9998 ; 2.0000)  cout 12.0000  erreur 2.5e-04
+4 : (4.0000 ; 2.0000)  cout 12.0000  erreur 2.3e-08
+depart (2 ; 4)
+0 : (2.0000 ; 4.0000)  cout 14.0000  erreur 2.0e+00
+1 : (3.3333 ; 0.6667)  cout 19.0667  erreur 1.3e+00
+2 : (4.0329 ; 0.8992)  cout 14.6557  erreur 1.1e+00
+3 : (4.4224 ; 1.2137)  cout 12.8116  erreur 7.9e-01
+4 : (4.3097 ; 1.5889)  cout 12.1606  erreur 4.1e-01
+5 : (4.0734 ; 1.8867)  cout 12.0106  erreur 1.1e-01
+6 : (4.0051 ; 1.9910)  cout 12.0001  erreur 9.0e-03
+7 : (4.0000 ; 1.9999)  cout 12.0000  erreur 5.9e-05
+depart (8 ; 4)
+0 : (8.0000 ; 4.0000)  cout 17.0000  erreur 4.0e+00
+1 : (-10.6667 ; -5.3333)  cout -20.7708  erreur 1.5e+01
+```
+:::
+
+Depuis (8 ; 4), le « coût » affiché est négatif. Ce n'est pas une bonne nouvelle : le réglage est absurde. **Un programme doit toujours vérifier le domaine.**
+
+## Avec Python
+
+On programme Newton prudent, la correction de la selle, puis la version avec les logarithmes.
+
+```python
+import numpy as np
+def f(p):
+    x, y = p
+    return x + 2*y + 32/(x*y) if min(p) > 0 else np.inf
+def pentes(p):
+    x, y = p
+    return np.array([1 - 32/(x*x*y), 2 - 32/(x*y*y)])
+def hessienne(p):
+    x, y = p
+    return 32*np.array([[2/(x**3*y), 1/(x*y)**2],
+                        [1/(x*y)**2, 2/(x*y**3)]])
+def newton_prudent(f, pentes, hessienne, p, but, maxi=50):
+    p, pas = np.array(p, float), []
+    while np.abs(p - but).max() >= 0.01 and len(pas) < maxi:
+        g = pentes(p)
+        d = np.linalg.solve(hessienne(p), -g)
+        t = 1.0
+        while f(p + t*d) > f(p) + t/4 * (g @ d):
+            t /= 2
+        p = p + t*d
+        pas.append(t)
+    return p, pas
+but = np.array([4, 2])
+for d in ((2, 4), (8, 4), (1, 1), (9, 0.5)):
+    p, pas = newton_prudent(f, pentes, hessienne, d, but)
+    print("départ", d, ":", len(pas), "étapes, pas", pas[:3], "...")
+# la selle des deux machines
+def machines(p):
+    x, y = p
+    return 10 + x*x + y*y + 3*x*y - 5*x - 5*y
+M = np.array([[2., 3.], [3., 2.]])
+def pm(p):
+    return M @ p - 5
+p = np.array([1.5, 1.0])
+q = p + np.linalg.solve(M, -pm(p))
+print("Newton pur :", q, "coût", round(machines(q), 3))
+l = np.linalg.eigvalsh(M)
+mu = 1 - l[0]        # la plus petite courbure devient 1
+print("courbures :", l.round(3), " on ajoute", round(mu, 3))
+for k in range(2):
+    p = p + np.linalg.solve(M + mu*np.eye(2), -pm(p))
+    print("corrigé  :", p.round(3), "coût", round(machines(p), 3))
+# avec les logarithmes : trois parts A, B et C
+def newton_log(p, but, maxi=50):
+    p, k = np.array(p, float), 0
+    while np.abs(p - but).max() >= 0.01 and k < maxi:
+        A, B, C = p[0], 2*p[1], 32/(p[0]*p[1])
+        H = np.array([[A + C, C], [C, B + C]])
+        d = np.linalg.solve(H, -np.array([A - C, B - C]))
+        p = p*np.exp(d)
+        k += 1
+        if k == 1:
+            print("  première étape :", p.round(3))
+    return k
+for d in ((2, 4), (8, 4), (1, 1), (9, 0.5)):
+    print("logarithmes", d, ":", newton_log(d, but), "étapes")
+```
+
+::: {.sortie}
+```
+départ (2, 4) : 4 étapes, pas [0.5, 1.0, 1.0] ...
+départ (8, 4) : 4 étapes, pas [0.25, 1.0, 1.0] ...
+départ (1, 1) : 7 étapes, pas [1.0, 1.0, 1.0] ...
+départ (9, 0.5) : 6 étapes, pas [1.0, 1.0, 1.0] ...
+Newton pur : [1. 1.] coût 5.0
+courbures : [-1.  5.]  on ajoute 2.0
+corrigé  : [1.571 0.571] coût 4.776
+corrigé  : [2.02 0.02] coût 4.002
+  première étape : [4.085 2.259]
+logarithmes (2, 4) : 3 étapes
+  première étape : [3.973 1.986]
+logarithmes (8, 4) : 2 étapes
+  première étape : [2.61 0.98]
+logarithmes (1, 1) : 4 étapes
+  première étape : [4.321 2.021]
+logarithmes (9, 0.5) : 2 étapes
+```
+:::
+
+Avec les logarithmes, 4 étapes au plus suffisent depuis ces quatre départs, sans diviser le pas une seule fois. **Bien écrire le problème aide autant que bien choisir la méthode.**
+
+Peut-on avoir la vitesse de Newton sans calculer la hessienne ? Presque. C'est le sujet du chapitre 4.
+
+# Synthèse {#synthese}
+
+::: {.retenir}
+- Newton remplace le coût par une parabole, et va à son point le plus bas.
+- Avec plusieurs réglages, on résout $Hd=-g$.
+- Près du minimum, l'erreur est mise au carré à chaque étape.
+- Loin du minimum, le coût peut monter, et l'on peut sortir du domaine.
+- Un pas prudent corrige la longueur. Un nombre ajouté à la diagonale corrige la direction.
+- Les unités ne changent rien, mais les logarithmes peuvent beaucoup aider.
+- Une étape coûte cher quand il y a beaucoup de réglages.
+:::
+
+# Questions et exercices {#exercices}
+
+## Questions de compréhension
+
+1. Que gagne-t-on à utiliser la courbure ?
+2. Pourquoi une seule étape suffit-elle pour une régression linéaire ?
+3. Pourquoi le coût peut-il monter, alors que la direction descend ?
+4. Newton s'arrête en un point. Est-ce toujours un minimum ?
+5. Quand vaut-il mieux garder le gradient ?
+
+## Exercices
+
+{{< include ../exercices/_03-enonces.qmd >}}
+
+Les solutions détaillées sont dans un document séparé.
+
+# Références {.unnumbered}
+
+::: {#refs}
+:::

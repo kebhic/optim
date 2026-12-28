@@ -13,3 +13,14 @@ def descendre(g, p, pas, n):
     P = [tuple(map(float, p))]
     for _ in range(n): P.append(tuple(a - pas * b for a, b in zip(P[-1], g(*P[-1]))))
     return P
+def resoudre(a, b, c, u, v):
+    """Solution (d1, d2) du système a d1 + b d2 = u, b d1 + c d2 = v."""
+    D = a * c - b * b; return (c * u - b * v) / D, (a * v - b * u) / D
+def newton(p, n, prudent=False, but=(4, 2), tol=.01):
+    """Méthode de Newton pour le séchoir : liste des points ; s'arrête à tol du but, ou hors du domaine."""
+    P = [tuple(map(float, p))]
+    while len(P) <= n and max(abs(P[-1][0] - but[0]), abs(P[-1][1] - but[1])) >= tol and min(P[-1]) > 0:
+        x, y = P[-1]; g = pentes(x, y); d = resoudre(*courbures(x, y), -g[0], -g[1]); t = 1.; s = g[0] * d[0] + g[1] * d[1]; q = lambda: (x + t * d[0], y + t * d[1])
+        while prudent and (min(q()) <= 0 or f(*q()) > f(x, y) + t * s / 4): t /= 2
+        P.append(q())
+    return P
