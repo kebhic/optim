@@ -1,0 +1,425 @@
+---
+title: "Barrières et points intérieurs"
+chapitre: 9
+metadata-files: [../../../commun/latex/pdf.yml]
+include-before-body:
+  text: '\ouverture{Algorithmes de l''optimisation non linéaire, chapitre 9}{Barrières et\newline points intérieurs}{Master 1}{Optimisation non linéaire, chapitre 9}'
+---
+
+::: {.objectifs}
+Après ce chapitre, vous saurez :
+
+- avancer vers le meilleur point sans jamais franchir une limite ;
+- suivre le chemin central, et lire les prix en route ;
+- dire à l'avance à quelle distance du meilleur coût on se trouve ;
+- éviter de sauter par-dessus un mur avec Newton ;
+- corriger en même temps le point et les prix ;
+- résoudre un programme linéaire par l'intérieur.
+
+Il faut connaître les chapitres 3, 7 et 8. L'application reprend la conserverie du volume « Programmation linéaire ».
+:::
+
+# Ne jamais toucher le mur {#probleme}
+
+Avec les amendes du chapitre 8, on commence par des fautes, puis on les réduit. Parfois, ce n'est pas possible.
+
+- Le compteur électrique saute dès que l'on dépasse 10.
+- Un coût contient $\ln x$ : il n'existe pas pour $x\le0$.
+- On veut pouvoir s'arrêter à tout moment, avec un réglage **permis**.
+
+On prend donc le problème dans l'autre sens. On part de l'**intérieur**, et l'on place une barrière devant chaque mur. Plus on s'approche du mur, plus la barrière repousse.
+
+On garde le séchoir à figues : $f(x,y)=x+2y+\frac{32}{xy}$, avec $3x+2y\le10$. La réponse est (2 ; 2), pour un coût de 14 et un prix de 1.
+
+::: {#defi-marge .definition titre="Marge"}
+Pour une limite $g(p)\le0$, la **marge** est $s(p)=-g(p)$. C'est ce qui reste avant le mur. Un point est **intérieur** si toutes ses marges sont strictement positives.
+:::
+
+Pour le séchoir, la marge est $s=10-3x-2y$ : c'est la puissance qui reste.
+
+# La barrière logarithmique {#barriere}
+
+## Une fonction qui monte devant le mur
+
+Quand $s$ s'approche de 0, $-\ln s$ devient très grand. On choisit un nombre $t>0$, et l'on cherche le minimum de
+$$B_t(p)=f(p)-t\sum_i\ln s_i(p).$$
+
+Si l'on part de l'intérieur, on y reste. Le coût devient immense avant le mur.
+
+![La barrière selon la marge. Quand t diminue, elle reste basse plus longtemps, puis monte d'un coup près du mur.](../figures/barriere.svg)
+
+Un grand $t$ repousse le point loin des murs. Un petit $t$ le laisse approcher. **On part d'un grand $t$, et on le diminue.**
+
+| $t$ | Réglage | Marge | $t$ / marge | Coût |
+|--:|:----------------|--:|--:|--:|
+| 10 | (1,291 ; 1,652) | 2,823 | 3,542 | 19,601 |
+| 1 | (1,798 ; 1,938) | 0,730 | 1,369 | 14,858 |
+| 0,1 | (1,973 ; 1,993) | 0,096 | 1,042 | 14,098 |
+| 0,01 | (1,997 ; 1,999) | 0,010 | 1,004 | 14,010 |
+
+Tous ces réglages sont permis. Et la quatrième colonne s'approche de 1, le prix de la limite.
+
+![Quand t diminue, le point suit une courbe à l'intérieur, jusqu'à (2 ; 2).](../figures/chemin-central.svg)
+
+::: {#defi-central .definition titre="Chemin central"}
+On note $p_t$ le minimum de $B_t$. La courbe formée par les points $p_t$, quand $t$ diminue vers 0, s'appelle le **chemin central**.
+:::
+
+## La barrière révèle les prix
+
+La pente de $-t\ln s_i$ est $\frac t{s_i}\nabla g_i$. Au minimum de $B_t$, on a donc
+$$\nabla f(p_t)+\sum_i\frac t{s_i}\,\nabla g_i(p_t)=0 .$$
+C'est l'équilibre des pentes du chapitre 7, avec les prix $\mu_i=\frac t{s_i}$. Ces prix sont toujours positifs.
+
+Comparons avec les conditions KKT. Trois conditions sur quatre sont vérifiées. La quatrième demande $\mu_is_i=0$. Ici, on a
+$$\mu_i\,s_i=t\quad\text{pour chaque limite.}$$
+
+**Sur le chemin central, prix × marge donne le même nombre pour toutes les limites.** Quand $t$ tend vers 0, la quatrième condition apparaît.
+
+# Une garantie {#garantie}
+
+Voici le grand avantage de cette méthode.
+
+::: {#th-ecart .theoreme titre="L'écart au meilleur coût"}
+On suppose $f$ et les $g_i$ convexes. Soit $p$ un point permis, et des prix $\mu_i\ge0$ qui équilibrent les pentes : $\nabla f(p)+\sum_i\mu_i\nabla g_i(p)=0$. Alors, pour tout point permis $q$,
+$$f(q)\ge f(p)-\sum_i\mu_i\,s_i(p).$$
+Sur le chemin central, avec $m$ limites, l'écart au meilleur coût est donc au plus $m\,t$.
+:::
+
+::: {.preuve}
+Comme $f$ est convexe, puis d'après l'équilibre,
+$$f(q)\ge f(p)-\sum_i\mu_i\,\nabla g_i(p)\cdot(q-p).$$
+Chaque $g_i$ est convexe, donc $\nabla g_i(p)\cdot(q-p)\le g_i(q)-g_i(p)$. Or $g_i(q)\le0$ et $-g_i(p)=s_i(p)$. Ce nombre est donc au plus $s_i(p)$. Comme $\mu_i\ge0$, on trouve l'inégalité.
+
+Sur le chemin central, $\mu_is_i=t$ pour chaque limite. La somme vaut $m\,t$.
+:::
+
+Pour le séchoir, $m=1$. Avec $t=0{,}1$, on sait que le coût est à 0,1 au plus du meilleur. En réalité, l'écart est 0,098. **On le sait sans connaître la réponse.** On choisit donc $t$ selon la précision voulue, et l'on s'arrête.
+
+La somme $\sum\mu_is_i$ s'appelle l'**écart de dualité**.
+
+# Le chemin, à la main {#main}
+
+Prenons un seul réglage. On cherche le plus petit $x^2$, avec $x\ge1$. La réponse est 1, et le prix est 2. La marge est $s=x-1$, et
+$$B_t(x)=x^2-t\ln(x-1).$$
+
+La pente est nulle quand $2x=\frac t{x-1}$, donc $2x^2-2x-t=0$. La solution plus grande que 1 est
+$$x_t=\frac{1+\sqrt{1+2t}}2 .$$
+
+| $t$ | $x_t$ | Marge | Prix | Écart $x_t^2-1$ |
+|--:|--:|--:|--:|--:|
+| 4 | 2 | 1 | 4 | 3 |
+| 1,5 | 1,5 | 0,5 | 3 | 1,25 |
+| 0,625 | 1,25 | 0,25 | 2,5 | 0,5625 |
+
+L'écart est toujours plus petit que $t$, comme promis. Quand $t$ tend vers 0, $x_t$ tend vers 1, et le prix tend vers 2.
+
+# Newton, sans sauter le mur {#newton}
+
+Pour chaque $t$, on cherche le minimum de $B_t$ avec Newton. Mais il faut faire attention.
+
+## Un saut interdit
+
+On est en $x=1{,}25$, le bon point pour $t=0{,}625$. On veut aller vite, et l'on prend tout de suite $t=0{,}01$. La pente et la courbure sont
+$$\begin{aligned}2x-\frac t{x-1}&=2{,}46,\\2+\frac t{(x-1)^2}&=2{,}16 .\end{aligned}$$
+
+Newton propose un pas de $-\frac{2{,}46}{2{,}16}=-1{,}14$. On arrive en $x=0{,}11$. **On a traversé le mur**, qui est en 1.
+
+![En pointillé, le modèle de Newton. Il ne voit pas le mur : son minimum est de l'autre côté.](../figures/saut.svg)
+
+Deux protections suffisent.
+
+1. **Diminuer $t$ peu à peu.** Avec $t=0{,}3$, le pas de Newton est $-0{,}19$, et l'on arrive en 1,06 : c'est à l'intérieur.
+2. **Limiter le pas.** On ne fait jamais plus de 95 % du chemin jusqu'au mur.
+
+::: {.methode titre="Méthode de barrière"}
+1. Partir d'un point intérieur, avec par exemple $t=10$.
+2. Chercher le minimum de $B_t$ avec Newton, en restant à l'intérieur.
+3. Si $m\,t$ est assez petit, s'arrêter.
+4. Sinon, diviser $t$ par 10. Repartir du point trouvé.
+:::
+
+## Le même défaut qu'au chapitre 8
+
+Quand $t$ est petit, le creux redevient étroit. Le rapport $\kappa$ des courbures passe de 6 pour $t=10$ à 6 042 pour $t=0{,}001$. Le gradient serait très lent.
+
+Newton résiste bien, car il corrige la forme du creux à chaque étape. Sur le séchoir, il faut 3 à 7 étapes pour chaque valeur de $t$.
+
+# Deux limites {#deux}
+
+Ajoutons $x\le1{,}6$. On a maintenant $m=2$.
+
+| $t$ | Réglage | Prix | Écart réel | Garantie $2t$ |
+|--:|:----------------|:--------------|--:|--:|
+| 1 | (1,3175 ; 2,4966) | 0,948 ; 3,539 | 1,5472 | 2 |
+| 0,1 | (1,5594 ; 2,5705) | 0,553 ; 2,461 | 0,1914 | 0,2 |
+| 0,01 | (1,5958 ; 2,5961) | 0,488 ; 2,377 | 0,0199 | 0,02 |
+| 0,001 | (1,5996 ; 2,5996) | 0,480 ; 2,371 | 0,0020 | 0,002 |
+
+On retrouve (1,6 ; 2,6), avec les prix 0,48 et 2,37. On n'a examiné aucun cas, et l'on n'a jamais dépassé une limite.
+
+![Avec deux limites, le chemin central évite les deux murs, puis finit dans le coin.](../figures/chemin-coin.svg)
+
+# Corriger le point et les prix ensemble {#primale-duale}
+
+## L'idée
+
+La méthode de barrière calcule le point. Les prix viennent ensuite. On peut aussi avancer sur les deux à la fois. On écrit les trois égalités du chemin central :
+
+- les pentes s'équilibrent : $\nabla f(p)+\sum_i\mu_i\nabla g_i(p)=0$ ;
+- la marge est ce qui reste : $g_i(p)+s_i=0$ ;
+- prix × marge : $\mu_i\,s_i=t$.
+
+On fait **un seul** pas de Newton sur ce système. Puis on diminue $t$. C'est la méthode **primale-duale** : « primale » pour le point, « duale » pour les prix.
+
+## Deux pas à la main
+
+Reprenons $x^2$, avec $x\ge1$. Les inconnues sont $x$, $\mu$ et $s$. Les égalités sont $2x=\mu$, $s=x-1$ et $\mu s=t$.
+
+On part de $x=2$, $\mu=4$ et $s=1$. Le produit $\mu s$ vaut 4. On vise 10 fois moins : $t=0{,}4$.
+
+**Le premier pas.** On change $x$ de $d$. Alors $s$ change de $d$, et $\mu$ de $2d$. Le produit change d'environ
+$$\mu\,d+s\times2d=4d+2d=6d .$$
+On veut passer de 4 à 0,4, donc $6d=-3{,}6$ et $d=-0{,}6$. On arrive en $x=1{,}4$, avec $\mu=2{,}8$ et $s=0{,}4$. Le produit vaut 1,12.
+
+**Le deuxième pas.** On vise $t=0{,}112$. Cette fois, $2{,}8\,d+0{,}8\,d=0{,}112-1{,}12$, donc $d=-0{,}28$. On arrive en $x=1{,}12$, avec $\mu=2{,}24$ et $s=0{,}12$. Le produit vaut 0,27.
+
+L'écart de dualité est passé de 4 à 1,12, puis à 0,27. On n'a pas atteint exactement la cible, mais on avance vite, et l'on reste à l'intérieur.
+
+::: {.methode titre="Méthode primale-duale"}
+1. Partir de marges et de prix strictement positifs.
+2. Calculer la moyenne des produits prix × marge. Viser une valeur $t$ plus petite, par exemple 10 fois.
+3. Faire un pas de Newton sur les trois groupes d'égalités.
+4. Avancer, sans faire plus de 95 % du chemin jusqu'au premier mur.
+5. Recommencer, jusqu'à ce que la moyenne soit assez petite.
+:::
+
+La plupart des logiciels de points intérieurs utilisent une méthode de cette famille [@wright1997].
+
+# La conserverie, par l'intérieur {#conserverie}
+
+Dans le volume « Programmation linéaire », une usine choisit des lots de jus, de concentré et de sauce :
+$$\begin{aligned}\text{maximiser}\quad&4x_1+9x_2+6x_3\\\text{avec}\quad&x_1+2x_2+x_3\le40\\&x_1+3x_2+2x_3\le70\\&x_1+3x_2+x_3\le80 .\end{aligned}$$
+
+Le simplexe va de sommet en sommet, le long des arêtes. La méthode primale-duale traverse l'intérieur. On part de (1 ; 1 ; 1), avec des prix de 1.
+
+| Étape | Plan | Prix | Gain |
+|--:|:--------------------|:--------------------|--:|
+| 0 | (1,00 ; 1,00 ; 1,00) | (1,00 ; 1,00 ; 1,00) | 19,00 |
+| 1 | (5,81 ; 12,50 ; 7,59) | (1,00 ; 0,93 ; 0,80) | 181,31 |
+| 2 | (5,66 ; 9,36 ; 14,99) | (1,76 ; 0,96 ; 0,48) | 196,86 |
+| 3 | (8,35 ; 1,73 ; 27,72) | (1,59 ; 1,64 ; 0,11) | 215,30 |
+| 5 | (9,99 ; 0,00 ; 29,93) | (2,00 ; 1,99 ; 0,00) | 219,56 |
+| 7 | (10,00 ; 0,00 ; 30,00) | (2,00 ; 2,00 ; 0,00) | 220,00 |
+
+On trouve 10 lots de jus et 30 lots de sauce, pour un gain de 220. Les prix sont 2 pour les tomates, 2 pour la cuisson et 0 pour la mise en boîte.
+
+Pour voir le chemin sur un dessin, oublions un instant le concentré. Il reste deux produits.
+
+![Avec deux produits. Le simplexe suit les bords. Le chemin central part du milieu et finit au même sommet.](../figures/interieur.svg)
+
+**Pourquoi c'est important.** Le nombre de sommets augmente très vite avec la taille du problème. Le nombre d'étapes par l'intérieur augmente très peu. Voici des problèmes simulés :
+
+| Variables | Étapes |
+|--:|--:|
+| 10 | 10 |
+| 50 | 14 |
+| 200 | 14 |
+| 800 | 15 |
+
+Mais chaque étape est plus lourde : il faut résoudre un grand système. Les deux méthodes restent utiles. Le simplexe donne un sommet exact, et il repart facilement d'une ancienne réponse quand on change un peu le problème.
+
+# Trouver un point intérieur {#depart}
+
+La méthode de barrière demande un point de départ intérieur. S'il n'est pas évident, on résout d'abord un autre problème.
+
+::: {.methode titre="Trouver un départ"}
+On ajoute un nombre $u$, et l'on cherche le plus petit $u$ tel que
+$$g_i(p)\le u\quad\text{pour chaque limite.}$$
+On peut partir de n'importe quel $p$, avec $u$ assez grand. Dès que $u$ devient négatif, $p$ est un point intérieur : on s'arrête.
+:::
+
+Pour le séchoir, partons de (4 ; 2), qui dépasse de 6. On prend $u=7$ : c'est un point intérieur de ce nouveau problème.
+
+Si le plus petit $u$ est **positif**, aucun point ne respecte toutes les limites. S'il est nul, il existe peut-être un point permis, mais aucun point intérieur. C'est le cas d'une égalité écrite avec deux inégalités : il ne faut pas l'écrire ainsi.
+
+La méthode primale-duale demande moins. Il suffit de marges et de prix positifs. Elle corrige les limites en route.
+
+# Par l'intérieur ou par l'extérieur ? {#choisir}
+
+| | Amende, chapitre 8 | Barrière |
+|:------------------|:--------------------|:--------------------|
+| On arrive | par l'extérieur | par l'intérieur |
+| En route, les limites sont | un peu dépassées | respectées |
+| Point de départ | n'importe lequel | intérieur |
+| Estimation du prix | $M\times$ dépassement | $t$ / marge |
+| Écart connu à l'avance | non | oui, $m\,t$, si tout est convexe |
+| Égalités | faciles | à traiter à part |
+
+::: {.reperes titre="Une méthode oubliée, puis retrouvée"}
+En 1955, l'économiste norvégien Ragnar Frisch décrit une méthode avec un potentiel logarithmique, dans un mémorandum de l'université d'Oslo [@frisch1955]. Dans les années 1960, Anthony Fiacco et Garth McCormick développent ces méthodes, dans des articles puis dans un livre [@fiacco1964; @fiacco1990]. Elles passent ensuite de mode. En 1984, Narendra Karmarkar annonce un algorithme rapide pour la programmation linéaire, qui passe par l'intérieur [@karmarkar1984]. Peu après, on montre son lien avec les anciennes barrières [@gill1986]. Margaret Wright raconte ce retour [@wright2004].
+:::
+
+::: {.content-visible when-format="html"}
+```{=html}
+<div class="essai" id="essai"><p class="essai-t">Essayez : suivez le chemin central</p><p id="es-q">Diminuez t, et regardez le point s'approcher du mur sans le toucher. Comparez l'écart réel et l'écart garanti.</p><div id="es-l"></div><div id="es-t"></div><p id="es-lu" aria-live="polite"></p><div id="es-b" style="display:flex;flex-wrap:wrap;gap:.5rem;margin-top:.7rem"></div></div>
+<script src="../../_commun/essai-barriere.js"></script>
+```
+:::
+
+# Vérifier par le calcul {#calcul}
+
+## Avec R
+
+On programme la barrière avec Newton, pour les deux limites du séchoir. La fonction `constrOptim`, fournie avec R, utilise aussi une barrière.
+
+```r
+f <- function(p) p[1] + 2 * p[2] + 32 / (p[1] * p[2])
+pentes <- function(p) c(1 - 32 / (p[1]^2 * p[2]),
+                        2 - 32 / (p[1] * p[2]^2))
+hess <- function(p) {
+  b <- 32 / (p[1] * p[2])^2
+  matrix(c(64 / (p[1]^3 * p[2]), b, b, 64 / (p[1] * p[2]^3)), 2)
+}
+A <- rbind(c(3, 2), c(1, 0)); b <- c(10, 1.6)   # deux limites
+marges <- function(p) b - as.vector(A %*% p)
+cout <- function(p, t)                          # avec la barriere
+  if (min(p, marges(p)) <= 0) Inf else
+    f(p) - t * sum(log(marges(p)))
+newton <- function(p, t) {
+  repeat {
+    s <- marges(p)
+    g <- pentes(p) + as.vector(t(A) %*% (t / s))
+    H <- hess(p) + t(A) %*% (t / s^2 * A)
+    d <- -solve(H, g); u <- 1
+    if (-sum(g * d) < 1e-10) return(p)
+    but <- function(u) cout(p, t) + 1e-4 * u * sum(g * d)
+    while (cout(p + u * d, t) > but(u)) u <- u / 2   # pas de saut
+    p <- p + u * d
+  }
+}
+p <- c(1, 1)
+for (t in c(10, 1, 0.1, 0.01, 0.001)) {
+  p <- newton(p, t); s <- marges(p)
+  ecart <- f(p) - f(c(1.6, 2.6))
+  cat(sprintf("t = %6g : (%.4f ; %.4f) prix %.3f %.3f ecart %.4f\n",
+              t, p[1], p[2], t / s[1], t / s[2], ecart))
+}
+# la fonction constrOptim de R utilise aussi une barriere
+r <- constrOptim(c(1, 1), f, pentes, ui = -A, ci = -b)
+cat("constrOptim :", round(r$par, 3), "\n")
+```
+
+::: {.sortie}
+```
+t =     10 : (0.7971 ; 2.2054) prix 3.127 12.455 ecart 8.9187
+t =      1 : (1.3175 ; 2.4966) prix 0.948 3.539 ecart 1.5472
+t =    0.1 : (1.5594 ; 2.5705) prix 0.553 2.461 ecart 0.1914
+t =   0.01 : (1.5958 ; 2.5961) prix 0.488 2.377 ecart 0.0199
+t =  0.001 : (1.5996 ; 2.5996) prix 0.480 2.371 ecart 0.0020
+constrOptim : 1.6 2.6 
+```
+:::
+
+## Avec Python
+
+On programme la méthode primale-duale pour un programme linéaire. Puis on compte les étapes quand le problème grandit.
+
+```python
+import numpy as np
+from scipy.optimize import linprog
+def interieur(A, b, c, montrer=False):
+    """Maximise c x avec A x <= b et x >= 0, par l'intérieur."""
+    m, n = A.shape
+    x, z = np.ones(n), np.ones(n)            # plan, et ses marges
+    s, y = 10*np.ones(m), np.ones(m)         # restes, et prix
+    for k in range(100):
+        ecart = (x @ z + s @ y)/(m + n)
+        r1, r2 = b - A @ x - s, c - A.T @ y + z
+        faute = max(abs(r1).max(), abs(r2).max())
+        if montrer:
+            print(k, "plan", x.round(2), "prix", y.round(2),
+                  "gain", round(c @ x, 2))
+        if max(ecart, faute) < 1e-6:
+            return x, y, k
+        t = ecart/10                   # on vise plus près du but
+        K = np.block([[np.diag(z/x), A.T], [A, -np.diag(s/y)]])
+        d = np.linalg.solve(K, np.r_[t/x - z + r2, r1 - t/y + s])
+        dx, dy = d[:n], d[n:]
+        dz, ds = t/x - z - z/x*dx, t/y - s - s/y*dy
+        def pas(v, dv):                # 95 % du chemin au mur
+            i = dv < 0
+            return min(1, 0.95*min(-v[i]/dv[i], default=2))
+        u = min(pas(x, dx), pas(s, ds))
+        w = min(pas(y, dy), pas(z, dz))
+        x, s, y, z = x + u*dx, s + u*ds, y + w*dy, z + w*dz
+# la conserverie du volume de programmation linéaire
+A = np.array([[1, 2, 1], [1, 3, 2], [1, 3, 1.0]])
+b, c = np.array([40, 70, 80.0]), np.array([4, 9, 6.0])
+interieur(A, b, c, montrer=True)
+# des problèmes de plus en plus grands
+for n in (10, 50, 200, 800):
+    g = np.random.default_rng(1)
+    A = g.uniform(0, 1, (n, n))
+    b, c = A.sum(1), A.T @ g.uniform(0, 1, n)
+    x, y, k = interieur(A, b, c)
+    ref = -linprog(-c, A, b).fun
+    print(n, "variables :", k, "étapes, même gain que scipy :",
+          np.isclose(c @ x, ref, rtol=1e-5))
+```
+
+::: {.sortie}
+```
+0 plan [1. 1. 1.] prix [1. 1. 1.] gain 19.0
+1 plan [ 5.81 12.5   7.59] prix [1.   0.93 0.8 ] gain 181.31
+2 plan [ 5.66  9.36 14.99] prix [1.76 0.96 0.48] gain 196.86
+3 plan [ 8.35  1.73 27.72] prix [1.59 1.64 0.11] gain 215.3
+4 plan [ 9.98  0.09 29.43] prix [1.76 1.8  0.05] gain 217.28
+5 plan [ 9.99  0.   29.93] prix [2.   1.99 0.  ] gain 219.56
+6 plan [ 9.99  0.   30.  ] prix [2. 2. 0.] gain 219.99
+7 plan [10.  0. 30.] prix [2. 2. 0.] gain 220.0
+8 plan [10.  0. 30.] prix [2. 2. 0.] gain 220.0
+9 plan [10.  0. 30.] prix [2. 2. 0.] gain 220.0
+10 plan [10.  0. 30.] prix [2. 2. 0.] gain 220.0
+10 variables : 10 étapes, même gain que scipy : True
+50 variables : 14 étapes, même gain que scipy : True
+200 variables : 14 étapes, même gain que scipy : True
+800 variables : 15 étapes, même gain que scipy : True
+```
+:::
+
+Un problème de 800 variables et 800 limites demande 15 étapes. On ne regarde presque aucun des sommets.
+
+Le chapitre 10 présente une dernière idée : remplacer le problème par une suite de problèmes plus simples, où le coût est quadratique et les limites linéaires.
+
+# Synthèse {#synthese}
+
+::: {.retenir}
+- Une barrière logarithmique garde le point à l'intérieur.
+- Quand $t$ diminue, le point suit le chemin central jusqu'à la réponse.
+- Sur ce chemin, prix × marge vaut $t$ pour chaque limite.
+- Dans le cas convexe, l'écart au meilleur coût est au plus $m\,t$. On sait quand s'arrêter.
+- Newton peut sauter le mur : on diminue $t$ peu à peu, et l'on limite le pas.
+- La méthode primale-duale corrige le point et les prix ensemble. Elle résout de grands programmes linéaires en peu d'étapes.
+:::
+
+# Questions et exercices {#exercices}
+
+## Questions de compréhension
+
+1. Pourquoi la barrière empêche-t-elle de toucher le mur ?
+2. Que se passe-t-il quand $t$ est grand ? Et quand il est petit ?
+3. Comment lire le prix d'une limite sur le chemin central ?
+4. Que veut dire « écart garanti » ?
+5. Pourquoi faut-il un point de départ intérieur ?
+
+## Exercices
+
+{{< include ../exercices/_09-enonces.qmd >}}
+
+Les solutions détaillées sont dans un document séparé.
+
+# Références {.unnumbered}
+
+::: {#refs}
+:::

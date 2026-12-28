@@ -104,3 +104,21 @@ def penalite(M, mu=0., L=10):
     if mu + M * S(0) <= 0: return (*laisser_choisir(0), 0.)
     for _ in range(200): m = (i + j) / 2; i, j = (m, j) if mu + M * S(m) > m else (i, m)
     return (*laisser_choisir(j), j)
+UNE, DEUX = (((3, 2),), (10,)), (((3, 2), (1, 0)), (10, 1.6))
+def barriere(t, limites=UNE, p=(1., 1.), tol=1e-13):
+    """Minimum de f - t somme ln(marges) pour le séchoir, avec Newton depuis p : (point, prix, étapes, rapport des courbures)."""
+    A, b = np.array(limites[0], float), np.array(limites[1], float); p = np.array(p, float); k = 0; B = lambda p: f(*p) - t * np.log(b - A @ p).sum() if min(p) > 0 and min(b - A @ p) > 0 else np.inf
+    while True:
+        s = b - A @ p; a, c_, e = courbures(*p); g = np.array(pentes(*p)) + A.T @ (t / s); H = np.array([[a, c_], [c_, e]]) + (A.T * (t / s ** 2)) @ A; d = -np.linalg.solve(H, g); u = 1.
+        if -g @ d < tol or k > 200: w = np.linalg.eigvalsh(H); return p, t / s, k, w[1] / w[0]
+        while B(p + u * d) > B(p) + 1e-4 * u * (g @ d) + 1e-14: u /= 2
+        p = p + u * d; k += 1
+def conserverie2(t):
+    """Chemin central de : maximiser 4 x + 6 y, x + y <= 40, x + 2 y <= 70, x, y >= 0."""
+    A = np.array([[1, 1], [1, 2], [-1, 0], [0, -1.]]); b = np.array([40, 70, 0, 0.]); c = np.array([4, 6.]); p = np.array([10., 10.]); B = lambda p: -c @ p - t * np.log(b - A @ p).sum() if min(b - A @ p) > 0 else np.inf
+    for _ in range(200):
+        s = b - A @ p; g = -c + A.T @ (t / s); H = (A.T * (t / s ** 2)) @ A; d = -np.linalg.solve(H, g); u = 1.
+        if -g @ d < 1e-12: break
+        while B(p + u * d) > B(p) + 1e-4 * u * (g @ d) + 1e-13: u /= 2
+        p = p + u * d
+    return p
