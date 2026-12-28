@@ -1,0 +1,462 @@
+---
+title: "Méthodes de quasi-Newton"
+chapitre: 4
+metadata-files: [../../../commun/latex/pdf.yml]
+include-before-body:
+  text: '\ouverture{Algorithmes de l''optimisation non linéaire, chapitre 4}{Méthodes\newline de quasi-Newton}{Master 1}{Optimisation non linéaire, chapitre 4}'
+---
+
+::: {.objectifs}
+Après ce chapitre, vous saurez :
+
+- deviner une courbure à partir de deux pentes ;
+- écrire l'équation de la sécante avec plusieurs réglages ;
+- faire une mise à jour BFGS à la main ;
+- expliquer pourquoi la direction descend toujours ;
+- choisir une méthode quand il y a beaucoup de réglages ;
+- ajuster une courbe à des données avec Gauss-Newton.
+
+Il faut connaître les chapitres 2 et 3, et le produit de deux matrices.
+:::
+
+# Newton coûte trop cher {#probleme}
+
+Une grande coopérative a 1 000 réglages. Elle sait calculer son coût et ses pentes. Mais la hessienne contient un million de courbures. Personne n'a écrit leurs formules, et résoudre le système de Newton est long.
+
+Le gradient, lui, est simple, mais lent. Il oublie tout à chaque étape. Pourtant, en avançant, on voit les pentes **changer**. Et une pente qui change, c'est une courbure.
+
+**Peut-on apprendre les courbures en marchant ?**
+
+# Avec un seul réglage : la sécante {#secante}
+
+Reprenons le séchoir, avec la ventilation bloquée à $y=2$. La pente du coût est
+$$\varphi'(x)=1-\frac{16}{x^2}.$$
+On connaît la pente en deux points, 3 et 3,5 :
+
+- en 3, la pente est $-0{,}778$ ;
+- en 3,5, la pente est $-0{,}306$.
+
+En avançant de 0,5, la pente a changé de 0,472. La courbure moyenne est donc $\frac{0{,}472}{0{,}5}=0{,}943$. On l'utilise à la place de la vraie courbure, dans la formule de Newton :
+$$3{,}5+\frac{0{,}306}{0{,}943}=3{,}82 .$$
+
+::: {.methode titre="La sécante"}
+On garde les deux derniers points, $x_{k-1}$ et $x_k$. La courbure approchée est
+$$c_k=\frac{\varphi'(x_k)-\varphi'(x_{k-1})}{x_k-x_{k-1}}.$$
+On avance : $x_{k+1}=x_k-\frac{\varphi'(x_k)}{c_k}$.
+:::
+
+![On remplace la pente par une droite, qui passe par les deux derniers points. On va là où cette droite coupe zéro.](../figures/secante.svg)
+
+| Étape | $x$ | Erreur |
+|--:|:----------------|--:|
+| 0 | 3,5 | 0,5 |
+| 1 | 3,8245 | 0,18 |
+| 2 | 3,9680 | 0,032 |
+| 3 | 3,9979 | 0,0021 |
+| 4 | 3,999975 | 0,000025 |
+
+Ici, la nouvelle erreur vaut environ $\frac38$ du **produit** des deux dernières. C'est un peu moins rapide que Newton, qui met l'erreur au carré. Mais on n'a calculé aucune courbure.
+
+# Avec plusieurs réglages {#plusieurs}
+
+## L'équation de la sécante
+
+On avance de $p$ à $p^+$. On note
+
+- $s=p^+-p$, le **déplacement** ;
+- $y=\nabla f(p^+)-\nabla f(p)$, le **changement des pentes**.
+
+Attention : dans ce chapitre, $y$ est un vecteur. Ce n'est pas la ventilation.
+
+Au chapitre 2, on a vu que $y=\bar Hs$, où $\bar H$ est la moyenne des hessiennes entre les deux points. Newton utilise l'**inverse** de la hessienne. On cherche donc une matrice $B$, qui joue le rôle de cet inverse.
+
+::: {#defi-secante .definition titre="Équation de la sécante"}
+Une matrice symétrique $B$ vérifie l'**équation de la sécante** si
+$$B\,y=s .$$
+:::
+
+La direction suivante est $d=-Bg$. **On multiplie, on ne résout plus de système.**
+
+Avec un seul réglage, $B=\frac sy$ : c'est la méthode précédente. Avec plusieurs réglages, beaucoup de matrices vérifient l'équation. Il faut en choisir une.
+
+::: {#prop-signe .proposition titre="Une condition nécessaire"}
+Si $B$ a des courbures positives et si $By=s$, avec $y\ne0$, alors $s\cdot y>0$.
+:::
+
+::: {.preuve}
+On a $s\cdot y=y\cdot By$. C'est la courbure de $B$ dans la direction $y$, et elle est positive.
+:::
+
+Si $f$ a des courbures positives, alors $s\cdot y=s\cdot\bar Hs>0$ : la condition est vraie toute seule. Sinon, il faut la vérifier.
+
+## La formule BFGS
+
+Elle porte les initiales de quatre auteurs : Broyden, Fletcher, Goldfarb et Shanno.
+
+::: {#defi-bfgs .definition titre="Mise à jour BFGS"}
+On pose $r=s\cdot y$, et l'on note $s\,y^\top$ la matrice des produits $s_iy_j$. Soit $M=I-\frac1r\,s\,y^\top$. La nouvelle matrice est
+$$B^+=M\,B\,M^\top+\frac1r\,s\,s^\top .$$
+:::
+
+::: {#th-bfgs .theoreme titre="Deux garanties"}
+Si $B$ est symétrique, de courbures positives, et si $s\cdot y>0$, alors :
+
+1. $B^+y=s$ ;
+2. $B^+$ est symétrique, et toutes ses courbures sont positives.
+
+La direction $d=-B^+g$ descend donc toujours, si $g\ne0$.
+:::
+
+::: {.preuve}
+*Point 1.* On a $M^\top y=y-\frac1r\,y\,(s\cdot y)=y-y=0$. Il reste $B^+y=\frac1r\,s\,(s\cdot y)=s$.
+
+*Point 2.* La symétrie se voit sur la formule. Soit $z$ une direction non nulle, et $w=M^\top z=z-\frac{s\cdot z}r\,y$. Alors
+$$z\cdot B^+z=w\cdot Bw+\frac{(s\cdot z)^2}r .$$
+Les deux termes sont positifs ou nuls. Si leur somme est nulle, alors $w=0$ et $s\cdot z=0$. Mais dans ce cas $w=z$, donc $z=0$ : c'est impossible.
+
+Enfin, $g\cdot d=-g\cdot B^+g<0$.
+:::
+
+Pourquoi cette formule, et pas une autre ? Parmi toutes les matrices qui vérifient l'équation de la sécante, elle est la plus proche de $B$, dans un sens précis. Donald Goldfarb l'a montré en 1970 [@goldfarb1970]. **On corrige la matrice le moins possible.** On n'oublie pas ce que l'on a déjà appris.
+
+::: {.methode titre="BFGS"}
+1. Partir d'un point $p$ et de $B=I$. Calculer $g=\nabla f(p)$.
+2. Calculer la direction $d=-Bg$.
+3. Commencer avec $t=1$. Diviser $t$ par 2 tant que le coût ne baisse pas assez.
+4. Avancer : $s=td$ et $p\leftarrow p+s$.
+5. Calculer les nouvelles pentes, et leur changement $y$.
+6. Si $s\cdot y>0$, mettre $B$ à jour. Sinon, garder $B$.
+7. Revenir au point 2, jusqu'à ce que les pentes soient petites.
+:::
+
+La première étape est une étape de gradient, puisque $B=I$. Ensuite, la méthode apprend.
+
+# Une mise à jour à la main {#main}
+
+Partons de (2 ; 4). Les pentes sont $g=(-1\,;\,1)$. Avec $B=I$, la direction est $(1\,;\,-1)$. On arrive en (3 ; 3), pour un coût de $3+6+\frac{32}9=12{,}56$. Le coût a baissé : on garde le pas de 1.
+
+**Les nouvelles pentes** sont $1-\frac{32}{27}=-\frac5{27}$ et $2-\frac{32}{27}=\frac{22}{27}$.
+
+**Le changement.** On a
+$$s=(1\,;\,-1),\quad y=\Big(\frac{22}{27}\,;\,-\frac5{27}\Big).$$
+Le produit est $r=\frac{22}{27}+\frac5{27}=\mathbf{1}$. Le calcul est donc simple.
+
+**La matrice $M$.**
+$$M=I-s\,y^\top=\frac1{27}\begin{pmatrix}5&5\\22&22\end{pmatrix}.$$
+
+**La mise à jour.** Comme $B=I$, on calcule $M\,M^\top+s\,s^\top$ :
+$$\begin{aligned}B^+=\ &\frac1{729}\begin{pmatrix}50&220\\220&968\end{pmatrix}\\&+\begin{pmatrix}1&-1\\-1&1\end{pmatrix}.\end{aligned}$$
+On trouve
+$$B^+=\begin{pmatrix}1{,}07&-0{,}70\\-0{,}70&2{,}33\end{pmatrix}.$$
+
+**Vérifions l'équation de la sécante.** La première ligne donne $\frac{779\times22+509\times5}{729\times27}=\frac{19\,683}{19\,683}=1$. C'est bien $s_1$.
+
+**La direction suivante** est $d=-B^+g=(0{,}77\,;\,-2{,}03)$. Elle est très différente de la direction du gradient, $(0{,}19\,;\,-0{,}81)$. La méthode a déjà appris quelque chose.
+
+# Ce que la matrice apprend {#apprend}
+
+On continue, avec l'ordinateur. La dernière colonne donne les nombres de $B$ : en haut à gauche, sur le côté, puis en bas à droite.
+
+| Étape | Réglage | Coût | $B$ |
+|--:|:--------------|--:|:------------------|
+| 0 | (2 ; 4) | 14 | 1 ; 0 ; 1 |
+| 1 | (3 ; 3) | 12,5556 | 1,07 ; −0,70 ; 2,33 |
+| 2 | (3,38 ; 1,99) | 12,1173 | 1,14 ; −0,53 ; 0,93 |
+| 3 | (3,64 ; 2,14) | 12,0284 | 1,85 ; −0,55 ; 0,64 |
+| 4 | (3,92 ; 2,02) | 12,0012 | 2,31 ; −0,68 ; 0,67 |
+| 5 | (3,99 ; 2,00) | 12,0000 | 2,59 ; −0,66 ; 0,64 |
+
+Au minimum, l'inverse de la vraie hessienne est
+$$\begin{pmatrix}0{,}5&0{,}5\\0{,}5&2\end{pmatrix}^{-1}=\begin{pmatrix}2{,}67&-0{,}67\\-0{,}67&0{,}67\end{pmatrix}.$$
+
+En cinq étapes, la matrice $B$ est devenue presque cet inverse. **Personne ne lui a donné une seule courbure.**
+
+![En pointillé, la forme du vrai creux. En trait plein, la forme que la méthode imagine. Au départ, c'est un cercle. À l'étape 5, les deux sont presque les mêmes.](../figures/ellipses.svg)
+
+![Le chemin de BFGS depuis (2 ; 4). Il est un peu plus long que celui de Newton prudent.](../figures/chemin-bfgs.svg)
+
+Comparons depuis trois autres départs.
+
+| Départ | Gradient adaptatif | BFGS | Newton prudent |
+|:----------|--:|--:|--:|
+| (8 ; 4) | 16 | 9 | 4 |
+| (1 ; 1) | 12 | 11 | 7 |
+| (9 ; 0,5) | 18 | 8 | 6 |
+
+BFGS est entre les deux. Il fait plus d'étapes que Newton, mais chaque étape est plus simple.
+
+**Et la vitesse ?** Près du minimum, et sous de bonnes conditions, l'erreur est multipliée par un nombre qui devient de plus en plus petit. C'est plus rapide que le gradient, et un peu moins que Newton. La preuve est longue. Nous l'admettons ; elle est présentée par John Dennis et Jorge Moré [@dennis1977].
+
+# Garantir que s · y est positif {#wolfe}
+
+Si $f$ n'est pas convexe, $s\cdot y$ peut être négatif. On peut alors garder l'ancienne matrice. On peut aussi mieux choisir le pas.
+
+::: {#prop-wolfe .proposition titre="Avancer assez loin"}
+Soit $d$ une direction de descente, et $0<\sigma<1$. Si le pas $t$ vérifie
+$$\nabla f(p+td)\cdot d\ge\sigma\,\nabla f(p)\cdot d ,$$
+alors $s\cdot y>0$.
+:::
+
+::: {.preuve}
+On a $s=td$, donc
+$$\begin{aligned}s\cdot y&=t\,\big(\nabla f(p+td)-\nabla f(p)\big)\cdot d\\&\ge t\,(\sigma-1)\,\nabla f(p)\cdot d .\end{aligned}$$
+Or $\sigma-1<0$ et $\nabla f(p)\cdot d<0$. Le produit est positif.
+:::
+
+La condition dit : on avance jusqu'à ce que la pente, dans la direction $d$, soit devenue moins forte. Les bons logiciels la vérifient. On l'appelle la **condition de Wolfe**.
+
+# Quand la mémoire manque : L-BFGS {#lbfgs}
+
+BFGS évite de résoudre un système. Une étape coûte environ $n^2$ opérations, au lieu de $\frac{n^3}3$. Mais il faut encore garder la matrice $B$, soit $n^2$ nombres.
+
+La méthode **L-BFGS** ne garde pas $B$. Elle garde seulement les derniers couples $(s,y)$, par exemple dix. À chaque étape, elle recalcule le produit $Bg$ à partir de ces couples.
+
+| Réglages | Matrice $B$ | Dix couples |
+|--:|--:|--:|
+| 1 000 | 1 million | 20 000 |
+| 100 000 | 10 milliards | 2 millions |
+| 1 million | 1 000 milliards | 20 millions |
+
+::: {#prop-lbfgs .proposition titre="Un produit sans matrice"}
+Avec un seul couple et $B=I$ au départ, on calcule $B^+g$ ainsi. On pose $\alpha=\frac{s\cdot g}r$ et $w=g-\alpha\,y$. Alors
+$$B^+g=w+\Big(\alpha-\frac{y\cdot w}r\Big)s .$$
+:::
+
+::: {.preuve}
+On a $M^\top g=g-\frac1r\,y\,(s\cdot g)=w$. Puis $Mw=w-\frac1r\,s\,(y\cdot w)$. Enfin, $\frac1r\,s\,s^\top g=\alpha\,s$. On additionne.
+:::
+
+Il n'y a que des produits de vecteurs. Avec dix couples, on répète ce calcul dix fois.
+
+Sur un problème de 1 000 réglages, présenté à la fin du chapitre, L-BFGS a pris environ 0,02 seconde sur notre machine, et BFGS environ 26 secondes. Les temps changent d'une machine à l'autre, mais l'écart reste très grand.
+
+# Un cas important : ajuster une courbe {#ajuster}
+
+Voici un cas où l'on obtient les courbures presque gratuitement. L'économiste le rencontre souvent : il a des données, et il cherche les nombres d'un modèle.
+
+## Le problème
+
+Un produit nouveau arrive sur le marché. Ses ventes montent vite, puis elles se calment. Voici cinq observations fictives, en milliers d'unités.
+
+| Année $t$ | 1 | 2 | 3 | 4 | 6 |
+|:--|--:|--:|--:|--:|--:|
+| Ventes $v$ | 40 | 62 | 79 | 86 | 96 |
+
+On choisit un modèle : $a\,(1-e^{-bt})$. Le nombre $a$ est le niveau maximum des ventes. Le nombre $b$ dit à quelle vitesse on s'en approche. **On cherche $a$ et $b$.**
+
+L'écart de l'observation $i$ est $r_i=a\,(1-e^{-bt_i})-v_i$. On veut la plus petite somme des carrés,
+$$S(a,b)=\sum_ir_i^2 .$$
+
+Le modèle n'est pas linéaire, à cause de $e^{-bt}$. La formule de la régression linéaire ne suffit donc pas.
+
+## Gauss-Newton
+
+On note $J$ la **matrice jacobienne**. Sa ligne $i$ contient les deux pentes du modèle pour l'observation $i$ :
+$$\big(1-e^{-bt_i}\,;\ a\,t_i\,e^{-bt_i}\big).$$
+
+On remplace les écarts par une approximation linéaire : si l'on change $(a,b)$ de $d$, les écarts deviennent environ $r+Jd$. On cherche alors $d$ qui rend $|r+Jd|^2$ le plus petit possible. **C'est une régression linéaire !** Sa solution vérifie les équations normales.
+
+::: {#defi-gn .definition titre="Étape de Gauss-Newton"}
+On résout
+$$J^\top J\,d=-J^\top r ,$$
+puis on avance de $d$.
+:::
+
+::: {#prop-gn .proposition titre="Gauss-Newton descend"}
+Si les colonnes de $J$ sont indépendantes et si $J^\top r\ne0$, la direction $d$ de Gauss-Newton fait descendre $S$.
+:::
+
+::: {.preuve}
+Le gradient de $\frac12S$ est $J^\top r$. Donc $J^\top r\cdot d=-J^\top J\,d\cdot d=-|Jd|^2$. Comme $d\ne0$ et que les colonnes sont indépendantes, $Jd\ne0$. Le produit est négatif.
+:::
+
+**Le lien avec Newton.** La vraie hessienne de $\frac12S$ est $J^\top J$, plus des termes qui contiennent les écarts $r_i$ et les courbures du modèle. Gauss-Newton oublie ces termes. Si le modèle est bon, les écarts sont petits, et l'on ne perd presque rien. On obtient des courbures **avec les seules pentes du modèle**.
+
+## Le résultat
+
+On part de $a=80$ et $b=0{,}3$.
+
+| Étape | $a$ | $b$ | Somme des carrés |
+|--:|--:|--:|--:|
+| 0 | 80 | 0,300 | 3 795,86 |
+| 1 | 89,98 | 0,555 | 161,58 |
+| 2 | 100,61 | 0,483 | 6,94 |
+| 3 | 101,00 | 0,491 | 4,14 |
+| 4 | 101,00 | 0,491 | 4,14 |
+
+![Les cinq observations. En pointillé, la courbe de départ. En trait fin, la première étape. En trait épais, la courbe finale.](../figures/ventes.svg)
+
+**Ce que l'on dit au directeur.** Les ventes se stabiliseront vers 101 000 unités par an. Avec $b=0{,}49$, on fait la moitié du chemin en $\frac{\ln2}{0{,}49}\approx1{,}4$ an. Mais cinq observations, c'est peu. L'erreur type sur $a$ est d'environ 1,6 : le plafond n'est pas connu à l'unité près. Et si le marché change, le modèle ne vaut plus.
+
+::: {.attention titre="Loin de la solution"}
+Gauss-Newton a les mêmes pièges que Newton. Un mauvais départ peut donner un pas trop long. On divise alors le pas, ou l'on ajoute un nombre à la diagonale, comme au chapitre 3. Cette seconde idée est la méthode de Levenberg et Marquardt. Le chapitre 5 l'étudiera.
+:::
+
+# Quelle méthode choisir ? {#choisir}
+
+| Ce que l'on sait | Méthode |
+|:--------------------------------|:--------------------|
+| hessienne connue, moins de 1 000 réglages environ | Newton prudent |
+| pentes seules, moins de 1 000 réglages environ | BFGS |
+| pentes seules, beaucoup de réglages | L-BFGS |
+| ajuster un modèle à des données, avec de petits écarts | Gauss-Newton |
+| des millions de données, pentes approchées | gradient stochastique, dans un autre volume |
+
+Ces limites sont des ordres de grandeur. Elles dépendent de la machine et du problème.
+
+::: {.reperes titre="Un article refusé, puis quatre auteurs la même année"}
+En 1957, William Davidon propose à une revue un article sur la première méthode de cette famille. La revue le refuse. Il écrit alors un rapport au laboratoire d'Argonne, en 1959. Ce texte paraît enfin en 1991, dans le premier numéro d'une revue d'optimisation [@davidon1991]. En 1963, Roger Fletcher et Michael Powell font connaître la méthode et l'étudient [@fletcher1963]. En 1970, Charles Broyden, Roger Fletcher, Donald Goldfarb et David Shanno publient séparément leurs travaux sur la formule qui porte leurs initiales [@broyden1970; @fletcher1970; @goldfarb1970; @shanno1970]. En 1989, Dong Liu et Jorge Nocedal étudient la version à mémoire limitée [@liu1989].
+:::
+
+::: {.content-visible when-format="html"}
+```{=html}
+<div class="essai" id="essai"><p class="essai-t">Essayez : ajustez la courbe des ventes</p><p id="es-q">Réglez les deux nombres, et cherchez la plus petite somme des carrés. Puis essayez une étape de Gauss-Newton.</p><div id="es-l"></div><div id="es-t"></div><p id="es-lu" aria-live="polite"></p><div id="es-b" style="display:flex;flex-wrap:wrap;gap:.5rem;margin-top:.7rem"></div></div>
+<script src="../../_commun/essai-ventes.js"></script>
+```
+:::
+
+# Vérifier par le calcul {#calcul}
+
+## Avec R
+
+On écrit BFGS en quelques lignes. Puis on utilise deux fonctions de R : `optim`, qui contient BFGS, et `nls`, qui utilise Gauss-Newton.
+
+```r
+f <- function(p) if (min(p) > 0)
+  p[1] + 2 * p[2] + 32 / (p[1] * p[2]) else Inf
+pentes <- function(p) c(1 - 32 / (p[1]^2 * p[2]),
+                        2 - 32 / (p[1] * p[2]^2))
+bfgs <- function(p, montrer = FALSE) {
+  B <- diag(2); g <- pentes(p); k <- 0
+  while (max(abs(p - c(4, 2))) >= 0.01) {
+    d <- -B %*% g; t <- 1
+    while (f(p + t * d) > f(p) + 1e-4 * t * sum(g * d)) t <- t / 2
+    s <- t * d; p <- p + s
+    y <- pentes(p) - g; g <- g + y; k <- k + 1
+    r <- sum(s * y)
+    if (r > 0) {                      # sinon, on garde B
+      M <- diag(2) - s %*% t(y) / r
+      B <- M %*% B %*% t(M) + s %*% t(s) / r
+    }
+    if (montrer) cat(sprintf(
+      "%d : (%.3f ; %.3f) cout %.4f | B = %.2f %.2f %.2f\n",
+      k, p[1], p[2], f(p), B[1, 1], B[1, 2], B[2, 2]))
+  }
+  k
+}
+k <- bfgs(c(2, 4), montrer = TRUE)
+for (d in list(c(8, 4), c(1, 1), c(9, 0.5)))
+  cat("depart", d, ":", bfgs(d), "etapes\n")
+# la fonction optim de R contient aussi BFGS
+r <- optim(c(2, 4), f, pentes, method = "BFGS")
+cat("optim :", round(r$par, 3), " cout", round(r$value, 4), "\n")
+# ajuster une courbe de ventes avec nls (Gauss-Newton)
+v <- data.frame(t = c(1, 2, 3, 4, 6), y = c(40, 62, 79, 86, 96))
+m <- nls(y ~ a * (1 - exp(-b * t)), v,
+         start = list(a = 80, b = 0.3))
+print(round(summary(m)$coefficients[, 1:2], 3))
+```
+
+::: {.sortie}
+```
+1 : (3.000 ; 3.000) cout 12.5556 | B = 1.07 -0.70 2.33
+2 : (3.383 ; 1.987) cout 12.1173 | B = 1.14 -0.53 0.93
+3 : (3.638 ; 2.142) cout 12.0284 | B = 1.85 -0.55 0.64
+4 : (3.922 ; 2.019) cout 12.0012 | B = 2.31 -0.68 0.67
+5 : (3.991 ; 1.999) cout 12.0000 | B = 2.59 -0.66 0.64
+depart 8 4 : 9 etapes
+depart 1 1 : 11 etapes
+depart 9 0.5 : 8 etapes
+optim : 4 2  cout 12 
+  Estimate Std. Error
+a  101.000      1.597
+b    0.491      0.020
+```
+:::
+
+La fonction `nls` donne aussi une **erreur type** pour chaque nombre. Pour l'économiste, c'est aussi important que le nombre lui-même.
+
+## Avec Python
+
+On programme Gauss-Newton. Puis on compare BFGS et L-BFGS sur un problème de 1 000 réglages. Les courbures y vont de 1 à 1 000 : le gradient simple serait très lent.
+
+```python
+import time
+import numpy as np
+from scipy.optimize import minimize
+# ajuster les ventes : Gauss-Newton
+t = np.array([1, 2, 3, 4, 6.0])
+v = np.array([40, 62, 79, 86, 96.0])
+def ecarts(q):
+    return q[0]*(1 - np.exp(-q[1]*t)) - v
+def jacobienne(q):
+    e = np.exp(-q[1]*t)
+    return np.column_stack([1 - e, q[0]*t*e])
+q = np.array([80, 0.3])
+for k in range(5):
+    r, J = ecarts(q), jacobienne(q)
+    print(k, q.round(3), "somme des carrés", round(r @ r, 2))
+    q = q - np.linalg.solve(J.T @ J, J.T @ r)
+# un problème de 1 000 réglages
+n = 1000
+w = np.linspace(1, 1000, n)
+def F(x):
+    return np.sum(w*(x - 1)**2)/2 + np.sum(np.diff(x)**4)
+def dF(x):
+    c = 4*np.diff(x)**3
+    return w*(x - 1) + np.r_[0, c] - np.r_[c, 0]
+for m in ("BFGS", "L-BFGS-B"):
+    t0 = time.time()
+    r = minimize(F, np.zeros(n), jac=dF, method=m)
+    s = time.time() - t0
+    print(m, ":", r.nit, "étapes, coût %.0e," % r.fun,
+          "moins d'une seconde" if s < 1 else "plus d'une seconde")
+```
+
+::: {.sortie}
+```
+0 [80.   0.3] somme des carrés 3795.86
+1 [89.982  0.555] somme des carrés 161.58
+2 [100.615   0.483] somme des carrés 6.94
+3 [100.997   0.491] somme des carrés 4.14
+4 [101.      0.491] somme des carrés 4.14
+BFGS : 302 étapes, coût 3e-11, plus d'une seconde
+L-BFGS-B : 179 étapes, coût 1e-08, moins d'une seconde
+```
+:::
+
+Les deux méthodes arrivent. Mais BFGS manipule une matrice d'un million de nombres à chaque étape, et L-BFGS seulement quelques vecteurs.
+
+Dans tout ce chapitre, on choisit une direction, puis une longueur. On peut faire le contraire : choisir d'abord une longueur maximum, puis la meilleure direction. C'est l'idée des régions de confiance, au chapitre 5.
+
+# Synthèse {#synthese}
+
+::: {.retenir}
+- Un changement de pente donne une information sur la courbure.
+- L'équation de la sécante est $By=s$.
+- BFGS corrige une matrice $B$, qui apprend l'inverse de la hessienne.
+- Si $s\cdot y>0$, la direction descend toujours.
+- L-BFGS garde seulement quelques vecteurs. C'est la méthode des grands problèmes.
+- Pour ajuster une courbe, Gauss-Newton fait une régression linéaire à chaque étape.
+:::
+
+# Questions et exercices {#exercices}
+
+## Questions de compréhension
+
+1. Pourquoi peut-on deviner une courbure avec deux pentes ?
+2. Que vaut $B$ au départ, et que devient-elle ?
+3. Pourquoi veut-on que $s\cdot y$ soit positif ?
+4. Que garde L-BFGS, et qu'oublie-t-elle ?
+5. Quand Gauss-Newton ressemble-t-il beaucoup à Newton ?
+
+## Exercices
+
+{{< include ../exercices/_04-enonces.qmd >}}
+
+Les solutions détaillées sont dans un document séparé.
+
+# Références {.unnumbered}
+
+::: {#refs}
+:::

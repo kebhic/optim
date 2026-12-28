@@ -24,3 +24,23 @@ def newton(p, n, prudent=False, but=(4, 2), tol=.01):
         while prudent and (min(q()) <= 0 or f(*q()) > f(x, y) + t * s / 4): t /= 2
         P.append(q())
     return P
+def bfgs(p, n=40, but=(4, 2), tol=.01):
+    """BFGS pour le séchoir, à partir de B = I : liste des triplets (point, matrice B, pas)."""
+    p = np.array(p, float); B = np.eye(2); g = np.array(pentes(*p)); L = [(p, B, None)]
+    while len(L) <= n and max(abs(p - but)) >= tol:
+        d = -B @ g; t = 1.
+        while min(p + t * d) <= 0 or f(*(p + t * d)) > f(*p) + 1e-4 * t * g @ d: t /= 2
+        s = t * d; p = p + s; y = np.array(pentes(*p)) - g; g = g + y; r = s @ y
+        if r > 0: M = np.eye(2) - np.outer(s, y) / r; B = M @ B @ M.T + np.outer(s, s) / r
+        L.append((p, B, t))
+    return L
+VENTES = ((1, 40), (2, 62), (3, 79), (4, 86), (6, 96))
+def gauss_newton(q=(80., .3), n=4):
+    """Ajuste a (1 - exp(-b t)) aux ventes : liste des triplets (a, b, somme des carrés)."""
+    T, Y = np.array(VENTES, float).T; q = np.array(q, float); L = []
+    for _ in range(n + 1):
+        e = np.exp(-q[1] * T); r = q[0] * (1 - e) - Y; J = np.c_[1 - e, q[0] * T * e]; L.append((*q, r @ r)); q = q - np.linalg.solve(J.T @ J, J.T @ r)
+    return L
+def ellipse(A, n=80):
+    """Points d tels que d.A d = 1, pour une matrice A de courbures positives."""
+    w, Q = np.linalg.eigh(A); return [Q @ (np.array([np.cos(u), np.sin(u)]) / np.sqrt(w)) for u in np.linspace(0, 2 * np.pi, n)]
