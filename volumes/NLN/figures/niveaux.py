@@ -88,3 +88,13 @@ def lasso(G, c, s, n=400):
         for j in range(len(b)): b[j] = seuil(c[j] - G[j] @ b + b[j], s)
         L.append(b.copy())
     return L
+def laisser_choisir(m, a=3, b=2):
+    """Réglage du séchoir quand chaque unité de puissance (a x + b y) coûte m."""
+    u, v = 1 + a * m, 2 + b * m; return (32 * v / u ** 2) ** (1 / 3), (32 * u / v ** 2) ** (1 / 3)
+def limite(L, a=3, b=2):
+    """Meilleur réglage avec a x + b y <= L : (x, y, prix)."""
+    w = lambda m: (lambda p: a * p[0] + b * p[1])(laisser_choisir(m, a, b))
+    if w(0) <= L + 1e-12: return (*laisser_choisir(0, a, b), 0.)
+    i, j = 0., 1e4
+    for _ in range(200): m = (i + j) / 2; i, j = (m, j) if w(m) > L else (i, m)
+    return (*laisser_choisir(j, a, b), j)

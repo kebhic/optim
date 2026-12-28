@@ -1,0 +1,390 @@
+---
+title: "Le prix d'une contrainte : conditions KKT"
+chapitre: 7
+metadata-files: [../../../commun/latex/pdf.yml]
+include-before-body:
+  text: '\ouverture{Algorithmes de l''optimisation non linéaire, chapitre 7}{Le prix\newline d''une contrainte}{Master 1}{Optimisation non linéaire, chapitre 7}'
+---
+
+::: {.objectifs}
+Après ce chapitre, vous saurez :
+
+- trouver le meilleur choix quand une limite gêne ;
+- calculer le prix d'une limite, et dire ce qu'il signifie ;
+- écrire et vérifier les quatre conditions KKT ;
+- résoudre un petit problème à la main, cas par cas ;
+- reconnaître deux situations où ces conditions trompent ;
+- lire un prix en économie : budget, pollution, régression.
+
+Il faut connaître le chapitre 1. Une preuve utilise le théorème de Farkas, démontré au chapitre 4 du volume « Programmation linéaire ».
+:::
+
+# Un compteur trop petit {#probleme}
+
+La coopérative sait régler son séchoir à figues. Le coût est $f(x,y)=x+2y+\frac{32}{xy}$, en milliers de dinars. Le meilleur réglage est (4 ; 2), pour un coût de 12.
+
+Mais son compteur électrique est petit. Le chauffage demande 3 unités de puissance, et la ventilation 2. Le compteur s'arrête au-dessus de 10 :
+$$3x+2y\le10 .$$
+
+Le réglage (4 ; 2) demande $12+4=16$. **Il est interdit.**
+
+Deux questions se posent :
+
+1. Quel est le meilleur réglage **permis** ?
+2. Un compteur plus grand coûte de l'argent. **Combien vaut une unité de puissance de plus ?**
+
+Une seule théorie répond aux deux questions.
+
+# Toucher la limite {#contact}
+
+## Le dessin
+
+Un meilleur réglage permis utilise ici toute la puissance. S'il en restait, on pourrait encore descendre vers (4 ; 2). On cherche donc sur la droite $3x+2y=10$.
+
+![La zone grise est interdite. Au meilleur point permis, la courbe de coût touche la droite, sans la traverser.](../figures/contact.svg)
+
+Si la courbe de coût **traversait** la droite, on pourrait glisser le long de la droite et trouver mieux. Au meilleur point, elle la touche seulement. Les deux flèches, contre la pente du coût et vers la zone interdite, ont alors **la même direction**.
+
+## Le calcul
+
+La pente du coût est $\nabla f$. La pente de $3x+2y$ est $(3\,;\,2)$. On cherche donc un nombre $\mu$ tel que $-\nabla f=\mu\,(3\,;\,2)$ :
+$$\begin{aligned}1-\frac{32}{x^2y}+3\mu&=0,\\2-\frac{32}{xy^2}+2\mu&=0 .\end{aligned}$$
+
+On multiplie la première équation par $x$, la seconde par $y$. Le même terme $\frac{32}{xy}$ apparaît deux fois. Donc
+$$x\,(1+3\mu)=y\,(2+2\mu).$$
+
+Essayons $\mu=1$ : on trouve $4x=4y$, donc $x=y$. Avec $3x+2y=10$, on obtient $x=y=2$. On vérifie : $1-\frac{32}8+3=0$ et $2-\frac{32}8+2=0$. **C'est juste.**
+
+Le meilleur réglage permis est **(2 ; 2)**. Le coût est $2+4+8=14$. La limite coûte donc 2 milliers de dinars.
+
+Le nombre $\mu=1$ s'appelle le **multiplicateur** de la limite. Nous l'appellerons surtout son **prix**.
+
+## Faire payer, au lieu d'interdire
+
+Regardons encore les équations. Ce sont les conditions du minimum **sans limite** pour un autre coût :
+$$(1+3\mu)\,x+(2+2\mu)\,y+\frac{32}{xy}.$$
+
+Avec $\mu=1$, chaque unité de puissance coûte 1 de plus. Le chauffage passe de 1 à 4, et la ventilation de 2 à 4. L'ouvrier, laissé libre, choisit alors (2 ; 2). **Un bon prix remplace l'interdiction.**
+
+# Que mesure ce prix ? {#prix}
+
+Changeons un peu la limite.
+
+| Limite | Réglage | Coût | Prix $\mu$ |
+|--:|:--------------|--:|--:|
+| 8 | (1,48 ; 1,78) | 17,187 | 2,405 |
+| 9 | (1,73 ; 1,91) | 15,250 | 1,540 |
+| 10 | (2 ; 2) | 14,000 | 1,000 |
+| 10,1 | (2,03 ; 2,01) | 13,902 | 0,958 |
+| 12 | (2,61 ; 2,08) | 12,660 | 0,418 |
+| 14 | (3,29 ; 2,06) | 12,130 | 0,144 |
+| 16 | (4 ; 2) | 12,000 | 0 |
+
+De 10 à 10,1, le coût baisse de 0,098. Cela fait 0,98 par unité, presque 1. **Le prix dit combien on gagne quand on desserre un peu la limite.**
+
+::: {#th-prix .theoreme titre="Le prix est une pente"}
+On suppose $f$ convexe. Soit $V(L)$ le plus petit coût avec la limite $3x+2y\le L$, et soit $\mu$ le prix pour $L_0$. Alors, pour toute autre limite $L$,
+$$V(L)\ge V(L_0)-\mu\,(L-L_0).$$
+Si $V$ a une pente en $L_0$, cette pente est $-\mu$.
+:::
+
+::: {.preuve}
+Soit $p$ le meilleur point pour $L_0$, et $q$ un point permis pour $L$. On note $a=(3\,;\,2)$. Comme $f$ est convexe et $\nabla f(p)=-\mu a$,
+$$\begin{aligned}f(q)&\ge f(p)+\nabla f(p)\cdot(q-p)\\&=V(L_0)-\mu\,(a\cdot q-a\cdot p).\end{aligned}$$
+
+Si $\mu>0$, on a $a\cdot p=L_0$, et $a\cdot q\le L$. Donc $f(q)\ge V(L_0)-\mu(L-L_0)$. Si $\mu=0$, c'est encore vrai. On prend le meilleur $q$.
+
+La courbe $V$ reste donc au-dessus d'une droite de pente $-\mu$, et la touche en $L_0$. Si $V$ a une pente en ce point, c'est celle de la droite.
+:::
+
+![Le plus petit coût selon la limite. La droite a pour pente l'opposé du prix. Après 16, la limite ne gêne plus.](../figures/cout-limite.svg)
+
+**Pour le directeur.** Au départ, une unité de puissance vaut 1 millier de dinars. Si le fournisseur la vend 0,7, il faut en acheter. Mais le prix baisse vite : à 12, elle ne vaut plus que 0,42. Un prix est vrai **près** de la limite actuelle, pas loin d'elle.
+
+# Les quatre conditions {#kkt}
+
+Prenons maintenant plusieurs limites. On cherche le plus petit $f(p)$ avec
+$$g_1(p)\le0,\ \dots,\ g_m(p)\le0 .$$
+Notre compteur s'écrit $g(x,y)=3x+2y-10\le0$.
+
+::: {#defi-kkt .definition titre="Conditions KKT"}
+Le point $p$ et les prix $\mu_1,\dots,\mu_m$ vérifient les conditions **KKT** (Karush, Kuhn et Tucker) si :
+
+1. **le point est permis** : $g_i(p)\le0$ pour chaque limite ;
+2. **aucun prix n'est négatif** : $\mu_i\ge0$ ;
+3. **les pentes s'équilibrent** : $\nabla f(p)+\sum_i\mu_i\,\nabla g_i(p)=0$ ;
+4. **une limite qui ne gêne pas est gratuite** : $\mu_i\,g_i(p)=0$.
+:::
+
+La quatrième condition dit : ou bien on touche la limite, ou bien son prix est nul. La puissance qui reste ne vaut rien.
+
+Pourquoi les prix sont-ils positifs ? Desserrer une limite ne peut pas faire de mal. On peut toujours garder l'ancien choix.
+
+## Elles suffisent
+
+::: {#th-suffit .theoreme titre="Conditions suffisantes"}
+On suppose $f$ et tous les $g_i$ convexes. Si $p$ et des prix vérifient les conditions KKT, alors $p$ est le meilleur point permis.
+:::
+
+::: {.preuve}
+Soit $q$ un point permis. Comme $f$ est convexe, puis d'après la condition 3,
+$$\begin{aligned}f(q)&\ge f(p)+\nabla f(p)\cdot(q-p)\\&=f(p)-\sum_i\mu_i\,\nabla g_i(p)\cdot(q-p).\end{aligned}$$
+Chaque $g_i$ est convexe, donc $\nabla g_i(p)\cdot(q-p)\le g_i(q)-g_i(p)$. Comme $\mu_i\ge0$,
+$$\begin{aligned}f(q)\ge f(p)&-\sum_i\mu_i\,g_i(q)\\&+\sum_i\mu_i\,g_i(p).\end{aligned}$$
+La dernière somme est nulle, d'après la condition 4. Et $g_i(q)\le0$, donc $f(q)\ge f(p)$.
+:::
+
+Il suffit donc de **trouver** des prix qui marchent. Ils prouvent que le point est le meilleur.
+
+## Elles sont nécessaires, si les limites sont des droites
+
+::: {#th-necessaire .theoreme titre="Conditions nécessaires"}
+On suppose que les limites sont linéaires : $g_i(p)=a_i\cdot p-b_i$. Si $p$ est un minimum local de $f$ parmi les points permis, il existe des prix qui vérifient les conditions KKT.
+:::
+
+::: {.preuve}
+*Les directions permises.* Soit $d$ une direction telle que $a_i\cdot d\le0$ pour chaque limite touchée. Un petit pas dans cette direction reste permis. Comme $p$ est un minimum local, le coût ne baisse pas : $\nabla f(p)\cdot d\ge0$.
+
+*Un système sans solution.* Il n'existe donc aucun $d$ tel que $a_i\cdot d\le0$ pour chaque limite touchée, et $\nabla f(p)\cdot d\le-1$.
+
+*Le théorème de Farkas.* On écrit $d=u-w$, avec $u\ge0$ et $w\ge0$. Le système n'a pas de solution. D'après Farkas, il existe des nombres $y_i\ge0$ et $y_0\ge0$ tels que
+$$\sum_iy_i\,a_i+y_0\,\nabla f(p)=0,\qquad-y_0<0 .$$
+L'égalité vient de ce que Farkas donne deux inégalités contraires, une pour $u$ et une pour $w$.
+
+*Les prix.* On a $y_0>0$. On pose $\mu_i=\frac{y_i}{y_0}$ pour les limites touchées, et $\mu_i=0$ pour les autres. Les quatre conditions sont vérifiées.
+:::
+
+Farkas dit donc : ou bien une direction permise fait baisser le coût, ou bien des prix équilibrent les pentes. **Il n'y a pas de troisième cas.**
+
+Et si les limites sont courbes ? Le résultat reste vrai sous une condition de plus. Par exemple, les pentes des limites touchées sont indépendantes. Ou bien les $g_i$ sont convexes, et un point respecte toutes les limites sans en toucher aucune. On dit que les contraintes sont **qualifiées**. Nous l'admettons [@nocedal2006].
+
+# Deux limites, cas par cas {#cas}
+
+Le chauffage est vieux. Il ne doit pas dépasser 1,6. On a maintenant deux limites :
+$$3x+2y\le10,\qquad x\le1{,}6 .$$
+
+::: {.methode titre="Résoudre à la main"}
+1. Choisir les limites que l'on suppose touchées. Les autres ont un prix nul.
+2. Résoudre les équations.
+3. Vérifier : le point est-il permis ? Les prix sont-ils positifs ?
+4. Si oui, c'est fini, dans le cas convexe. Sinon, essayer un autre cas.
+:::
+
+**Aucune limite touchée.** On trouve (4 ; 2). Il est interdit.
+
+**La puissance seule.** On trouve (2 ; 2). Mais $2>1{,}6$ : interdit.
+
+**Le chauffage seul.** On a $x=1{,}6$ et $y=\sqrt{\frac{16}{1{,}6}}=3{,}16$. La puissance est 11,1 : interdit.
+
+**Les deux.** On a $x=1{,}6$, puis $y=\frac{10-4{,}8}2=2{,}6$. Le coût est 14,49. Cherchons les prix.
+
+- Selon $y$ : $2-\frac{32}{1{,}6\times2{,}6^2}+2\mu_1=0$, donc $\mu_1=0{,}48$.
+- Selon $x$ : $1-\frac{32}{1{,}6^2\times2{,}6}+3\mu_1+\mu_2=0$, donc $\mu_2=2{,}37$.
+
+Les deux prix sont positifs. **C'est le meilleur réglage permis.**
+
+![Le domaine permis, en blanc, a deux limites. Le meilleur point est au coin.](../figures/coin.svg)
+
+Le vieux chauffage gêne plus que le compteur. À coût égal par unité, on améliore d'abord le chauffage. Remarquez aussi que le prix de la puissance a changé : il est passé de 1 à 0,48. **Un prix dépend de toutes les limites.**
+
+Avec $x\le3$ à la place de $x\le1{,}6$, le deuxième cas donne (2 ; 2), qui est permis. Le prix du chauffage est nul.
+
+# Deux pièges {#pieges}
+
+## Des prix justes, un point mauvais
+
+Le coût des deux machines n'est pas convexe :
+$$\begin{aligned}c(x,y)=\ &10+x^2+y^2\\&+3xy-5x-5y .\end{aligned}$$
+Les heures ne sont pas négatives : $-x\le0$ et $-y\le0$.
+
+- **Le point (1 ; 1).** Les pentes sont nulles. Avec des prix nuls, les quatre conditions sont vérifiées. Pourtant, c'est une selle : le coût y est 5, et l'on peut faire mieux.
+- **Le point (0 ; 2,5).** La pente selon $x$ est $3\times2{,}5-5=2{,}5$, et la pente selon $y$ est nulle. Le prix de la limite $x\ge0$ est 2,5. Le coût est 3,75. C'est un vrai minimum.
+
+Sans convexité, les conditions KKT donnent des **candidats**. Il faut ensuite comparer.
+
+## Un bon point, sans aucun prix
+
+On veut le plus grand $x$, donc le plus petit $-x$, avec
+$$y\le(1-x)^3,\qquad y\ge0 .$$
+Le domaine finit en pointe, en (1 ; 0). C'est le meilleur point.
+
+![Le domaine finit en pointe. Les deux flèches des limites sont opposées. Aucune ne pousse vers la droite.](../figures/pointe.svg)
+
+Cherchons des prix. En (1 ; 0), la pente du coût est $(-1\,;\,0)$. Celle de la première limite est $(0\,;\,1)$. Celle de la seconde est $(0\,;\,-1)$. L'équilibre demande $-1=0$ pour la première coordonnée. **C'est impossible.**
+
+Le point est le meilleur, mais il n'a pas de prix. À la pointe, les pentes des deux limites ne décrivent plus le domaine : elles laissent croire que l'on peut aller à droite. Les contraintes ne sont pas qualifiées.
+
+::: {.attention titre="Avant de conclure"}
+- Le coût et les limites sont convexes : des prix prouvent que le point est le meilleur.
+- Le coût n'est pas convexe : les prix ne suffisent pas.
+- Aucun prix ne marche : vérifiez que les contraintes sont qualifiées.
+:::
+
+# Trois prix que vous connaissez déjà {#economie}
+
+## Le budget du consommateur
+
+Une famille achète $x$ kilos de fruits à 20 dinars, et $y$ kilos de viande à 50 dinars. Elle a 3 000 dinars. Les nombres sont fictifs. Sa satisfaction est
+$$U(x,y)=2\ln x+\ln y .$$
+
+On cherche le plus petit $-U$, avec $20x+50y\le3\,000$. L'équilibre des pentes donne
+$$\frac2x=20\mu,\qquad\frac1y=50\mu .$$
+Donc $20x=\frac2\mu$ et $50y=\frac1\mu$. La somme vaut 3 000, donc $\mu=\frac3{3\,000}=0{,}001$.
+
+La famille achète 100 kilos de fruits et 20 kilos de viande. Le prix du budget est la satisfaction donnée par **un dinar de plus**. Pour chaque bien, la satisfaction gagnée par dinar est la même. C'est la règle bien connue des microéconomistes.
+
+## Une taxe sur la pollution
+
+Trois usines doivent réduire ensemble leur pollution de 55 tonnes. Réduire de $e$ tonnes coûte $\frac12e^2$ à la première, $e^2$ à la deuxième, et $\frac32e^2$ à la troisième. Qui doit faire l'effort ?
+
+L'équilibre donne $e_1=\mu$, $2e_2=\mu$ et $3e_3=\mu$. La somme est $\frac{11}6\mu=55$, donc $\mu=30$. Les efforts sont **30, 15 et 10** tonnes, pour un coût total de 825.
+
+Un effort égal pour toutes coûterait 1 008. Et une **taxe de 30 par tonne** donne le même résultat, sans connaître les coûts de chaque usine : chacune réduit tant que cela lui coûte moins de 30. Le multiplicateur est le bon niveau de la taxe.
+
+## Le rayon et la pénalité
+
+Dans les chapitres précédents, deux nombres étaient déjà des prix.
+
+- **La région de confiance.** On limite la longueur : $\frac12|d|^2\le\frac12\Delta^2$. L'équilibre des pentes est $g+Hd+\mu d=0$. C'est bien $(H+\mu I)\,d=-g$.
+- **Le lasso.** La pénalité $\lambda$ est le prix d'une limite sur la somme des $|b_j|$.
+
+Limiter, ou faire payer : ce sont deux façons d'écrire le même problème.
+
+::: {.reperes titre="Un résultat trouvé deux fois"}
+Joseph-Louis Lagrange utilise des multiplicateurs pour des équilibres mécaniques dans sa *Méchanique analitique*, en 1788 [@lagrange1788]. Les limites y sont surtout des égalités. En 1939, William Karush traite les inégalités dans son mémoire de master, à l'université de Chicago. Le texte n'est pas publié à l'époque. Il est imprimé en 2013 [@karush1939]. Harold Kuhn et Albert Tucker retrouvent le résultat et le publient en 1951, sans connaître ce travail [@kuhn1951]. Le nom de Karush est ajouté bien plus tard. Richard Cottle et Tinne Hoff Kjeldsen racontent cette histoire [@cottle2012; @kjeldsen2000].
+:::
+
+::: {.content-visible when-format="html"}
+```{=html}
+<div class="essai" id="essai"><p class="essai-t">Essayez : déplacez la limite</p><p id="es-q">Changez la puissance permise. Regardez le meilleur réglage bouger, et le prix tomber à zéro.</p><div id="es-l"></div><div id="es-t"></div><p id="es-lu" aria-live="polite"></p><div id="es-b" style="display:flex;flex-wrap:wrap;gap:.5rem;margin-top:.7rem"></div></div>
+<script src="../../_commun/essai-limite-kkt.js"></script>
+```
+:::
+
+# Vérifier par le calcul {#calcul}
+
+## Avec R
+
+On suit l'idée du paragraphe « Faire payer, au lieu d'interdire ». Pour un prix donné, l'ouvrier choisit librement. Puis on cherche le prix qui fait respecter la limite.
+
+```r
+# faire payer la puissance m dinars (en milliers) par unite
+f <- function(x, y) x + 2 * y + 32 / (x * y)
+choix <- function(m) {
+  a <- 1 + 3 * m; b <- 2 + 2 * m      # nouveaux prix des boutons
+  c((32 * b / a^2)^(1 / 3), (32 * a / b^2)^(1 / 3))
+}
+puissance <- function(p) 3 * p[1] + 2 * p[2]
+prix <- function(L) {                 # le prix qui fait respecter L
+  if (puissance(choix(0)) <= L) return(0)
+  uniroot(function(m) puissance(choix(m)) - L, c(0, 100),
+          tol = 1e-12)$root
+}
+for (L in c(8, 9, 10, 10.1, 12, 14, 16, 18)) {
+  m <- prix(L); p <- choix(m)
+  cat(sprintf("limite %4.1f : (%.2f ; %.2f) cout %.3f prix %.3f\n",
+              L, p[1], p[2], f(p[1], p[2]), m))
+}
+```
+
+::: {.sortie}
+```
+limite  8.0 : (1.48 ; 1.78) cout 17.187 prix 2.405
+limite  9.0 : (1.73 ; 1.91) cout 15.250 prix 1.540
+limite 10.0 : (2.00 ; 2.00) cout 14.000 prix 1.000
+limite 10.1 : (2.03 ; 2.01) cout 13.902 prix 0.958
+limite 12.0 : (2.61 ; 2.08) cout 12.660 prix 0.418
+limite 14.0 : (3.29 ; 2.06) cout 12.130 prix 0.144
+limite 16.0 : (4.00 ; 2.00) cout 12.000 prix 0.000
+limite 18.0 : (4.00 ; 2.00) cout 12.000 prix 0.000
+```
+:::
+
+On n'a jamais imposé la limite. On a seulement trouvé le bon prix.
+
+## Avec Python
+
+La fonction `kkt` vérifie les quatre conditions. Elle cherche des prix positifs avec `nnls`, qui résout des moindres carrés sans nombre négatif. On l'applique aux réponses d'un logiciel, puis à trois points choisis.
+
+```python
+import numpy as np
+from scipy.optimize import minimize, nnls
+def f(p):
+    return p[0] + 2*p[1] + 32/(p[0]*p[1])
+def pentes(p):
+    return np.array([1 - 32/(p[0]**2*p[1]), 2 - 32/(p[0]*p[1]**2)])
+def kkt(p, A, b, tol=1e-5):
+    """Vérifie les conditions KKT pour les limites A p <= b."""
+    marge = b - A @ p
+    if marge.min() < -tol:
+        return "point interdit"
+    touche = marge < tol
+    m = np.zeros(len(b))
+    reste = np.linalg.norm(pentes(p))
+    if touche.any():     # prix positifs qui équilibrent les pentes
+        m[touche], reste = nnls(A[touche].T, -pentes(p))
+    if reste > tol:
+        return "pentes non équilibrées"
+    return "conditions vérifiées, prix " + str(m.round(3))
+A = np.array([[3, 2.0], [1, 0]])       # puissance, puis chauffage
+for limite in (1.6, 3):
+    b = np.array([10, limite])
+    c = {"type": "ineq", "fun": lambda p: b - A @ p,
+         "jac": lambda p: -A}
+    r = minimize(f, [1, 1], jac=pentes, constraints=c,
+                 method="SLSQP", bounds=[(0.1, None)]*2,
+                 options={"ftol": 1e-14})
+    print("x <=", limite, ":", r.x.round(3), "coût %.3f" % r.fun)
+    print("   ", kkt(r.x, A, b))
+b = np.array([10, 3])
+for p in ([4, 2], [1, 3.5], [2, 2]):
+    print(p, ":", kkt(np.array(p, float), A, b))
+```
+
+::: {.sortie}
+```
+x <= 1.6 : [1.6 2.6] coût 14.492
+    conditions vérifiées, prix [0.479 2.37 ]
+x <= 3 : [2. 2.] coût 14.000
+    conditions vérifiées, prix [1. 0.]
+[4, 2] : point interdit
+[1, 3.5] : pentes non équilibrées
+[2, 2] : conditions vérifiées, prix [1. 0.]
+```
+:::
+
+Le point (4 ; 2) est interdit. Le point (1 ; 3,5) est permis et utilise toute la puissance, mais aucun prix n'équilibre ses pentes. Le point (2 ; 2) est le bon.
+
+Résoudre cas par cas est long : avec 20 limites, il y a plus d'un million de cas. Il faut des algorithmes. Le chapitre 8 fait payer les fautes, le chapitre 9 empêche de toucher les murs, et le chapitre 10 résout une suite de problèmes simples.
+
+# Synthèse {#synthese}
+
+::: {.retenir}
+- Au meilleur point permis, la courbe de coût touche la limite.
+- Le prix d'une limite dit combien on gagne si on la desserre un peu.
+- Les conditions KKT : point permis, prix positifs, pentes équilibrées, limite inutile gratuite.
+- Dans le cas convexe, elles suffisent. Avec des limites linéaires, elles sont nécessaires.
+- Sans convexité, elles donnent des candidats. Sans qualification, elles peuvent manquer le bon point.
+- Un bon prix peut remplacer une interdiction.
+:::
+
+# Questions et exercices {#exercices}
+
+## Questions de compréhension
+
+1. Pourquoi la courbe de coût ne traverse-t-elle pas la limite au meilleur point ?
+2. Que veut dire un prix nul ?
+3. Pourquoi un prix ne peut-il pas être négatif, pour une limite « au plus » ?
+4. Pourquoi le prix de la puissance change-t-il quand on ajoute une autre limite ?
+5. Quelle est la différence entre une interdiction et un prix ?
+
+## Exercices
+
+{{< include ../exercices/_07-enonces.qmd >}}
+
+Les solutions détaillées sont dans un document séparé.
+
+# Références {.unnumbered}
+
+::: {#refs}
+:::
