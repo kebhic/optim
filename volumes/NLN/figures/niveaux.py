@@ -44,3 +44,29 @@ def gauss_newton(q=(80., .3), n=4):
 def ellipse(A, n=80):
     """Points d tels que d.A d = 1, pour une matrice A de courbures positives."""
     w, Q = np.linalg.eigh(A); return [Q @ (np.array([np.cos(u), np.sin(u)]) / np.sqrt(w)) for u in np.linspace(0, 2 * np.pi, n)]
+def cercle(g, H, D):
+    """Meilleur point du modèle g.d + d.H d / 2 dans le cercle de rayon D : couple (d, mu)."""
+    w, Q = np.linalg.eigh(H); u = Q.T @ g; q = lambda m: -Q @ (u / (w + m)); L = lambda m: np.linalg.norm(q(m)); a = max(0., -w[0]) + (w[0] <= 0) * 1e-12
+    if w[0] > 0 and L(0) <= D: return q(0), 0.
+    if L(a) < D: d = -Q @ np.r_[0., u[1:] / (w[1:] - w[0])]; return d + np.sqrt(D * D - d @ d) * Q[:, 0] * (1 if Q[0, 0] > 0 else -1), -w[0]
+    b = a + np.linalg.norm(g) / D + abs(w).max()
+    for _ in range(200): m = (a + b) / 2; a, b = (m, b) if L(m) > D else (a, m)
+    return q(b), b
+def region(p, D=1., n=60, but=(4, 2), tol=.01, F=f, G=pentes, K=None):
+    """Région de confiance : liste des essais (point, rayon, d, mu, baisse prévue, baisse réelle, accepté), puis le point final."""
+    K = K or (lambda x, y: (lambda a, b, c: [[a, b], [b, c]])(*courbures(x, y))); p = np.array(p, float); E = []
+    while len(E) < n and max(abs(p - but)) >= tol:
+        g, H = np.array(G(*p)), np.array(K(*p)); d, m = cercle(g, H, D); q = p + d; v = -(g @ d + d @ H @ d / 2); r = -np.inf if F is f and min(q) <= 0 else F(*p) - F(*q); k = r / v; E.append((p, D, d, m, v, r, k > .1))
+        if k < .25: D = D / 2
+        elif k > .75 and np.linalg.norm(d) > .999 * D: D = 2 * D
+        if k > .1: p = q
+    return E, p
+def levenberg(q, m=.01, n=60, tol=1e-3):
+    """Levenberg-Marquardt pour les ventes : liste des essais (a, b, mu, somme au point, somme essayée), puis le point final."""
+    T, Y = np.array(VENTES, float).T; q = np.array(q, float); E = []; r = lambda q: q[0] * (1 - np.exp(-q[1] * T)) - Y
+    while len(E) < n:
+        e = np.exp(-q[1] * T); J = np.c_[1 - e, q[0] * T * e]; A = J.T @ J; d = np.linalg.solve(A + m * np.diag(np.diag(A)), -J.T @ r(q)); u, v = r(q) @ r(q), r(q + d) @ r(q + d); E.append((*q, m, u, v)); bon = v < u; m = m / 10 if bon else m * 10
+        if bon:
+            q = q + d
+            if u - v < tol: break
+    return E, q

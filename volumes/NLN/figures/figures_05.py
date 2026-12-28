@@ -1,0 +1,31 @@
+"""Figures du chapitre 5 : le chemin des rayons, le modèle et le vrai coût, le séchoir, la selle, et les ventes.   python volumes/NLN/figures/figures_05.py"""
+from traits import *
+from niveaux import *
+from figures_01 import axes, disque, note, rond
+from figures_02 import chemin
+def w(x, y): return (x * x - 1) ** 2 / 4 + y * y / 2
+def croix(x, y, c="erreur", r=8): return l([(x - r, y - r), (x + r, y + r)], c, 4) + l([(x - r, y + r), (x + r, y - r)], c, 4)
+def rondelle(X, Y, p, D, dash="", haut=9.):
+    """Cercle de rayon D autour de p : seulement les arcs où x > 0 et 0 < y < haut."""
+    e, P = [], []
+    for u in np.linspace(.3, .3 + 2 * np.pi, 721):
+        a, b = p[0] + D * np.cos(u), p[1] + D * np.sin(u)
+        if a > .03 and .03 < b < haut: P.append((X(a), Y(b)))
+        elif P: e.append(P); P = []
+    return "".join(l(q, "texte2", 2, dash) for q in e + [P] if len(q) > 1)
+def etiquette(x, y, s, k=17):
+    """Comme note, pour un texte qui finit en x."""
+    return note(x - .56 * k * len(s), y, s, k=k)
+if __name__ == "__main__":
+    Y = lambda y: 490 - 82 * y; x = np.linspace(.5, 6.2, 400); y = np.linspace(.3, 5.6, 400); p = (2., 4.); a, b, c_ = courbures(*p); g = np.array(pentes(*p)); H = np.array([[a, b], [b, c_]]); X = lambda x: 150 + 82 * x
+    D = [cercle(g, H, r)[0] for r in np.linspace(.02, 4, 90)]; e = [z for r in (1, 2, 3) for z in (rondelle(X, Y, p, r, "7 5", 5.6), disque(X(p[0] + cercle(g, H, r)[0][0]), Y(p[1] + cercle(g, H, r)[0][1]), "texte", 6))]
+    q = p + D[-1]; ecrire("rayons", 560, "Depuis le point 2 et 4, un chemin courbe part contre la pente et finit au point de Newton", *axes(X, Y, range(7), range(6), "chauffage x", "ventilation y", 6.4, 5.7), *[l([(X(u), Y(v)) for u, v in L], "domaine", 1.8) for _, L in niveaux(f, x, y, (12.2, 13, 14, 16))], *e, l([(X(2), Y(4)), (X(3.5), Y(2.5))], "texte2", 2.5, "3 4"), l([(X(2 + u), Y(4 + v)) for u, v in D], "texte", 4), disque(X(2), Y(4), "texte", 7), croix(X(q[0]), Y(q[1]), "texte"), note(X(q[0]) + 16, Y(q[1]) + 6, "Newton", k=17), note(X(3.5) + 8, Y(2.5) + 2, "contre la pente", k=17), etiquette(X(2) - 10, Y(4) - 14, "départ"), rond(X(4), Y(2)), *[note(X(2 - r * .866), Y(4 - r * .5) + 6, str(r), "middle", 16) for r in (1, 2)])
+    E, _ = region((8, 4)); p, D, d, m, v, r, ok = E[2]; d = d / np.linalg.norm(d); g = np.array(pentes(*p)); a, b, c_ = courbures(*p); H = np.array([[a, b], [b, c_]]); M = lambda s: f(*p) + s * g @ d + s * s * d @ H @ d / 2; R = lambda s: f(*(p + s * d))
+    X = lambda s: 110 + 125 * s; Y = lambda v: 290 - 150 * (v - 11.4); S = np.linspace(0, 4.3, 90)
+    ecrire("modele", 360, "Le vrai coût et le modèle selon la distance : proches jusqu'à 2, ils s'écartent à 4", l([(110, 290), (690, 290)], "texte", 2), l([(110, 290), (110, 26)], "texte", 2), *[t(X(k), 312, str(k), "middle", k=16) for k in range(5)], *[z for k in (12, 13) for z in (l([(104, Y(k)), (110, Y(k))], "texte", 1.5), t(98, Y(k) + 6, str(k), "end", k=16))], t(400, 338, "distance parcourue", "middle", "texte2", k=17), t(122, 34, "coût", c="texte2", k=17), l([(X(4), Y(M(4))), (X(4), Y(R(4)))], "erreur", 3, "5 4"), l([(X(s), Y(M(s))) for s in S], "texte2", 3, "8 5"), l([(X(s), Y(R(s))) for s in S], "domaine", 4), disque(X(4), Y(M(4)), "texte2"), disque(X(4), Y(R(4)), "domaine"), t(X(3.2), Y(12.52), "le vrai coût", "end", "domaine", 1, 18), t(X(2.75), Y(M(2.75)) + 34, "le modèle", "end", "texte2", 1, 18))
+    X = lambda x: 70 + 62 * x; Y = lambda y: 380 - 62 * y; x = np.linspace(.5, 9.9, 500); y = np.linspace(.4, 5.7, 400); P = [E[0][0]] + [z[0] for z in E[1:] if (z[0] != E[2][0]).any() or z is E[2]] + [E[-1][0] + E[-1][2]]; q = E[2][0] + E[2][2]
+    ecrire("confiance", 440, "Depuis le point 8 et 4, trois cercles et un essai refusé avant le minimum", *axes(X, Y, range(11), range(6), "chauffage x", "ventilation y", 10.6, 5.9), *[l([(X(a), Y(b)) for a, b in L], "domaine", 1.8) for _, L in niveaux(f, x, y, (12.2, 13, 14, 16))], *[rondelle(X, Y, z[0], z[1], "7 5" if z is E[2] else "") for z in E[:4]], l([(X(E[2][0][0]), Y(E[2][0][1])), (X(q[0]), Y(q[1]))], "erreur", 2.5, "7 5"), *chemin(P, X, Y, "texte", 3.2), croix(X(q[0]), Y(q[1])), etiquette(X(q[0]) - 12, Y(q[1]) - 14, "refus"), disque(X(8), Y(4), "texte", 6), note(X(8) + 14, Y(4) - 6, "départ, 17", k=17), rond(X(4), Y(2)))
+    X = lambda x: 380 + 190 * x; Y = lambda y: 250 - 165 * y; x = np.linspace(-1.75, 1.75, 500); y = np.linspace(-.75, 1.3, 400); h = 3 ** .5 / 2
+    ecrire("selle", 400, "Carte à deux creux : Newton arrive sur la selle au centre, la région de confiance va vers le creux de droite", *[l([(X(a), Y(b)) for a, b in L], "domaine", 3 if v == .25 else 1.8, "9 5" if v == .25 else "") for v, L in niveaux(w, x, y, (.02, .1, .25, .5, .8))], l([(X(np.cos(u)), Y(1 + np.sin(u))) for u in np.linspace(-np.pi - .28, .28, 90)], "texte2", 2, "7 5"), l([(X(0), Y(1)), (X(0), Y(0))], "erreur", 3.5), croix(X(0), Y(0)), note(X(0), Y(-.4), "Newton : la selle", "middle", 17), *chemin([(0, 1), (h, .5), (1.0392, 0)], X, Y, "texte", 3.5, 6), rond(X(1), Y(0)), rond(X(-1), Y(0)), note(X(0) + 16, Y(1) - 8, "départ", k=17), note(X(h) + 16, Y(.5) - 6, "essai 1", k=17))
+    X = lambda v: 80 + 85 * v; Y = lambda v: 300 - 2.5 * v; L, q = levenberg((50, 2)); C = lambda a, b: [(X(v), Y(a * (1 - np.exp(-b * v)))) for v in np.linspace(0, 6.6, 120)]; z = lambda a, b: Y(a * (1 - np.exp(-b * 6.6))) + 6
+    ecrire("levenberg", 356, "Cinq ventes et quatre courbes : le mauvais départ, les essais 3 et 4, et la courbe finale", l([(80, 300), (700, 300)], "texte", 2), l([(80, 300), (80, 30)], "texte", 2), *[t(X(v), 322, str(v), "middle", k=16) for v in range(7)], *[k for v in (25, 50, 75, 100) for k in (l([(74, Y(v)), (80, Y(v))], "texte", 1.5), t(68, Y(v) + 6, str(v), "end", k=16))], t(390, 346, "année", "middle", "texte2", k=17), t(92, 34, "ventes", c="texte2", k=17), l(C(50, 2), "texte2", 2.5, "8 5"), l(C(*L[3][:2]), "texte2", 2.5), l(C(*L[4][:2]), "texte2", 2.5), l(C(*q), "domaine", 4), *[disque(X(a), Y(b), "texte", 7) for a, b in VENTES], *[t(X(6.6) + 6, z(*k), s, c="texte2", k=16) for k, s in (((50, 2), "départ"), (L[3][:2], "essai 3"), (L[4][:2], "essai 4"))], t(X(4.4), Y(101), "courbe finale", "middle", "domaine", 1, 18))

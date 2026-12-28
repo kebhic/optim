@@ -1,0 +1,475 @@
+---
+title: "Régions de confiance"
+chapitre: 5
+metadata-files: [../../../commun/latex/pdf.yml]
+include-before-body:
+  text: '\ouverture{Algorithmes de l''optimisation non linéaire, chapitre 5}{Régions\newline de confiance}{Master 1}{Optimisation non linéaire, chapitre 5}'
+---
+
+::: {.objectifs}
+Après ce chapitre, vous saurez :
+
+- dire jusqu'où l'on peut croire un modèle ;
+- reconnaître le meilleur point d'un cercle ;
+- décider d'avancer ou de refuser, avec un seul rapport ;
+- sortir d'une selle, là où Newton s'arrête ;
+- expliquer pourquoi la méthode finit toujours par trouver des pentes petites ;
+- ajuster une courbe avec Levenberg-Marquardt, même avec un mauvais départ.
+
+Il faut connaître les chapitres 1 à 4.
+:::
+
+# Jusqu'où croire le modèle ? {#probleme}
+
+Revenons au séchoir à figues. Le coût est $f(x,y)=x+2y+\frac{32}{xy}$, en milliers de dinars. Le minimum est 12, en (4 ; 2).
+
+On part de (8 ; 4). Newton remplace le coût par un modèle simple, et va au minimum de ce modèle. Il propose un chauffage de $-10{,}7$ et une ventilation de $-5{,}3$. **Ces réglages n'existent pas.**
+
+Le calcul est juste. Mais le modèle est bon **près** du point de départ, et mauvais loin de lui.
+
+Jusqu'ici, on gardait la direction et l'on coupait le pas. On peut faire autrement :
+
+- on trace un cercle, dans lequel on croit au modèle ;
+- on cherche le meilleur point de ce cercle ;
+- on regarde si le modèle a dit vrai ;
+- on agrandit ou on réduit le cercle.
+
+C'est la méthode des **régions de confiance**.
+
+# Le meilleur point du cercle {#cercle}
+
+## Le problème à résoudre
+
+On est au point $p$. On note $g$ les pentes et $H$ la hessienne. Si l'on se déplace de $d$, le modèle prévoit ce changement du coût :
+$$m(d)=g\cdot d+\tfrac12\,d\cdot Hd .$$
+
+::: {#defi-region .definition titre="Région de confiance"}
+Soit $\Delta>0$ un **rayon**. La **région de confiance** est l'ensemble des déplacements $d$ de longueur $|d|\le\Delta$. On cherche celui qui rend $m(d)$ le plus petit possible.
+:::
+
+Un cercle est fermé et borné. Le minimum existe donc **toujours**, même si $H$ a des courbures négatives. Newton n'a pas cette garantie.
+
+## Reconnaître la solution
+
+::: {#th-cercle .theoreme titre="Reconnaître le meilleur point"}
+Soit $|d|\le\Delta$. S'il existe un nombre $\mu\ge0$ tel que
+
+1. $(H+\mu I)\,d=-g$ ;
+2. $H+\mu I$ n'a aucune courbure négative ;
+3. $\mu=0$ ou $|d|=\Delta$,
+
+alors $d$ est le meilleur point du cercle.
+:::
+
+::: {.preuve}
+On pose $M(e)=m(e)+\frac\mu2|e|^2$. D'après le point 2, $M$ est convexe. D'après le point 1, sa pente est nulle en $d$. Donc $M(e)\ge M(d)$ pour tout $e$. On écrit cette inégalité avec $m$ :
+$$m(e)\ge m(d)+\frac\mu2\big(|d|^2-|e|^2\big).$$
+Prenons $e$ dans le cercle. Si $\mu=0$, on a $m(e)\ge m(d)$. Sinon, $|d|=\Delta\ge|e|$, et l'on a encore $m(e)\ge m(d)$.
+:::
+
+L'inverse est vrai aussi : le meilleur point vérifie toujours ces trois conditions, pour un certain $\mu$. Nous l'admettons [@sorensen1982].
+
+**On connaît déjà $\mu$.** Au chapitre 3, on ajoutait un nombre à la diagonale de la hessienne, un peu au hasard. Maintenant, ce nombre a un sens. Il dit combien le cercle nous gêne :
+
+- $\mu=0$ : le cercle ne gêne pas, et l'on fait un pas de Newton ;
+- $\mu>0$ : on est au bord, et l'on aimerait aller plus loin.
+
+## Trouver le bon nombre
+
+Pour chaque $\mu$, on résout $(H+\mu I)\,d=-g$, et l'on mesure la longueur de $d$. Si $H$ n'a que des courbures positives, cette longueur diminue quand $\mu$ augmente. Il suffit de chercher le $\mu$ qui donne la longueur $\Delta$. L'ordinateur le fait en quelques essais.
+
+Prenons le départ (2 ; 4). Les pentes sont $g=(-1\,;\,1)$, et la hessienne est
+$$H=\begin{pmatrix}2&0{,}5\\0{,}5&0{,}5\end{pmatrix}.$$
+
+| Rayon $\Delta$ | $\mu$ | Déplacement $d$ | Baisse prévue |
+|--:|--:|:------------------|--:|
+| 0,5 | 2,267 | (0,28 ; −0,41) | 0,631 |
+| 1 | 0,929 | (0,49 ; −0,87) | 1,145 |
+| 2 | 0,281 | (0,84 ; −1,82) | 1,888 |
+| 3 | 0,069 | (1,15 ; −2,77) | 2,272 |
+| 4 | 0 | (1,33 ; −3,33) | 2,333 |
+
+**Vérifions la deuxième ligne.** On calcule $(H+\mu I)\,d$, avec $\mu=0{,}929$ :
+$$\begin{aligned}2{,}929\times0{,}490-0{,}5\times0{,}872&=1{,}00\\0{,}5\times0{,}490-1{,}429\times0{,}872&=-1{,}00\end{aligned}$$
+C'est bien $-g=(1\,;\,-1)$.
+
+![Le meilleur point pour chaque rayon. Pour un petit cercle, on suit la pente. Pour un grand cercle, on arrive au point de Newton. Entre les deux, le chemin tourne.](../figures/rayons.svg)
+
+Ce chemin relie les deux méthodes que l'on connaît. **Un petit rayon donne le gradient. Un grand rayon donne Newton.**
+
+# Le modèle a-t-il dit vrai ? {#rapport}
+
+Le modèle prévoit une baisse. On calcule ensuite le vrai coût au nouveau point, et l'on compare.
+
+::: {#defi-rapport .definition titre="Rapport de confiance"}
+$$\rho=\frac{\text{baisse réelle}}{\text{baisse prévue}}=\frac{f(p)-f(p+d)}{-m(d)} .$$
+:::
+
+- Si $\rho$ est proche de 1, le modèle dit vrai.
+- Si $\rho$ est petit, le modèle promet trop.
+- Si $\rho$ est négatif, le coût a monté. On refuse le déplacement.
+
+::: {.methode titre="Région de confiance"}
+1. Partir d'un point $p$ et d'un rayon $\Delta$, par exemple 1.
+2. Calculer les pentes et la hessienne.
+3. Trouver le meilleur point $d$ du cercle.
+4. Calculer $\rho$.
+5. Si $\rho>0{,}1$, avancer : $p\leftarrow p+d$. Sinon, rester en $p$.
+6. Si $\rho<\frac14$, diviser $\Delta$ par 2. Si $\rho>\frac34$ et si l'on est au bord, multiplier $\Delta$ par 2. Sinon, garder $\Delta$.
+7. Revenir au point 2, jusqu'à ce que les pentes soient petites, sans courbure négative.
+:::
+
+Les nombres 0,1, $\frac14$ et $\frac34$ sont des choix courants. D'autres choix proches marchent aussi. Et si le point $p+d$ sort du domaine, son coût est infini : on le refuse.
+
+**Un essai refusé n'est pas perdu.** On a appris que le cercle était trop grand.
+
+# Le séchoir, pas à pas {#sechoir}
+
+On part de (8 ; 4), avec $\Delta=1$. Les colonnes « prévue » et « réelle » donnent les deux baisses.
+
+| Essai | Réglage | Coût | $\Delta$ | Prévue | Réelle | $\rho$ |
+|--:|:--------------|--:|--:|--:|--:|--:|
+| 1 | (8 ; 4) | 17,00 | 1 | 1,891 | 1,872 | 0,99 |
+| 2 | (7,54 ; 3,11) | 15,13 | 2 | 2,980 | 2,351 | 0,79 |
+| 3 | (6,45 ; 1,44) | 12,78 | 4 | 1,066 | −0,142 | −0,13 |
+| 4 | (6,45 ; 1,44) | 12,78 | 2 | 0,787 | 0,720 | 0,91 |
+| 5 | (4,48 ; 1,76) | 12,06 | 4 | 0,056 | 0,056 | 1,00 |
+| 6 | (3,97 ; 1,98) | 12,00 | 4 | 0,001 | 0,001 | 1,01 |
+
+Lisons ce tableau.
+
+- **Essais 1 et 2.** Le modèle dit vrai. Le rayon passe de 1 à 2, puis à 4.
+- **Essai 3.** Le modèle promet une baisse de 1,07. En réalité, le coût monte de 0,14. On refuse, et le rayon revient à 2.
+- **Essai 4.** Avec ce rayon, tout va bien.
+- **Essais 5 et 6.** Le minimum est dans le cercle. On fait deux pas de Newton, et l'on arrive.
+
+![L'essai 3. En pointillé, ce que le modèle croit. En trait plein, le vrai coût. Jusqu'à une distance de 2, les deux sont proches. À 4, ils ne le sont plus.](../figures/modele.svg)
+
+![Le chemin depuis (8 ; 4). Les cercles sont les régions de confiance. La croix marque l'essai refusé.](../figures/confiance.svg)
+
+Comparons avec les chapitres 3 et 4. On compte les essais, refusés ou non.
+
+| Départ | BFGS | Newton prudent | Région de confiance |
+|:----------|--:|--:|--:|
+| (2 ; 4) | 5 | 4 | 5 |
+| (8 ; 4) | 9 | 4 | 6 |
+| (1 ; 1) | 11 | 7 | 7 |
+| (9 ; 0,5) | 8 | 6 | 6 |
+
+Sur le séchoir, la région de confiance ne gagne pas. Newton prudent fait aussi bien. **Son avantage est ailleurs** : elle ne tombe pas dans le piège suivant.
+
+# Sortir d'une selle, à la main {#selle}
+
+Prenons une fonction à deux creux :
+$$w(x,y)=\frac{(x^2-1)^2}4+\frac{y^2}2 .$$
+Les deux minimums sont $(1\,;\,0)$ et $(-1\,;\,0)$, et ils valent 0. Entre les deux, le point $(0\,;\,0)$ est une selle, de hauteur $\frac14$.
+
+On part de $(0\,;\,1)$, où $w=\frac34$. Les pentes et la hessienne sont
+$$g=(0\,;\,1),\quad H=\begin{pmatrix}-1&0\\0&1\end{pmatrix}.$$
+
+**Newton.** On résout $Hd=-g$. On trouve $d=(0\,;\,-1)$. On arrive en $(0\,;\,0)$ : **sur la selle**. Les pentes y sont nulles, et Newton s'arrête. Le gradient y va aussi, car la pente selon $x$ est nulle.
+
+**La région de confiance**, avec $\Delta=1$. Il faut
+$$(-1+\mu)\,d_1=0,\quad(1+\mu)\,d_2=-1 .$$
+
+- Aucune courbure de $H+\mu I$ ne doit être négative. Donc $\mu\ge1$.
+- Si $\mu>1$, alors $d_1=0$ et $|d_2|<\frac12$. On n'est pas au bord : c'est impossible.
+- Donc $\mu=1$. On trouve $d_2=-\frac12$.
+- On est au bord : $d_1^2+\frac14=1$, donc $d_1=\pm\frac{\sqrt3}2$.
+
+Il y a deux solutions, une vers chaque creux. Prenons $d=\left(\frac{\sqrt3}2\,;\,-\frac12\right)$.
+
+**La baisse prévue** est
+$$-m(d)=\frac12-\frac12\Big(-\frac34+\frac14\Big)=\frac34 .$$
+
+**La baisse réelle.** Au nouveau point, $x^2=\frac34$ et $y=\frac12$. Donc
+$$w=\frac14\Big(-\frac14\Big)^2+\frac18=\frac1{64}+\frac8{64}=\frac9{64}.$$
+La baisse est $\frac{48}{64}-\frac9{64}=\frac{39}{64}$.
+
+**Le rapport** est $\rho=\frac{39/64}{48/64}=\frac{13}{16}\approx0{,}81$. On avance, et le rayon passe à 2. L'essai suivant mène en (1,04 ; 0), presque au minimum.
+
+![La carte des deux creux. En rouge, Newton va droit sur la selle. En noir, la région de confiance va vers un creux.](../figures/selle.svg)
+
+**Pourquoi cela marche ?** Newton cherche un point où la pente du modèle est nulle. La région de confiance cherche le point **le plus bas**. Une courbure négative ne la trompe pas : elle s'en sert pour descendre.
+
+# Pourquoi la méthode arrive {#preuve}
+
+On suppose que la pente et la hessienne varient sans saut, et qu'il existe un nombre $\Lambda>0$ plus grand que toutes les courbures, en valeur absolue, dans la zone où l'on se déplace. Voici deux résultats, puis la conclusion.
+
+::: {#prop-baisse .proposition titre="Une baisse garantie"}
+Si $g\ne0$, le meilleur point $d$ du cercle vérifie
+$$-m(d)\ge\frac{|g|}2\,\min\Big(\Delta\,;\,\frac{|g|}\Lambda\Big).$$
+:::
+
+::: {.preuve}
+On avance contre la pente, d'une longueur $t=\min\big(\Delta\,;\,\frac{|g|}\Lambda\big)$. Le modèle baisse d'au moins $t|g|-\frac\Lambda2t^2$. Or $\Lambda t\le|g|$. La baisse est donc au moins $\frac t2|g|$. Le meilleur point du cercle fait au moins aussi bien.
+:::
+
+::: {#prop-petit .proposition titre="Un petit cercle ne ment pas"}
+Si $\Delta\le\frac{3|g|}{8\Lambda}$, alors $\rho\ge\frac14$. On avance, et l'on ne réduit pas le rayon.
+:::
+
+::: {.preuve}
+Le vrai changement et le changement prévu diffèrent de $g\cdot d$ d'au plus $\frac\Lambda2|d|^2$ chacun. L'écart entre les deux est donc au plus $\Lambda\Delta^2$. Ici $\Delta<\frac{|g|}\Lambda$, donc la baisse prévue est au moins $\frac{|g|\Delta}2$. Ainsi
+$$|\rho-1|\le\frac{\Lambda\Delta^2}{|g|\Delta/2}=\frac{2\Lambda\Delta}{|g|}\le\frac34 .$$
+:::
+
+::: {#th-arrive .theoreme titre="Des pentes aussi petites que l'on veut"}
+Si le coût ne descend pas sans fin, alors, pour tout $\varepsilon>0$, la méthode trouve un point où $|g|<\varepsilon$.
+:::
+
+::: {.preuve}
+Supposons que $|g|\ge\varepsilon$ à tous les essais.
+
+*Le rayon ne devient jamais trop petit.* On le divise par 2 seulement quand $\rho<\frac14$, donc quand $\Delta>\frac{3\varepsilon}{8\Lambda}$. Il reste toujours au-dessus d'un nombre $\delta>0$, qui est le plus petit entre le rayon de départ et $\frac{3\varepsilon}{16\Lambda}$.
+
+*Le coût baisse sans fin.* À chaque essai accepté, la baisse réelle est au moins $0{,}1$ fois la baisse prévue, donc au moins $\frac\varepsilon{20}\min\big(\delta\,;\,\frac\varepsilon\Lambda\big)$. C'est un nombre fixe. Il y a une infinité d'essais acceptés, car une suite sans fin de refus rendrait le rayon trop petit. Le coût descend donc sans fin : c'est impossible.
+:::
+
+Cette preuve ne demande pas que $f$ soit convexe. C'est la force de la méthode. Deux autres résultats sont admis [@conn2000]. Sous de bonnes conditions, près d'un minimum, le cercle ne gêne plus, et l'on retrouve la vitesse de Newton. Et la méthode ne reste pas bloquée sur une selle où une courbure est négative.
+
+::: {.attention titre="Un minimum local"}
+La méthode trouve un creux. Elle ne sait pas si c'est le plus bas. Il faut essayer plusieurs départs.
+:::
+
+# Ajuster une courbe, même en partant mal {#levenberg}
+
+## Le piège
+
+Reprenons les ventes du chapitre 4. Le modèle est $a\,(1-e^{-bt})$, et l'on cherche $a$ et $b$. Les données sont fictives.
+
+| Année $t$ | 1 | 2 | 3 | 4 | 6 |
+|:--|--:|--:|--:|--:|--:|
+| Ventes $v$ | 40 | 62 | 79 | 86 | 96 |
+
+Cette fois, on part de $a=50$ et $b=2$. Gauss-Newton propose $b=-3{,}45$. Avec un $b$ négatif, l'exponentielle explose : la somme des carrés dépasse $10^{21}$. Sans protection, la méthode ne revient pas.
+
+## L'idée
+
+On note $r$ les écarts et $J$ la matrice jacobienne, comme au chapitre 4. On garde Gauss-Newton, mais on limite le déplacement.
+
+::: {#defi-lm .definition titre="Étape de Levenberg-Marquardt"}
+Soit $D$ la diagonale de $J^\top J$. On résout
+$$\big(J^\top J+\mu D\big)\,d=-J^\top r .$$
+:::
+
+- Si $\mu$ est petit, c'est Gauss-Newton.
+- Si $\mu$ est grand, on fait un petit pas qui descend.
+
+Pourquoi $D$, et pas $I$ ? Le niveau $a$ vaut environ 100, et la vitesse $b$ environ 0,5. Un même cercle pour les deux n'a pas de sens. Avec $D$, le cercle devient une ellipse, adaptée aux unités. Changer d'unité ne change alors plus le résultat.
+
+::: {#prop-lm .proposition titre="C'est une région de confiance"}
+Soit $\mu\ge0$, et supposons les colonnes de $J$ indépendantes. L'étape $d$ rend $|r+Jd|$ le plus petit possible, parmi les déplacements $e$ tels que $e\cdot De\le d\cdot Dd$.
+:::
+
+::: {.preuve}
+On pose $M(e)=\frac12|r+Je|^2+\frac\mu2\,e\cdot De$. Cette fonction est convexe, et sa pente est nulle en $d$. Donc $M(e)\ge M(d)$. Si $e\cdot De\le d\cdot Dd$, il reste $|r+Je|^2\ge|r+Jd|^2$.
+:::
+
+On ne choisit plus le rayon, mais directement $\mu$. La règle est simple.
+
+::: {.methode titre="Levenberg-Marquardt"}
+1. Partir de $\mu=0{,}01$.
+2. Calculer $d$, et la somme des carrés au nouveau point.
+3. Si la somme baisse, avancer, et diviser $\mu$ par 10.
+4. Sinon, rester, et multiplier $\mu$ par 10.
+5. Recommencer, jusqu'à ce que la somme ne baisse presque plus.
+:::
+
+## Le résultat
+
+La dernière colonne donne la somme des carrés.
+
+| Essai | $\mu$ | Décision | $a$ | $b$ | Somme |
+|--:|--:|:--------|--:|--:|--:|
+| 0 | | départ | 50 | 2 | 4 438,71 |
+| 1 | 0,01 | refus | 50 | 2 | 4 438,71 |
+| 2 | 0,1 | refus | 50 | 2 | 4 438,71 |
+| 3 | 1 | avance | 63,68 | 1,030 | 1 971,90 |
+| 4 | 0,1 | avance | 87,26 | 0,379 | 1 425,12 |
+| 5 | 0,01 | avance | 98,80 | 0,507 | 8,23 |
+| 6 | 0,001 | avance | 100,95 | 0,491 | 4,15 |
+| 7 | 0,0001 | avance | 101,00 | 0,491 | 4,14 |
+
+Deux refus, et la méthode trouve le bon frein. Ensuite, elle le relâche peu à peu, et finit comme Gauss-Newton. On retrouve la réponse du chapitre 4 : les ventes se stabilisent vers 101 000 unités par an.
+
+![Les mêmes cinq ventes. En pointillé, le mauvais départ. En trait fin, les essais 3 et 4. En trait épais, la courbe finale.](../figures/levenberg.svg)
+
+# Quelle méthode choisir ? {#choisir}
+
+| | Recherche de pas | Région de confiance |
+|:------------------|:--------------------|:--------------------|
+| On choisit d'abord | la direction | la longueur maximum |
+| Si l'essai échoue | on coupe le pas | on réduit le cercle, et la direction change |
+| Courbure négative | il faut corriger la hessienne | elle est utile |
+| Travail par étape | un système à résoudre | quelques systèmes à résoudre |
+| Exemples | Newton prudent, BFGS | Newton avec cercle, Levenberg-Marquardt |
+
+Si le coût est convexe et les courbures faciles, les deux méthodes se valent. Si le coût a des selles, ou si l'on ajuste une courbe, la région de confiance est plus sûre.
+
+Avec beaucoup de réglages, on ne cherche pas le meilleur point exact du cercle. On prend un assez bon point, plus facile à calculer [@nocedal2006].
+
+::: {.reperes titre="Une idée née plusieurs fois, aussi chez les économistes"}
+En 1944, Kenneth Levenberg propose d'ajouter un nombre à la diagonale, pour les moindres carrés [@levenberg1944]. En 1963, Donald Marquardt publie à son tour un algorithme de ce type [@marquardt1963]. En 1966, dans la revue d'économie *Econometrica*, Stephen Goldfeld, Richard Quandt et Hale Trotter cherchent le maximum d'une fonction quelconque. Ils prennent le meilleur point d'un modèle dans une sphère, et changent le rayon selon le succès du modèle [@goldfeld1966]. En 1970, Michael Powell publie un nouvel algorithme pour l'optimisation sans contrainte [@powell1970]. En 1982, Dan Sorensen analyse le problème du cercle [@sorensen1982]. En 1983, il décrit avec Jorge Moré une façon sûre de le résoudre [@more1983].
+:::
+
+::: {.content-visible when-format="html"}
+```{=html}
+<div class="essai" id="essai"><p class="essai-t">Essayez : choisissez le rayon</p><p id="es-q">Vous êtes en (8 ; 4). Réglez le rayon, et comparez la baisse prévue et la baisse réelle. Puis avancez jusqu'au minimum.</p><div id="es-l"></div><div id="es-t"></div><p id="es-lu" aria-live="polite"></p><div id="es-b" style="display:flex;flex-wrap:wrap;gap:.5rem;margin-top:.7rem"></div></div>
+<script src="../../_commun/essai-confiance.js"></script>
+```
+:::
+
+# Vérifier par le calcul {#calcul}
+
+## Avec R
+
+On programme la région de confiance pour le séchoir. Le rayon s'appelle `R`. La fonction `uniroot` cherche le nombre $\mu$. Puis on ajuste les ventes avec `nls`, en partant très mal : $a=100$ et $b=4$.
+
+```r
+f <- function(p) if (min(p) > 0)
+  p[1] + 2 * p[2] + 32 / (p[1] * p[2]) else Inf
+pentes <- function(p) c(1 - 32 / (p[1]^2 * p[2]),
+                        2 - 32 / (p[1] * p[2]^2))
+hess <- function(p) {
+  b <- 32 / (p[1] * p[2])^2
+  matrix(c(64 / (p[1]^3 * p[2]), b, b, 64 / (p[1] * p[2]^3)), 2)
+}
+# meilleur point du cercle (hessienne de courbures positives)
+cercle <- function(g, H, R) {
+  d <- function(m) -solve(H + m * diag(2), g)
+  trop <- function(m) sqrt(sum(d(m)^2)) - R
+  if (trop(0) <= 0) return(d(0))
+  d(uniroot(trop, c(0, sqrt(sum(g^2)) / R), tol = 1e-10)$root)
+}
+p <- c(8, 4); R <- 1; k <- 0
+while (max(abs(p - c(4, 2))) >= 0.01) {
+  g <- pentes(p); H <- hess(p); d <- cercle(g, H, R); k <- k + 1
+  prevue <- -sum(g * d) - sum(d * (H %*% d)) / 2
+  rho <- (f(p) - f(p + d)) / prevue
+  cat(sprintf("essai %d : rayon %g, rho = %.2f, %s\n", k, R, rho,
+              if (rho > 0.1) "on avance" else "on refuse"))
+  bord <- sqrt(sum(d^2)) > 0.999 * R
+  if (rho < 0.25) R <- R / 2
+  if (rho > 0.75 && bord) R <- 2 * R
+  if (rho > 0.1) p <- p + d
+}
+cat("arrivee :", round(p, 2), " cout", round(f(p), 2), "\n")
+# les ventes, avec un mauvais depart : la fonction nls echoue
+v <- data.frame(t = c(1, 2, 3, 4, 6), y = c(40, 62, 79, 86, 96))
+m <- try(nls(y ~ a * (1 - exp(-b * t)), v,
+             start = list(a = 100, b = 4)), silent = TRUE)
+cat("nls :", if (inherits(m, "try-error")) "echec" else "ok", "\n")
+```
+
+::: {.sortie}
+```
+essai 1 : rayon 1, rho = 0.99, on avance
+essai 2 : rayon 2, rho = 0.79, on avance
+essai 3 : rayon 4, rho = -0.13, on refuse
+essai 4 : rayon 2, rho = 0.91, on avance
+essai 5 : rayon 4, rho = 1.00, on avance
+essai 6 : rayon 4, rho = 1.01, on avance
+arrivee : 4 2  cout 12 
+nls : echec 
+```
+:::
+
+La fonction `nls` coupe le pas, mais elle ne change pas la direction. Depuis ce départ, elle échoue.
+
+## Avec Python
+
+On programme Levenberg-Marquardt. Puis on utilise deux fonctions de `scipy` : `least_squares`, qui contient cette méthode, et `minimize`, avec la région de confiance.
+
+```python
+import numpy as np
+from scipy.optimize import least_squares, minimize
+# Levenberg-Marquardt sur les ventes, depuis a = 50 et b = 2
+t = np.array([1, 2, 3, 4, 6.0])
+v = np.array([40, 62, 79, 86, 96.0])
+def ecarts(q):
+    return q[0]*(1 - np.exp(-q[1]*t)) - v
+def jacobienne(q):
+    e = np.exp(-q[1]*t)
+    return np.column_stack([1 - e, q[0]*t*e])
+def S(q):
+    return ecarts(q) @ ecarts(q)
+q, mu = np.array([50, 2.0]), 0.01
+for k in range(1, 9):
+    r, J = ecarts(q), jacobienne(q)
+    A = J.T @ J
+    d = np.linalg.solve(A + mu*np.diag(np.diag(A)), -J.T @ r)
+    if S(q + d) < S(q):
+        q = q + d
+        print(k, "mu = %g," % mu, "on avance :", q.round(3),
+              "S = %.2f" % S(q))
+        mu = mu/10
+    else:
+        print(k, "mu = %g," % mu, "on refuse")
+        mu = 10*mu
+# scipy contient cette méthode
+for depart in ([50, 2], [100, 4]):
+    m = least_squares(ecarts, depart, jac=jacobienne, method="lm")
+    print("scipy, depuis", depart, ":", m.x.round(3))
+# la fonction à deux creux : partir de (0 ; 1)
+W = lambda p: (p[0]**2 - 1)**2/4 + p[1]**2/2
+g = lambda p: np.array([p[0]**3 - p[0], p[1]])
+H = lambda p: np.array([[3*p[0]**2 - 1, 0], [0, 1.0]])
+p = np.array([0, 1.0])
+print("Newton :", p - np.linalg.solve(H(p), g(p)))
+m = minimize(W, p, jac=g, hess=H, method="trust-exact")
+print("région de confiance :", abs(m.x).round(3), m.nit, "étapes")
+```
+
+::: {.sortie}
+```
+1 mu = 0.01, on refuse
+2 mu = 0.1, on refuse
+3 mu = 1, on avance : [63.684  1.03 ] S = 1971.90
+4 mu = 0.1, on avance : [87.26   0.379] S = 1425.12
+5 mu = 0.01, on avance : [98.801  0.507] S = 8.23
+6 mu = 0.001, on avance : [100.948   0.491] S = 4.15
+7 mu = 0.0001, on avance : [101.      0.491] S = 4.14
+8 mu = 1e-05, on avance : [101.      0.491] S = 4.14
+scipy, depuis [50, 2] : [101.      0.491]
+scipy, depuis [100, 4] : [101.      0.491]
+Newton : [0. 0.]
+région de confiance : [1. 0.] 5 étapes
+```
+:::
+
+Depuis $a=100$ et $b=4$, là où `nls` échoue, Levenberg-Marquardt arrive. Et sur la fonction à deux creux, Newton s'arrête sur la selle, alors que la région de confiance trouve un minimum.
+
+Dans ce chapitre, on limite la longueur, et le nombre $\mu$ apparaît. Ce n'est pas un hasard : une limite a toujours un **prix**. Le chapitre 7 en fera une règle générale. Avant cela, le chapitre 6 présente une méthode très simple, qui change un seul réglage à la fois.
+
+# Synthèse {#synthese}
+
+::: {.retenir}
+- On croit au modèle dans un cercle, pas au-delà.
+- Le meilleur point du cercle vérifie $(H+\mu I)\,d=-g$, avec $\mu\ge0$.
+- Un petit rayon donne le gradient. Un grand rayon donne Newton.
+- Le rapport $\rho$ compare la baisse réelle à la baisse prévue. Il décide d'avancer, et il règle le rayon.
+- La région de confiance se sert des courbures négatives. Elle sort des selles.
+- Levenberg-Marquardt ajuste une courbe, même en partant mal.
+:::
+
+# Questions et exercices {#exercices}
+
+## Questions de compréhension
+
+1. Pourquoi le modèle de Newton est-il mauvais loin du point de départ ?
+2. Que veut dire $\mu=0$ ?
+3. Que fait-on si $\rho$ est négatif ? Et si $\rho=0{,}95$ ?
+4. Pourquoi un essai refusé est-il quand même utile ?
+5. Pourquoi Levenberg-Marquardt tient-il compte des unités ?
+
+## Exercices
+
+{{< include ../exercices/_05-enonces.qmd >}}
+
+Les solutions détaillées sont dans un document séparé.
+
+# Références {.unnumbered}
+
+::: {#refs}
+:::
